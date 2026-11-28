@@ -113,8 +113,16 @@ test("player cannot walk through a wall", () => {
   world.cameraYaw = 0; // camera faces +Z, so "right" is world -X (the shopfront)
   world.setInput({ moveX: 1, moveZ: 0 });
   for (let i = 0; i < 60 * 12; i++) world.update(dt);
-  assert.ok(world.player.x > -7.0 - LEVEL.player.radius - 0.001, `x=${world.player.x} passed the facade`);
-  assert.ok(world.player.x < -6.2, `player did not reach the facade, x=${world.player.x}`);
+  // Read the facade's face out of the level rather than hardcoding it. The wall
+  // used to be at x = -7 (which put the whole pavement, and the shop the player
+  // spawns at, *inside* the wall); it moved to -10.4. A duplicated constant here
+  // would have kept passing after the level moved and proved nothing.
+  const { boxes } = buildLevel();
+  const facade = boxes.find((b) => b.tag === "wall" && b.x1 < -8 && b.x2 > -11);
+  assert.ok(facade, "the lane has a facade wall on its west side");
+  const face = facade.x2;
+  assert.ok(world.player.x > face - LEVEL.player.radius - 0.001, `x=${world.player.x} passed the facade at ${face}`);
+  assert.ok(world.player.x < face + 1.2, `player did not reach the facade, x=${world.player.x}, face=${face}`);
   assert.ok(Math.abs(world.player.z + 4.0) < 0.6, `player should not be pushed down the lane, z=${world.player.z}`);
 });
 

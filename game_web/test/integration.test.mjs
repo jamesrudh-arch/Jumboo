@@ -223,7 +223,12 @@ test("serve.js serves the page and the shared fonts", async () => {
     assert.ok(ok, "server starts");
     const index = await fetch(`http://127.0.0.1:${port}/`);
     assert.equal(index.status, 200);
-    assert.match(await index.text(), /Last Call/);
+    // The title card names the *game*, not the mission. It used to say "Last
+    // Call", which is M01's title; the approved brand is LEVERAGE. Assert both the
+    // wordmark and that the old wrong name is gone, so this cannot regress silently.
+    const html = await index.text();
+    assert.match(html, /LEVERAGE/, "the title card carries the game's name");
+    assert.doesNotMatch(html, /<h1[^>]*>\s*Last Call/, "the title card is not titled Last Call");
     const glb = await fetch(`http://127.0.0.1:${port}/assets/marcus.glb`);
     assert.equal(glb.status, 200);
     assert.equal(glb.headers.get("content-type"), "model/gltf-binary");

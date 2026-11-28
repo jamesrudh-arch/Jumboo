@@ -28,6 +28,9 @@ import { WEAPONS, weaponById } from "./arsenal.js";
 import { StoryDirector } from "./story.js";
 import { Mission } from "./mission.js";
 import { m01Definition, M01_CONVERSATIONS, M01_PLACES } from "./missions/m01.js";
+import { dressPlaces } from "./setdress.js";
+import { loadPacks } from "./props.js";
+import { buildDistricts, lineLane } from "./districts.js";
 
 const KEY = {
   forward: ["KeyW", "ArrowUp"],
@@ -139,6 +142,15 @@ const view = new LevelView(scene, built, { district: true }).build();
 const cityBuilt = buildCity(CITY, tier);
 const cityView = new CityView(scene, CITY, cityBuilt, tier).build();
 
+// Set dressing for the mission's places.
+//
+// The mission sends the player to a shop, a market, a van and a dock; each of
+// those was bare asphalt with a wall beside it. This puts a shopfront, a stall, a
+// damaged van and a working dock where the story says they are, using the places
+// the mission itself declares so the two cannot drift apart.
+const setDressing = dressPlaces(M01_PLACES);
+scene.add(setDressing.group);
+
 const world = new World(LEVEL, { ...built, boxes: cityBuilt.boxes }, {
   city: CITY,
   cityBoxes: cityBuilt.boxes,
@@ -198,6 +210,8 @@ let pedViews = [];
 let kit = null;
 let cityKitRef = null; // trees and parks
 let waterKitRef = null; // watercraft
+let packsRef = null; // the authored Kenney packs: buildings, cars, furniture
+let districts = null; // the rebuilt city, from those packs
 const errandMarkers = [];
 
 // ------------------------------------------------------------------ the fight
@@ -411,6 +425,39 @@ async function boot() {
   } catch (err) {
     console.warn("[kit] city kit unavailable, using generated trees", err);
   }
+  // The real city, from the authored kits.
+  //
+  // 916 models were sitting in assets/kenney while the city was drawn from
+  // extruded boxes. This is the switch: the buildings, the traffic, the civic
+  // landmarks and the planting are the authored models from here on.
+  setStatus("Building the city…");
+  let cityPacks = null;
+  try {
+    cityPacks = await loadPacks(
+      ["commercial", "suburban", "vehicles", "furniture", "roads"],
+      {
+        onProgress: (n, name) => {
+          if (n % 8 === 0) setStatus(`Building the city… ${name}`);
+        },
+      },
+    );
+    const counts = cityPacks.counts();
+    console.log("[packs]", JSON.stringify(counts), "failed:", cityPacks.failures().join(", ") || "none");
+    districts = buildDistricts(cityBuilt, cityPacks, { seed: 3 });
+    // The playable lane: real frontage on both kerbs, replacing the two flat
+    // facade boxes that were the whole street.
+    districts.add(lineLane(cityPacks, { xLeft: -10.4, xRight: 7.0, z0: -52, z1: 12, seed: 5 }));
+    scene.add(districts);
+    // The extruded shell has done its job: it holds the layout, the colliders and
+    // the shadow bounds, and the authored models now stand on it.
+    cityView.hideBlockBuildings?.();
+    cityView.hideBlockVehicles?.();
+    console.log(`[districts] ${districts.children.length} groups added, shell hidden`);
+  } catch (err) {
+    console.warn("[packs] the authored city failed to load; the block city stands", err);
+  }
+  packsRef = cityPacks;
+
   // Watercraft: the harbour and canal exist with nothing in them.
   let waterKit = null;
   try {
@@ -850,10 +897,17 @@ function start() {
 
   // The story starts with the game, not with the first conversation: the player
   // should know what they are doing before they are asked to do it.
+  // Resume a run only if it is a run still in progress.
+  //
+  // A finished mission's checkpoint restores to a complete mission, and a complete
+  // mission has no objective — so the player was shown an empty objective line and
+  // a story that never started. A save is only worth resuming if it has somewhere
+  // to go; otherwise the opening is the right place to be.
   const saved = restoreRun();
-  if (saved?.flags) Object.assign(state.storyFlags, saved.flags);
+  const resumable = saved?.checkpoint && !(saved.finishedAt);
+  if (resumable && saved.flags) Object.assign(state.storyFlags, saved.flags);
   buildStory();
-  if (saved?.checkpoint) state.story.mission.restore(saved.checkpoint);
+  if (resumable) state.story.mission.restore(saved.checkpoint);
 
   // The fight does not start yet.
   //
@@ -903,6 +957,9 @@ function buildStory() {
       state.objective = obj;
     },
     onMissionEnd: (m) => {
+      // A finished run is not a run to resume: clear the checkpoint so the next
+      // load starts at the opening with a mission to play.
+      clearRun();
       state.banner = {
         title: `${m.title} — complete`,
         body: "The lane is yours. The run continues.",
@@ -933,6 +990,15 @@ function saveRun(checkpoint) {
   } catch {
     // A private window with no storage is not a reason to lose the run; the
     // game simply cannot resume across a reload.
+  }
+}
+
+/** Forget the saved run, because there is nothing left in it to resume. */
+function clearRun() {
+  try {
+    window.localStorage?.removeItem("leverage.story.v1");
+  } catch {
+    // No storage, nothing to forget.
   }
 }
 
@@ -1155,6 +1221,11 @@ function render(elapsed, dt = 1 / 60) {
   // Shake is applied to the camera after the world has placed it, never to the
   // world's own camera state, so the shake cannot accumulate into drift.
   if (arena && combatEnabled) arena.applyShake(world);
+  if (state.freeCamera) {
+    // Inspection tools only. Gameplay never sets this.
+    renderer.render(scene, state.freeCamera);
+    return;
+  }
   const cam = world.camera;
   camera.position.set(cam.x, cam.y, cam.z);
   const focus = world.cameraFocus || { x: world.player.x, y: world.player.feetY + 1.3, z: world.player.z };
@@ -1213,6 +1284,13 @@ requestAnimationFrame(frame);
 // live page. The kits are on it so the test can assert they actually loaded
 // rather than trusting a console line.
 window.LEVERAGE = {
-  THREE, scene, camera, world, view, cityView, cityBuilt, hud, state, config, tier, weather, wetness,
+  THREE, scene, camera, renderer, world, view, cityView, cityBuilt, hud, state, config, tier, weather, wetness,
   kits: { street: kit, city: cityKitRef, water: waterKitRef },
+  // The mission's own place table, so a tool (and the console) can ask where a
+  // story beat is and which way a player faces there.
+  M01_PLACES,
+  // Live getters: these are assigned later in the load sequence, and an object
+  // literal captures the value at construction, which is always null.
+  get packs() { return packsRef; },
+  get districts() { return districts; },
 };

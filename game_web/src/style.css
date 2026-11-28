@@ -83,6 +83,29 @@ h1 {
   letter-spacing: 0.02em;
 }
 
+/*
+ * The wordmark.
+ *
+ * The title card said "Last Call". That is not the game's name: the approved brand
+ * is LEVERAGE (docs/previews/leverage_approved_title_reveal.mp4, and the owner
+ * asked specifically for the leverage_custom_3d treatment). The card now carries
+ * the real name, set wide and tracked out the way a title stamp is, with the
+ * district as the kicker above it rather than in front of it.
+ */
+.wordmark {
+  margin: 0 0 14px;
+  font-family: "Bebas Neue", Impact, sans-serif;
+  font-size: clamp(52px, 11vw, 92px);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--paper);
+  text-shadow:
+    0 0 26px color-mix(in srgb, var(--amber) 34%, transparent),
+    0 0 2px color-mix(in srgb, var(--paper) 60%, transparent);
+}
+
 h2 { margin: 0 0 18px; font-weight: 400; letter-spacing: 0.02em; }
 
 .lede {

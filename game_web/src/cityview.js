@@ -157,11 +157,14 @@ export class CityView {
       sidewalk: mat(0x6a7176, { roughness: 0.95 }),
       kerb: mat(C.kerb, { roughness: 0.9 }),
       brick: mat(C.brick, { roughness: 0.95 }),
-      plaster: mat(C.plaster, { roughness: 0.92 }),
-      timber: mat(C.timber, { roughness: 0.9 }),
-      concrete: mat(C.concrete, { roughness: 0.9 }),
+      // A whisper of self-illumination on the wall materials. This is not a fake
+      // light: it is the difference between a wall the player can read and a
+      // silhouette they cannot, and at these values it is invisible as a cheat.
+      plaster: mat(C.plaster, { roughness: 0.92, emissive: C.plaster, emissiveIntensity: 0.16 }),
+      timber: mat(C.timber, { roughness: 0.9, emissive: C.timber, emissiveIntensity: 0.14 }),
+      concrete: mat(C.concrete, { roughness: 0.9, emissive: C.concrete, emissiveIntensity: 0.15 }),
       baseStone: mat(0x343a3f, { roughness: 0.95 }),
-      corrugated: mat(C.corrugated, { roughness: 0.75, metalness: 0.25 }),
+      corrugated: mat(C.corrugated, { roughness: 0.75, metalness: 0.25, emissive: C.corrugated, emissiveIntensity: 0.12 }),
       glass: mat(C.glassCold, { roughness: 0.25, metalness: 0.35 }),
       glassLitCool: mat(0x232730, {
         roughness: 0.4,
@@ -192,7 +195,7 @@ export class CityView {
     this.buildGround();
     this.buildRoads();
     this.buildWater();
-    this.buildBuildings();
+    this.buildingsGroup = this.buildBuildings();
     this.buildTrees();
     this.buildLamps();
     this.buildProps();
@@ -345,9 +348,16 @@ export class CityView {
     const TREES = ["araucaria", "buriti", "ipe_amarelo"].filter((n) => cityKit.has(n));
     if (!TREES.length || !this.built.trees?.length) return this;
 
-    // Hide the generated trees: trunks, canopies and any narrow canopies.
+    // Hide every generated tree part, not just the ones named `tree-*`.
+    //
+    // The canopy clumps are called `canopy-clump-light` and the canopies
+    // `canopy-dark`, so the `^tree-` filter missed them: the authored trees were
+    // drawn *inside* oversized generated canopies, and the result looked like
+    // giant blobs of foliage with no trunk, hovering over the street. A tree is
+    // either authored or generated, never both.
+    const GENERATED_TREE = /^(tree-|canopy-|trunk-)/;
     for (const o of this.root.children) {
-      if (o.name && /^tree-/.test(o.name)) o.visible = false;
+      if (o.name && GENERATED_TREE.test(o.name)) o.visible = false;
     }
 
     // One merged, coloured batch per tree species, so a hundred trees cost a few
@@ -365,13 +375,25 @@ export class CityView {
       const parts = cityKit.parts(species);
       if (!parts.length) continue;
       // Group the species' parts by palette material and instance each group.
+      //
+      // Flat parts at the base of a tree model are ground decals — a green patch
+      // the author put under the trunk so the tree sits on grass. Instanced once
+      // per tree across a whole district they tile the road green: it was a single
+      // sheet of bright green over the entire street, and no amount of looking at
+      // the tree geometry explained it, because each instance was small. Only the
+      // union of thirty of them was not.
+      const size = cityKit.size(species);
+      const baseBand = size.y * 0.04;
       const byMaterial = new Map();
       for (const part of parts) {
+        const box = part.geometry.boundingBox ?? (part.geometry.computeBoundingBox(), part.geometry.boundingBox);
+        const flat = box.max.y - box.min.y < size.y * 0.02;
+        const atBase = box.max.y < baseBand;
+        if (flat && atBase) continue; // a grass patch, not a tree
         const mat = cityKit.material(part.color);
         if (!byMaterial.has(mat)) byMaterial.set(mat, []);
         byMaterial.get(mat).push(part.geometry);
       }
-      const size = cityKit.size(species);
       for (const [mat, geos] of byMaterial) {
         const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
         if (!merged) continue;
@@ -381,7 +403,12 @@ export class CityView {
         list.forEach((t, i) => {
           // Real trees: height from the authored model, scaled to the tree's own
           // height so a small street tree stays small.
-          const height = (t.trunkH || 2.4) * 1.9 * (t.scale || 1);
+          //
+          // The 1.9 multiplier made street trees 3.6x the authored model, which put
+          // canopies over the camera and dwarfed both the player and the buildings.
+          // A street tree should read as taller than a person and shorter than the
+          // buildings it stands in front of: 1.15 does that.
+          const height = (t.trunkH || 2.4) * 1.15 * (t.scale || 1);
           const scale = height / Math.max(size.y, 0.01);
           m.compose(
             new THREE.Vector3(t.x, 0, t.z),
@@ -494,6 +521,40 @@ export class CityView {
   }
 
   // ------------------------------------------------------------- ground
+  /**
+   * Hide the extruded-block buildings once the authored district stands.
+   *
+   * The layout in city.js is still the source of truth for where a building is —
+   * its footprints, its colliders, its heights — but the thing standing on that
+   * footprint is now the authored model. Keeping the block behind it is what made
+   * the skyline read as shipping crates with windows drawn on.
+   */
+  hideBlockBuildings() {
+    if (this.buildingsGroup) this.buildingsGroup.visible = false;
+    for (const inst of this.windowMeshes ?? []) inst.visible = false;
+    this.blocksHidden = true;
+  }
+
+  /**
+   * Hide the flat facade planes that stand in for the street's frontage.
+   *
+   * `level.js` describes the street as two 14 m boxes with painted-on windows and
+   * awnings. Once authored buildings line the kerb, the painted ones are behind
+   * them and only cost fill rate.
+   */
+  hideProps(kinds = ["facade", "window", "awning", "sign", "shutter", "doorway"]) {
+    for (const name of kinds) {
+      const g = this.root?.getObjectByName?.(`props-${name}`) ?? this.scene?.getObjectByName?.(name);
+      if (g) g.visible = false;
+    }
+    this.propsHidden = true;
+  }
+
+  /** Hide the generated box vehicles once the authored fleet is in place. */
+  hideBlockVehicles() {
+    if (this.vehiclesGroup) this.vehiclesGroup.visible = false;
+  }
+
   buildGround() {
     const b = this.city.bounds;
     const bin = new MergeBin();
@@ -797,6 +858,7 @@ export class CityView {
     }
 
     const merged = bin.flush(this.root, "buildings");
+    this.buildingsGroup = merged;
     this.stats.triangles += merged.triangles;
 
     // Instanced windows: two draw calls for the whole city.
@@ -993,12 +1055,19 @@ export class CityView {
     this.root.add(poles, heads);
 
     // Only the budget allows real point lights; the rest are emissive only.
+    //
+    // The pool of light has to reach the ground or it is decoration: with a reach
+    // of 17 m and a hard inverse-square falloff, a 16-unit lamp lit its own bulb
+    // and the road 4 m below stayed black. Floor contact is the whole point of a
+    // streetlight, so the reach is wider, the intensity higher, and the decay set
+    // to a softer value than physically correct — this is a game at 4 a.m., not a
+    // lighting reference.
     for (const l of list) {
       if (!l.lit) continue;
-      const light = new THREE.PointLight(C.amber, 16, 17, 2);
+      const light = new THREE.PointLight(C.amber, 34, 30, 1.6);
       light.position.set(l.x + l.side * 0.4, l.h - 0.2, l.z);
       light.userData.lamp = l;
-      light.userData.base = 16;
+      light.userData.base = 34;
       this.root.add(light);
       this.lampLights.push(light);
     }
@@ -1170,7 +1239,11 @@ export class CityView {
       }
     }
     const m = bodies.flush(this.root, "parked-bodies");
-    glass.flush(this.root, "parked-glass");
+    const g = glass.flush(this.root, "parked-glass");
+    this.vehiclesGroup = new THREE.Group();
+    this.vehiclesGroup.name = "block-vehicles";
+    this.vehiclesGroup.add(m, g);
+    this.root.add(this.vehiclesGroup);
     this.stats.triangles += m.triangles;
 
     if (tyres.length) {
@@ -1178,6 +1251,7 @@ export class CityView {
       geo.rotateZ(Math.PI / 2);
       const inst = new THREE.InstancedMesh(geo, mat(0x15191c, { roughness: 0.95 }), tyres.length);
       inst.name = "parked-tyres";
+      this.vehiclesGroup.add(inst);
       const arr = new THREE.Matrix4();
       tyres.forEach((t, i) => {
         arr.compose(
@@ -1388,7 +1462,7 @@ export class CityView {
     for (const l of this.lampLights) {
       const spec = l.userData.lamp;
       const cut = spec && spec.cutUntil !== undefined && spec.cutUntil > now;
-      l.intensity = cut ? (Math.sin(now * 37) > 0.7 ? 2.5 : 0.2) : l.userData.base || 16;
+      l.intensity = cut ? (Math.sin(now * 37) > 0.7 ? 4 : 0.3) : l.userData.base || 34;
     }
 
     // Rain falls around the camera and wraps. Rate and slant come from the
