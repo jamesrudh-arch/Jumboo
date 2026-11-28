@@ -42,8 +42,12 @@ export const M01_FLAGS = {
 
 /** Positions are in the district. The shop is on the west lane, the loading lane south of it. */
 export const M01_PLACES = {
-  shop: { x: -8.6, z: -6, radius: 2.6 },
-  charger: { x: -10.2, z: -8.4, radius: 2.2 },
+  // `yaw` is the direction the player stands facing when they are at this place.
+  // The opening is a walk down the lane with the shop on your right, so the player
+  // faces north up the street: shopfront to the side, road ahead, the charger in
+  // view. Pointing them at the shop instead puts their nose against a wall.
+  shop: { x: -8.6, z: -6, radius: 2.6, yaw: 0 },
+  charger: { x: -10.2, z: -8.4, radius: 2.2, yaw: 0 },
   lane: { x: -8.6, z: -22, radius: 3.4 },
   sade: { x: -7.4, z: -26, radius: 2.6 },
   // The two men hold the mouth of the alley, not the lane itself: they are what
@@ -60,7 +64,9 @@ export const M01_PLACES = {
   // Stage 2 sends Marcus out to the market edge to find the van's paperwork,
   // which is the district the canon names and 60 m of street the level was not
   // using. The market is on the alley the city already has.
-  market: { x: -34, z: -25, radius: 3.4 },
+  // The market walkway runs west, the way the story walks: stalls beside it, the
+  // van it is heading for at the end of the lane.
+  market: { x: -34, z: -25, radius: 3.4, yaw: -Math.PI / 2 },
   // The van itself is parked where the alley meets the cross-street: visible from
   // the market, which is what makes tracing it a route rather than a fetch.
   van: { x: -48, z: -25, radius: 3 },

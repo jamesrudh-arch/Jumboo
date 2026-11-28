@@ -101,6 +101,20 @@ const DRY_ONLY = new Set(["dryFire", "reloadClick"]);
 
 import { throughWalls } from "./occlusion.js";
 
+/**
+ * Set an AudioParam, refusing anything that is not a finite number.
+ *
+ * An AudioParam set to NaN or Infinity throws inside the animation frame and takes
+ * the whole frame with it — the game stutters and a console fills with errors for
+ * what looks like an audio problem. Every value here is derived from weather and
+ * traffic fields, so one missing field is enough. The guard lives at the boundary
+ * instead of at each of a dozen call sites that would each have to remember.
+ */
+function setParam(param, value, now, ramp) {
+  if (!Number.isFinite(value) || !Number.isFinite(now)) return;
+  param.setTargetAtTime(value, now, ramp);
+}
+
 export class CityAudio {
   /**
    * @param {object} options
@@ -271,21 +285,22 @@ export class CityAudio {
     const now = this.ctx.currentTime;
     const { weather, player, cameraYaw = 0, vehicles = [], phase = "play" } = mix || {};
 
+
     // Rain: level and brightness both follow the weather, so a drizzle is a
     // hiss and a squall is a wall of sound.
     const rainRate = weather ? weather.rainRate : 0;
     const rainGain = 0.02 + rainRate * 0.16;
-    this.rain.gain.gain.setTargetAtTime(rainGain, now, 0.6);
-    this.rain.filter.frequency.setTargetAtTime(2600 + rainRate * 2600, now, 0.8);
+    setParam(this.rain.gain.gain, rainGain, now, 0.6);
+    setParam(this.rain.filter.frequency, 2600 + rainRate * 2600, now, 0.8);
 
     // Wind: gusts swing the band and the level together.
     const gust = weather ? (weather.gust || 0) : 0;
     const windStrength = weather ? weather.windStrength : 0;
-    this.wind.gain.gain.setTargetAtTime(0.012 + windStrength * 0.05 + Math.abs(gust) * 0.03, now, 0.5);
-    this.wind.filter.frequency.setTargetAtTime(500 + windStrength * 480 + gust * 120, now, 0.5);
+    setParam(this.wind.gain.gain, 0.012 + windStrength * 0.05 + Math.abs(gust) * 0.03, now, 0.5);
+    setParam(this.wind.filter.frequency, 500 + windStrength * 480 + gust * 120, now, 0.5);
 
     // City hum drops away when the player is far from the roads.
-    this.hum.gain.setTargetAtTime(phase === "caught" ? 0.03 : 0.055, now, 0.9);
+    setParam(this.hum.gain, phase === "caught" ? 0.03 : 0.055, now, 0.9);
 
     // Tyres: one voice per nearby car, panned by side and level by distance.
     this.updateTyres(now, vehicles, player, cameraYaw);
@@ -323,7 +338,7 @@ export class CityAudio {
       const t = this.tyres[i];
       const v = vehicles[i];
       if (!v) {
-        t.gain.gain.setTargetAtTime(0, now, 0.2);
+        setParam(t.gain.gain, 0, now, 0.2);
         continue;
       }
       const dx = v.x - player.x;
@@ -331,13 +346,13 @@ export class CityAudio {
       const dist = Math.hypot(dx, dz);
       // Audible to about 45 m, and clearly closer as it comes.
       const level = clamp01(1 - dist / 45) ** 2 * 0.11 * (0.35 + (v.speed || 0) / 14);
-      t.gain.gain.setTargetAtTime(level, now, 0.12);
-      t.filter.frequency.setTargetAtTime(500 + (v.speed || 0) * 55, now, 0.2);
+      setParam(t.gain.gain, level, now, 0.12);
+      setParam(t.filter.frequency, 500 + (v.speed || 0) * 55, now, 0.2);
       if (t.panner) {
         // Camera basis, same convention as src/world.js: forward is
         // (sin yaw, cos yaw), so right is (cos yaw, -sin yaw).
         const side = Math.cos(cameraYaw) * dx - Math.sin(cameraYaw) * dz;
-        t.panner.pan.setTargetAtTime(Math.max(-1, Math.min(1, side / 18)), now, 0.1);
+        setParam(t.panner.pan, Math.max(-1, Math.min(1, side / 18)), now, 0.1);
       }
     }
   }

@@ -789,7 +789,12 @@ export class LevelView {
   }
 
   buildLights() {
-    const hemi = new THREE.HemisphereLight(0x6d8794, 0x151a1d, 0.55);
+    // Sky fill. A hemisphere light is the only thing that stops a facade turned
+    // away from the key light from rendering as a black slab, which is exactly what
+    // the city looked like: every wall the player faces was pure black while the
+    // distant street read fine. The bounce colour is lifted off near-black for the
+    // same reason.
+    const hemi = new THREE.HemisphereLight(0x7d96a6, 0x2c3136, 0.95);
     this.hemi = hemi;
     this.root.add(hemi);
     // Key light standing in for the moon; cool and soft.
@@ -800,6 +805,17 @@ export class LevelView {
     moon.target.position.set(0, 0, -22);
     this.root.add(moon);
     this.root.add(moon.target);
+    // A dim fill from below and ahead of the key, which is light bouncing off wet
+    // asphalt. It is not a second sun: it does not cast shadows, it sits low, and
+    // it is weak enough that the streetlights still own the contrast. Its job is
+    // to keep a wall lit enough that the player can read the space they are
+    // standing in.
+    const bounce = new THREE.DirectionalLight(0x50606c, 0.32);
+    bounce.name = "bounce";
+    bounce.position.set(-4, 5, 18);
+    bounce.target.position.set(-8, 1, -14);
+    this.root.add(bounce);
+    this.root.add(bounce.target);
     this.moon = moon;
 
     for (const l of LEVEL.lights) {

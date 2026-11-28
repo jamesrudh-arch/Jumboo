@@ -157,11 +157,14 @@ export class CityView {
       sidewalk: mat(0x6a7176, { roughness: 0.95 }),
       kerb: mat(C.kerb, { roughness: 0.9 }),
       brick: mat(C.brick, { roughness: 0.95 }),
-      plaster: mat(C.plaster, { roughness: 0.92 }),
-      timber: mat(C.timber, { roughness: 0.9 }),
-      concrete: mat(C.concrete, { roughness: 0.9 }),
+      // A whisper of self-illumination on the wall materials. This is not a fake
+      // light: it is the difference between a wall the player can read and a
+      // silhouette they cannot, and at these values it is invisible as a cheat.
+      plaster: mat(C.plaster, { roughness: 0.92, emissive: C.plaster, emissiveIntensity: 0.16 }),
+      timber: mat(C.timber, { roughness: 0.9, emissive: C.timber, emissiveIntensity: 0.14 }),
+      concrete: mat(C.concrete, { roughness: 0.9, emissive: C.concrete, emissiveIntensity: 0.15 }),
       baseStone: mat(0x343a3f, { roughness: 0.95 }),
-      corrugated: mat(C.corrugated, { roughness: 0.75, metalness: 0.25 }),
+      corrugated: mat(C.corrugated, { roughness: 0.75, metalness: 0.25, emissive: C.corrugated, emissiveIntensity: 0.12 }),
       glass: mat(C.glassCold, { roughness: 0.25, metalness: 0.35 }),
       glassLitCool: mat(0x232730, {
         roughness: 0.4,
@@ -381,7 +384,12 @@ export class CityView {
         list.forEach((t, i) => {
           // Real trees: height from the authored model, scaled to the tree's own
           // height so a small street tree stays small.
-          const height = (t.trunkH || 2.4) * 1.9 * (t.scale || 1);
+          //
+          // The 1.9 multiplier made street trees 3.6x the authored model, which put
+          // canopies over the camera and dwarfed both the player and the buildings.
+          // A street tree should read as taller than a person and shorter than the
+          // buildings it stands in front of: 1.15 does that.
+          const height = (t.trunkH || 2.4) * 1.15 * (t.scale || 1);
           const scale = height / Math.max(size.y, 0.01);
           m.compose(
             new THREE.Vector3(t.x, 0, t.z),
@@ -993,12 +1001,19 @@ export class CityView {
     this.root.add(poles, heads);
 
     // Only the budget allows real point lights; the rest are emissive only.
+    //
+    // The pool of light has to reach the ground or it is decoration: with a reach
+    // of 17 m and a hard inverse-square falloff, a 16-unit lamp lit its own bulb
+    // and the road 4 m below stayed black. Floor contact is the whole point of a
+    // streetlight, so the reach is wider, the intensity higher, and the decay set
+    // to a softer value than physically correct — this is a game at 4 a.m., not a
+    // lighting reference.
     for (const l of list) {
       if (!l.lit) continue;
-      const light = new THREE.PointLight(C.amber, 16, 17, 2);
+      const light = new THREE.PointLight(C.amber, 34, 30, 1.6);
       light.position.set(l.x + l.side * 0.4, l.h - 0.2, l.z);
       light.userData.lamp = l;
-      light.userData.base = 16;
+      light.userData.base = 34;
       this.root.add(light);
       this.lampLights.push(light);
     }
@@ -1388,7 +1403,7 @@ export class CityView {
     for (const l of this.lampLights) {
       const spec = l.userData.lamp;
       const cut = spec && spec.cutUntil !== undefined && spec.cutUntil > now;
-      l.intensity = cut ? (Math.sin(now * 37) > 0.7 ? 2.5 : 0.2) : l.userData.base || 16;
+      l.intensity = cut ? (Math.sin(now * 37) > 0.7 ? 4 : 0.3) : l.userData.base || 34;
     }
 
     // Rain falls around the camera and wraps. Rate and slant come from the

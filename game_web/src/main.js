@@ -28,6 +28,7 @@ import { WEAPONS, weaponById } from "./arsenal.js";
 import { StoryDirector } from "./story.js";
 import { Mission } from "./mission.js";
 import { m01Definition, M01_CONVERSATIONS, M01_PLACES } from "./missions/m01.js";
+import { dressPlaces } from "./setdress.js";
 
 const KEY = {
   forward: ["KeyW", "ArrowUp"],
@@ -138,6 +139,15 @@ const view = new LevelView(scene, built, { district: true }).build();
 // procedural city that gives the beat somewhere to breathe.
 const cityBuilt = buildCity(CITY, tier);
 const cityView = new CityView(scene, CITY, cityBuilt, tier).build();
+
+// Set dressing for the mission's places.
+//
+// The mission sends the player to a shop, a market, a van and a dock; each of
+// those was bare asphalt with a wall beside it. This puts a shopfront, a stall, a
+// damaged van and a working dock where the story says they are, using the places
+// the mission itself declares so the two cannot drift apart.
+const setDressing = dressPlaces(M01_PLACES);
+scene.add(setDressing.group);
 
 const world = new World(LEVEL, { ...built, boxes: cityBuilt.boxes }, {
   city: CITY,
@@ -850,10 +860,17 @@ function start() {
 
   // The story starts with the game, not with the first conversation: the player
   // should know what they are doing before they are asked to do it.
+  // Resume a run only if it is a run still in progress.
+  //
+  // A finished mission's checkpoint restores to a complete mission, and a complete
+  // mission has no objective — so the player was shown an empty objective line and
+  // a story that never started. A save is only worth resuming if it has somewhere
+  // to go; otherwise the opening is the right place to be.
   const saved = restoreRun();
-  if (saved?.flags) Object.assign(state.storyFlags, saved.flags);
+  const resumable = saved?.checkpoint && !(saved.finishedAt);
+  if (resumable && saved.flags) Object.assign(state.storyFlags, saved.flags);
   buildStory();
-  if (saved?.checkpoint) state.story.mission.restore(saved.checkpoint);
+  if (resumable) state.story.mission.restore(saved.checkpoint);
 
   // The fight does not start yet.
   //
@@ -903,6 +920,9 @@ function buildStory() {
       state.objective = obj;
     },
     onMissionEnd: (m) => {
+      // A finished run is not a run to resume: clear the checkpoint so the next
+      // load starts at the opening with a mission to play.
+      clearRun();
       state.banner = {
         title: `${m.title} — complete`,
         body: "The lane is yours. The run continues.",
@@ -933,6 +953,15 @@ function saveRun(checkpoint) {
   } catch {
     // A private window with no storage is not a reason to lose the run; the
     // game simply cannot resume across a reload.
+  }
+}
+
+/** Forget the saved run, because there is nothing left in it to resume. */
+function clearRun() {
+  try {
+    window.localStorage?.removeItem("leverage.story.v1");
+  } catch {
+    // No storage, nothing to forget.
   }
 }
 
@@ -1215,4 +1244,7 @@ requestAnimationFrame(frame);
 window.LEVERAGE = {
   THREE, scene, camera, world, view, cityView, cityBuilt, hud, state, config, tier, weather, wetness,
   kits: { street: kit, city: cityKitRef, water: waterKitRef },
+  // The mission's own place table, so a tool (and the console) can ask where a
+  // story beat is and which way a player faces there.
+  M01_PLACES,
 };
