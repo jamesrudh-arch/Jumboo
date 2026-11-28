@@ -1,214 +1,378 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>LEVERAGE · asset catalogue</title>
-    <style>
-      :root { color-scheme: dark; }
-      html, body { margin: 0; height: 100%; background: #0e1113; color: #cfd6da;
-        font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; }
-      #bar { position: fixed; inset: 0 0 auto 0; padding: 8px 12px; display: flex;
-        gap: 8px; align-items: center; background: #141a1e; border-bottom: 1px solid #232c31;
-        z-index: 2; flex-wrap: wrap; }
-      #bar b { color: #e8b06a; font-weight: 600; }
-      button { background: #1d252a; color: #cfd6da; border: 1px solid #2b353b;
-        border-radius: 4px; padding: 4px 9px; font: inherit; cursor: pointer; }
-      button:hover { background: #26313madd; background: #263137; }
-      button.on { background: #2b3a42; border-color: #4a6572; color: #fff; }
-      canvas { display: block; width: 100%; height: 100%; }
-      #info { position: fixed; inset: auto 0 0 0; padding: 6px 12px; background: #141a1ecc;
-        border-top: 1px solid #232c31; font-size: 12px; z-index: 2; }
-    </style>
-    <script type="importmap">
-      {
-        "imports": {
-          "three": "/vendor/three/three.module.js",
-          "three/addons/": "/vendor/three/examples/jsm/"
-        }
-      }
-    </script>
-  </head>
-  <body>
-    <div id="bar">
-      <b>ASSET CATALOGUE</b>
-      <span id="groups"></span>
-      <span style="margin-left:auto">drag = orbit · wheel = zoom</span>
-    </div>
-    <canvas id="view"></canvas>
-    <div id="info">loading…</div>
+<head>
+<meta charset="utf-8">
+<title>LEVERAGE — asset inspection</title>
+<!--
+  A one-page inspector for the assets that were just vendored.
 
-    <script type="module">
-      import * as THREE from "three";
-      import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+  It exists so that "does this asset actually look like anything" is answered by a
+  render, not by a file listing. Every model is loaded through three's GLTFLoader
+  with the same settings the game uses and shot on a neutral studio backdrop, so a
+  bad asset cannot hide behind lighting.
 
-      // A contact sheet of the real assets, lit like the game is lit, so the art
-      // can be judged before it is wired into a level.
-      const GROUPS = {
-        commercial: ["city-commercial", ["building-a", "building-c", "building-e", "building-g",
-          "building-i", "building-k", "building-m", "building-skyscraper-a",
-          "building-skyscraper-c", "building-skyscraper-e"]],
-        suburban: ["city-suburban", ["building-type-a", "building-type-c", "building-type-e",
-          "building-type-g", "building-type-i", "building-type-k"]],
-        vehicles: ["car", ["sedan", "suv", "van", "truck-flat", "police", "ambulance", "taxi",
-          "delivery", "garbage-truck", "firetruck", "sedan-sports", "suv-luxury"]],
-        roads: ["city-roads", ["road-straight", "road-crossing", "road-curve", "road-bend",
-          "road-side", "light-square"]],
-        furniture: ["furniture", ["bench", "benchCushion", "table", "chair", "lampRoundFloor",
-          "pottedPlant", "trashcan", "bookcaseOpen"]],
-      };
+  Query parameters:
+    ?scene=fauna|characters|street|anim     which set to build
+    ?shot=1                                 freeze, wait for ready, draw one frame
+-->
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #0b0c0f; overflow: hidden; }
+  canvas { display: block; }
+  #label {
+    position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 16px;
+    font: 500 15px/1.4 ui-sans-serif, system-ui, -apple-system, sans-serif;
+    color: #e8e6e1; background: linear-gradient(transparent, rgba(0,0,0,.78));
+    letter-spacing: .01em; text-align: center;
+  }
+  #label b { color: #f0c04a; font-weight: 700; }
+  #err {
+    position: fixed; inset: 0; padding: 24px; color: #ff8a7a; white-space: pre-wrap;
+    font: 13px ui-monospace, monospace; background: #14090a; display: none; overflow: auto;
+  }
+</style>
+</head>
+<body>
+<div id="err"></div>
+<div id="label"></div>
 
-      const canvas = document.getElementById("view");
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+<script type="importmap">
+{ "imports": {
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+} }
+</script>
 
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x11161a);
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+// A skinned mesh cannot be cloned with Object3D.clone(): the clone keeps pointing
+// at the original skeleton, so every copy collapses onto the same bones and only
+// one of them draws. SkeletonUtils.clone() rebuilds the bone hierarchy.
+import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 
-      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 5000);
+const params = new URLSearchParams(location.search);
+const sceneName = params.get("scene") ?? "fauna";
+const shotMode = params.get("shot") === "1";
+const FAUNA_DIR = params.get("dir") ?? "./assets/fauna";
 
-      // The same rough lighting balance as the game: a hemisphere fill, one key
-      // light for shape, and a low rim so the silhouette reads.
-      scene.add(new THREE.HemisphereLight(0x9fb4c4, 0x2a2f33, 1.5));
-      const key = new THREE.DirectionalLight(0xfff0d8, 2.2);
-      key.position.set(18, 30, 22);
-      key.castShadow = true;
-      key.shadow.mapSize.set(2048, 2048);
-      key.shadow.camera.left = -60; key.shadow.camera.right = 60;
-      key.shadow.camera.top = 60; key.shadow.camera.bottom = -60;
-      key.shadow.camera.far = 200;
-      scene.add(key);
-      const rim = new THREE.DirectionalLight(0x6f8ba0, 0.8);
-      rim.position.set(-20, 12, -26);
-      scene.add(rim);
+const err = document.getElementById("err");
+const label = document.getElementById("label");
+window.addEventListener("error", (e) => {
+  err.style.display = "block";
+  err.textContent += `${e.message}\n${e.error?.stack ?? ""}\n`;
+  window.__assetInspectorError = String(e.message);
+});
 
-      const ground = new THREE.Mesh(
-        new THREE.PlaneGeometry(4000, 4000),
-        new THREE.MeshStandardMaterial({ color: 0x2b3034, roughness: 0.95 }),
-      );
-      ground.rotation.x = -Math.PI / 2;
-      ground.receiveShadow = true;
-      scene.add(ground);
+// ---------------------------------------------------------------- renderer
 
-      // Orbit by hand: this page is a tool, and a dependency for one control is
-      // not worth it.
-      const view = { yaw: 0.55, pitch: 0.28, dist: 60, target: new THREE.Vector3(0, 0, 0) };
-      let drag = null;
-      canvas.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY }; });
-      addEventListener("pointerup", () => { drag = null; });
-      addEventListener("pointermove", (e) => {
-        if (!drag) return;
-        view.yaw -= (e.clientX - drag.x) * 0.006;
-        view.pitch = Math.max(-0.15, Math.min(1.1, view.pitch + (e.clientY - drag.y) * 0.005));
-        drag = { x: e.clientX, y: e.clientY };
-      });
-      canvas.addEventListener("wheel", (e) => {
-        view.dist = Math.max(4, Math.min(400, view.dist * (1 + Math.sign(e.deltaY) * 0.12)));
-        e.preventDefault();
-      }, { passive: false });
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
 
-      const root = new THREE.Group();
-      scene.add(root);
-      const loader = new GLTFLoader();
-      const info = document.getElementById("info");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.05, 400);
 
-      function frame() {
-        const w = canvas.clientWidth, h = canvas.clientHeight;
-        if (canvas.width !== w || canvas.height !== h) renderer.setSize(w, h, false);
-        camera.aspect = w / h;
-        const cp = Math.cos(view.pitch);
-        camera.position.set(
-          view.target.x + Math.sin(view.yaw) * cp * view.dist,
-          view.target.y + Math.sin(view.pitch) * view.dist,
-          view.target.z + Math.cos(view.yaw) * cp * view.dist,
-        );
-        camera.lookAt(view.target);
-        camera.updateProjectionMatrix();
-        renderer.render(scene, camera);
-        requestAnimationFrame(frame);
-      }
-      frame();
+// A neutral studio: gradient backdrop, soft key, cool rim, warm bounce.
+// Nothing here flatters a bad model — flat grey on flat grey shows silhouette
+// and surface, which is the two things a blockout cannot fake.
+function buildStudio() {
+  const bg = new THREE.Mesh(
+    new THREE.SphereGeometry(120, 32, 16),
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      uniforms: {
+        top: { value: new THREE.Color("#2a3038") },
+        bottom: { value: new THREE.Color("#0d0f12") },
+      },
+      vertexShader: "varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+      fragmentShader: "uniform vec3 top; uniform vec3 bottom; varying vec3 vP; void main(){ float h = normalize(vP).y*0.5+0.5; gl_FragColor = vec4(mix(bottom,top,pow(h,0.85)),1.); }",
+    })
+  );
+  scene.add(bg);
 
-      window.showGroup = async (key) => {
-        while (root.children.length) root.remove(root.children[0]);
-        const [pack, names] = GROUPS[key];
-        const dir = `/assets/kenney/${pack}/`;
-        info.textContent = `${key}: loading ${names.length} models…`;
-        const texture = await new Promise((res, rej) => {
-          new THREE.TextureLoader().load(`${dir}Textures/colormap.png`, (t) => {
-            t.flipY = false;
-            t.colorSpace = THREE.SRGBColorSpace;
-            t.magFilter = THREE.NearestFilter;
-            res(t);
-          }, undefined, rej);
+  const floor = new THREE.Mesh(
+    new THREE.CircleGeometry(120, 64),
+    new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.72, metalness: 0.0 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  const key = new THREE.DirectionalLight(0xfff0dc, 3.1);
+  key.position.set(-4.2, 6.4, 4.6);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.near = 0.5;
+  key.shadow.camera.far = 40;
+  const d = 9;
+  Object.assign(key.shadow.camera, { left: -d, right: d, top: d, bottom: -d });
+  key.shadow.bias = -0.0012;
+  key.shadow.normalBias = 0.02;
+  scene.add(key);
+
+  const rim = new THREE.DirectionalLight(0x8fb6ff, 1.5);
+  rim.position.set(5.4, 3.2, -6.0);
+  scene.add(rim);
+
+  const bounce = new THREE.DirectionalLight(0xffb87a, 0.55);
+  bounce.position.set(0.5, -3.0, 2.0);
+  scene.add(bounce);
+
+  scene.add(new THREE.HemisphereLight(0xbcd2ff, 0x201a16, 0.55));
+}
+
+// ---------------------------------------------------------------- the sets
+
+/**
+ * Each set returns { objects, title, frame(radius) } so one camera path can shoot
+ * any of them. Objects are laid out on a grid that keeps every silhouette separate.
+ */
+const SETS = {
+  /** The living world: every animal, evenly spaced, each turned to a 3/4. */
+  async fauna() {
+    const names = [
+      "SK_Rat", "SK_Pigeon", "SK_Cat", "SK_Dog", "SK_ShibaInu", "SK_Husky",
+      "SK_Fox", "SK_Wolf", "SK_Deer", "SK_Stag", "SK_Cow", "SK_Bull",
+      "SK_Alpaca", "SK_Donkey", "SK_Horse", "SK_HorseWhite",
+      "SK_Chicken", "SK_Frog", "SK_Bunny", "SK_Birb",
+    ];
+    const out = [];
+    const cols = 7;
+    const gap = 2.35;
+    const loader = new GLTFLoader();
+    const rows = Math.ceil(names.length / cols);
+    for (let i = 0; i < names.length; i++) {
+      const name = names[i];
+      try {
+        const g = await loader.loadAsync(`${FAUNA_DIR}/${name}.glb`);
+        const root = g.scene;
+        // Normalise height so a rat and a horse both read at a useful size.
+        const box = new THREE.Box3().setFromObject(root);
+        const size = new THREE.Vector3();
+        box.getSize(size);
+        const scale = 1.5 / Math.max(size.y, 1e-3);
+        root.scale.setScalar(scale);
+        box.setFromObject(root);
+        root.position.x = (i % cols - (cols - 1) / 2) * gap;
+        root.position.z = (Math.floor(i / cols) - (rows - 1) / 2) * gap;
+        root.position.y = -box.min.y;
+        root.rotation.y = -0.55;
+        root.traverse((o) => {
+          if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; }
         });
-        const material = new THREE.MeshStandardMaterial({ map: texture, roughness: 0.85, metalness: 0.03 });
-
-        let maxH = 0, minY = 0;
-        const loaded = [];
-        for (const name of names) {
-          try {
-            const gltf = await new Promise((res, rej) => loader.load(`${dir}${name}.glb`, res, undefined, rej));
-            gltf.scene.updateMatrixWorld(true);
-            const g = new THREE.Group();
-            gltf.scene.traverse((o) => {
-              if (!o.isMesh) return;
-              const geo = o.geometry.clone();
-              geo.applyMatrix4(o.matrixWorld);
-              const m = new THREE.Mesh(geo, material);
-              m.castShadow = true; m.receiveShadow = true;
-              g.add(m);
-            });
-            const box = new THREE.Box3().setFromObject(g);
-            const size = box.getSize(new THREE.Vector3());
-            maxH = Math.max(maxH, size.y);
-            minY = Math.min(minY, box.min.y);
-            loaded.push({ name, g, box, size });
-            info.textContent = `${key}: ${loaded.length}/${names.length}`;
-          } catch (e) {
-            console.warn("failed", name, e.message);
-          }
-        }
-
-        // Lay them out on one line, scaled to a common height so a curb light and
-        // a tower can share a picture.
-        const TARGET_H = 12;
-        let x = 0;
-        for (const { name, g, box, size } of loaded) {
-          const s = maxH > 0 ? Math.min(TARGET_H / maxH, 1) : 1;
-          g.scale.setScalar(s);
-          const w = size.x * s;
-          g.position.set(x + w / 2 - (box.min.x * s), -minY * s, 0);
-          g.name = name;
-          root.add(g);
-          x += w + 2.2;
-        }
-        root.position.x = -x / 2;
-        view.dist = Math.max(30, x * 0.75);
-        view.target.set(0, TARGET_H * 0.4, 0);
-        info.textContent = `${key}: ${loaded.length} models · ${Math.round(x)} m wide · tallest ${maxH.toFixed(1)} m authored · drag to orbit`;
-        window.__ready = true;
-      };
-
-      window.__GROUPS = GROUPS;
-      const bar = document.getElementById("groups");
-      for (const key of Object.keys(GROUPS)) {
-        const b = document.createElement("button");
-        b.textContent = key;
-        b.onclick = () => {
-          for (const o of bar.children) o.classList.remove("on");
-          b.classList.add("on");
-          window.showGroup(key);
-        };
-        bar.appendChild(b);
-        if (key === Object.keys(GROUPS)[0]) b.classList.add("on");
+        scene.add(root);
+        out.push({ name, tris: countTris(root) });
+      } catch (e) {
+        console.warn("missing", name, e.message);
       }
-      window.showGroup(Object.keys(GROUPS)[0]);
-    </script>
-  </body>
+    }
+    return {
+      title: "The living world — " + out.length + " species",
+      extent: Math.max(cols, rows) * gap,
+      stats: out,
+    };
+  },
+
+  /** KayKit bodies x swappable parts: the crowd that Cinder Lane never had. */
+  async characters() {
+    const loader = new GLTFLoader();
+    const body = await loader.loadAsync("./assets/characters/kit/body/Body.glb");
+    // Every part uses named materials (skin, hair, shirt, trousers, boots, belt),
+    // which is the whole customisation system: a look is a list of part ids plus a
+    // material name -> colour map. Six people below are six colour sets on one
+    // body, which is what makes a street read as populated rather than cloned.
+    const looks = [
+      { id: "marcus", hair: "hair_short", top: "top_tee", bottom: "bottom_trousers", boots: "boots_low",
+        c: { skin: "#c98d63", hair: "#1e1512", shirt: "#2f3a44", trousers: "#232a30", boots: "#171a1d" } },
+      { id: "sade", hair: "hair_bun", top: "top_long", bottom: "bottom_shorts", boots: "boots_tall",
+        c: { skin: "#7a4a2e", hair: "#140f0c", shirt: "#b4462f", trousers: "#2a2119", boots: "#3a2a20" } },
+      { id: "collector", hair: "hair_short", top: "top_tee", bottom: "bottom_trousers", boots: "boots_tall",
+        c: { skin: "#d9a184", hair: "#2b2620", shirt: "#3c4149", trousers: "#1b2026", boots: "#12161a" } },
+      { id: "vendor", hair: "hair_ponytail", top: "top_tunic", bottom: "bottom_trousers", boots: "boots_low",
+        c: { skin: "#e0b48c", hair: "#4a3220", shirt: "#c9a24a", trousers: "#4a3b2c", boots: "#2e2419" } },
+      { id: "old_man", hair: "hair_balding", top: "top_long", bottom: "bottom_trousers", boots: "boots_low",
+        c: { skin: "#c8a184", hair: "#8e8b84", shirt: "#5a6068", trousers: "#2f3338", boots: "#211d19" } },
+      { id: "kid", hair: "hair_tousled", top: "top_tee", bottom: "bottom_shorts", boots: "boots_low",
+        c: { skin: "#a86a45", hair: "#241a13", shirt: "#3f7ca8", trousers: "#2b3b4a", boots: "#1a1a1a" } },
+    ];
+
+    /** Recolour by material name. Materials are shared, so clone before tinting. */
+    function paint(root, colours) {
+      const seen = new Set();
+      root.traverse((o) => {
+        if (!o.isMesh || !o.material) return;
+        const apply = (m) => {
+          const key = m.name?.toLowerCase();
+          if (!key || !(key in colours)) {
+            // Some parts name materials in the plural or with a suffix; match on
+            // substring so `trousers` still catches `trousers_dark`.
+            const hit = Object.keys(colours).find((k) => key?.includes(k));
+            if (!hit) return m;
+            const c = new THREE.Color(colours[hit]);
+            m.color.copy(c);
+            return m;
+          }
+          m.color.set(colours[key]);
+          return m;
+        };
+        o.material = Array.isArray(o.material)
+          ? o.material.map((m) => (seen.has(m) ? m : (seen.add(m), apply(m.clone()))))
+          : (seen.has(o.material) ? o.material : (seen.add(o.material), apply(o.material.clone())));
+      });
+    }
+
+    const out = [];
+    const spacing = 1.05;
+    for (let i = 0; i < looks.length; i++) {
+      const look = looks[i];
+      const holder = new THREE.Group();
+      holder.add(cloneSkinned(body.scene));
+      for (const slot of ["hair", "top", "bottom", "boots"]) {
+        const file = look[slot];
+        if (!file) continue;
+        try {
+          const part = await loader.loadAsync(`./assets/characters/kit/parts/${file}.glb`);
+          holder.add(cloneSkinned(part.scene));
+        } catch (e) { console.warn("part", slot, file, e.message); }
+      }
+      paint(holder, look.c);
+      holder.position.x = (i - (looks.length - 1) / 2) * spacing;
+      holder.rotation.y = -0.30;
+      holder.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      scene.add(holder);
+      out.push({ name: look.id, tris: countTris(holder) });
+    }
+    return {
+      title: "Crowd — " + looks.length + " people, one body kit, recoloured by material",
+      extent: looks.length * 1.15,
+      stats: out,
+    };
+  },
+
+  /** The street kit: what a Cinder Lane block actually becomes. */
+  async street() {
+    const loader = new GLTFLoader();
+    const layout = [
+      ["building_G", -3.2, -2.0, 0.3],
+      ["building_C", 0.6, -2.6, -0.2],
+      ["building_F", 3.8, -1.6, 0.15],
+      ["road_straight", 0.4, 2.4, 0],
+      ["streetlight", -2.0, 1.9, 0],
+      ["streetlight", 2.9, 1.9, 0],
+      ["car_taxi", -1.1, 2.7, 0.35],
+      ["car_police", 1.9, 3.1, -0.9],
+      ["firehydrant", -3.6, 3.0, 0],
+      ["bench", 3.4, 3.4, 0.4],
+      ["dumpster", -4.4, 1.4, 0],
+      ["trafficlight_A", 3.9, 1.4, 0],
+    ];
+    const out = [];
+    for (const [name, x, z, ry] of layout) {
+      try {
+        const g = await loader.loadAsync(`./assets/kaykit_city/${name}.glb`);
+        const root = g.scene;
+        root.position.set(x, 0, z);
+        root.rotation.y = ry;
+        root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+        scene.add(root);
+        out.push({ name, tris: countTris(root) });
+      } catch (e) { console.warn("missing", name, e.message); }
+    }
+    // wet asphalt, the single cheapest thing that makes a street read as night
+    const road = new THREE.Mesh(
+      new THREE.PlaneGeometry(30, 30),
+      new THREE.MeshStandardMaterial({ color: 0x0e1014, roughness: 0.28, metalness: 0.35 })
+    );
+    road.rotation.x = -Math.PI / 2;
+    road.position.y = 0.002;
+    road.receiveShadow = true;
+    scene.add(road);
+    return { title: "Street — KayKit City Bits + kit-cidade", extent: 11, stats: out };
+  },
+
+  /** KayKit's animation sets on one body: the purchase break, frame by frame. */
+  async anim() {
+    const loader = new GLTFLoader();
+    const body = await loader.loadAsync("./assets/characters/kit/body/Body.glb");
+    const clipNames = [
+      ["Rig_Medium_MovementBasic", "Idle_A"],
+      ["Rig_Medium_MovementBasic", "Walking_A"],
+      ["Rig_Medium_CombatMelee", "Melee_Unarmed_Attack_Punch_A"],
+      ["Rig_Medium_General", "Hit_A"],
+      ["Rig_Medium_General", "Death_A"],
+    ];
+    const out = [];
+    const cache = new Map();
+    for (let i = 0; i < clipNames.length; i++) {
+      const [file, clip] = clipNames[i];
+      if (!cache.has(file)) cache.set(file, await loader.loadAsync(`./assets/characters/animations/${file}.glb`));
+      const holder = cloneSkinned(body.scene);
+      const mixer = new THREE.AnimationMixer(holder);
+      const found = cache.get(file).animations.find((a) => a.name === clip);
+      if (!found) { console.warn("clip missing", clip); continue; }
+      const action = mixer.clipAction(found);
+      action.play();
+      // Sample into the middle of the clip so the pose is the action, not the rest.
+      mixer.setTime(found.duration * 0.55);
+      holder.position.x = (i - (clipNames.length - 1) / 2) * 1.3;
+      holder.rotation.y = -0.28;
+      holder.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+      scene.add(holder);
+      out.push({ name: clip, tris: countTris(holder), duration: +found.duration.toFixed(2) });
+    }
+    return { title: "Animation — " + out.length + " clips from one rig", extent: clipNames.length * 1.4, stats: out };
+  },
+};
+
+function countTris(root) {
+  let t = 0;
+  root.traverse((o) => {
+    if (o.isMesh && o.geometry) {
+      const g = o.geometry;
+      t += g.index ? g.index.count / 3 : (g.attributes.position?.count ?? 0) / 3;
+    }
+  });
+  return Math.round(t);
+}
+
+// ---------------------------------------------------------------- camera
+
+/** Frame an extent from a raised three-quarter, the way a shop thumbnail is shot. */
+function frame(extent) {
+  const dist = extent * 1.05 + 5.0;
+  camera.position.set(dist * 0.42, dist * 0.44, dist * 0.80);
+  camera.lookAt(0, extent * 0.10, 0);
+  camera.updateProjectionMatrix();
+}
+
+// ---------------------------------------------------------------- run
+
+(async () => {
+  buildStudio();
+  const build = SETS[sceneName] ?? SETS.fauna;
+  const result = await build();
+  frame(result.extent ?? 8);
+  renderer.render(scene, camera);
+
+  label.innerHTML = `<b>${result.title}</b> &nbsp;·&nbsp; ` +
+    result.stats.map((s) => `${s.name} ${s.tris}△`).join(" &nbsp; ");
+
+  window.__assetInspector = {
+    ready: true,
+    scene: sceneName,
+    title: result.title,
+    stats: result.stats,
+    tris: result.stats.reduce((a, s) => a + s.tris, 0),
+  };
+  if (shotMode) document.body.dataset.shotReady = "1";
+})();
+</script>
+</body>
 </html>

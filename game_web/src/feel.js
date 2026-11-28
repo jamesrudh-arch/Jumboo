@@ -98,8 +98,17 @@ export class Haptics {
 
   detect() {
     const env = this.env;
-    const hasVibrate = typeof env.navigator?.vibrate === "function";
-    const hasPad = typeof env.navigator?.getGamepads === "function";
+    const nav = env.navigator;
+    // `vibrate` is the only haptic channel a web page has, and iOS Safari does not
+    // implement it — so on the iPhone, which is this game's target device, the
+    // honest answer is "no haptics". Saying so lets the HUD stop promising a
+    // thump the player will never feel.
+    const hasVibrate = typeof nav?.vibrate === "function";
+    // Presence of `getGamepads` is not a gamepad. On iOS it exists and always
+    // returns nulls, which used to make `any` true on a phone with no pad in
+    // sight. A pad counts only when one is actually connected.
+    const pads = typeof nav?.getGamepads === "function" ? [...nav.getGamepads()] : [];
+    const hasPad = pads.some((p) => p && p.connected);
     return { vibrate: hasVibrate, gamepad: hasPad, any: hasVibrate || hasPad };
   }
 

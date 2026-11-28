@@ -177,13 +177,14 @@ button[hidden] { display: none; }
 /* ---------------------------------------------------------- touch controls */
 #touch-controls {
   position: fixed;
-  right: 18px;
-  bottom: 96px;
+  right: calc(18px + env(safe-area-inset-right, 0px));
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   display: none;
   flex-direction: column;
   gap: 10px;
   z-index: 20;
   user-select: none;
+  -webkit-user-select: none;
 }
 
 .touch-btn {
@@ -221,4 +222,262 @@ button[hidden] { display: none; }
 /* Only on touch devices: a phone gets the overlay, a mouse never sees it. */
 @media (pointer: coarse) {
   #touch-controls { display: flex; }
+}
+
+/* Desktop key reference is for desktop. On a phone the dl shows the thumb
+   gestures only, which is the whole control scheme. */
+@media (pointer: coarse) {
+  .controls-desktop { display: none; }
+}
+
+/*
+ * Focus.
+ *
+ * There was no focus style at all, so a keyboard or switch-control player — the
+ * one person who genuinely needs to see where they are — got the browser default
+ * on a dark card, which is close to invisible. Two rings, offset, loud enough to
+ * read against both the amber button and the black backdrop.
+ */
+:focus-visible {
+  outline: 2px solid var(--tidal);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+button:focus-visible,
+.touch-btn:focus-visible,
+.lv-intro-skip:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--tidal) 45%, transparent);
+}
+
+/* Keep clear of the home indicator and the notch on every fixed edge element. */
+.lv-intro-skip {
+  top: calc(20px + env(safe-area-inset-top, 0px));
+  right: calc(22px + env(safe-area-inset-right, 0px));
+}
+.lv-intro-call {
+  padding-bottom: clamp(28px, 6vh, 64px);
+  padding-bottom: calc(clamp(28px, 6vh, 64px) + env(safe-area-inset-bottom, 0px));
+}
+.screen {
+  padding: calc(24px + env(safe-area-inset-top, 0px))
+           calc(24px + env(safe-area-inset-right, 0px))
+           calc(24px + env(safe-area-inset-bottom, 0px))
+           calc(24px + env(safe-area-inset-left, 0px));
+}
+
+/* ------------------------------------------------------------------ intro */
+/*
+ * The opening overlays. Full-bleed, dark, and deliberately sparse: an identity
+ * plate, a wordmark, and a phone call. No buttons except skip, because the
+ * documented order is automatic — identity, title, call — and a "press to
+ * continue" would make the conversation something the player has to agree to.
+ */
+.lv-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(120% 90% at 50% 42%, rgba(8, 14, 18, 0.15) 0%, rgba(4, 8, 11, 0.86) 62%, rgba(2, 4, 6, 0.97) 100%);
+  color: var(--paper);
+  opacity: 1;
+  transition: opacity 0.55s ease;
+  pointer-events: none;
+}
+.lv-intro.is-out { opacity: 0; }
+.lv-intro-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+/* 1. Studio identity. */
+.lv-intro-studio {
+  position: absolute;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.8s ease, transform 1.2s ease;
+  text-align: center;
+}
+.lv-intro-studio.is-on { opacity: 1; transform: none; }
+.lv-studio-name {
+  margin: 0;
+  font-family: "Bebas Neue", Impact, sans-serif;
+  font-size: clamp(22px, 3.4vw, 34px);
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  color: color-mix(in srgb, var(--paper) 88%, transparent);
+}
+.lv-studio-line {
+  margin: 0;
+  font-size: 10.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--steel) 74%, transparent);
+}
+
+/* 2. Title reveal. */
+.lv-intro-title {
+  position: absolute;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 1.1s ease, transform 2.6s cubic-bezier(0.16, 0.7, 0.2, 1);
+  text-align: center;
+}
+.lv-intro-title.is-on { opacity: 1; transform: none; }
+.lv-intro-title.is-behind {
+  opacity: 0.16;
+  transform: scale(0.94) translateY(-14vh);
+  transition: opacity 1.2s ease, transform 1.6s ease;
+}
+.lv-intro-title .lv-kicker {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.lv-wordmark {
+  margin: 0;
+  font-family: "Bebas Neue", Impact, sans-serif;
+  font-size: clamp(64px, 15vw, 168px);
+  font-weight: 400;
+  line-height: 0.86;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  color: var(--paper);
+  text-shadow:
+    0 0 46px color-mix(in srgb, var(--amber) 30%, transparent),
+    0 0 3px color-mix(in srgb, var(--paper) 70%, transparent);
+}
+
+/* 3. The call. */
+.lv-intro-call {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+  padding: 0 24px clamp(28px, 6vh, 64px);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.9s ease, transform 1s ease;
+}
+.lv-intro-call.is-on { opacity: 1; transform: none; }
+.lv-call-card {
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  padding: 14px 26px;
+  border-radius: 16px;
+  background: color-mix(in srgb, #0a1116 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tidal) 26%, transparent);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
+}
+.lv-call-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.lv-call-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--amber);
+  animation: lv-pulse 1.6s ease-in-out infinite;
+}
+@keyframes lv-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.82); }
+}
+.lv-call-number {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--paper) 86%, transparent);
+}
+.lv-call-timer {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: color-mix(in srgb, var(--steel) 80%, transparent);
+}
+
+/* 3b. The captions. 2ch below is generous on purpose: reading is the fallback for
+   anyone who cannot hear the line, so it must never be the cramped part of the UI.*/
+.lv-call-caption {
+  display: grid;
+  gap: 6px;
+  width: min(58ch, 84vw);
+  min-height: 4.6em;
+  padding: 14px 18px;
+  border-left: 2px solid var(--tidal);
+  background: color-mix(in srgb, var(--ink) 84%, transparent);
+  backdrop-filter: blur(3px);
+}
+.lv-call-speaker {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.lv-call-speaker:empty { visibility: hidden; }
+.lv-call-line {
+  margin: 0;
+  font-size: clamp(16px, 2.1vw, 20px);
+  line-height: 1.45;
+  color: var(--paper);
+}
+.lv-call-line.is-new { animation: lv-line-in 0.32s ease both; }
+@keyframes lv-line-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+
+.lv-intro-skip {
+  position: absolute;
+  right: 22px;
+  top: 20px;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--steel) 88%, transparent);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--steel) 30%, transparent);
+  border-radius: 4px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.lv-intro-skip:hover { color: var(--paper); border-color: var(--amber); }
+.lv-intro-skip kbd {
+  font: inherit;
+  font-size: 10px;
+  padding: 1px 4px;
+  border-radius: 2px;
+  border: 1px solid color-mix(in srgb, var(--steel) 40%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lv-intro-title, .lv-intro-studio, .lv-intro-call { transition-duration: 0.01ms; }
+  .lv-call-line.is-new { animation: none; }
+  .lv-call-dot { animation: none; }
 }

@@ -30,6 +30,7 @@ import { Mission } from "./mission.js";
 import { m01Definition, M01_CONVERSATIONS, M01_PLACES } from "./missions/m01.js";
 import { dressPlaces } from "./setdress.js";
 import { loadPacks } from "./props.js";
+import { Intro, loadCall } from "./intro.js";
 import { buildDistricts, lineLane } from "./districts.js";
 
 const KEY = {
@@ -212,6 +213,8 @@ let cityKitRef = null; // trees and parks
 let waterKitRef = null; // watercraft
 let packsRef = null; // the authored Kenney packs: buildings, cars, furniture
 let districts = null; // the rebuilt city, from those packs
+let callAudio = null; // the approved opening call, decoded
+let intro = null;
 const errandMarkers = [];
 
 // ------------------------------------------------------------------ the fight
@@ -492,6 +495,18 @@ async function boot() {
     } catch (err) {
       console.warn("[kit] tree and park swap failed", err);
     }
+  }
+  // The opening call. Decoded before the title bar is enabled, because a line that
+  // is still downloading when its cue arrives either drops or drifts — and the whole
+  // point of the sample-accurate timeline is that it does not drift.
+  try {
+    if (audio?.ctx) {
+      callAudio = await loadCall(audio.ctx);
+      console.log(`[intro] call decoded: ${callAudio.events.length} lines, ${callAudio.durationSec.toFixed(2)} s`);
+    }
+  } catch (err) {
+    console.warn("[intro] the opening call could not be decoded; captions only", err);
+    callAudio = null;
   }
   buildStreetActors();
   buildErrandMarkers();
@@ -891,9 +906,39 @@ function start() {
   button.hidden = true;
   titleEl.hidden = true;
   pauseEl.hidden = true;
-  hud.visible = true;
-  world.start();
   audio.start();
+
+  // The documented opening runs before the world is playable: studio identity,
+  // then the title, then the first call, and only then the lane. The simulation is
+  // started underneath it so the city is alive and lit behind the call, but the
+  // player is held until the conversation is over.
+  intro = new Intro({
+    scene,
+    camera,
+    audio,
+    onDone: () => {
+      intro = null;
+      hud.visible = true;
+      resumePlay();
+    },
+  });
+  // Capture tools set this before pressing Begin: the opening runs at its authored
+  // pace in play, and slowed down when a tool has to photograph each phase.
+  const debug = window.__INTRO_DEBUG__;
+  if (debug) {
+    if (debug.timeScale) intro.timeScale = debug.timeScale;
+    if (debug.captionsOnly) intro.captionsOnly = true;
+  }
+  intro.call = callAudio;
+  intro.run().catch((err) => {
+    console.warn("[intro] the opening failed; dropping into the lane", err);
+    intro?.finish();
+  });
+}
+
+/** Everything that used to happen at the end of start(): the world is live. */
+function resumePlay() {
+  world.start();
 
   // The story starts with the game, not with the first conversation: the player
   // should know what they are doing before they are asked to do it.
@@ -1089,7 +1134,10 @@ function frame(now) {
   const dtReal = Math.min(0.1, (now - last) / 1000);
   last = now;
 
-  if (!state.started || state.paused) {
+  if (!state.started || state.paused || intro) {
+    // `intro` holds the world still: the city keeps updating — weather, wetness,
+    // traffic and lighting all run, because a frozen city behind the call looks
+    // like a screenshot — but input does not reach the player.
     weather.update(dtReal);
     wetness.update(dtReal, weather.rainRate);
     if (animator) animator.update(dtReal);
@@ -1226,6 +1274,12 @@ function render(elapsed, dt = 1 / 60) {
     renderer.render(scene, state.freeCamera);
     return;
   }
+  if (intro?.freeCam) {
+    // The opening owns the camera while it is on screen: the reveal is a slow
+    // pull-back, and letting the player boom fight it would stutter the move.
+    renderer.render(scene, camera);
+    return;
+  }
   const cam = world.camera;
   camera.position.set(cam.x, cam.y, cam.z);
   const focus = world.cameraFocus || { x: world.player.x, y: world.player.feetY + 1.3, z: world.player.z };
@@ -1293,4 +1347,7 @@ window.LEVERAGE = {
   // literal captures the value at construction, which is always null.
   get packs() { return packsRef; },
   get districts() { return districts; },
+  // The opening, while it is running. Used by the capture tools to slow it down;
+  // gameplay never touches it.
+  get intro() { return intro; },
 };
