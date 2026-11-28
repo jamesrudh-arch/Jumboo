@@ -105,79 +105,80 @@ function shopKit(group, at) {
 
   // The shop is a *building*, because there was not one.
   //
-  // Measured, not guessed: `buildCity()` puts no building, no prop and no road
-  // within 16 m of this place — the opening was staged on open asphalt with a black
-  // mass in the distance. So the kit cannot dress a wall that exists; it has to
-  // build one. Single storey, three walls, a roof, an open front.
+  // Measured, not guessed: `buildCity()` puts no building, prop or road within 16 m
+  // of this place — the opening was staged on open asphalt with a black mass in the
+  // distance. So the kit cannot dress a wall that exists; it has to build one.
   //
-  // Its position is the fussy part. It runs *along* the street, off the player's
-  // left, and starts level with them and extends ahead — not beside and behind.
-  // The camera is a 4.1 m boom on the player's back; a building behind them swallows
-  // the camera and the shot becomes the inside face of a wall.
+  // It is built straight ahead of the player, facing back at them, because the two
+  // things that decide whether a shop reads both come from that: you stand in the
+  // street looking into an open front, and the camera boom has the whole street
+  // behind it. Building it *beside* the player put a 5 m deep box in the boom's path
+  // and every shot was the inside face of a wall.
   //
-  // `face` takes (forward, lateral) in the player's own frame, so the unit does not
+  // `face` takes (forward, lateral) in the player's own frame, so the kit does not
   // need to know which way the street runs.
   const yaw = at.yaw ?? 0;
   const fwd = { x: Math.sin(yaw), z: Math.cos(yaw) };
   const lat = { x: Math.cos(yaw), z: -Math.sin(yaw) };
   const face = (f, l) => ({ x: x + fwd.x * f + lat.x * l, z: z + fwd.z * f + lat.z * l });
-  // A wall on the left runs along the street: its plane turns a quarter turn.
-  const alongYaw = yaw + Math.PI / 2;
 
-  const W = 7.6;        // frontage width, along the street
-  const D = 5.0;        // depth, away from the street
-  const H = 3.4;        // storey height
-  const FRONT = -3.6;   // the open face, this far off the player's shoulder
-  const BACK = FRONT - D;
-  const F0 = 0.6;       // frontage starts just ahead of the player...
-  const FC = F0 + W / 2; // ...and is centred here, so the boom behind is clear.
+  const W = 8.0;       // frontage width
+  const D = 5.0;       // depth, away from the street (further forward)
+  const H = 3.9;       // storey height, tall enough that the roof is not in shot
+  const FRONT = 3.4;   // where the open face stands
 
-  // Back and side walls. Solid boxes, so they read as a building's mass.
-  const back = face(FC, BACK - 0.2);
-  group.add(box(W, H, 0.4, MAT.wall, back.x, 0, back.z, alongYaw));
-  for (const f of [F0 + 0.2, F0 + W - 0.2]) {
-    const side = face(f, (FRONT + BACK) / 2);
-    group.add(box(0.4, H, D, MAT.wall, side.x, 0, side.z, yaw));
+  // Three walls and a roof behind the open front.
+  const back = face(FRONT + D, 0);
+  group.add(box(W, H, 0.4, MAT.wall, back.x, 0, back.z, yaw));
+  for (const l of [-W / 2 + 0.2, W / 2 - 0.2]) {
+    const side = face(FRONT + D / 2, l);
+    group.add(box(0.4, H, D, MAT.wall, side.x, 0, side.z, yaw + Math.PI / 2));
   }
-  // Roof, with a small overhang over the pavement.
-  const roof = face(FC, (FRONT + BACK) / 2);
-  group.add(box(W + 0.6, 0.3, D + 0.6, MAT.wallDark, roof.x, H, roof.z, alongYaw));
+  // The roof oversails the pavement by a little, but only at the back: a shopfront
+  // is seen from underneath, and a deep canopy overhead blacks out the sign and the
+  // sky above it.
+  const roof = face(FRONT + D / 2 + 0.3, 0);
+  group.add(box(W + 0.6, 0.3, D + 0.6, MAT.wallDark, roof.x, H, roof.z, yaw));
+
   // A fascia sign over the opening: a lit band, which is what makes a shopfront
   // legible from across a street at night.
-  const sign = face(FC, FRONT + 0.1);
-  group.add(box(W - 0.4, 0.55, 0.18, MAT.sign, sign.x, H - 0.75, sign.z, alongYaw));
+  const sign = face(FRONT + 0.1, 0);
+  group.add(box(W - 0.4, 0.55, 0.18, MAT.sign, sign.x, H - 0.75, sign.z, yaw));
 
-  // The shutter, half down. Below it the shop is open to the street.
-  const sh = face(FC, FRONT + 0.02);
-  group.add(box(W - 0.6, 1.5, 0.12, MAT.darkMetal, sh.x, H - 1.9, sh.z, alongYaw));
+  // The shutter, half down. Below it the shop is open to the street, and the lit
+  // interior is visible through the gap — that is the whole read.
+  const sh = face(FRONT + 0.02, 0);
+  group.add(box(W - 0.6, 1.6, 0.12, MAT.darkMetal, sh.x, H - 2.0, sh.z, yaw));
 
-  // Inside: a counter, a shelf behind it, and a warm light. Seen from the street
-  // through the open front, this is what makes the place read as *inside*.
-  const c1 = face(FC, FRONT - 1.1);
-  group.add(box(3.4, 1.05, 0.8, MAT.counter, c1.x, 0, c1.z, alongYaw));
-  const till = face(FC + 1.1, FRONT - 1.1);
-  group.add(box(0.4, 0.32, 0.34, MAT.darkMetal, till.x, 1.05, till.z, alongYaw));
-  const shelf = face(FC, BACK + 0.45);
-  group.add(box(2.6, 1.8, 0.35, MAT.crate, shelf.x, 1.0, shelf.z, alongYaw));
+  // Inside: a counter, a shelf behind it, and a warm light.
+  const c1 = face(FRONT + 1.3, 0);
+  group.add(box(3.6, 1.05, 0.8, MAT.counter, c1.x, 0, c1.z, yaw));
+  const till = face(FRONT + 1.3, 1.2);
+  group.add(box(0.4, 0.32, 0.34, MAT.darkMetal, till.x, 1.05, till.z, yaw));
+  const shelf = face(FRONT + D - 0.5, 0);
+  group.add(box(3.0, 2.0, 0.35, MAT.crate, shelf.x, 1.0, shelf.z, yaw));
+
   // Warm interior light, under the roof and behind the counter.
-  const inLight = new THREE.PointLight(0xffc478, 30, 12, 1.5);
-  const ip = face(FC, FRONT - 1.6);
-  inLight.position.set(ip.x, 2.5, ip.z);
+  const inLight = new THREE.PointLight(0xffc478, 30, 14, 1.5);
+  const ip = face(FRONT + 1.9, 0);
+  inLight.position.set(ip.x, 2.9, ip.z);
   group.add(inLight);
-  group.add(box(0.3, 0.12, 0.3, MAT.litWindow, ip.x, 2.45, ip.z));
+  group.add(box(0.3, 0.12, 0.3, MAT.litWindow, ip.x, 2.85, ip.z));
 
-  // Stock stacked against the frontage, and a bucket, so the wall has depth.
-  const k1 = face(F0 + 0.5, FRONT + 1.0);
-  group.add(box(0.7, 0.7, 0.7, MAT.crate, k1.x, 0.0, k1.z, yaw + 0.2));
-  group.add(box(0.62, 0.62, 0.62, MAT.crate, k1.x, 0.7, k1.z, yaw - 0.3));
-  const b1 = face(F0 + W - 0.4, FRONT + 0.9);
+  // Stock stacked either side of the opening, so the frontage has depth.
+  for (const l of [-3.4, 3.4]) {
+    const k = face(FRONT + 0.7, l);
+    group.add(box(0.7, 0.7, 0.7, MAT.crate, k.x, 0.0, k.z, yaw + l * 0.06));
+    group.add(box(0.62, 0.62, 0.62, MAT.crate, k.x, 0.7, k.z, yaw - l * 0.09));
+  }
+  const b1 = face(FRONT + 0.5, -2.4);
   group.add(box(0.34, 0.42, 0.34, MAT.plastic, b1.x, 0.0, b1.z, yaw));
 
   // Light spilling out of the doorway onto the pavement: the player is met by the
   // glow of an open shop, not by another dark mass.
-  const spill = new THREE.PointLight(0xe8b06a, 16, 11, 1.8);
-  const sp = face(F0 + 0.9, FRONT + 1.6);
-  spill.position.set(sp.x, 2.2, sp.z);
+  const spill = new THREE.PointLight(0xe8b06a, 18, 12, 1.8);
+  const sp = face(FRONT - 0.6, 0);
+  spill.position.set(sp.x, 2.3, sp.z);
   group.add(spill);
 }
 

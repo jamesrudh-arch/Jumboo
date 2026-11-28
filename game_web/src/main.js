@@ -29,6 +29,8 @@ import { StoryDirector } from "./story.js";
 import { Mission } from "./mission.js";
 import { m01Definition, M01_CONVERSATIONS, M01_PLACES } from "./missions/m01.js";
 import { dressPlaces } from "./setdress.js";
+import { loadPacks } from "./props.js";
+import { buildDistricts, lineLane } from "./districts.js";
 
 const KEY = {
   forward: ["KeyW", "ArrowUp"],
@@ -208,6 +210,8 @@ let pedViews = [];
 let kit = null;
 let cityKitRef = null; // trees and parks
 let waterKitRef = null; // watercraft
+let packsRef = null; // the authored Kenney packs: buildings, cars, furniture
+let districts = null; // the rebuilt city, from those packs
 const errandMarkers = [];
 
 // ------------------------------------------------------------------ the fight
@@ -421,6 +425,39 @@ async function boot() {
   } catch (err) {
     console.warn("[kit] city kit unavailable, using generated trees", err);
   }
+  // The real city, from the authored kits.
+  //
+  // 916 models were sitting in assets/kenney while the city was drawn from
+  // extruded boxes. This is the switch: the buildings, the traffic, the civic
+  // landmarks and the planting are the authored models from here on.
+  setStatus("Building the city…");
+  let cityPacks = null;
+  try {
+    cityPacks = await loadPacks(
+      ["commercial", "suburban", "vehicles", "furniture", "roads"],
+      {
+        onProgress: (n, name) => {
+          if (n % 8 === 0) setStatus(`Building the city… ${name}`);
+        },
+      },
+    );
+    const counts = cityPacks.counts();
+    console.log("[packs]", JSON.stringify(counts), "failed:", cityPacks.failures().join(", ") || "none");
+    districts = buildDistricts(cityBuilt, cityPacks, { seed: 3 });
+    // The playable lane: real frontage on both kerbs, replacing the two flat
+    // facade boxes that were the whole street.
+    districts.add(lineLane(cityPacks, { xLeft: -10.4, xRight: 7.0, z0: -52, z1: 12, seed: 5 }));
+    scene.add(districts);
+    // The extruded shell has done its job: it holds the layout, the colliders and
+    // the shadow bounds, and the authored models now stand on it.
+    cityView.hideBlockBuildings?.();
+    cityView.hideBlockVehicles?.();
+    console.log(`[districts] ${districts.children.length} groups added, shell hidden`);
+  } catch (err) {
+    console.warn("[packs] the authored city failed to load; the block city stands", err);
+  }
+  packsRef = cityPacks;
+
   // Watercraft: the harbour and canal exist with nothing in them.
   let waterKit = null;
   try {
@@ -1184,6 +1221,11 @@ function render(elapsed, dt = 1 / 60) {
   // Shake is applied to the camera after the world has placed it, never to the
   // world's own camera state, so the shake cannot accumulate into drift.
   if (arena && combatEnabled) arena.applyShake(world);
+  if (state.freeCamera) {
+    // Inspection tools only. Gameplay never sets this.
+    renderer.render(scene, state.freeCamera);
+    return;
+  }
   const cam = world.camera;
   camera.position.set(cam.x, cam.y, cam.z);
   const focus = world.cameraFocus || { x: world.player.x, y: world.player.feetY + 1.3, z: world.player.z };
@@ -1242,9 +1284,13 @@ requestAnimationFrame(frame);
 // live page. The kits are on it so the test can assert they actually loaded
 // rather than trusting a console line.
 window.LEVERAGE = {
-  THREE, scene, camera, world, view, cityView, cityBuilt, hud, state, config, tier, weather, wetness,
+  THREE, scene, camera, renderer, world, view, cityView, cityBuilt, hud, state, config, tier, weather, wetness,
   kits: { street: kit, city: cityKitRef, water: waterKitRef },
   // The mission's own place table, so a tool (and the console) can ask where a
   // story beat is and which way a player faces there.
   M01_PLACES,
+  // Live getters: these are assigned later in the load sequence, and an object
+  // literal captures the value at construction, which is always null.
+  get packs() { return packsRef; },
+  get districts() { return districts; },
 };

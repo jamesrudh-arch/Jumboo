@@ -43,11 +43,12 @@ export const M01_FLAGS = {
 /** Positions are in the district. The shop is on the west lane, the loading lane south of it. */
 export const M01_PLACES = {
   // `yaw` is the direction the player stands facing when they are at this place.
-  // The opening is a walk down the lane with the shop on your right, so the player
-  // faces north up the street: shopfront to the side, road ahead, the charger in
-  // view. Pointing them at the shop instead puts their nose against a wall.
-  shop: { x: -8.6, z: -6, radius: 2.6, yaw: 0 },
-  charger: { x: -10.2, z: -8.4, radius: 2.2, yaw: 0 },
+  // The opening is a shop you are standing outside of, so the player faces west at
+  // the frontage and the camera boom trails east down the open street behind them.
+  // Facing along the lane instead left the shop in the corner of the frame and the
+  // boom pinned against the wall.
+  shop: { x: -8.6, z: -6, radius: 2.6, yaw: -Math.PI / 2 },
+  charger: { x: -10.2, z: -8.4, radius: 2.2, yaw: -Math.PI / 2 },
   lane: { x: -8.6, z: -22, radius: 3.4 },
   sade: { x: -7.4, z: -26, radius: 2.6 },
   // The two men hold the mouth of the alley, not the lane itself: they are what
@@ -60,7 +61,7 @@ export const M01_PLACES = {
   // The camera the canon allows as an optional clue. It watches the lane mouth.
   camera: { x: -17.2, z: -21.4, radius: 2.2 },
   // Stage 3 is a route, not a point: these are the shadows it is walked through.
-  laneShadow: { x: -11.5, z: -19.5, radius: 2.6 },
+  laneShadow: { x: -8.8, z: -19.5, radius: 2.6 },
   // Stage 2 sends Marcus out to the market edge to find the van's paperwork,
   // which is the district the canon names and 60 m of street the level was not
   // using. The market is on the alley the city already has.

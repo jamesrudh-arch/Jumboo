@@ -124,25 +124,33 @@ export function buildLevel() {
   solid(7.0, -9.2, 27, -8.4, 0, 0.22, "kerb");
 
   // -------------------------------------------------------- left shopfronts
-  // Facade line at x = -7 with three recessed shop windows and awnings.
-  // The facade is broken where the west alley meets the lane, so the approved
-  // lane opens onto the district instead of being a closed box.
-  solid(-13.4, -52, -7.0, 12, 0, 14, "wall", { skip: [{ z1: -28, z2: -22 }] });
-  props.push({ kind: "facade", x: -7.02, z: -4, w: 0.14, d: 60, h: 14, mat: "brick" });
+  // Facade line at x = -10.4, behind the pavement.
+  //
+  // It used to be at x = -7, and the pavement runs from -10.3 to -6.9 — so the
+  // building's solid volume covered the whole pavement, and the shop, the charger
+  // and the loading dock (all of which sit on that pavement) were *inside a wall*.
+  // Five of the mission's places were in solid geometry: the game opened with the
+  // player embedded in a building, looking at the inside of its face.
+  //
+  // A pavement is in front of a building, not in the building. The wall now starts
+  // where the pavement ends, and the frontage props moved with it.
+  solid(-13.4, -52, -10.4, 12, 0, 14, "wall", { skip: [{ z1: -28, z2: -22 }] });
+  props.push({ kind: "facade", x: -10.42, z: -4, w: 0.14, d: 60, h: 14, mat: "brick" });
   for (const z of [3.4, -6.5, -16.5]) {
-    props.push({ kind: "window", x: -6.9, z, w: 0.08, d: 3.2, h: 2.0, mat: "glassWarm", y: 1.15 });
-    props.push({ kind: "awning", x: -6.1, z, w: 1.9, d: 3.8, h: 0.14, mat: "canvas", y: 2.75 });
-    props.push({ kind: "sign", x: -6.85, z, w: 0.06, d: 2.4, h: 0.62, mat: "signPlate", y: 3.15 });
+    props.push({ kind: "window", x: -10.3, z, w: 0.08, d: 3.2, h: 2.0, mat: "glassWarm", y: 1.15 });
+    // Awnings reach out over the pavement, which is what an awning is for.
+    props.push({ kind: "awning", x: -9.5, z, w: 1.9, d: 3.8, h: 0.14, mat: "canvas", y: 2.75 });
+    props.push({ kind: "sign", x: -10.25, z, w: 0.06, d: 2.4, h: 0.62, mat: "signPlate", y: 3.15 });
   }
   // Shop door with warm interior light behind the spawn point.
-  props.push({ kind: "doorway", x: -6.9, z: 5.0, w: 0.1, d: 1.7, h: 2.5, mat: "glassWarm", y: 0 });
+  props.push({ kind: "doorway", x: -10.3, z: 5.0, w: 0.1, d: 1.7, h: 2.5, mat: "glassWarm", y: 0 });
   // Upper-storey windows, unlit, for depth above the street.
   for (const z of [1.0, -4.0, -11.0, -19.0, -27.0]) {
-    props.push({ kind: "window", x: -6.88, z, w: 0.06, d: 1.5, h: 1.3, mat: "glassDark", y: 5.2 });
-    props.push({ kind: "window", x: -6.88, z, w: 0.06, d: 1.5, h: 1.3, mat: "glassDark", y: 8.0 });
+    props.push({ kind: "window", x: -10.28, z, w: 0.06, d: 1.5, h: 1.3, mat: "glassDark", y: 5.2 });
+    props.push({ kind: "window", x: -10.28, z, w: 0.06, d: 1.5, h: 1.3, mat: "glassDark", y: 8.0 });
   }
   // Fire escape silhouette: readable vertical detail, no collision.
-  props.push({ kind: "fireEscape", x: -6.2, z: -16.5 });
+  props.push({ kind: "fireEscape", x: -9.8, z: -16.5 });
 
   // ------------------------------------------------------- right-hand wall
   // Solid industrial wall with a recessed loading bay from z = -34 to -45.
@@ -162,7 +170,7 @@ export function buildLevel() {
   solid(10.7, -43.5, 12.55, -35.5, 0, 1.05, "platform");
   platforms.push(box(10.7, -43.5, 12.55, -35.5, 0, 1.05, "platform"));
   props.push({ kind: "pipe", x: 6.86, y: 6.4, z: -22.0 });
-  props.push({ kind: "pipe", x: -6.86, y: 5.6, z: -35.0 });
+  props.push({ kind: "pipe", x: -10.28, y: 5.6, z: -35.0 });
 
   // ------------------------------------------------------------- far end
   // Market gate: the lane opens onto the market, but the slice ends here.

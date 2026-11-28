@@ -208,7 +208,9 @@ export class LevelView {
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 170), mat);
     ground.name = "ground";
     ground.rotation.x = -Math.PI / 2;
-    ground.position.set(0, 0, -30);
+    // Below every surface the city draws. At y = 0 it z-fought the asphalt and
+    // the lawn pads, and won often enough to paint the street green.
+    ground.position.set(0, -0.6, -30);
     ground.receiveShadow = true;
     ground.name = "ground";
     this.root.add(ground);
@@ -271,16 +273,17 @@ export class LevelView {
 
   buildFacades() {
     const grime = this.grime;
-    // Shopfront facade (left) with awning boards, windows and signs for the
-    // three lit shops. The wall itself is part of the collision set.
-    const wall = new THREE.Mesh(
-      new THREE.BoxGeometry(0.7, 14, 60),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, map: this.tintable(grime, 0x394349) }),
-    );
-    wall.name = "wall-left";
-    wall.position.set(-7.35, 7, -18);
-    wall.receiveShadow = true;
-    this.root.add(wall);
+    // There is no hand-built wall here any more.
+    //
+    // This was a 0.7 x 14 x 60 m box — a single flat slab standing in for a whole
+    // street of buildings, and 60 m of the only thing the player ever saw on that
+    // side of the lane. It is replaced by authored frontage (`lineLane`), which puts
+    // real modelled buildings with windows, doors, awnings and varied heights along
+    // the kerb. The collision box for the facade still lives in level.js, so the
+    // lane plays exactly the same.
+    //
+    // The shop window, awning and sign details below are kept, on the new facade
+    // line at x = -10.4.
 
     for (const z of [3.4, -6.5, -16.5]) {
       // Glowing shop window, set back slightly.
@@ -358,15 +361,12 @@ export class LevelView {
     fe.name = "fire-escape";
     this.root.add(fe);
 
-    // Right-hand industrial wall.
-    const rWall = new THREE.Mesh(
-      new THREE.BoxGeometry(0.7, 13, 56),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: this.tintable(grime, 0x454f54) }),
-    );
-    rWall.name = "wall-right";
-    rWall.position.set(7.35, 6.5, -16);
-    rWall.receiveShadow = true;
-    this.root.add(rWall);
+    // No hand-built wall on this side either.
+    //
+    // This was a 0.7 x 13 x 56 m slab, and it was the entire right-hand side of the
+    // street: the reason the lane read as a corridor with a black wall in it. The
+    // authored frontage stands here now. The shutters, bay and end wall below are
+    // real details and stay.
     for (const z of [-2.0, -20.0, -31.0]) {
       const shutter = new THREE.Mesh(
         new THREE.PlaneGeometry(3.4, 3.2),
@@ -794,11 +794,15 @@ export class LevelView {
     // the city looked like: every wall the player faces was pure black while the
     // distant street read fine. The bounce colour is lifted off near-black for the
     // same reason.
-    const hemi = new THREE.HemisphereLight(0x7d96a6, 0x2c3136, 0.95);
+    // The fill that keeps a facade turned away from the moon from being a black
+    // slab. Raised from 0.95: with the authored city standing in the lane, the
+    // upper storeys were unreadable and the street read as a void rather than as
+    // a place at night.
+    const hemi = new THREE.HemisphereLight(0x8ba7b8, 0x2f363c, 1.5);
     this.hemi = hemi;
     this.root.add(hemi);
     // Key light standing in for the moon; cool and soft.
-    const moon = new THREE.DirectionalLight(0xacc8d6, 0.85);
+    const moon = new THREE.DirectionalLight(0xacc8d6, 1.15);
     moon.name = "moon";
     this.sun = moon; // main.js turns this into the shadow caster
     moon.position.set(-14, 26, -8);
@@ -810,7 +814,9 @@ export class LevelView {
     // it is weak enough that the streetlights still own the contrast. Its job is
     // to keep a wall lit enough that the player can read the space they are
     // standing in.
-    const bounce = new THREE.DirectionalLight(0x50606c, 0.32);
+    // Warm bounce off the wet asphalt and the lit shopfronts, aimed at the walls
+    // rather than the road, so the street has a second, warmer direction.
+    const bounce = new THREE.DirectionalLight(0x6b7480, 0.55);
     bounce.name = "bounce";
     bounce.position.set(-4, 5, 18);
     bounce.target.position.set(-8, 1, -14);

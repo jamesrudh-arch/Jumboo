@@ -45,6 +45,10 @@ const page = await browser.newPage();
 await page.setViewport({ width: 1280, height: 720 });
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e).slice(0, 120)));
+page.on("console", (m) => {
+  const t = m.text();
+  if (/^\[(packs|districts)\]/.test(t) || /packs\]|districts\]/.test(t)) console.log(t.slice(0, 300));
+});
 
 await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 300000 });
 await page.waitForFunction(() => window.LEVERAGE?.state?.ready === true, { timeout: 400000, polling: 1000 });
@@ -127,6 +131,9 @@ for (const place of TOUR) {
     return {
       forward: hits,
       ambient: +(L.weather?.blend?.ambient ?? 0).toFixed(2),
+      packs: L.packs?.counts?.() ?? null,
+      packFails: L.packs?.failures?.() ?? null,
+      districtGroups: L.districts?.children?.length ?? null,
       lamps: L.cityView?.lampLights?.length ?? null,
       exposure: +L.camera?.toneMappingExposure?.toFixed?.(2) ?? null,
       cam: [
@@ -139,7 +146,8 @@ for (const place of TOUR) {
   });
   const file = resolve(SHOTS, `tour-${place.id}.png`);
   await page.screenshot({ path: file });
-  console.log(`${place.id.padEnd(8)} ambient=${info.ambient} yaw=${info.yaw} cam=${info.cam.join(",")}`);
+  console.log(`${place.id.padEnd(8)} ambient=${info.ambient} yaw=${info.yaw} cam=${info.cam.join(",")}` +
+    ` packs=${JSON.stringify(info.packs)} city=${info.districtGroups}`);
   console.log("         ahead:", JSON.stringify(info.forward ?? []));
 }
 
