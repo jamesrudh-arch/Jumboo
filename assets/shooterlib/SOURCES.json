@@ -1,0 +1,233 @@
+{
+  "catalogue": "shooter-asset-library",
+  "repository": "https://github.com/Touhid-HZ/shooter-asset-library",
+  "manifest": "assets/manifest.json (3,309 entries)",
+  "retrieved": "2026-11-29",
+  "note": "Every model here is a single self-contained glTF 2.0 binary. Models originate from Kenney (kenney.nl) and Quaternius (quaternius.com), both CC0. The catalogue's own LICENSE and ATTRIBUTION.md were read; CC0 requires no attribution but provenance is recorded anyway.",
+  "packs": [
+    {
+      "pack": "Kenney city-commercial",
+      "models": 41,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Kenney (kenney.nl)"
+      ]
+    },
+    {
+      "pack": "Kenney city-industrial",
+      "models": 25,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Kenney (kenney.nl)"
+      ]
+    },
+    {
+      "pack": "Kenney city-roads",
+      "models": 72,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Kenney (kenney.nl)"
+      ]
+    },
+    {
+      "pack": "Kenney city-suburban",
+      "models": 40,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Kenney (kenney.nl)"
+      ]
+    },
+    {
+      "pack": "Kenney factory",
+      "models": 143,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Kenney (kenney.nl)"
+      ]
+    },
+    {
+      "pack": "Kenney food",
+      "models": 200,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Kenney (kenney.nl)"
+      ]
+    },
+    {
+      "pack": "Kenney furniture",
+      "models": 140,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Kenney (kenney.nl)"
+      ]
+    },
+    {
+      "pack": "Kenney mini-characters",
+      "models": 26,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Kenney (kenney.nl)"
+      ]
+    },
+    {
+      "pack": "Kenney mini-market",
+      "models": 20,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Kenney (kenney.nl)"
+      ]
+    },
+    {
+      "pack": "Kenney nature",
+      "models": 329,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Kenney (kenney.nl)"
+      ]
+    },
+    {
+      "pack": "Kenney retro-urban",
+      "models": 124,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Kenney (kenney.nl)"
+      ]
+    },
+    {
+      "pack": "Kenney survival",
+      "models": 80,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Kenney (kenney.nl)"
+      ]
+    },
+    {
+      "pack": "Kenney train",
+      "models": 103,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Kenney (kenney.nl)"
+      ]
+    },
+    {
+      "pack": "Kenney watercraft",
+      "models": 46,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Kenney (kenney.nl)"
+      ]
+    },
+    {
+      "pack": "Kenney weapon",
+      "models": 37,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Kenney (kenney.nl)"
+      ]
+    },
+    {
+      "pack": "Quaternius 150-lowpoly-nature-models",
+      "models": 150,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Quaternius (quaternius.com)"
+      ]
+    },
+    {
+      "pack": "Quaternius 50-lowpoly-guns",
+      "models": 55,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Quaternius (quaternius.com)"
+      ]
+    },
+    {
+      "pack": "Quaternius Toon Shooter Game Kit",
+      "models": 16,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Quaternius (quaternius.com)"
+      ]
+    },
+    {
+      "pack": "Quaternius animated-easy-enemies",
+      "models": 6,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Quaternius (quaternius.com)"
+      ]
+    },
+    {
+      "pack": "Quaternius lowpoly-animated-monsters",
+      "models": 4,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Quaternius (quaternius.com)"
+      ]
+    },
+    {
+      "pack": "Quaternius textured-lowpoly-trees",
+      "models": 45,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Quaternius (quaternius.com)"
+      ]
+    },
+    {
+      "pack": "Quaternius universal-base-characters",
+      "models": 10,
+      "license": [
+        "CC0"
+      ],
+      "author": [
+        "Quaternius (quaternius.com)"
+      ]
+    }
+  ],
+  "totals": {
+    "packs": 22,
+    "models": 1712
+  }
+}
