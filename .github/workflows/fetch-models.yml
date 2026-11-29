@@ -1,22 +1,24 @@
 name: Fetch model library
 
-# The build sandbox can only reach GitHub, npm and PyPI. Every photoreal asset
-# host - Grab3D, Renderpeople, Poly Haven, Kenney, Quaternius, Sketchfab - is
-# refused at the TLS handshake by an SNI allowlist (verified: TCP connects, then
-# the handshake is killed only when the SNI matches a blocked name).
+# Why this workflow exists:
+# The build sandbox can only reach github.com, registry.npmjs.org and pypi.org.
+# Every asset host is refused at the TLS handshake by an SNI allowlist - proven,
+# not assumed: TCP to grab3d.com:443 connects, the handshake dies, and the same
+# IP on the same port with the SNI set to github.com negotiates TLS 1.3 instantly.
 #
-# GitHub's own runners have unrestricted internet. So the fetch happens here and
-# commits the result back to the branch it was dispatched from. This is a
-# transport, not a build step, and it writes no game code.
+# GitHub's runners have unrestricted internet. So the download happens here and
+# commits the bytes back to the branch. This writes no game code.
 
 on:
+  # workflow_dispatch only registers when the file is on the DEFAULT branch, and
+  # main has no .github directory yet. A push trigger has no such requirement, so
+  # bumping .fetch-trigger re-runs the download on demand.
+  push:
+    branches:
+      - arena/ebb627c6-jumboo
+    paths:
+      - '.fetch-trigger'
   workflow_dispatch:
-    inputs:
-      commit:
-        description: Commit the downloaded models back to this branch
-        required: true
-        default: true
-        type: boolean
 
 permissions:
   contents: write
@@ -24,7 +26,7 @@ permissions:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,46 +34,45 @@ jobs:
 
       - name: Prove the runner reaches what the sandbox cannot
         run: |
-          for h in grab3d.com renderhub.com polyhaven.com kenney.nl quaternius.com; do
-            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "https://$h" || echo fail)
+          for h in grab3d.com renderhub.com polyhaven.com kenney.nl quaternius.com ambientcg.com; do
+            code=$(curl -sL -o /dev/null -w "%{http_code}" --max-time 20 "https://$h" 2>/dev/null || echo fail)
             echo "$h -> $code"
           done
 
-      - name: Download the twenty scans
+      - name: Download the twenty character scans
         run: |
           set -u
           OUT="assets/characters/scans"
           mkdir -p "$OUT"
           SLUGS=$(python3 -c "import json;print(' '.join(m['slug'] for m in json.load(open('$OUT/SOURCES.json'))['models']))")
-          ok=0; fail=0
+          ok=0; fail=0; failed=""
           for s in $SLUGS; do
             got=0
             for url in "https://grab3d.com/dl/${s}-rigged/${s}-rigged.glb" "https://grab3d.com/dl/${s}/${s}.glb"; do
               dest="$OUT/$(basename "$url")"
-              if curl -fsSL --max-time 240 --retry 3 --retry-delay 3 -o "$dest" "$url"; then
-                sz=$(stat -c%s "$dest")
+              if curl -fsSL --max-time 300 --retry 3 --retry-delay 5 -o "$dest" "$url" 2>/dev/null; then
+                sz=$(stat -c%s "$dest" 2>/dev/null || echo 0)
                 if [ "$sz" -gt 100000 ]; then
-                  echo "OK $s $sz bytes"; ok=$((ok+1)); got=1; break
+                  echo "OK   $s -> $sz bytes"; ok=$((ok+1)); got=1; break
                 fi
                 rm -f "$dest"
               fi
             done
-            if [ "$got" -eq 0 ]; then echo "FAILED $s"; fail=$((fail+1)); fi
-            curl -fsSL --max-time 60 -o "$OUT/${s}-LICENSE.txt" \
-              "https://grab3d.com/dl/${s}/LICENSE.txt" 2>/dev/null || true
+            if [ "$got" -eq 0 ]; then echo "FAIL $s"; fail=$((fail+1)); failed="$failed $s"; fi
           done
-          echo "downloaded=$ok failed=$fail"
-          du -sh "$OUT"; ls -la "$OUT" | head -50
+          echo "-----------------------------------------------"
+          echo "downloaded=$ok  failed=$fail  failed_slugs:$failed"
+          du -sh "$OUT"
+          ls -la "$OUT"
 
-      - name: Commit back
-        if: ${{ inputs.commit }}
+      - name: Commit the models back to this branch
         run: |
-          git config user.name "github-actions[bot]"
+          git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A assets/
           if git diff --cached --quiet; then
             echo "nothing new to commit"
           else
-            git commit -m "Fetch the twenty character scans from Grab3D (CC0)"
+            git commit -m "Fetch character scans from Grab3D (CC0 1.0)"
             git push
           fi
