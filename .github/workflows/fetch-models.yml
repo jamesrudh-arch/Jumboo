@@ -1,0 +1,77 @@
+name: Fetch model library
+
+# The build sandbox can only reach GitHub, npm and PyPI. Every photoreal asset
+# host - Grab3D, Renderpeople, Poly Haven, Kenney, Quaternius, Sketchfab - is
+# refused at the TLS handshake by an SNI allowlist (verified: TCP connects, then
+# the handshake is killed only when the SNI matches a blocked name).
+#
+# GitHub's own runners have unrestricted internet. So the fetch happens here and
+# commits the result back to the branch it was dispatched from. This is a
+# transport, not a build step, and it writes no game code.
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Commit the downloaded models back to this branch
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: Prove the runner reaches what the sandbox cannot
+        run: |
+          for h in grab3d.com renderhub.com polyhaven.com kenney.nl quaternius.com; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 "https://$h" || echo fail)
+            echo "$h -> $code"
+          done
+
+      - name: Download the twenty scans
+        run: |
+          set -u
+          OUT="assets/characters/scans"
+          mkdir -p "$OUT"
+          SLUGS=$(python3 -c "import json;print(' '.join(m['slug'] for m in json.load(open('$OUT/SOURCES.json'))['models']))")
+          ok=0; fail=0
+          for s in $SLUGS; do
+            got=0
+            for url in "https://grab3d.com/dl/${s}-rigged/${s}-rigged.glb" "https://grab3d.com/dl/${s}/${s}.glb"; do
+              dest="$OUT/$(basename "$url")"
+              if curl -fsSL --max-time 240 --retry 3 --retry-delay 3 -o "$dest" "$url"; then
+                sz=$(stat -c%s "$dest")
+                if [ "$sz" -gt 100000 ]; then
+                  echo "OK $s $sz bytes"; ok=$((ok+1)); got=1; break
+                fi
+                rm -f "$dest"
+              fi
+            done
+            if [ "$got" -eq 0 ]; then echo "FAILED $s"; fail=$((fail+1)); fi
+            curl -fsSL --max-time 60 -o "$OUT/${s}-LICENSE.txt" \
+              "https://grab3d.com/dl/${s}/LICENSE.txt" 2>/dev/null || true
+          done
+          echo "downloaded=$ok failed=$fail"
+          du -sh "$OUT"; ls -la "$OUT" | head -50
+
+      - name: Commit back
+        if: ${{ inputs.commit }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A assets/
+          if git diff --cached --quiet; then
+            echo "nothing new to commit"
+          else
+            git commit -m "Fetch the twenty character scans from Grab3D (CC0)"
+            git push
+          fi

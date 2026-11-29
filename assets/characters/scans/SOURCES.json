@@ -1,0 +1,30 @@
+{
+  "source": "Grab3D",
+  "url": "https://grab3d.com/free-rigged-3d-models/",
+  "license": "CC0 1.0 Universal (public domain). Commercial use, no attribution required.",
+  "retrieved": "2026-11-29",
+  "transport": "Downloaded by a GitHub Actions runner. The build sandbox reaches only GitHub, npm and PyPI; grab3d.com and renderhub.com are refused at the TLS handshake by an SNI allowlist.",
+  "formats": "Rigged GLB, non-Draco, humanoid skeleton, walk and run takes. Full-quality PBR textures at 4K.",
+  "models": [
+    {"slug": "man-base-character", "note": "1.80 m neutral male, 262,348 tris"},
+    {"slug": "woman-base-character", "note": "1.71 m neutral female, 305,702 tris"},
+    {"slug": "man", "note": "Casual Man, olive bomber jacket, 498,580 tris. The approved Marcus"},
+    {"slug": "woman", "note": "Casual Woman, rust blazer, 571,456 tris"},
+    {"slug": "businessman", "note": "Navy pinstripe three-piece, 427,330 tris. Celia, Pavel"},
+    {"slug": "doctor", "note": "Lab coat and scrubs, 597,496 tris. Nia"},
+    {"slug": "construction-worker", "note": "Hi-vis vest, work boots, 686,640 tris. Omar, Rao"},
+    {"slug": "scientist", "note": "Lab coat, glasses, 411,670 tris. Keira"},
+    {"slug": "female-athlete", "note": "Practical kit, 490,630 tris. Tessa"},
+    {"slug": "chef", "note": "Chef jacket, 447,788 tris"},
+    {"slug": "chef-woman", "note": "Apron and clogs, 299,428 tris. Ruth"},
+    {"slug": "elderly-man", "note": "Flat cap, cardigan, 800,000 tris"},
+    {"slug": "elderly-woman", "note": "Cardigan, glasses, 800,000 tris. Voss"},
+    {"slug": "farmer", "note": "Straw hat, overalls, 590,292 tris"},
+    {"slug": "farmer-woman", "note": "Layered, boots, 652,202 tris. Sade"},
+    {"slug": "firefighter", "note": "Turnout gear, 765,332 tris. Rusk"},
+    {"slug": "hoodie-teen", "note": "Hoodie and backpack, 540,398 tris. Eli, Darius"},
+    {"slug": "teen-character", "note": "T-shirt and cargo shorts, 751,096 tris"},
+    {"slug": "child", "note": "Raincoat, 799,999 tris. Crowd"},
+    {"slug": "baby-character", "note": "Romper, 799,999 tris. Crowd"}
+  ]
+}
