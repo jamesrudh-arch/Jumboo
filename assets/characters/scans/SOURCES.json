@@ -1,30 +1,686 @@
 {
-  "source": "Grab3D",
-  "url": "https://grab3d.com/free-rigged-3d-models/",
-  "license": "CC0 1.0 Universal (public domain). Commercial use, no attribution required.",
-  "retrieved": "2026-11-29",
-  "transport": "Downloaded by a GitHub Actions runner. The build sandbox reaches only GitHub, npm and PyPI; grab3d.com and renderhub.com are refused at the TLS handshake by an SNI allowlist.",
-  "formats": "Rigged GLB, non-Draco, humanoid skeleton, walk and run takes. Full-quality PBR textures at 4K.",
-  "models": [
-    {"slug": "man-base-character", "note": "1.80 m neutral male, 262,348 tris"},
-    {"slug": "woman-base-character", "note": "1.71 m neutral female, 305,702 tris"},
-    {"slug": "man", "note": "Casual Man, olive bomber jacket, 498,580 tris. The approved Marcus"},
-    {"slug": "woman", "note": "Casual Woman, rust blazer, 571,456 tris"},
-    {"slug": "businessman", "note": "Navy pinstripe three-piece, 427,330 tris. Celia, Pavel"},
-    {"slug": "doctor", "note": "Lab coat and scrubs, 597,496 tris. Nia"},
-    {"slug": "construction-worker", "note": "Hi-vis vest, work boots, 686,640 tris. Omar, Rao"},
-    {"slug": "scientist", "note": "Lab coat, glasses, 411,670 tris. Keira"},
-    {"slug": "female-athlete", "note": "Practical kit, 490,630 tris. Tessa"},
-    {"slug": "chef", "note": "Chef jacket, 447,788 tris"},
-    {"slug": "chef-woman", "note": "Apron and clogs, 299,428 tris. Ruth"},
-    {"slug": "elderly-man", "note": "Flat cap, cardigan, 800,000 tris"},
-    {"slug": "elderly-woman", "note": "Cardigan, glasses, 800,000 tris. Voss"},
-    {"slug": "farmer", "note": "Straw hat, overalls, 590,292 tris"},
-    {"slug": "farmer-woman", "note": "Layered, boots, 652,202 tris. Sade"},
-    {"slug": "firefighter", "note": "Turnout gear, 765,332 tris. Rusk"},
-    {"slug": "hoodie-teen", "note": "Hoodie and backpack, 540,398 tris. Eli, Darius"},
-    {"slug": "teen-character", "note": "T-shirt and cargo shorts, 751,096 tris"},
-    {"slug": "child", "note": "Raincoat, 799,999 tris. Crowd"},
-    {"slug": "baby-character", "note": "Romper, 799,999 tris. Crowd"}
+ "source": "Grab3D",
+ "url": "https://grab3d.com/free-rigged-3d-models/",
+ "license": "CC0 1.0 Universal \u2014 public domain dedication, no attribution required",
+ "retrieved": "2026-11-29",
+ "transport": "GitHub Actions runner (.github/workflows/fetch-models.yml). The build sandbox is behind an SNI allowlist and cannot reach grab3d.com; the runner can.",
+ "verification": "Every number below was read out of the committed .glb itself \u2014 glTF JSON chunk, accessor counts, skin joint lists, POSITION bounds. Not copied from the website.",
+ "faces": "FAIL at 30 cm. Sculpted hair as solid ribbons, painted eyes with no iris or cornea geometry, no pore-level skin. These read as stylised-realistic, not photographic. Acceptable at 2 m and beyond; not acceptable as a speaking close-up.",
+ "rig": "24-joint mid-poly skeleton on most, 54-joint with full fingers on man/woman. Mixamo-compatible naming (Hips, Spine, LeftArm...), so retargeting is a bone-map, not a rebuild.",
+ "measurements": {
+  "triangle_range": [
+   233099,
+   300000
+  ],
+  "texture_resolution": "2048x2048 per map",
+  "maps_per_character": [
+   "baseColor",
+   "normal",
+   "metallic-roughness"
+  ],
+  "total_bytes": 270738268
+ },
+ "models": [
+  {
+   "triangles": 299999,
+   "joints": 24,
+   "finger_joints": 0,
+   "animations": [
+    "run",
+    "walk"
+   ],
+   "height_m": 0.85,
+   "materials": 1,
+   "textures": [
+    [
+     "rig_normal",
+     "image/jpeg"
+    ],
+    [
+     "rig_basecolor",
+     "image/jpeg"
+    ],
+    [
+     "rig_metallic-rig_roughness",
+     "image/jpeg"
+    ]
+   ],
+   "generator": "glTF-Transform v4.5.1",
+   "bytes": 14711332,
+   "slug": "baby-character",
+   "file": "baby-character-rigged.glb",
+   "plays": "\u2014",
+   "role": "infant, crowd prop"
+  },
+  {
+   "triangles": 233099,
+   "joints": 24,
+   "finger_joints": 0,
+   "animations": [
+    "run",
+    "walk"
+   ],
+   "height_m": 1.8,
+   "materials": 1,
+   "textures": [
+    [
+     "rig_normal",
+     "image/jpeg"
+    ],
+    [
+     "rig_basecolor",
+     "image/jpeg"
+    ],
+    [
+     "rig_metallic-rig_roughness",
+     "image/jpeg"
+    ]
+   ],
+   "generator": "glTF-Transform v4.5.1",
+   "bytes": 12498476,
+   "slug": "businessman",
+   "file": "businessman-rigged.glb",
+   "plays": "Pavel Doru",
+   "role": "LEVERAGE fixer"
+  },
+  {
+   "triangles": 245171,
+   "joints": 24,
+   "finger_joints": 0,
+   "animations": [
+    "run",
+    "walk"
+   ],
+   "height_m": 2.0,
+   "materials": 1,
+   "textures": [
+    [
+     "rig_normal",
+     "image/jpeg"
+    ],
+    [
+     "rig_basecolor",
+     "image/jpeg"
+    ],
+    [
+     "rig_metallic-rig_roughness",
+     "image/jpeg"
+    ]
+   ],
+   "generator": "glTF-Transform v4.5.1",
+   "bytes": 12820084,
+   "slug": "chef",
+   "file": "chef-rigged.glb",
+   "plays": "\u2014",
+   "role": "kitchen staff"
+  },
+  {
+   "triangles": 299428,
+   "joints": 24,
+   "finger_joints": 0,
+   "animations": [
+    "run",
+    "walk"
+   ],
+   "height_m": 1.75,
+   "materials": 1,
+   "textures": [
+    [
+     "rig_normal",
+     "image/jpeg"
+    ],
+    [
+     "rig_basecolor",
+     "image/jpeg"
+    ],
+    [
+     "rig_metallic-rig_roughness",
+     "image/jpeg"
+    ]
+   ],
+   "generator": "glTF-Transform v4.5.1",
+   "bytes": 13350344,
+   "slug": "chef-woman",
+   "file": "chef-woman-rigged.glb",
+   "plays": "Ruth Adeleke",
+   "role": "Marcus's sister"
+  },
+  {
+   "triangles": 246162,
+   "joints": 24,
+   "finger_joints": 0,
+   "animations": [
+    "run",
+    "walk"
+   ],
+   "height_m": 1.3,
+   "materials": 1,
+   "textures": [
+    [
+     "rig_normal",
+     "image/jpeg"
+    ],
+    [
+     "rig_basecolor",
+     "image/jpeg"
+    ],
+    [
+     "rig_metallic-rig_roughness",
+     "image/jpeg"
+    ]
+   ],
+   "generator": "glTF-Transform v4.5.1",
+   "bytes": 13993728,
+   "slug": "child",
+   "file": "child-rigged.glb",
+   "plays": "\u2014",
+   "role": "child crowd"
+  },
+  {
+   "triangles": 300000,
+   "joints": 24,
+   "finger_joints": 0,
+   "animations": [
+    "run",
+    "walk"
+   ],
+   "height_m": 1.82,
+   "materials": 1,
+   "textures": [
+    [
+     "rig_normal",
+     "image/jpeg"
+    ],
+    [
+     "rig_basecolor",
+     "image/jpeg"
+    ],
+    [
+     "rig_metallic-rig_roughness",
+     "image/jpeg"
+    ]
+   ],
+   "generator": "glTF-Transform v4.5.1",
+   "bytes": 13987516,
+   "slug": "construction-worker",
+   "file": "construction-worker-rigged.glb",
+   "plays": "Omar Bello",
+   "role": "site foreman"
+  },
+  {
+   "triangles": 241556,
+   "joints": 24,
+   "finger_joints": 0,
+   "animations": [
+    "run",
+    "walk"
+   ],
+   "height_m": 1.8,
+   "materials": 1,
+   "textures": [
+    [
+     "rig_normal",
+     "image/jpeg"
+    ],
+    [
+     "rig_basecolor",
+     "image/jpeg"
+    ],
+    [
+     "rig_metallic-rig_roughness",
+     "image/jpeg"
+    ]
+   ],
+   "generator": "glTF-Transform v4.5.1",
+   "bytes": 13032668,
+   "slug": "doctor",
+   "file": "doctor-rigged.glb",
+   "plays": "Nia Okafor",
+   "role": "field medic"
+  },
+  {
+   "triangles": 261926,
+   "joints": 24,
+   "finger_joints": 0,
+   "animations": [
+    "run",
+    "walk"
+   ],
+   "height_m": 1.75,
+   "materials": 1,
+   "textures": [
+    [
+     "rig_normal",
+     "image/jpeg"
+    ],
+    [
+     "rig_basecolor",
+     "image/jpeg"
+    ],
+    [
+     "rig_metallic-rig_roughness",
+     "image/jpeg"
+    ]
+   ],
+   "generator": "glTF-Transform v4.5.1",
+   "bytes": 14047168,
+   "slug": "elderly-man",
+   "file": "elderly-man-rigged.glb",
+   "plays": "\u2014",
+   "role": "elderly crowd"
+  },
+  {
+   "triangles": 300000,
+   "joints": 24,
+   "finger_joints": 0,
+   "animations": [
+    "run",
+    "walk"
+   ],
+   "height_m": 1.6,
+   "materials": 1,
+   "textures": [
+    [
+     "rig_normal",
+     "image/jpeg"
+    ],
+    [
+     "rig_basecolor",
+     "image/jpeg"
+    ],
+    [
+     "rig_metallic-rig_roughness",
+     "image/jpeg"
+    ]
+   ],
+   "generator": "glTF-Transform v4.5.1",
+   "bytes": 14346976,
+   "slug": "elderly-woman",
+   "file": "elderly-woman-rigged.glb",
+   "plays": "Voss",
+   "role": "landlady"
+  },
+  {
+   "triangles": 250211,
+   "joints": 24,
+   "finger_joints": 0,
+   "animations": [
+    "run",
+    "walk"
+   ],
+   "height_m": 1.9,
+   "materials": 1,
+   "textures": [
+    [
+     "rig_normal",
+     "image/jpeg"
+    ],
+    [
+     "rig_basecolor",
+     "image/jpeg"
+    ],
+    [
+     "rig_metallic-rig_roughness",
+     "image/jpeg"
+    ]
+   ],
+   "generator": "glTF-Transform v4.5.1",
+   "bytes": 13219688,
+   "slug": "farmer",
+   "file": "farmer-rigged.glb",
+   "plays": "\u2014",
+   "role": "rural crowd"
+  },
+  {
+   "triangles": 300000,
+   "joints": 24,
+   "finger_joints": 0,
+   "animations": [
+    "run",
+    "walk"
+   ],
+   "height_m": 1.72,
+   "materials": 1,
+   "textures": [
+    [
+     "rig_normal",
+     "image/jpeg"
+    ],
+    [
+     "rig_basecolor",
+     "image/jpeg"
+    ],
+    [
+     "rig_metallic-rig_roughness",
+     "image/jpeg"
+    ]
+   ],
+   "generator": "glTF-Transform v4.5.1",
+   "bytes": 14768784,
+   "slug": "farmer-woman",
+   "file": "farmer-woman-rigged.glb",
+   "plays": "Sade Ogunleye",
+   "role": "market trader"
+  },
+  {
+   "triangles": 300000,
+   "joints": 24,
+   "finger_joints": 0,
+   "animations": [
+    "run",
+    "walk"
+   ],
+   "height_m": 1.72,
+   "materials": 1,
+   "textures": [
+    [
+     "rig_normal",
+     "image/jpeg"
+    ],
+    [
+     "rig_basecolor",
+     "image/jpeg"
+    ],
+    [
+     "rig_metallic-rig_roughness",
+     "image/jpeg"
+    ]
+   ],
+   "generator": "glTF-Transform v4.5.1",
+   "bytes": 13418392,
+   "slug": "female-athlete",
+   "file": "female-athlete-rigged.glb",
+   "plays": "Tessa Nwankwo",
+   "role": "runner"
+  },
+  {
+   "triangles": 259527,
+   "joints": 24,
+   "finger_joints": 0,
+   "animations": [
+    "run",
+    "walk"
+   ],
+   "height_m": 1.85,
+   "materials": 1,
+   "textures": [
+    [
+     "rig_normal",
+     "image/jpeg"
+    ],
+    [
+     "rig_basecolor",
+     "image/jpeg"
+    ],
+    [
+     "rig_metallic-rig_roughness",
+     "image/jpeg"
+    ]
+   ],
+   "generator": "glTF-Transform v4.5.1",
+   "bytes": 13300564,
+   "slug": "firefighter",
+   "file": "firefighter-rigged.glb",
+   "plays": "Rusk",
+   "role": "first responder"
+  },
+  {
+   "triangles": 300000,
+   "joints": 24,
+   "finger_joints": 0,
+   "animations": [
+    "run",
+    "walk"
+   ],
+   "height_m": 1.7,
+   "materials": 1,
+   "textures": [
+    [
+     "rig_normal",
+     "image/jpeg"
+    ],
+    [
+     "rig_basecolor",
+     "image/jpeg"
+    ],
+    [
+     "rig_metallic-rig_roughness",
+     "image/jpeg"
+    ]
+   ],
+   "generator": "glTF-Transform v4.5.1",
+   "bytes": 13664012,
+   "slug": "hoodie-teen",
+   "file": "hoodie-teen-rigged.glb",
+   "plays": "Eli",
+   "role": "Darius"
+  },
+  {
+   "triangles": 262348,
+   "joints": 24,
+   "finger_joints": 0,
+   "animations": [
+    "run",
+    "walk"
+   ],
+   "height_m": 1.8,
+   "materials": 1,
+   "textures": [
+    [
+     "rig_normal",
+     "image/jpeg"
+    ],
+    [
+     "rig_basecolor",
+     "image/jpeg"
+    ],
+    [
+     "rig_metallic-rig_roughness",
+     "image/jpeg"
+    ]
+   ],
+   "generator": "glTF-Transform v4.5.1",
+   "bytes": 11354468,
+   "slug": "man-base-character",
+   "file": "man-base-character-rigged.glb",
+   "plays": "\u2014",
+   "role": "crowd base, male"
+  },
+  {
+   "triangles": 244257,
+   "joints": 54,
+   "finger_joints": 30,
+   "animations": [
+    "run",
+    "walk"
+   ],
+   "height_m": 1.8,
+   "materials": 1,
+   "textures": [
+    [
+     "rig_normal",
+     "image/jpeg"
+    ],
+    [
+     "rig_basecolor",
+     "image/jpeg"
+    ],
+    [
+     "rig_metallic-rig_roughness",
+     "image/jpeg"
+    ]
+   ],
+   "generator": "glTF-Transform v4.5.1",
+   "bytes": 13051272,
+   "slug": "man",
+   "file": "man-rigged.glb",
+   "plays": "Marcus",
+   "role": "lead"
+  },
+  {
+   "triangles": 300000,
+   "joints": 24,
+   "finger_joints": 0,
+   "animations": [
+    "run",
+    "walk"
+   ],
+   "height_m": 1.65,
+   "materials": 1,
+   "textures": [
+    [
+     "rig_normal",
+     "image/jpeg"
+    ],
+    [
+     "rig_basecolor",
+     "image/jpeg"
+    ],
+    [
+     "rig_metallic-rig_roughness",
+     "image/jpeg"
+    ]
+   ],
+   "generator": "glTF-Transform v4.5.1",
+   "bytes": 15201596,
+   "slug": "scientist",
+   "file": "scientist-rigged.glb",
+   "plays": "Keira Lindqvist",
+   "role": "forensics"
+  },
+  {
+   "triangles": 300000,
+   "joints": 24,
+   "finger_joints": 0,
+   "animations": [
+    "run",
+    "walk"
+   ],
+   "height_m": 1.65,
+   "materials": 1,
+   "textures": [
+    [
+     "rig_normal",
+     "image/jpeg"
+    ],
+    [
+     "rig_basecolor",
+     "image/jpeg"
+    ],
+    [
+     "rig_metallic-rig_roughness",
+     "image/jpeg"
+    ]
+   ],
+   "generator": "glTF-Transform v4.5.1",
+   "bytes": 14054756,
+   "slug": "teen-character",
+   "file": "teen-character-rigged.glb",
+   "plays": "\u2014",
+   "role": "teen crowd"
+  },
+  {
+   "triangles": 300000,
+   "joints": 24,
+   "finger_joints": 0,
+   "animations": [
+    "run",
+    "walk"
+   ],
+   "height_m": 1.68,
+   "materials": 1,
+   "textures": [
+    [
+     "rig_normal",
+     "image/jpeg"
+    ],
+    [
+     "rig_basecolor",
+     "image/jpeg"
+    ],
+    [
+     "rig_metallic-rig_roughness",
+     "image/jpeg"
+    ]
+   ],
+   "generator": "glTF-Transform v4.5.1",
+   "bytes": 12902608,
+   "slug": "woman-base-character",
+   "file": "woman-base-character-rigged.glb",
+   "plays": "\u2014",
+   "role": "crowd base, female"
+  },
+  {
+   "triangles": 242433,
+   "joints": 54,
+   "finger_joints": 30,
+   "animations": [
+    "run",
+    "walk"
+   ],
+   "height_m": 1.7,
+   "materials": 1,
+   "textures": [
+    [
+     "rig_normal",
+     "image/jpeg"
+    ],
+    [
+     "rig_basecolor",
+     "image/jpeg"
+    ],
+    [
+     "rig_metallic-rig_roughness",
+     "image/jpeg"
+    ]
+   ],
+   "generator": "glTF-Transform v4.5.1",
+   "bytes": 13013836,
+   "slug": "woman",
+   "file": "woman-rigged.glb",
+   "plays": "\u2014",
+   "role": "crowd lead, female variant"
+  }
+ ],
+ "excluded": {
+  "count": 33,
+  "reason": "Fantasy, historical, sci-fi and anatomy \u2014 none of it belongs in a contemporary African city.",
+  "slugs": [
+   "samurai",
+   "plague-doctor",
+   "vampire",
+   "pirate-captain",
+   "desert-queen",
+   "orc",
+   "elf",
+   "dwarf",
+   "ninja",
+   "cyborg",
+   "grey-alien",
+   "winter-king",
+   "witch",
+   "goblin",
+   "skeleton-warrior",
+   "armored-knight",
+   "leather-armor-warrior",
+   "medieval-villager",
+   "steampunk-inventor",
+   "hooded-rogue",
+   "bridge-troll",
+   "yeti",
+   "santa-claus",
+   "astronaut",
+   "porcelain-android",
+   "wooden-mannequin",
+   "human-muscles",
+   "alien"
   ]
+ },
+ "provenance_of_rejected_sources": {
+  "note": "Research clones that were considered and deliberately kept out of the tree.",
+  "opencity": "cloned to /tmp only, no files committed",
+  "godot-tps-demo": "cloned to /tmp only, no files committed",
+  "citylifeonline": "cloned to /tmp only, no files committed",
+  "makehuman": "rejected \u2014 AGPL-3.0 licence is incompatible with a commercial build"
+ }
 }

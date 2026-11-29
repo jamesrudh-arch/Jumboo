@@ -6,3 +6,6 @@
 
 # Node modules from local tooling, never shipped.
 node_modules/
+
+# Character scans are 270 MB of binary. Fetched by .github/workflows/fetch-models.yml.
+# Re-runnable at any time from Actions, so they do not need to sit in every clone.
