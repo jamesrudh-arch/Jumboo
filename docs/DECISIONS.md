@@ -121,6 +121,16 @@ I will build to 1440p internal with a 1080p floor, and we tune on your hardware.
 
 ---
 
+## 4b. The unseen party: **stays unseen** (owner, this turn)
+
+The entity above Rusk and Pavel is deliberately unidentified. The owner does not know who
+it is and does not want to. Rules that protect it are in `docs/THE_UNSEEN_PARTY.md`.
+
+M10 resolves Eli's release and every personal betrayal; it never reaches the party above.
+M11's unanswered phone call is the mystery's final form, and it was already written that way.
+
+---
+
 ## 5. Is the story complete?
 
 **No.** It is roughly **a third written**, and I will give you the exact accounting in
