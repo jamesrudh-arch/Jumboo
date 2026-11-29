@@ -3,3 +3,6 @@
 # Local WIP delivery archives and Blender automatic backup copies.
 /LEVERAGE*.zip
 *.blend1
+
+# Node modules from local tooling, never shipped.
+node_modules/
