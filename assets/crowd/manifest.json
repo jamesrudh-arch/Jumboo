@@ -1,0 +1,36 @@
+{
+  "body": "body.glb",
+  "variants": [
+    {
+      "id": "olive",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "blue",
+      "tint": "#b9c8d8"
+    },
+    {
+      "id": "rust",
+      "tint": "#d8b48c"
+    },
+    {
+      "id": "grey",
+      "tint": "#8f8f9a"
+    },
+    {
+      "id": "sage",
+      "tint": "#c9d8b0"
+    },
+    {
+      "id": "bone",
+      "tint": "#e0c8b8"
+    }
+  ],
+  "clips": [
+    "walk",
+    "run"
+  ],
+  "height": 1.78,
+  "bones": 22,
+  "source": "Grab3D Casual Man (CC0), decimated 38.8k -> 11.6k tris, fingers welded to the hands"
+}
