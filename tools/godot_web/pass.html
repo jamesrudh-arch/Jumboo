@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>LEVERAGE · opening</title>
+<style>
+  html,body{margin:0;padding:0;background:#10171d;height:100%;overflow:hidden}
+  /* No overlay: this page is captured, so nothing but the engine is in frame. */
+  #canvas{display:block;width:100vw;height:100vh;outline:none}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<script>
+// The opening, running in the real engine, with nothing over it.
+//
+// Entry point: godot_web_main(int, char**) — the wasm build is compiled with
+// `noInitialRun`, so the module does not start itself and `callMain` never fires.
+// The pack is staged into MEMFS by hand, then main is called with --main-pack.
+window.__HARNESS_LOG__ = [];
+window.__FRAME_COUNT__ = 0;
+const log = (...a) => {
+  const s = a.map(String).join(" ");
+  window.__HARNESS_LOG__.push(s);
+  console.log("[engine]", s);
+};
+window.addEventListener("error", (e) => log("window error:", e.message));
+window.addEventListener("unhandledrejection", (e) => log("rejection:", e.reason?.message || e.reason));
+
+const raf = window.requestAnimationFrame.bind(window);
+window.requestAnimationFrame = (cb) => raf((t) => { window.__FRAME_COUNT__++; return cb(t); });
+
+function argvs(eng, args) {
+  const ptrs = args.map((s) => {
+    const b = new TextEncoder().encode(s);
+    const p = eng._malloc(b.length + 1);
+    eng.HEAPU8.set(b, p); eng.HEAPU8[p + b.length] = 0;
+    return p;
+  });
+  const argv = eng._malloc(args.length * 4);
+  ptrs.forEach((p, i) => { eng.HEAPU32[(argv >> 2) + i] = p; });
+  return { argv, argc: args.length };
+}
+
+// The camera used by the opening is orthographic, so the frame it shows depends on
+// the canvas aspect. Let the caller pin it (`?w=720&h=1280`) so the same pass can be
+// checked at a landscape edit viewport and at a portrait phone.
+const q = new URLSearchParams(location.search);
+const W = Number(q.get("w") || 0);
+const H = Number(q.get("h") || 0);
+const canvas = document.getElementById("canvas");
+if (W && H) {
+  canvas.style.width = W + "px";
+  canvas.style.height = H + "px";
+  canvas.width = W;
+  canvas.height = H;
+  document.body.style.overflow = "hidden";
+  log(`pinned canvas ${W}x${H}`);
+}
+
+window.__READY__ = (async () => {
+  const { default: createModule } = await import("./godot.web.template_release.wasm32.nothreads.js");
+  const eng = await createModule({
+    canvas,
+    locateFile: (p) => "./" + p,
+    arguments: ["--main-pack", "/game.pck", "--verbose"],
+    requestAnimationFrame: (cb) => raf((t) => { window.__FRAME_COUNT__++; return cb(t); }),
+    print: (t) => log("OUT:", t),
+    printErr: (t) => log("ERR:", t),
+    onPrintError: (w, e) => log("printError", w, String(e)),
+    noExitRuntime: true,
+  });
+  window.__ENGINE__ = eng;
+  const pck = new Uint8Array(await (await fetch("/game.pck")).arrayBuffer());
+  eng.copyToFS("/game.pck", pck);
+  log("pack staged:", (pck.length / 1e6).toFixed(1), "MB");
+  await eng.initFS([]);
+  eng.initConfig({ canvas, canvasResizePolicy: 2, focusCanvas: false });
+  log("config ok");
+  const v = Number(q.get("v") || 1);
+  // The engine ignores `--main-pack` via godot_web_main (proved by negative
+  // control: a missing pack and a good pack behave identically). Try the entry
+  // point that actually parses arguments, with the argv shapes main.cpp accepts.
+  const plans = {
+    1: { entry: "create", argv: ["godot", "--main-pack", "/game.pck"] },
+    2: { entry: "create", argv: ["/game"] },
+    3: { entry: "create", argv: ["/game.pck"] },
+    4: { entry: "create", argv: ["godot", "/game.pck"] },
+    5: { entry: "main", argv: ["godot", "--main-pack", "/game.pck"] },
+  };
+  const plan = plans[v] || plans[1];
+  log("variant", v, plan.entry, JSON.stringify(plan.argv));
+  const { argc, argv } = argvs(eng, plan.argv);
+  // Blocks while the engine boots and runs; the loop continues after via rAF.
+  setTimeout(() => {
+    try {
+      const r = plan.entry === "create"
+        ? eng._libgodot_create_godot_instance(argc, argv)
+        : eng.__Z14godot_web_mainiPPc(argc, argv);
+      log("entry returned", r);
+    }
+    catch (e) { log("main THREW:", e?.message || e); }
+    log("engine running");
+    setTimeout(() => log("DIAG seen:", window.__HARNESS_LOG__.some((l) => /DIAG: main.gd/.test(l))), 2500);
+  }, 50);
+  return eng;
+})();
+</script>
+</body>
+</html>

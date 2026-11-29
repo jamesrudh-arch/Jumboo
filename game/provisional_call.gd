@@ -1,4 +1,6 @@
 extends Node3D
+
+const BrandGeometry := preload("res://brand_geometry.gd")
 ## Provisional call and placeholder establishing shot. The two animated
 ## models have a known cut; the proper preceding story cinematic is unfinished.
 signal call_completed
@@ -168,25 +170,14 @@ func _make_box(node_name: String, size: Vector3, center: Vector3, material: Mate
 	add_child(mesh)
 	return mesh
 
-func _load_model(path: String) -> Node3D:
-	if ResourceLoader.exists(path, "PackedScene"):
-		var packed := load(path) as PackedScene
-		if packed:
-			var instance := packed.instantiate() as Node3D
-			if instance:
-				return instance
-	if not FileAccess.file_exists(path):
-		_fail("Missing call model: " + path)
-		return null
-	var document := GLTFDocument.new()
-	var state := GLTFState.new()
-	var result := document.append_from_file(path, state)
-	if result != OK:
-		_fail("Could not load call model: %s (%d)" % [path, result])
-		return null
-	var model := document.generate_scene(state) as Node3D
-	if not model:
-		_fail("Could not create call model: " + path)
+## A call model, through the same route the opening uses: glTF when this build has
+## it, cooked geometry when it does not. The browser build registers no glTF type, so
+## a hard `GLTFDocument.new()` here is a parse error that stops the whole script.
+func _load_model(path: String, cooked_name := "") -> Node3D:
+	var loaded := BrandGeometry.load_any(path, cooked_name)
+	var model = loaded[0]
+	if model == null:
+		_fail("CALL PLACEHOLDER\nThe conversation models have not been cooked for this build yet.")
 	return model
 
 func _load_audio(path: String) -> AudioStream:

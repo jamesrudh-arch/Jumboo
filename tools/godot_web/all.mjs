@@ -1,0 +1,13 @@
+import puppeteer from "puppeteer-core";
+import chromium from "@sparticuz/chromium";
+const page = process.argv[2];
+const wait = Number(process.argv[3]||15000);
+const b = await puppeteer.launch({protocolTimeout:1800000, args:[...chromium.args,"--no-sandbox","--use-gl=angle","--use-angle=swiftshader","--enable-unsafe-swiftshader","--disable-dev-shm-usage","--autoplay-policy=no-user-gesture-required"], executablePath: await chromium.executablePath(), headless:true, env:{...process.env, LD_LIBRARY_PATH:"/tmp/chromium-libs/lib:"+(process.env.LD_LIBRARY_PATH||"")}});
+const p = await b.newPage();
+await p.setViewport({width:360,height:640});
+p.on("console", m=>console.log("CONSOLE["+m.type()+"]", m.text().slice(0,300)));
+p.on("pageerror", e=>console.log("PAGEERR", String(e).slice(0,400)));
+p.on("requestfailed", r=>console.log("REQFAIL", r.url().slice(0,120), r.failure()?.errorText));
+await p.goto("http://127.0.0.1:8091/"+page,{waitUntil:"domcontentloaded",timeout:300000});
+await new Promise(r=>setTimeout(r,wait));
+await b.close();

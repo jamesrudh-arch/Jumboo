@@ -6,10 +6,14 @@ config/name="LEVERAGE: Cinder City — Identity"
 run/main_scene="res://main.tscn"
 
 [display]
-window/size/viewport_width=1280
-window/size/viewport_height=720
+; The game is portrait mobile: both targets are phones, the opening idents are
+; portrait forms, and the approved lockup is wide-and-shallow. A landscape viewport
+; letterboxes a portrait phone into a 16:9 band, which is what the engine capture showed.
+window/size/viewport_width=1080
+window/size/viewport_height=1920
 window/handheld/orientation=1
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [audio]
 general/ios/session_category=3

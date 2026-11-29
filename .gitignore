@@ -9,3 +9,9 @@ node_modules/
 
 # Character scans are 270 MB of binary. Fetched by .github/workflows/fetch-models.yml.
 # Re-runnable at any time from Actions, so they do not need to sit in every clone.
+
+# The browser harness build products: a 17 MB engine binary and a 46 MB pack are
+# rebuilt from source by tools/package_godot.mjs, so they are not stored in git.
+/tools/godot_web/*.wasm
+/tools/godot_web/*.pck
+/tools/godot_web/emnapi.mjs

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LEVERAGE · engine harness</title>
+<style>
+  html,body{margin:0;height:100%;background:#10171d;overflow:hidden}
+  #canvas{display:block;width:100vw;height:100vh;outline:none}
+  #status{position:fixed;left:8px;top:6px;font:11px/1.4 ui-monospace,monospace;
+          color:#9fb3bd;z-index:5;pointer-events:none;white-space:pre-wrap;max-width:60ch}
+</style>
+</head>
+<body>
+<canvas id="canvas" width="960" height="540" tabindex="0"></canvas>
+<div id="status">booting engine…</div>
+<script>
+// Serve the game as a virtual pack. Godot mounts it at /game/ and runs res://main.tscn.
+window.__HARNESS_LOG__ = [];
+const log = (...a) => {
+  const line = a.map(String).join(" ");
+  window.__HARNESS_LOG__.push(line);
+  const el = document.getElementById("status");
+  if (el) el.textContent = window.__HARNESS_LOG__.slice(-14).join("\n");
+  console.log("[engine]", line);
+};
+window.addEventListener("error", (e) => log("window error:", e.message));
+window.addEventListener("unhandledrejection", (e) => log("rejection:", e.reason?.message || e.reason));
+
+window.__READY__ = (async () => {
+  const pack = await fetch("/game.pck").then((r) => {
+    if (!r.ok) throw new Error("pck " + r.status);
+    return r.arrayBuffer();
+  });
+  log("pack", (pack.byteLength / 1e6).toFixed(1), "MB");
+  const { default: Godot } = await import("./godot.web.template_release.wasm32.nothreads.js");
+  const engine = await Godot({
+    canvas: document.getElementById("canvas"),
+    arguments: ["--main-pack", "/game.pck"],
+    print: (t) => log(t),
+    printErr: (t) => log("err:", t),
+    onPrintError: (where, e) => log("printError", where, String(e)),
+    locateFile: (p) => "./" + p,
+    // Deterministic, windowless-friendly settings; the harness owns timing.
+    noExitRuntime: true,
+  });
+  log("engine ready");
+  window.__ENGINE__ = engine;
+  return engine;
+})();
+</script>
+</body>
+</html>

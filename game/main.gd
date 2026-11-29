@@ -11,6 +11,9 @@ var call_scene: Node3D
 var studio_duration := 3.7
 var title_duration := 4.0
 var establishing_duration := 30.0
+# Set by a capture harness; the opening prints its engine clock so frames can be
+# paired with the moment they show. Off in play.
+var capture_clock := false
 
 func _ready() -> void:
 	var world := WorldEnvironment.new()
@@ -23,6 +26,13 @@ func _ready() -> void:
 	world.environment = environment
 	add_child(world)
 	shot = preload("res://studio_intro_3d.gd").new()
+	# The command line reaches a game because it is passed straight through to Godot's
+	# own arguments; play never passes it.
+	# A capture harness stages this marker; a shipped build never has it. Command-line
+	# flags cannot be used because the hosting shim builds the engine's own argv.
+	if FileAccess.file_exists("res://.capture"):
+		capture_clock = true
+	shot.capture_clock = capture_clock
 	add_child(shot)
 	if shot.load_error != "":
 		_show_load_error(shot.load_error)
