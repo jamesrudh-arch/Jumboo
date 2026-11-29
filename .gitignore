@@ -1,16 +1,11 @@
-# Files that are built, fetched, or personal.
+.godot/
 
-node_modules/
-vendor/*.zip
+# Local WIP delivery archives and Blender automatic backup copies.
+/LEVERAGE*.zip
 *.blend1
 
-# Blender's working files and the WIP delivery archives.
-.godot/
-/LEVERAGE*.zip
+# Node modules from local tooling, never shipped.
+node_modules/
 
-# Scratch: anything written while working. Pictures that are worth keeping go in
-# docs/previews, which is committed, so that a picture of the game can never again
-# be a thing only one machine has seen.
-.shots/
-*.tmp
-.DS_Store
+# Character scans are 270 MB of binary. Fetched by .github/workflows/fetch-models.yml.
+# Re-runnable at any time from Actions, so they do not need to sit in every clone.
