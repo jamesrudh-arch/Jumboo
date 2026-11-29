@@ -190,21 +190,17 @@ Stages 1–2 start now. Stage 3 needs your decision on the warehouse's look.
 
 ---
 
-## What I need from you, and what I am not blocking on
+## The five decisions — answered, see `docs/DECISIONS.md`
 
-Not blocking — I can start on D3 and D4 today:
-
-- **The finger weights** and a face rig are hand work with no decisions in them.
-
-Blocking, and only you can answer:
-
-| # | Decision | What it changes |
+| # | Decision | Answer |
 |---|---|---|
-| 1 | **Web build or Godot build?** | They are two parallel products. Doing both is 2× forever |
-| 2 | **Voice: TTS, actors, or subtitles-only?** | Whether "conversation" is achievable, and the cost |
-| 3 | **Target device** | 30 fps on a phone and 60 on desktop are different games |
-| 4 | **Real 4K, or 1440p upscaled to 4K on device?** | 3840 × 2160 native on a phone is not what the reference games do — they render lower and upscale |
-| 5 | **Is the story in the canon docs still canon?** | I will not invent past it again |
+| 1 | Engine | **Godot.** Web build retired. Project restored to `game/` |
+| 2 | Voice | **Actors where possible, TTS + subtitles otherwise.** Subtitles for every line, always |
+| 3 | Devices | **iPhone and Android.** Metal and Vulkan, two safe areas, thermal is a system |
+| 4 | Resolution | **Recommended: true-4K assets, 1440p internal with a 1080p floor, temporal upscale, 4K for cinematics** |
+| 5 | Story canon | **Canon is canon, but the story is only ~a third written** — `docs/THE_STORY_STATE.md` |
+
+Nothing remains blocking stage 1.
 
 ---
 
