@@ -1,0 +1,2075 @@
+{
+  "generated": "2026-11-29T06:27:45.896Z",
+  "sources": [
+    {
+      "asset": "assets/audio/foley/beltHandle1.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_rpgaudio/Audio/beltHandle1.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney RPG Audio — doors, handles, cloth, creaks",
+      "bytes": 10820
+    },
+    {
+      "asset": "assets/audio/foley/beltHandle2.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_rpgaudio/Audio/beltHandle2.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney RPG Audio — doors, handles, cloth, creaks",
+      "bytes": 15410
+    },
+    {
+      "asset": "assets/audio/foley/cloth1.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_rpgaudio/Audio/cloth1.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney RPG Audio — doors, handles, cloth, creaks",
+      "bytes": 16508
+    },
+    {
+      "asset": "assets/audio/foley/cloth2.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_rpgaudio/Audio/cloth2.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney RPG Audio — doors, handles, cloth, creaks",
+      "bytes": 11787
+    },
+    {
+      "asset": "assets/audio/foley/cloth3.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_rpgaudio/Audio/cloth3.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney RPG Audio — doors, handles, cloth, creaks",
+      "bytes": 12432
+    },
+    {
+      "asset": "assets/audio/foley/cloth4.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_rpgaudio/Audio/cloth4.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney RPG Audio — doors, handles, cloth, creaks",
+      "bytes": 11043
+    },
+    {
+      "asset": "assets/audio/foley/clothBelt.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_rpgaudio/Audio/clothBelt.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney RPG Audio — doors, handles, cloth, creaks",
+      "bytes": 21491
+    },
+    {
+      "asset": "assets/audio/foley/clothBelt2.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_rpgaudio/Audio/clothBelt2.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney RPG Audio — doors, handles, cloth, creaks",
+      "bytes": 20013
+    },
+    {
+      "asset": "assets/audio/foley/creak1.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_rpgaudio/Audio/creak1.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney RPG Audio — doors, handles, cloth, creaks",
+      "bytes": 15761
+    },
+    {
+      "asset": "assets/audio/foley/creak2.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_rpgaudio/Audio/creak2.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney RPG Audio — doors, handles, cloth, creaks",
+      "bytes": 19012
+    },
+    {
+      "asset": "assets/audio/foley/creak3.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_rpgaudio/Audio/creak3.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney RPG Audio — doors, handles, cloth, creaks",
+      "bytes": 10408
+    },
+    {
+      "asset": "assets/audio/foley/doorClose_1.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_rpgaudio/Audio/doorClose_1.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney RPG Audio — doors, handles, cloth, creaks",
+      "bytes": 18564
+    },
+    {
+      "asset": "assets/audio/foley/doorClose_2.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_rpgaudio/Audio/doorClose_2.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney RPG Audio — doors, handles, cloth, creaks",
+      "bytes": 17598
+    },
+    {
+      "asset": "assets/audio/foley/doorClose_3.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_rpgaudio/Audio/doorClose_3.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney RPG Audio — doors, handles, cloth, creaks",
+      "bytes": 20889
+    },
+    {
+      "asset": "assets/audio/foley/doorClose_4.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_rpgaudio/Audio/doorClose_4.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney RPG Audio — doors, handles, cloth, creaks",
+      "bytes": 16902
+    },
+    {
+      "asset": "assets/audio/foley/doorOpen_1.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_rpgaudio/Audio/doorOpen_1.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney RPG Audio — doors, handles, cloth, creaks",
+      "bytes": 22848
+    },
+    {
+      "asset": "assets/audio/foley/doorOpen_2.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_rpgaudio/Audio/doorOpen_2.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney RPG Audio — doors, handles, cloth, creaks",
+      "bytes": 30280
+    },
+    {
+      "asset": "assets/audio/foley/footstep_carpet_000.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_carpet_000.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 6353
+    },
+    {
+      "asset": "assets/audio/foley/footstep_carpet_001.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_carpet_001.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 6411
+    },
+    {
+      "asset": "assets/audio/foley/footstep_carpet_002.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_carpet_002.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 6411
+    },
+    {
+      "asset": "assets/audio/foley/footstep_carpet_003.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_carpet_003.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 6301
+    },
+    {
+      "asset": "assets/audio/foley/footstep_carpet_004.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_carpet_004.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 6301
+    },
+    {
+      "asset": "assets/audio/foley/footstep_concrete_000.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_concrete_000.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 5808
+    },
+    {
+      "asset": "assets/audio/foley/footstep_concrete_001.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_concrete_001.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 6308
+    },
+    {
+      "asset": "assets/audio/foley/footstep_concrete_002.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_concrete_002.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 6255
+    },
+    {
+      "asset": "assets/audio/foley/footstep_concrete_003.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_concrete_003.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 5805
+    },
+    {
+      "asset": "assets/audio/foley/footstep_concrete_004.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_concrete_004.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 5912
+    },
+    {
+      "asset": "assets/audio/foley/footstep_grass_000.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_grass_000.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 8290
+    },
+    {
+      "asset": "assets/audio/foley/footstep_grass_001.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_grass_001.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 8313
+    },
+    {
+      "asset": "assets/audio/foley/footstep_grass_002.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_grass_002.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 8278
+    },
+    {
+      "asset": "assets/audio/foley/footstep_grass_003.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_grass_003.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 8129
+    },
+    {
+      "asset": "assets/audio/foley/footstep_grass_004.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_grass_004.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 7800
+    },
+    {
+      "asset": "assets/audio/foley/footstep_snow_000.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_snow_000.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 7880
+    },
+    {
+      "asset": "assets/audio/foley/footstep_snow_001.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_snow_001.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 7794
+    },
+    {
+      "asset": "assets/audio/foley/footstep_snow_002.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_snow_002.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 7694
+    },
+    {
+      "asset": "assets/audio/foley/footstep_snow_003.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_snow_003.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 7860
+    },
+    {
+      "asset": "assets/audio/foley/footstep_snow_004.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_snow_004.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 7630
+    },
+    {
+      "asset": "assets/audio/foley/footstep_wood_000.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_wood_000.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 5949
+    },
+    {
+      "asset": "assets/audio/foley/footstep_wood_001.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_wood_001.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 5929
+    },
+    {
+      "asset": "assets/audio/foley/footstep_wood_002.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_wood_002.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 5895
+    },
+    {
+      "asset": "assets/audio/foley/footstep_wood_003.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_wood_003.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 6207
+    },
+    {
+      "asset": "assets/audio/foley/footstep_wood_004.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/footstep_wood_004.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — footsteps",
+      "bytes": 5799
+    },
+    {
+      "asset": "assets/audio/impact/impactMining_000.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/impactMining_000.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — collisions and glass",
+      "bytes": 12035
+    },
+    {
+      "asset": "assets/audio/impact/impactMining_001.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/impactMining_001.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — collisions and glass",
+      "bytes": 11481
+    },
+    {
+      "asset": "assets/audio/impact/impactMining_002.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/impactMining_002.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — collisions and glass",
+      "bytes": 11235
+    },
+    {
+      "asset": "assets/audio/impact/impactMining_003.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_impactsounds/Audio/impactMining_003.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Impact Sounds — collisions and glass",
+      "bytes": 12160
+    },
+    {
+      "asset": "assets/audio/ui/back_001.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/back_001.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 6997
+    },
+    {
+      "asset": "assets/audio/ui/back_002.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/back_002.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 7029
+    },
+    {
+      "asset": "assets/audio/ui/back_003.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/back_003.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 7208
+    },
+    {
+      "asset": "assets/audio/ui/back_004.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/back_004.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 6923
+    },
+    {
+      "asset": "assets/audio/ui/bong_001.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/bong_001.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 4848
+    },
+    {
+      "asset": "assets/audio/ui/click_001.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/click_001.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 4876
+    },
+    {
+      "asset": "assets/audio/ui/click_002.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/click_002.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 4275
+    },
+    {
+      "asset": "assets/audio/ui/click_003.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/click_003.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 4371
+    },
+    {
+      "asset": "assets/audio/ui/click_004.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/click_004.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 4486
+    },
+    {
+      "asset": "assets/audio/ui/click_005.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/click_005.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 4410
+    },
+    {
+      "asset": "assets/audio/ui/close_001.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/close_001.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 9915
+    },
+    {
+      "asset": "assets/audio/ui/close_002.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/close_002.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 14752
+    },
+    {
+      "asset": "assets/audio/ui/close_003.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/close_003.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 15648
+    },
+    {
+      "asset": "assets/audio/ui/close_004.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/close_004.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 16263
+    },
+    {
+      "asset": "assets/audio/ui/confirmation_001.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/confirmation_001.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 8968
+    },
+    {
+      "asset": "assets/audio/ui/confirmation_002.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/confirmation_002.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 14169
+    },
+    {
+      "asset": "assets/audio/ui/confirmation_003.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/confirmation_003.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 9535
+    },
+    {
+      "asset": "assets/audio/ui/confirmation_004.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/confirmation_004.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 12391
+    },
+    {
+      "asset": "assets/audio/ui/drop_001.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/drop_001.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 5859
+    },
+    {
+      "asset": "assets/audio/ui/drop_002.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/drop_002.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 6411
+    },
+    {
+      "asset": "assets/audio/ui/drop_003.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/drop_003.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 6288
+    },
+    {
+      "asset": "assets/audio/ui/drop_004.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/drop_004.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 7230
+    },
+    {
+      "asset": "assets/audio/ui/error_001.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/error_001.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 7373
+    },
+    {
+      "asset": "assets/audio/ui/error_002.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/error_002.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 7369
+    },
+    {
+      "asset": "assets/audio/ui/error_003.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/error_003.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 12256
+    },
+    {
+      "asset": "assets/audio/ui/glitch_001.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/glitch_001.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 5121
+    },
+    {
+      "asset": "assets/audio/ui/glitch_002.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/glitch_002.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 5473
+    },
+    {
+      "asset": "assets/audio/ui/glitch_003.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/glitch_003.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 4915
+    },
+    {
+      "asset": "assets/audio/ui/open_001.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/open_001.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 9834
+    },
+    {
+      "asset": "assets/audio/ui/open_002.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/open_002.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 14975
+    },
+    {
+      "asset": "assets/audio/ui/open_003.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/open_003.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 15046
+    },
+    {
+      "asset": "assets/audio/ui/open_004.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/open_004.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 15879
+    },
+    {
+      "asset": "assets/audio/ui/tick_001.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/tick_001.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 4497
+    },
+    {
+      "asset": "assets/audio/ui/tick_002.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/tick_002.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 4514
+    },
+    {
+      "asset": "assets/audio/ui/tick_004.ogg",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "kenney_interfacesounds/Audio/tick_004.ogg",
+      "licence": "CC0-1.0",
+      "source": "Kenney Interface Sounds — the phone's own voice",
+      "bytes": 5031
+    },
+    {
+      "asset": "assets/materials/asphalt/Asphalt001/1K-JPG/Asphalt001_1K-JPG_Color.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-asphalt",
+      "commit": "0b3aaed053f6d3e0f4cdd450841546e9e6c470a7",
+      "path": "Asphalt001/1K-JPG/Asphalt001_1K-JPG_Color.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Asphalt, mirrored by zuujis-cc0",
+      "bytes": 769004
+    },
+    {
+      "asset": "assets/materials/asphalt/Asphalt001/1K-JPG/Asphalt001_1K-JPG_NormalGL.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-asphalt",
+      "commit": "0b3aaed053f6d3e0f4cdd450841546e9e6c470a7",
+      "path": "Asphalt001/1K-JPG/Asphalt001_1K-JPG_NormalGL.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Asphalt, mirrored by zuujis-cc0",
+      "bytes": 799988
+    },
+    {
+      "asset": "assets/materials/asphalt/Asphalt001/1K-JPG/Asphalt001_1K-JPG_Roughness.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-asphalt",
+      "commit": "0b3aaed053f6d3e0f4cdd450841546e9e6c470a7",
+      "path": "Asphalt001/1K-JPG/Asphalt001_1K-JPG_Roughness.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Asphalt, mirrored by zuujis-cc0",
+      "bytes": 608793
+    },
+    {
+      "asset": "assets/materials/brick/Bricks001/1K-JPG/Bricks001_1K-JPG_Color.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-bricks",
+      "commit": "a5bb36915503b5c6656a1e9131c101b70493b43f",
+      "path": "Bricks001/1K-JPG/Bricks001_1K-JPG_Color.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Bricks, mirrored by zuujis-cc0",
+      "bytes": 895575
+    },
+    {
+      "asset": "assets/materials/brick/Bricks001/1K-JPG/Bricks001_1K-JPG_NormalGL.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-bricks",
+      "commit": "a5bb36915503b5c6656a1e9131c101b70493b43f",
+      "path": "Bricks001/1K-JPG/Bricks001_1K-JPG_NormalGL.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Bricks, mirrored by zuujis-cc0",
+      "bytes": 977022
+    },
+    {
+      "asset": "assets/materials/brick/Bricks001/1K-JPG/Bricks001_1K-JPG_Roughness.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-bricks",
+      "commit": "a5bb36915503b5c6656a1e9131c101b70493b43f",
+      "path": "Bricks001/1K-JPG/Bricks001_1K-JPG_Roughness.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Bricks, mirrored by zuujis-cc0",
+      "bytes": 400736
+    },
+    {
+      "asset": "assets/materials/brick/Bricks002/1K-JPG/Bricks002_1K-JPG_Color.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-bricks",
+      "commit": "a5bb36915503b5c6656a1e9131c101b70493b43f",
+      "path": "Bricks002/1K-JPG/Bricks002_1K-JPG_Color.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Bricks, mirrored by zuujis-cc0",
+      "bytes": 674932
+    },
+    {
+      "asset": "assets/materials/brick/Bricks002/1K-JPG/Bricks002_1K-JPG_NormalGL.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-bricks",
+      "commit": "a5bb36915503b5c6656a1e9131c101b70493b43f",
+      "path": "Bricks002/1K-JPG/Bricks002_1K-JPG_NormalGL.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Bricks, mirrored by zuujis-cc0",
+      "bytes": 1700644
+    },
+    {
+      "asset": "assets/materials/brick/Bricks002/1K-JPG/Bricks002_1K-JPG_Roughness.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-bricks",
+      "commit": "a5bb36915503b5c6656a1e9131c101b70493b43f",
+      "path": "Bricks002/1K-JPG/Bricks002_1K-JPG_Roughness.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Bricks, mirrored by zuujis-cc0",
+      "bytes": 549239
+    },
+    {
+      "asset": "assets/materials/concrete/Concrete001/1K-JPG/Concrete001_1K-JPG_Color.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-concrete",
+      "commit": "d1ceaaa85373c38fa812616db114e285edd8365a",
+      "path": "Concrete001/1K-JPG/Concrete001_1K-JPG_Color.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Concrete, mirrored by zuujis-cc0",
+      "bytes": 1013861
+    },
+    {
+      "asset": "assets/materials/concrete/Concrete001/1K-JPG/Concrete001_1K-JPG_NormalGL.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-concrete",
+      "commit": "d1ceaaa85373c38fa812616db114e285edd8365a",
+      "path": "Concrete001/1K-JPG/Concrete001_1K-JPG_NormalGL.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Concrete, mirrored by zuujis-cc0",
+      "bytes": 821369
+    },
+    {
+      "asset": "assets/materials/concrete/Concrete002/1K-JPG/Concrete002_1K-JPG_Color.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-concrete",
+      "commit": "d1ceaaa85373c38fa812616db114e285edd8365a",
+      "path": "Concrete002/1K-JPG/Concrete002_1K-JPG_Color.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Concrete, mirrored by zuujis-cc0",
+      "bytes": 430245
+    },
+    {
+      "asset": "assets/materials/concrete/Concrete002/1K-JPG/Concrete002_1K-JPG_NormalGL.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-concrete",
+      "commit": "d1ceaaa85373c38fa812616db114e285edd8365a",
+      "path": "Concrete002/1K-JPG/Concrete002_1K-JPG_NormalGL.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Concrete, mirrored by zuujis-cc0",
+      "bytes": 679418
+    },
+    {
+      "asset": "assets/materials/concrete/Concrete002/1K-JPG/Concrete002_1K-JPG_Roughness.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-concrete",
+      "commit": "d1ceaaa85373c38fa812616db114e285edd8365a",
+      "path": "Concrete002/1K-JPG/Concrete002_1K-JPG_Roughness.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Concrete, mirrored by zuujis-cc0",
+      "bytes": 383867
+    },
+    {
+      "asset": "assets/materials/concrete/Concrete003/1K-JPG/Concrete003_1K-JPG_Color.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-concrete",
+      "commit": "d1ceaaa85373c38fa812616db114e285edd8365a",
+      "path": "Concrete003/1K-JPG/Concrete003_1K-JPG_Color.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Concrete, mirrored by zuujis-cc0",
+      "bytes": 1166540
+    },
+    {
+      "asset": "assets/materials/facade/Facade001/1K-JPG/Facade001_1K-JPG_Color.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-facade",
+      "commit": "ca365488f8276bb65465d884e994d8f40ddb7e56",
+      "path": "Facade001/1K-JPG/Facade001_1K-JPG_Color.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Facade, mirrored by zuujis-cc0",
+      "bytes": 511178
+    },
+    {
+      "asset": "assets/materials/facade/Facade001/1K-JPG/Facade001_1K-JPG_NormalGL.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-facade",
+      "commit": "ca365488f8276bb65465d884e994d8f40ddb7e56",
+      "path": "Facade001/1K-JPG/Facade001_1K-JPG_NormalGL.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Facade, mirrored by zuujis-cc0",
+      "bytes": 266605
+    },
+    {
+      "asset": "assets/materials/facade/Facade001/1K-JPG/Facade001_1K-JPG_Roughness.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-facade",
+      "commit": "ca365488f8276bb65465d884e994d8f40ddb7e56",
+      "path": "Facade001/1K-JPG/Facade001_1K-JPG_Roughness.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Facade, mirrored by zuujis-cc0",
+      "bytes": 271991
+    },
+    {
+      "asset": "assets/materials/grass/Grass001/1K-JPG/Grass001_1K-JPG_Color.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-grass",
+      "commit": "17bf05d58901a9d712bf6ecd6f5342eb2f64194d",
+      "path": "Grass001/1K-JPG/Grass001_1K-JPG_Color.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Grass, mirrored by zuujis-cc0",
+      "bytes": 1764300
+    },
+    {
+      "asset": "assets/materials/grass/Grass001/1K-JPG/Grass001_1K-JPG_NormalGL.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-grass",
+      "commit": "17bf05d58901a9d712bf6ecd6f5342eb2f64194d",
+      "path": "Grass001/1K-JPG/Grass001_1K-JPG_NormalGL.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Grass, mirrored by zuujis-cc0",
+      "bytes": 2338245
+    },
+    {
+      "asset": "assets/materials/grass/Grass001/1K-JPG/Grass001_1K-JPG_Roughness.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-grass",
+      "commit": "17bf05d58901a9d712bf6ecd6f5342eb2f64194d",
+      "path": "Grass001/1K-JPG/Grass001_1K-JPG_Roughness.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Grass, mirrored by zuujis-cc0",
+      "bytes": 823623
+    },
+    {
+      "asset": "assets/materials/ground/Ground001/1K-JPG/Ground001_1K-JPG_Color.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-ground",
+      "commit": "499477370030769ce83d6ce26232ddda11d5a465",
+      "path": "Ground001/1K-JPG/Ground001_1K-JPG_Color.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Ground, mirrored by zuujis-cc0",
+      "bytes": 1052203
+    },
+    {
+      "asset": "assets/materials/ground/Ground001/1K-JPG/Ground001_1K-JPG_NormalGL.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-ground",
+      "commit": "499477370030769ce83d6ce26232ddda11d5a465",
+      "path": "Ground001/1K-JPG/Ground001_1K-JPG_NormalGL.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Ground, mirrored by zuujis-cc0",
+      "bytes": 1400424
+    },
+    {
+      "asset": "assets/materials/ground/Ground001/1K-JPG/Ground001_1K-JPG_Roughness.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-ground",
+      "commit": "499477370030769ce83d6ce26232ddda11d5a465",
+      "path": "Ground001/1K-JPG/Ground001_1K-JPG_Roughness.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Ground, mirrored by zuujis-cc0",
+      "bytes": 424329
+    },
+    {
+      "asset": "assets/materials/metal/MetalPlates001/1K-JPG/MetalPlates001_1K-JPG_Color.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-metal-plates",
+      "commit": "4edd7c5c56d9ddc9e28af4424305431062bd0f4d",
+      "path": "MetalPlates001/1K-JPG/MetalPlates001_1K-JPG_Color.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Metal Plates, mirrored by zuujis-cc0",
+      "bytes": 537088
+    },
+    {
+      "asset": "assets/materials/metal/MetalPlates001/1K-JPG/MetalPlates001_1K-JPG_NormalGL.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-metal-plates",
+      "commit": "4edd7c5c56d9ddc9e28af4424305431062bd0f4d",
+      "path": "MetalPlates001/1K-JPG/MetalPlates001_1K-JPG_NormalGL.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Metal Plates, mirrored by zuujis-cc0",
+      "bytes": 994495
+    },
+    {
+      "asset": "assets/materials/metal/MetalPlates001/1K-JPG/MetalPlates001_1K-JPG_Roughness.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-metal-plates",
+      "commit": "4edd7c5c56d9ddc9e28af4424305431062bd0f4d",
+      "path": "MetalPlates001/1K-JPG/MetalPlates001_1K-JPG_Roughness.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Metal Plates, mirrored by zuujis-cc0",
+      "bytes": 474321
+    },
+    {
+      "asset": "assets/materials/paving-a/PavingStones024_1K-JPG_Color.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-paving-stones",
+      "commit": "da62ac0b2a4186f7498a96b3d510bdbad06cb685",
+      "path": "PavingStones024/1K-JPG/PavingStones024_1K-JPG_Color.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Paving Stones, mirrored by zuujis-cc0",
+      "bytes": 1433169
+    },
+    {
+      "asset": "assets/materials/paving-a/PavingStones024_1K-JPG_NormalGL.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-paving-stones",
+      "commit": "da62ac0b2a4186f7498a96b3d510bdbad06cb685",
+      "path": "PavingStones024/1K-JPG/PavingStones024_1K-JPG_NormalGL.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Paving Stones, mirrored by zuujis-cc0",
+      "bytes": 2441930
+    },
+    {
+      "asset": "assets/materials/paving-a/PavingStones024_1K-JPG_Roughness.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-paving-stones",
+      "commit": "da62ac0b2a4186f7498a96b3d510bdbad06cb685",
+      "path": "PavingStones024/1K-JPG/PavingStones024_1K-JPG_Roughness.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Paving Stones, mirrored by zuujis-cc0",
+      "bytes": 794576
+    },
+    {
+      "asset": "assets/materials/paving-b/PavingStones017_1K-JPG_Color.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-paving-stones",
+      "commit": "da62ac0b2a4186f7498a96b3d510bdbad06cb685",
+      "path": "PavingStones017/1K-JPG/PavingStones017_1K-JPG_Color.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Paving Stones, mirrored by zuujis-cc0",
+      "bytes": 1514077
+    },
+    {
+      "asset": "assets/materials/paving-b/PavingStones017_1K-JPG_NormalGL.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-paving-stones",
+      "commit": "da62ac0b2a4186f7498a96b3d510bdbad06cb685",
+      "path": "PavingStones017/1K-JPG/PavingStones017_1K-JPG_NormalGL.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Paving Stones, mirrored by zuujis-cc0",
+      "bytes": 2114360
+    },
+    {
+      "asset": "assets/materials/paving-b/PavingStones017_1K-JPG_Roughness.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-paving-stones",
+      "commit": "da62ac0b2a4186f7498a96b3d510bdbad06cb685",
+      "path": "PavingStones017/1K-JPG/PavingStones017_1K-JPG_Roughness.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Paving Stones, mirrored by zuujis-cc0",
+      "bytes": 564665
+    },
+    {
+      "asset": "assets/materials/paving-c/PavingStones001_1K-JPG_Color.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-paving-stones",
+      "commit": "da62ac0b2a4186f7498a96b3d510bdbad06cb685",
+      "path": "PavingStones001/1K-JPG/PavingStones001_1K-JPG_Color.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Paving Stones, mirrored by zuujis-cc0",
+      "bytes": 967332
+    },
+    {
+      "asset": "assets/materials/paving-c/PavingStones001_1K-JPG_NormalGL.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-paving-stones",
+      "commit": "da62ac0b2a4186f7498a96b3d510bdbad06cb685",
+      "path": "PavingStones001/1K-JPG/PavingStones001_1K-JPG_NormalGL.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Paving Stones, mirrored by zuujis-cc0",
+      "bytes": 1867077
+    },
+    {
+      "asset": "assets/materials/paving-c/PavingStones001_1K-JPG_Roughness.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-paving-stones",
+      "commit": "da62ac0b2a4186f7498a96b3d510bdbad06cb685",
+      "path": "PavingStones001/1K-JPG/PavingStones001_1K-JPG_Roughness.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Paving Stones, mirrored by zuujis-cc0",
+      "bytes": 546096
+    },
+    {
+      "asset": "assets/materials/road-dry/Road002_1K-JPG_Color.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-road",
+      "commit": "54ed2f82150ee62b7ef321619d0d4b7309d454e9",
+      "path": "Road002/1K-JPG/Road002_1K-JPG_Color.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Road materials, mirrored by zuujis-cc0",
+      "bytes": 1054255
+    },
+    {
+      "asset": "assets/materials/road-dry/Road002_1K-JPG_NormalGL.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-road",
+      "commit": "54ed2f82150ee62b7ef321619d0d4b7309d454e9",
+      "path": "Road002/1K-JPG/Road002_1K-JPG_NormalGL.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Road materials, mirrored by zuujis-cc0",
+      "bytes": 1951000
+    },
+    {
+      "asset": "assets/materials/road-dry/Road002_1K-JPG_Roughness.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-road",
+      "commit": "54ed2f82150ee62b7ef321619d0d4b7309d454e9",
+      "path": "Road002/1K-JPG/Road002_1K-JPG_Roughness.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Road materials, mirrored by zuujis-cc0",
+      "bytes": 706318
+    },
+    {
+      "asset": "assets/materials/road-north/Road008A_1K-JPG_Color.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-road",
+      "commit": "54ed2f82150ee62b7ef321619d0d4b7309d454e9",
+      "path": "Road008A/1K-JPG/Road008A_1K-JPG_Color.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Road materials, mirrored by zuujis-cc0",
+      "bytes": 964725
+    },
+    {
+      "asset": "assets/materials/road-north/Road008A_1K-JPG_NormalGL.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-road",
+      "commit": "54ed2f82150ee62b7ef321619d0d4b7309d454e9",
+      "path": "Road008A/1K-JPG/Road008A_1K-JPG_NormalGL.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Road materials, mirrored by zuujis-cc0",
+      "bytes": 1835620
+    },
+    {
+      "asset": "assets/materials/road-north/Road008A_1K-JPG_Roughness.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-road",
+      "commit": "54ed2f82150ee62b7ef321619d0d4b7309d454e9",
+      "path": "Road008A/1K-JPG/Road008A_1K-JPG_Roughness.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Road materials, mirrored by zuujis-cc0",
+      "bytes": 684902
+    },
+    {
+      "asset": "assets/materials/road-wet/Road001_1K-JPG_Color.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-road",
+      "commit": "54ed2f82150ee62b7ef321619d0d4b7309d454e9",
+      "path": "Road001/1K-JPG/Road001_1K-JPG_Color.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Road materials, mirrored by zuujis-cc0",
+      "bytes": 865468
+    },
+    {
+      "asset": "assets/materials/road-wet/Road001_1K-JPG_NormalGL.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-road",
+      "commit": "54ed2f82150ee62b7ef321619d0d4b7309d454e9",
+      "path": "Road001/1K-JPG/Road001_1K-JPG_NormalGL.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Road materials, mirrored by zuujis-cc0",
+      "bytes": 1779639
+    },
+    {
+      "asset": "assets/materials/road-wet/Road001_1K-JPG_Roughness.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-road",
+      "commit": "54ed2f82150ee62b7ef321619d0d4b7309d454e9",
+      "path": "Road001/1K-JPG/Road001_1K-JPG_Roughness.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Road materials, mirrored by zuujis-cc0",
+      "bytes": 660639
+    },
+    {
+      "asset": "assets/materials/sign/Sign001/1K-JPG/Sign001_1K-JPG_Color.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-sign",
+      "commit": "d59ef98ca0d533189d545ccd5f89bfb803596bd0",
+      "path": "Sign001/1K-JPG/Sign001_1K-JPG_Color.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Sign materials, mirrored by zuujis-cc0",
+      "bytes": 1106943
+    },
+    {
+      "asset": "assets/materials/sign/Sign001/1K-JPG/Sign001_1K-JPG_Roughness.jpg",
+      "repo": "zuujis-cc0/ambientcg-materials-sign",
+      "commit": "d59ef98ca0d533189d545ccd5f89bfb803596bd0",
+      "path": "Sign001/1K-JPG/Sign001_1K-JPG_Roughness.jpg",
+      "licence": "CC0-1.0",
+      "source": "ambientCG Sign materials, mirrored by zuujis-cc0",
+      "bytes": 587314
+    },
+    {
+      "asset": "assets/props/aircon/exterior_aircon_unit_1k.gltf",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "exterior_aircon_unit/1k/exterior_aircon_unit_1k.gltf",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 9634
+    },
+    {
+      "asset": "assets/props/aircon/exterior_aircon_unit.bin",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "exterior_aircon_unit/1k/exterior_aircon_unit.bin",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 494784
+    },
+    {
+      "asset": "assets/props/aircon/textures/exterior_aircon_unit_01_arm_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "exterior_aircon_unit/1k/textures/exterior_aircon_unit_01_arm_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 651293
+    },
+    {
+      "asset": "assets/props/aircon/textures/exterior_aircon_unit_01_diff_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "exterior_aircon_unit/1k/textures/exterior_aircon_unit_01_diff_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 506664
+    },
+    {
+      "asset": "assets/props/aircon/textures/exterior_aircon_unit_01_nor_gl_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "exterior_aircon_unit/1k/textures/exterior_aircon_unit_01_nor_gl_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 472088
+    },
+    {
+      "asset": "assets/props/aircon/textures/exterior_aircon_unit_01_opacity_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "exterior_aircon_unit/1k/textures/exterior_aircon_unit_01_opacity_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 333675
+    },
+    {
+      "asset": "assets/props/aircon/textures/exterior_aircon_unit_02_arm_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "exterior_aircon_unit/1k/textures/exterior_aircon_unit_02_arm_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 484026
+    },
+    {
+      "asset": "assets/props/aircon/textures/exterior_aircon_unit_02_nor_gl_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "exterior_aircon_unit/1k/textures/exterior_aircon_unit_02_nor_gl_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 942230
+    },
+    {
+      "asset": "assets/props/aircon/textures/exterior_aircon_unit_rusted_01_arm_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "exterior_aircon_unit/1k/textures/exterior_aircon_unit_rusted_01_arm_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 673246
+    },
+    {
+      "asset": "assets/props/aircon/textures/exterior_aircon_unit_rusted_01_diff_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "exterior_aircon_unit/1k/textures/exterior_aircon_unit_rusted_01_diff_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 606076
+    },
+    {
+      "asset": "assets/props/aircon/textures/exterior_aircon_unit_rusted_01_nor_gl_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "exterior_aircon_unit/1k/textures/exterior_aircon_unit_rusted_01_nor_gl_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 583620
+    },
+    {
+      "asset": "assets/props/aircon/textures/exterior_aircon_unit_rusted_02_arm_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "exterior_aircon_unit/1k/textures/exterior_aircon_unit_rusted_02_arm_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 605557
+    },
+    {
+      "asset": "assets/props/aircon/textures/exterior_aircon_unit_rusted_02_nor_gl_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "exterior_aircon_unit/1k/textures/exterior_aircon_unit_rusted_02_nor_gl_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 947477
+    },
+    {
+      "asset": "assets/props/aircon/textures/exterior_aircon_unit_rusted_02_opacity_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "exterior_aircon_unit/1k/textures/exterior_aircon_unit_rusted_02_opacity_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 357558
+    },
+    {
+      "asset": "assets/props/barrier/concrete_road_barrier_1k.gltf",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "concrete_road_barrier/1k/concrete_road_barrier_1k.gltf",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 2868
+    },
+    {
+      "asset": "assets/props/barrier/concrete_road_barrier.bin",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "concrete_road_barrier/1k/concrete_road_barrier.bin",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 1374016
+    },
+    {
+      "asset": "assets/props/barrier/textures/concrete_road_barrier_arm_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "concrete_road_barrier/1k/textures/concrete_road_barrier_arm_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 619502
+    },
+    {
+      "asset": "assets/props/barrier/textures/concrete_road_barrier_diff_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "concrete_road_barrier/1k/textures/concrete_road_barrier_diff_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 792641
+    },
+    {
+      "asset": "assets/props/barrier/textures/concrete_road_barrier_nor_gl_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "concrete_road_barrier/1k/textures/concrete_road_barrier_nor_gl_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 961760
+    },
+    {
+      "asset": "assets/props/flood-light/flood_lights_1k.gltf",
+      "repo": "zuujis-cc0/polyhaven-models-lighting",
+      "commit": "143a8c762561dbaef8277be489ae048106150f66",
+      "path": "flood_lights/1k/flood_lights_1k.gltf",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Lighting models, mirrored by zuujis-cc0",
+      "bytes": 110737
+    },
+    {
+      "asset": "assets/props/flood-light/flood_lights.bin",
+      "repo": "zuujis-cc0/polyhaven-models-lighting",
+      "commit": "143a8c762561dbaef8277be489ae048106150f66",
+      "path": "flood_lights/1k/flood_lights.bin",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Lighting models, mirrored by zuujis-cc0",
+      "bytes": 2743872
+    },
+    {
+      "asset": "assets/props/flood-light/textures/flood_lights_arm_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-lighting",
+      "commit": "143a8c762561dbaef8277be489ae048106150f66",
+      "path": "flood_lights/1k/textures/flood_lights_arm_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Lighting models, mirrored by zuujis-cc0",
+      "bytes": 912503
+    },
+    {
+      "asset": "assets/props/flood-light/textures/flood_lights_diff_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-lighting",
+      "commit": "143a8c762561dbaef8277be489ae048106150f66",
+      "path": "flood_lights/1k/textures/flood_lights_diff_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Lighting models, mirrored by zuujis-cc0",
+      "bytes": 779142
+    },
+    {
+      "asset": "assets/props/flood-light/textures/flood_lights_emissive_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-lighting",
+      "commit": "143a8c762561dbaef8277be489ae048106150f66",
+      "path": "flood_lights/1k/textures/flood_lights_emissive_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Lighting models, mirrored by zuujis-cc0",
+      "bytes": 19387
+    },
+    {
+      "asset": "assets/props/flood-light/textures/flood_lights_glass_arm_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-lighting",
+      "commit": "143a8c762561dbaef8277be489ae048106150f66",
+      "path": "flood_lights/1k/textures/flood_lights_glass_arm_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Lighting models, mirrored by zuujis-cc0",
+      "bytes": 578459
+    },
+    {
+      "asset": "assets/props/flood-light/textures/flood_lights_glass_diff_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-lighting",
+      "commit": "143a8c762561dbaef8277be489ae048106150f66",
+      "path": "flood_lights/1k/textures/flood_lights_glass_diff_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Lighting models, mirrored by zuujis-cc0",
+      "bytes": 416800
+    },
+    {
+      "asset": "assets/props/flood-light/textures/flood_lights_glass_nor_gl_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-lighting",
+      "commit": "143a8c762561dbaef8277be489ae048106150f66",
+      "path": "flood_lights/1k/textures/flood_lights_glass_nor_gl_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Lighting models, mirrored by zuujis-cc0",
+      "bytes": 543147
+    },
+    {
+      "asset": "assets/props/flood-light/textures/flood_lights_nor_gl_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-lighting",
+      "commit": "143a8c762561dbaef8277be489ae048106150f66",
+      "path": "flood_lights/1k/textures/flood_lights_nor_gl_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Lighting models, mirrored by zuujis-cc0",
+      "bytes": 779139
+    },
+    {
+      "asset": "assets/props/hydrant/fire_hydrant_1k.gltf",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "fire_hydrant/1k/fire_hydrant_1k.gltf",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 20926
+    },
+    {
+      "asset": "assets/props/hydrant/fire_hydrant.bin",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "fire_hydrant/1k/fire_hydrant.bin",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 1928772
+    },
+    {
+      "asset": "assets/props/hydrant/textures/fire_hydrant_aged_arm_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "fire_hydrant/1k/textures/fire_hydrant_aged_arm_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 665642
+    },
+    {
+      "asset": "assets/props/hydrant/textures/fire_hydrant_aged_diff_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "fire_hydrant/1k/textures/fire_hydrant_aged_diff_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 629331
+    },
+    {
+      "asset": "assets/props/hydrant/textures/fire_hydrant_aged_nor_gl_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "fire_hydrant/1k/textures/fire_hydrant_aged_nor_gl_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 543768
+    },
+    {
+      "asset": "assets/props/hydrant/textures/fire_hydrant_arm_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "fire_hydrant/1k/textures/fire_hydrant_arm_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 671743
+    },
+    {
+      "asset": "assets/props/hydrant/textures/fire_hydrant_diff_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "fire_hydrant/1k/textures/fire_hydrant_diff_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 570746
+    },
+    {
+      "asset": "assets/props/hydrant/textures/fire_hydrant_nor_gl_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "fire_hydrant/1k/textures/fire_hydrant_nor_gl_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 490552
+    },
+    {
+      "asset": "assets/props/manhole/textures/water_manhole_cover_arm_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "water_manhole_cover/1k/textures/water_manhole_cover_arm_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 669586
+    },
+    {
+      "asset": "assets/props/manhole/textures/water_manhole_cover_diff_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "water_manhole_cover/1k/textures/water_manhole_cover_diff_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 448420
+    },
+    {
+      "asset": "assets/props/manhole/textures/water_manhole_cover_nor_gl_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "water_manhole_cover/1k/textures/water_manhole_cover_nor_gl_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 1008913
+    },
+    {
+      "asset": "assets/props/manhole/water_manhole_cover_1k.gltf",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "water_manhole_cover/1k/water_manhole_cover_1k.gltf",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 4253
+    },
+    {
+      "asset": "assets/props/manhole/water_manhole_cover.bin",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "water_manhole_cover/1k/water_manhole_cover.bin",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 202320
+    },
+    {
+      "asset": "assets/props/power-box/power_box_01_1k.gltf",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "power_box_01/1k/power_box_01_1k.gltf",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 4417
+    },
+    {
+      "asset": "assets/props/power-box/power_box_01.bin",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "power_box_01/1k/power_box_01.bin",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 782096
+    },
+    {
+      "asset": "assets/props/power-box/textures/power_box_01_arm_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "power_box_01/1k/textures/power_box_01_arm_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 801803
+    },
+    {
+      "asset": "assets/props/power-box/textures/power_box_01_diff_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "power_box_01/1k/textures/power_box_01_diff_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 490782
+    },
+    {
+      "asset": "assets/props/power-box/textures/power_box_01_nor_gl_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "power_box_01/1k/textures/power_box_01_nor_gl_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 646545
+    },
+    {
+      "asset": "assets/props/security-camera/security_camera_01_1k.gltf",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "security_camera_01/1k/security_camera_01_1k.gltf",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 4743
+    },
+    {
+      "asset": "assets/props/security-camera/security_camera_01.bin",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "security_camera_01/1k/security_camera_01.bin",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 386836
+    },
+    {
+      "asset": "assets/props/security-camera/textures/security_camera_01_arm_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "security_camera_01/1k/textures/security_camera_01_arm_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 530966
+    },
+    {
+      "asset": "assets/props/security-camera/textures/security_camera_01_diff_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "security_camera_01/1k/textures/security_camera_01_diff_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 521174
+    },
+    {
+      "asset": "assets/props/security-camera/textures/security_camera_01_nor_gl_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "security_camera_01/1k/textures/security_camera_01_nor_gl_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 315604
+    },
+    {
+      "asset": "assets/props/utility-box/textures/utility_box_01_arm_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "utility_box_01/1k/textures/utility_box_01_arm_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 716061
+    },
+    {
+      "asset": "assets/props/utility-box/textures/utility_box_01_diff_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "utility_box_01/1k/textures/utility_box_01_diff_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 558681
+    },
+    {
+      "asset": "assets/props/utility-box/textures/utility_box_01_nor_gl_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "utility_box_01/1k/textures/utility_box_01_nor_gl_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 557001
+    },
+    {
+      "asset": "assets/props/utility-box/utility_box_01_1k.gltf",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "utility_box_01/1k/utility_box_01_1k.gltf",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 2766
+    },
+    {
+      "asset": "assets/props/utility-box/utility_box_01.bin",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "utility_box_01/1k/utility_box_01.bin",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 142552
+    },
+    {
+      "asset": "assets/props/wall-lamp/industrial_wall_lamp_1k.gltf",
+      "repo": "zuujis-cc0/polyhaven-models-lighting",
+      "commit": "143a8c762561dbaef8277be489ae048106150f66",
+      "path": "industrial_wall_lamp/1k/industrial_wall_lamp_1k.gltf",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Lighting models, mirrored by zuujis-cc0",
+      "bytes": 5800
+    },
+    {
+      "asset": "assets/props/wall-lamp/industrial_wall_lamp.bin",
+      "repo": "zuujis-cc0/polyhaven-models-lighting",
+      "commit": "143a8c762561dbaef8277be489ae048106150f66",
+      "path": "industrial_wall_lamp/1k/industrial_wall_lamp.bin",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Lighting models, mirrored by zuujis-cc0",
+      "bytes": 141492
+    },
+    {
+      "asset": "assets/props/wall-lamp/textures/industrial_wall_lamp_arm_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-lighting",
+      "commit": "143a8c762561dbaef8277be489ae048106150f66",
+      "path": "industrial_wall_lamp/1k/textures/industrial_wall_lamp_arm_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Lighting models, mirrored by zuujis-cc0",
+      "bytes": 753080
+    },
+    {
+      "asset": "assets/props/wall-lamp/textures/industrial_wall_lamp_diff_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-lighting",
+      "commit": "143a8c762561dbaef8277be489ae048106150f66",
+      "path": "industrial_wall_lamp/1k/textures/industrial_wall_lamp_diff_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Lighting models, mirrored by zuujis-cc0",
+      "bytes": 669629
+    },
+    {
+      "asset": "assets/props/wall-lamp/textures/industrial_wall_lamp_emissive_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-lighting",
+      "commit": "143a8c762561dbaef8277be489ae048106150f66",
+      "path": "industrial_wall_lamp/1k/textures/industrial_wall_lamp_emissive_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Lighting models, mirrored by zuujis-cc0",
+      "bytes": 62349
+    },
+    {
+      "asset": "assets/props/wall-lamp/textures/industrial_wall_lamp_glass_arm_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-lighting",
+      "commit": "143a8c762561dbaef8277be489ae048106150f66",
+      "path": "industrial_wall_lamp/1k/textures/industrial_wall_lamp_glass_arm_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Lighting models, mirrored by zuujis-cc0",
+      "bytes": 570850
+    },
+    {
+      "asset": "assets/props/wall-lamp/textures/industrial_wall_lamp_glass_diff_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-lighting",
+      "commit": "143a8c762561dbaef8277be489ae048106150f66",
+      "path": "industrial_wall_lamp/1k/textures/industrial_wall_lamp_glass_diff_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Lighting models, mirrored by zuujis-cc0",
+      "bytes": 316099
+    },
+    {
+      "asset": "assets/props/wall-lamp/textures/industrial_wall_lamp_glass_nor_gl_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-lighting",
+      "commit": "143a8c762561dbaef8277be489ae048106150f66",
+      "path": "industrial_wall_lamp/1k/textures/industrial_wall_lamp_glass_nor_gl_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Lighting models, mirrored by zuujis-cc0",
+      "bytes": 585913
+    },
+    {
+      "asset": "assets/props/wall-lamp/textures/industrial_wall_lamp_nor_gl_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-lighting",
+      "commit": "143a8c762561dbaef8277be489ae048106150f66",
+      "path": "industrial_wall_lamp/1k/textures/industrial_wall_lamp_nor_gl_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Lighting models, mirrored by zuujis-cc0",
+      "bytes": 673018
+    },
+    {
+      "asset": "assets/props/wet-floor-sign/textures/WetFloorSign_01_arm_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "WetFloorSign_01/1k/textures/WetFloorSign_01_arm_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 126370
+    },
+    {
+      "asset": "assets/props/wet-floor-sign/textures/WetFloorSign_01_diff_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "WetFloorSign_01/1k/textures/WetFloorSign_01_diff_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 39755
+    },
+    {
+      "asset": "assets/props/wet-floor-sign/textures/WetFloorSign_01_nor_gl_1k.jpg",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "WetFloorSign_01/1k/textures/WetFloorSign_01_nor_gl_1k.jpg",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 88138
+    },
+    {
+      "asset": "assets/props/wet-floor-sign/WetFloorSign_01_1k.gltf",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "WetFloorSign_01/1k/WetFloorSign_01_1k.gltf",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 2688
+    },
+    {
+      "asset": "assets/props/wet-floor-sign/WetFloorSign_01.bin",
+      "repo": "zuujis-cc0/polyhaven-models-industrial-and-infrastructure",
+      "commit": "5be6c9fa483503256bb2d417f07b1a22e519f2df",
+      "path": "WetFloorSign_01/1k/WetFloorSign_01.bin",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven Industrial & Infrastructure models, mirrored by zuujis-cc0",
+      "bytes": 9496
+    },
+    {
+      "asset": "assets/sky/canary_wharf_1k.hdr",
+      "repo": "zuujis-cc0/polyhaven-hdris-streets-and-town",
+      "commit": "e225778860600965b7a9cc88425fa4208f8f7046",
+      "path": "canary_wharf/canary_wharf_1k.hdr",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven sky HDRIs (streets and town), mirrored by zuujis-cc0",
+      "bytes": 1658405
+    },
+    {
+      "asset": "assets/sky/cobblestone_street_night_1k.hdr",
+      "repo": "zuujis-cc0/polyhaven-hdris-streets-and-town",
+      "commit": "e225778860600965b7a9cc88425fa4208f8f7046",
+      "path": "cobblestone_street_night/cobblestone_street_night_1k.hdr",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven sky HDRIs (streets and town), mirrored by zuujis-cc0",
+      "bytes": 1760191
+    },
+    {
+      "asset": "assets/sky/crosswalk_1k.hdr",
+      "repo": "zuujis-cc0/polyhaven-hdris-streets-and-town",
+      "commit": "e225778860600965b7a9cc88425fa4208f8f7046",
+      "path": "crosswalk/crosswalk_1k.hdr",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven sky HDRIs (streets and town), mirrored by zuujis-cc0",
+      "bytes": 1572012
+    },
+    {
+      "asset": "assets/sky/overcast_industrial_courtyard_1k.hdr",
+      "repo": "zuujis-cc0/polyhaven-hdris-streets-and-town",
+      "commit": "e225778860600965b7a9cc88425fa4208f8f7046",
+      "path": "overcast_industrial_courtyard/overcast_industrial_courtyard_1k.hdr",
+      "licence": "CC0-1.0",
+      "source": "Poly Haven sky HDRIs (streets and town), mirrored by zuujis-cc0",
+      "bytes": 1492745
+    },
+    {
+      "asset": "assets/vehicles/kenney/ambulance.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/ambulance.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 195008
+    },
+    {
+      "asset": "assets/vehicles/kenney/delivery.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/delivery.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 179748
+    },
+    {
+      "asset": "assets/vehicles/kenney/deliveryFlat.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/deliveryFlat.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 179424
+    },
+    {
+      "asset": "assets/vehicles/kenney/firetruck.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/firetruck.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 194816
+    },
+    {
+      "asset": "assets/vehicles/kenney/garbageTruck.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/garbageTruck.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 207220
+    },
+    {
+      "asset": "assets/vehicles/kenney/hatchbackSports.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/hatchbackSports.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 151168
+    },
+    {
+      "asset": "assets/vehicles/kenney/police.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/police.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 140004
+    },
+    {
+      "asset": "assets/vehicles/kenney/race.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/race.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 112936
+    },
+    {
+      "asset": "assets/vehicles/kenney/raceFuture.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/raceFuture.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 117952
+    },
+    {
+      "asset": "assets/vehicles/kenney/sedan.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/sedan.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 148440
+    },
+    {
+      "asset": "assets/vehicles/kenney/sedanSports.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/sedanSports.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 153184
+    },
+    {
+      "asset": "assets/vehicles/kenney/suv.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/suv.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 176952
+    },
+    {
+      "asset": "assets/vehicles/kenney/suvLuxury.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/suvLuxury.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 144496
+    },
+    {
+      "asset": "assets/vehicles/kenney/taxi.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/taxi.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 124484
+    },
+    {
+      "asset": "assets/vehicles/kenney/tractor.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/tractor.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 130728
+    },
+    {
+      "asset": "assets/vehicles/kenney/tractorPolice.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/tractorPolice.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 147668
+    },
+    {
+      "asset": "assets/vehicles/kenney/tractorShovel.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/tractorShovel.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 145624
+    },
+    {
+      "asset": "assets/vehicles/kenney/truck.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/truck.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 149920
+    },
+    {
+      "asset": "assets/vehicles/kenney/truckFlat.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/truckFlat.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 182772
+    },
+    {
+      "asset": "assets/vehicles/kenney/van.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/van.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 148960
+    },
+    {
+      "asset": "assets/vehicles/kenney/wheelDark.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/wheelDark.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 18348
+    },
+    {
+      "asset": "assets/vehicles/kenney/wheelDefault.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/wheelDefault.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 24964
+    },
+    {
+      "asset": "assets/vehicles/kenney/wheelRacing.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/wheelRacing.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 18792
+    },
+    {
+      "asset": "assets/vehicles/kenney/wheelTractorBack.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/wheelTractorBack.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 24604
+    },
+    {
+      "asset": "assets/vehicles/kenney/wheelTractorDarkBack.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/wheelTractorDarkBack.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 24608
+    },
+    {
+      "asset": "assets/vehicles/kenney/wheelTractorDarkFront.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/wheelTractorDarkFront.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 18392
+    },
+    {
+      "asset": "assets/vehicles/kenney/wheelTractorFront.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/wheelTractorFront.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 18396
+    },
+    {
+      "asset": "assets/vehicles/kenney/wheelTruck.glb",
+      "repo": "ETdoFresh/kenney.nl",
+      "commit": "45df48c4d45f8716216b1a9e22df0b69cd9f5932",
+      "path": "carkit_v1.4/Models/GLTF format/wheelTruck.glb",
+      "licence": "CC0-1.0",
+      "source": "Kenney Car Kit (CC0 vehicle models, the traffic fleet)",
+      "bytes": 32780
+    }
+  ]
+}
