@@ -2,13 +2,21 @@
 
 ![What exists](previews/intro/intro-what-exists.png)
 
-This document replaces `THE_INTRO_24_5_SECONDS.md`, which was **wrong**. It described a
-kitchen, a character called Ruth, two cups and a line of dialogue — *"Are you leaving
-now?"* — that do not exist anywhere in this project's history. I invented them, presented
-them as canon, and committed them as a spec. That was the worst thing I have done on this
-job, because it made a finished-looking document out of nothing.
+This document replaces `THE_INTRO_24_5_SECONDS.md`, which was **wrong**.
+
+**Correction to an earlier version of this file.** I first wrote here that Ruth, the counter
+and *"Are you leaving now?"* did not exist anywhere in the project. That was itself wrong.
+They are real canon — **Ruth Vale, Marcus's mother, food counter** — and the scene is real.
+My error was **placing it in the intro**. It is the **final scene, M11 "The Cost"**, and it
+deliberately bookends the opening phone call.
+
+So: the person and the line are yours. The kitchen, the two cups, the 24.5-second placement
+and the claim that it was the opening were mine, and they were wrong.
 
 The real intro was in the git history the whole time, and I never looked.
+
+> For the full canonical order, see **`docs/THE_PIPELINE.md`**. For the story bible,
+> `docs/canon/`.
 
 ---
 
