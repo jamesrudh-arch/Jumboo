@@ -1,0 +1,35 @@
+{
+  "commit": "9417e00",
+  "takenAt": "2026-11-29T05:11:45.930Z",
+  "viewport": "393x852 @2x",
+  "node": "v22.22.3",
+  "shots": [
+    {
+      "file": "docs/previews/00-boot.png",
+      "note": "the boot card, before the canvas takes over",
+      "bytes": 460938,
+      "scene": {
+        "fps": 20,
+        "pixelRatio": 2,
+        "drawCalls": 8,
+        "triangles": 1610,
+        "programs": 4,
+        "textures": 1
+      }
+    },
+    {
+      "file": "docs/previews/01-city-live.png",
+      "note": "the street, at the spawn, after the first frames",
+      "bytes": 426062,
+      "scene": {
+        "fps": 20,
+        "pixelRatio": 1,
+        "drawCalls": 8,
+        "triangles": 1610,
+        "programs": 4,
+        "textures": 1
+      }
+    }
+  ],
+  "log": []
+}
