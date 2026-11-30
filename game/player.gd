@@ -31,9 +31,9 @@ const BodyFactory = preload("res://combat/body_factory.gd")
 @export var mouse_sensitivity := 0.0022
 @export var touch_look_sensitivity := 0.004
 @export_group("Camera")
-@export var camera_distance := 3.1
+@export var camera_distance := 3.7
 @export var camera_height := 1.55
-@export var camera_shoulder := 0.55
+@export var camera_shoulder := 0.45
 @export var camera_pitch_min := -0.9
 @export var camera_pitch_max := 0.55
 
@@ -89,6 +89,10 @@ func _build_body() -> void:
 	var holder := BodyFactory.spawn_scan("marcus")
 	if holder.get_child_count() > 0:
 		model = holder.get_child(0) as Node3D
+		# The scanned rig faces +Z (Blender's forward), so a body on a Godot-stage
+		# character looks away from the camera. Turning the model is bookkeeping, not
+		# a fix for a bad scan.
+		(model as Node3D).rotation.y = PI
 		# spawn_scan hands back a wrapper so callers can position a body before it is
 		# in the tree; the body itself still belongs to that wrapper. Adding a node
 		# that already has a parent fails, and the failure is quiet enough to leave the
@@ -415,4 +419,14 @@ func _update_camera(dt: float) -> void:
 	# looks exactly like a renderer that has stopped working.
 	want.y = maxf(want.y, 0.45)
 	camera.global_position = camera.global_position.lerp(want, minf(1.0, dt * 18.0))
-	camera.rotation = Vector3(camera_pitch, camera_yaw, feel.roll)
+	# Aim AT the player rather than merely spinning on the yaw. Setting the rotation
+	# from the same angles that placed the camera looks right in a vacuum and is wrong
+	# the moment the camera is off the axis - with a shoulder offset it framed the
+	# player against the edge of the screen and pointed past him.
+	var aim := pivot + Vector3(0.0, 0.1, 0.0)
+	if camera.global_position.distance_to(aim) > 0.05:
+		camera.look_at(aim, Vector3.UP)
+	# Screen feel (hit shake, land dip) is a roll about the view axis, applied after the
+	# aim so it cannot pull the framing off.
+	if absf(feel.roll) > 0.0001:
+		camera.rotate_object_local(Vector3(0.0, 0.0, 1.0), feel.roll)

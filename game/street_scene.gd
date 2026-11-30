@@ -56,7 +56,7 @@ func _build_environment() -> void:
 	env.background_color = Color("101820")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("243445")
-	env.ambient_light_energy = 1.45
+	env.ambient_light_energy = 0.75
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
 	env.tonemap_exposure = 1.05
 	env.ssao_enabled = true
@@ -77,10 +77,31 @@ func _build_environment() -> void:
 	sun = DirectionalLight3D.new()
 	sun.name = "MoonFill"
 	sun.light_color = Color("9fb6cc")
-	sun.light_energy = 0.75
+	sun.light_energy = 0.30
 	sun.rotation = Vector3(deg_to_rad(-38.0), deg_to_rad(36.0), 0.0)
 	sun.shadow_enabled = false
 	add_child(sun)
+
+	# Lamps are laid out per district, on a spacing that suits a 180 m block - so the
+	# ground the player actually stands on can be a lamp-free hole, and the street reads
+	# as unlit geometry. Two sodium keys over the spawn do the work: one behind the
+	# camera as a rim, one to the side throwing the pool the scene is played in.
+	var key := OmniLight3D.new()
+	key.name = "SpawnKey"
+	key.light_color = Color("E0B77E")
+	key.light_energy = 9.0
+	key.omni_range = 26.0
+	key.omni_attenuation = 1.2
+	key.position = Vector3(1.5, 6.6, -117.0)
+	add_child(key)
+
+	var rim := OmniLight3D.new()
+	rim.name = "SpawnRim"
+	rim.light_color = Color("8EBAB6")
+	rim.light_energy = 3.2
+	rim.omni_range = 22.0
+	rim.position = Vector3(11.0, 4.2, -126.0)
+	add_child(rim)
 
 
 func _build_city() -> void:

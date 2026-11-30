@@ -4,8 +4,31 @@ This folder is the Godot project. `project.godot` → `res://main.tscn` runs the
 the approved studio mark, the LEVERAGE title card, a move through the warehouse to Eli at
 his desk, the incoming call, and the conversation. About 45 seconds, no taps needed.
 
-To play it, follow [`../docs/RUN_IT.md`](../docs/RUN_IT.md). A packaged build is on the
-repository's Releases page; `node tools/package_game.mjs` rebuilds it.
+To play it, follow [`../docs/RUN_IT.md`](../docs/RUN_IT.md). The downloadable build is
+`releases/LEVERAGE-CinderCity-godot.zip` in the repository root; `node tools/package_game.mjs`
+rebuilds it.
+
+## Opening it in Xogot (iPhone / iPad) or Godot on Android
+
+The zip is an ordinary Godot 4 project, so Xogot imports it directly:
+
+1. Download `releases/LEVERAGE-CinderCity-godot.zip` from the repo and unzip it on the
+   device (Files app → Download, then tap to extract; Xogot can also import the zip).
+2. In Xogot, **Import** (or *Open Project*) and choose the unzipped `LEVERAGE-CinderCity`
+   folder — the one containing `project.godot`.
+3. Let the import finish before pressing Play. This is the one step that matters: the
+   project ships **103 `.glb` files and no `.import` cache**, because the browser build
+   this was developed against has no editor to write one. Godot and Xogot build that
+   cache themselves on first open, and the scans (5 MB each) take a while on a phone.
+   Play pressed early shows the game missing its bodies, not a broken project.
+4. Press **Play**. The opening runs ~45 s and then hands over to the street.
+
+Requires Godot **4.3 or newer**; developed against 4.7. `project.godot` pins
+`config/features` to 4.7 + Mobile, so a newer editor opens it without a version prompt.
+
+If you would rather build an app package, use the editor's **Android** or **iOS** export
+templates with `project.godot` as-is — the renderer is already `mobile`, the viewport is
+portrait 1080×1920, and orientation is locked to portrait.
 
 ## What runs today
 

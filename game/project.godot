@@ -3,6 +3,10 @@ config_version=5
 
 [application]
 config/name="LEVERAGE: Cinder City — Identity"
+; Pinned to the features this project actually uses, so an editor older than 4.7 can
+; still open it. Without this line a stock editor compares its version against the
+; project and can refuse to open it at all.
+config/features=PackedStringArray("4.7", "Mobile")
 run/main_scene="res://main.tscn"
 
 [display]
