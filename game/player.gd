@@ -337,6 +337,12 @@ func _physics_process(dt: float) -> void:
 		speed = run_speed
 
 	# Camera-relative: forward is where the camera looks, flattened.
+	#
+	# The camera sits BEHIND the pivot along +Z of its yaw (see `_update_camera`), so
+	# that yaw's local -Z is "away from the camera" - which is forward. The stick
+	# reports screen-up as negative Y, so forward is (x, 0, +y) in that basis, not
+	# (x, 0, -y): with -y the thumb's "forward" walked Marcus straight at the lens -
+	# backwards on screen - and every direction felt mirrored.
 	var basis := Basis(Vector3.UP, camera_yaw)
 	var wish := basis * Vector3(move_vector.x, 0.0, move_vector.y)
 	if wish.length() > 1.0:
@@ -358,10 +364,14 @@ func _physics_process(dt: float) -> void:
 		global_position = spawn_point
 		velocity = Vector3.ZERO
 
-	# Body faces the way it is moving; when standing still it faces the camera.
-	var facing := camera_yaw
+	# Body faces the way it is moving; when standing still it faces away from the camera.
+	#
+	# A Node3D's -Z is its front, so a model whose geometry faces +Z (the scanned rigs
+	# do) needs yaw + PI to look along the direction of travel. Without the offset the
+	# body walked its route backwards while the legs ran forwards.
+	var facing := camera_yaw + PI
 	if Vector2(velocity.x, velocity.z).length() > 0.35:
-		facing = atan2(velocity.x, velocity.z)
+		facing = atan2(velocity.x, velocity.z) + PI
 	rotation.y = lerp_angle(rotation.y, facing, minf(1.0, dt * 9.0))
 
 	_animate(dt)

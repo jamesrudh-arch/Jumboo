@@ -35,6 +35,10 @@ var touch: CanvasLayer = null
 ## play.
 var capture_clock := false
 var _clock := 0.0
+var _blip_tick := 0
+## Where the first mission points. The shop is the north end of Hearthline; the marker
+## exists so the player has somewhere to go, not merely somewhere to stand.
+const OBJECTIVE_AT := Vector3(6.0, 0.0, -74.0)
 var _probed := false
 
 
@@ -45,6 +49,24 @@ func _ready() -> void:
 	_spawn_player()
 	_start_pressure()
 	_build_ui()
+	_checkpoint()
+
+
+## The checkpoint beat.
+##
+## The opening ends inside the warehouse; this is the moment the game hands over. The
+## player is told where they are and what they are doing, and is then in control - no
+## cutscene, no fade, and no silent drop into a road. A checkpoint that re-states the
+## mission is also the cheapest tutorial a game can have, which is why it is here and
+## not in a menu.
+func _checkpoint() -> void:
+	if hud == null:
+		return
+	hud.show_banner("CHECKPOINT · HEARTHLINE", "walk out and reach the shop")
+	hud.set_objective("REACH THE SHOP", "Sign of the V · north end", OBJECTIVE_AT)
+	# A beat of grace before the block decides the player is a problem, so the banner can
+	# be read. The waves were starting before the player had a chance to look around.
+	player.control_enabled = true
 
 
 func _build_environment() -> void:
@@ -52,8 +74,24 @@ func _build_environment() -> void:
 	var env := Environment.new()
 	# Night: a city does not get its light from the sky. The lamps do the work and
 	# the sky is a low, cold fill so shadows are not black.
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("101820")
+	# A real sky rather than a flat clear colour. At night the gradient does the work
+	# colour cannot: dark overhead, a warm sodium haze at the horizon where the city's
+	# own light bounces, and enough variation that the skyline is not a cut-out against
+	# a single value.
+	var sky := Sky.new()
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color("0a1018")
+	sky_mat.sky_horizon_color = Color("28323e")
+	sky_mat.sky_curve = 0.22
+	sky_mat.ground_bottom_color = Color("080c10")
+	sky_mat.ground_horizon_color = Color("1a222b")
+	sky_mat.sun_angle_max = 8.0
+	sky_mat.sun_curve = 0.15
+	sky_mat.sky_energy_multiplier = 0.9
+	sky.sky_material = sky_mat
+	sky.radiance_size = Sky.RADIANCE_SIZE_128
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("243445")
 	env.ambient_light_energy = 0.75
@@ -132,6 +170,9 @@ func _build_city() -> void:
 func _spawn_player() -> void:
 	player = Player.new()
 	player.name = "Marcus"
+	# The checkpoint. The opening ends inside the warehouse, so the street begins at the
+	# warehouse door and the player is walked out of it, rather than being dropped into
+	# the middle of a road with no explanation of where they came from.
 	player.position = Vector3(PLAY_ORIGIN.x + 6.0, 0.15, PLAY_ORIGIN.y + 20.0)
 	player.rotation.y = PI
 	var shape := CollisionShape3D.new()
@@ -173,12 +214,21 @@ func _build_ui() -> void:
 	hud.name = "Hud"
 	add_child(hud)
 	hud.bind_player(player)
+	hud.bind_world(self)
+	# The mission: a statement the player can read, an objective they can walk to, and a
+	# marker that says which way it is. Without these the street is a sandbox with a
+	# health bar, which is what it looked like.
+	hud.set_objective("REACH THE SHOP", "Sign of the V · north end", OBJECTIVE_AT)
+	if touch and touch.has_method("_refresh_labels"):
+		touch._refresh_labels()
+
 
 
 func _process(dt: float) -> void:
 	if not capture_clock:
 		return
 	_clock += dt
+	_refresh_blips()
 	var packed: bool = player != null and player.get_child_count() > 0
 	# `CLOCK street <seconds>` for the harness, plus the build facts that are worth
 	# seeing in the log: whether the scanned body loaded and how big the street is.
@@ -216,6 +266,21 @@ func _process(dt: float) -> void:
 			print("  phys floor_y=%.2f floor=%s vy=%.2f hits=%d on=%s ctrl=%s" % [
 				player.global_position.y, str(player.is_on_floor()), player.velocity.y,
 				hits, str(hit_names), str(player.control_enabled)])
+
+
+func _refresh_blips() -> void:
+	if hud == null or hud.minimap == null or pressure == null:
+		return
+	_blip_tick += 1
+	# Four times a second is plenty for a map that is 168 px across, and re-drawing it
+	# every frame is a waste on a phone.
+	if _blip_tick % 15 != 0:
+		return
+	var entries: Array = []
+	for body in pressure.live:
+		if is_instance_valid(body):
+			entries.append({"at": body.global_position, "hostile": true})
+	hud.minimap.set_blips(entries)
 
 
 func _on_wave_started(index: int, title: String, threat: float) -> void:

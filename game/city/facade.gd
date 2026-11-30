@@ -88,8 +88,27 @@ func build(parent: Node3D, frontage: Vector3, facing: float, width: float,
 				Vector3(x, gy - glass_h * 0.5, -reveal_d * 0.45), stone)
 			# A glazing bar, so the window is a window and not a coloured panel.
 			_box(root, "MullionBar", Vector3(0.05, glass_h, 0.05), Vector3(x, gy, -reveal_d + 0.05), dark)
+			# Occupancy. A block where every window is the same reads as a wall texture;
+			# a block where some are dark, most are warm and a few are cool reads as
+			# people. This is the single biggest difference between a model of a city
+			# and a city at night, and it costs one box per window either way.
+			var roll := rng.randf()
+			if roll < 0.34:
+				pass
+			elif roll < 0.86:
+				var lit: Material = materials.get("glass_lit", glass)
+				_box(root, "LitBay", Vector3(glass_w, glass_h, 0.012),
+					Vector3(x, gy, -reveal_d + 0.045), lit)
+				# A curtain or blind half-drawn: a second, darker panel over the lower
+				# part of the lit window.
+				if rng.randf() < 0.35:
+					_box(root, "Blind", Vector3(glass_w, glass_h * 0.42, 0.006),
+						Vector3(x, gy + glass_h * 0.29, -reveal_d + 0.05), dark)
+			else:
+				_box(root, "CoolBay", Vector3(glass_w, glass_h, 0.012),
+					Vector3(x, gy, -reveal_d + 0.045), materials.get("glass_cool", glass))
 			# Some windows are dark — the building is not fully let at night.
-			if rng.randf() < 0.28:
+			if roll < 0.34 and rng.randf() < 0.7:
 				_box(root, "DarkBay", Vector3(glass_w, glass_h, 0.01),
 					Vector3(x, gy, -reveal_d + 0.04), materials["black"])
 		# Structural band between storeys, proud of the glass line.

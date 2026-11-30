@@ -10,12 +10,13 @@ config/features=PackedStringArray("4.7", "Mobile")
 run/main_scene="res://main.tscn"
 
 [display]
-; The game is portrait mobile: both targets are phones, the opening idents are
-; portrait forms, and the approved lockup is wide-and-shallow. A landscape viewport
-; letterboxes a portrait phone into a 16:9 band, which is what the engine capture showed.
-window/size/viewport_width=1080
-window/size/viewport_height=1920
-window/handheld/orientation=1
+; Landscape. The approved lockup is wide-and-shallow, and a third-person action game
+; needs the width: the touch stick, the fire cluster, the compass and the mission panel
+; cannot share a portrait column without sitting on top of the play area. Sensor
+; landscape (4) follows the device, so either way up works.
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/handheld/orientation=4
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 

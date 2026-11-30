@@ -11,6 +11,7 @@ extends Node3D
 
 const PLAN := preload("res://city/city_plan.gd")
 const FACADE := preload("res://city/facade.gd")
+const FURNITURE := preload("res://city/street_furniture.gd")
 
 const ROAD_Y := 0.0
 const KERB_H := 0.15
@@ -34,11 +35,21 @@ func _load_materials() -> void:
 	# by what is lit *inside* them.
 	glass.emission_enabled = false
 
+	# A city at night is lit from inside its windows. Two variants, because a block where
+	# every lit window is the same amber reads as a texture rather than as people.
 	var glass_lit := StandardMaterial3D.new()
 	glass_lit.albedo_color = Color("e8dcc0")
 	glass_lit.emission_enabled = true
 	glass_lit.emission = Color("e8d9b8")
-	glass_lit.emission_energy_multiplier = 0.55
+	glass_lit.emission_energy_multiplier = 0.85
+	glass_lit.roughness = 0.35
+
+	var glass_cool := StandardMaterial3D.new()
+	glass_cool.albedo_color = Color("cfe0ea")
+	glass_cool.emission_enabled = true
+	glass_cool.emission = Color("a8c8e0")
+	glass_cool.emission_energy_multiplier = 0.6
+	glass_cool.roughness = 0.3
 
 	var reveal := StandardMaterial3D.new()
 	reveal.albedo_color = Color("0d1216")
@@ -53,32 +64,55 @@ func _load_materials() -> void:
 	plinth.roughness = 0.88
 
 	materials = {
-		"wall": _textured("Bricks023_color", Color("6a6f70")),
-		"accent": _textured("Concrete013_color", Color("7c8285")),
+		# Per-district walls and accents, keyed by the material names the plan already
+		# carries. Before this, every building in the city shared one wall texture, so
+		# the districts were indistinguishable and the place read as empty even where it
+		# was dense.
+		"Bricks023": _textured("Bricks023_color", Color("ffffff"), 2.6),
+		"Bricks026": _textured("Bricks026_color", Color("ffffff"), 2.6),
+		"Concrete012": _textured("Concrete012_color", Color("ffffff"), 3.2),
+		"Concrete013": _textured("Concrete013_color", Color("ffffff"), 3.2),
+		"Concrete016": _textured("Concrete016_color", Color("ffffff"), 3.2),
+		"Concrete021": _textured("Concrete021_color", Color("ffffff"), 3.2),
+		"wall": _textured("Bricks023_color", Color("ffffff"), 2.6),
+		"accent": _textured("Concrete013_color", Color("ffffff"), 3.2),
 		"glass": glass,
 		"glass_lit": glass_lit,
+		"glass_cool": glass_cool,
 		"reveal": reveal,
 		"black": black,
 		"plinth": plinth,
-		"road": _textured("Asphalt003_color", Color("2a2f33")),
-		"pavement": _textured("PavingStones001_color", Color("5e6366")),
+		"road": _textured("Asphalt003_color", Color("ffffff"), 6.0),
+		"pavement": _textured("PavingStones001_color", Color("ffffff"), 2.0),
 		"sign": _emissive(Color("e0b77e"), 0.9),
 	}
 
 
 ## Textures are PNG because the browser engine build has no JPEG decoder; they were
 ## converted at 1024 px by the street material pass.
-func _textured(name: String, tint: Color) -> StandardMaterial3D:
+func _textured(name: String, tint: Color, metres_per_tile: float = 3.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = tint
 	m.roughness = 0.92
 	var path := "res://assets/street/%s.png" % name
+	var tex: Texture2D = null
 	if ResourceLoader.exists(path):
-		var tex := load(path) as Texture2D
-		if tex:
-			m.albedo_texture = tex
-			m.uv1_scale = Vector3(2.0, 2.0, 1.0)
-			m.uv1_triplanar = true
+		tex = load(path) as Texture2D
+	# A PNG only becomes a Texture2D after an editor import. The browser build this is
+	# developed against has no editor, so `load()` returns null and every wall fell back
+	# to its flat tint - which is why the whole city rendered grey and colourless while
+	# the brick and concrete maps sat unused on disk. Decode the file directly instead.
+	if tex == null and FileAccess.file_exists(path):
+		var image := Image.load_from_file(path)
+		if image and not image.is_empty():
+			tex = ImageTexture.create_from_image(image)
+	if tex:
+		m.albedo_texture = tex
+		# Triplanar so a box wall tiles at a real size rather than stretching one copy
+		# across a 22 m storey block - stretched brick is the loudest tell of a toy city.
+		m.uv1_triplanar = true
+		m.uv1_scale = Vector3(1.0 / metres_per_tile, 1.0 / metres_per_tile, 1.0 / metres_per_tile)
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	return m
 
 
@@ -95,6 +129,8 @@ func build() -> void:
 	_build_ground()
 	_build_roads()
 	_build_blocks()
+	# Street furniture lives in its own file; see city/street_furniture.gd.
+	FURNITURE.new(self, materials).build()
 
 
 func _build_ground() -> void:
@@ -166,12 +202,25 @@ func _build_blocks() -> void:
 					if x + width > centre.x + half.x - 6.0:
 						break
 					var storeys := facade.rng.randi_range(int(d["storeys"].x), int(d["storeys"].y))
+					# The district's own materials, with a fallback so an unmapped name
+					# is a plain wall rather than a crash.
+					var district_materials := {
+						"wall": materials.get(String(d.get("wall", "Bricks023")), materials["wall"]),
+						"accent": materials.get(String(d.get("accent", "Concrete013")), materials["accent"]),
+						"glass": materials["glass"],
+						"glass_lit": materials["glass_lit"],
+						"glass_cool": materials["glass_cool"],
+						"reveal": materials["reveal"],
+						"plinth": materials["plinth"],
+						"black": materials["black"],
+						"sign": materials["sign"],
+					}
 					var frontier := Vector2(x + width * 0.5, z)
 					# Frontage faces the street: toward the district centre.
 					var to_centre := (centre - frontier).normalized()
 					var facing := atan2(to_centre.x, to_centre.y)
 					facade.build(self, Vector3(frontier.x, 0.0, frontier.y), facing,
-						width, facade.rng.randf_range(16.0, 26.0), storeys, materials)
+						width, facade.rng.randf_range(16.0, 26.0), storeys, district_materials)
 					x += width + facade.rng.randf_range(2.0, 7.0)
 
 		# The district's own light: lamp posts along its facing edge, in its palette.
@@ -221,3 +270,11 @@ func _box(node_name: String, size: Vector3, at: Vector3, material: Material) -> 
 	node.material_override = material
 	add_child(node)
 	return node
+
+
+## The things that make a road a street: bins, bollards, hydrants, benches, planters,
+## parked cars, posters and the overhead cables. A district with buildings and lamps
+## but nothing at eye level reads as a blockout, which is exactly how it read.
+##
+## Everything here is placed against the pavement the road pass already laid, so the
+## furniture is never in the carriageway.

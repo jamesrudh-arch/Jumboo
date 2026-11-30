@@ -36,22 +36,26 @@ var _crouched := false
 
 func _ready() -> void:
 	layer = 1
-	var view := get_viewport().get_visible_rect().size
-	_build_stick(view)
-	_build_look(view)
-	_build_buttons(view)
+	_build_stick()
+	_build_look()
+	_build_buttons()
+	_layout()
+	# A phone turns. Laying out once at the portrait size left the fire cluster and the
+	# stick where the landscape screen no longer is, which reads as buttons that exist
+	# but do nothing useful.
+	get_viewport().size_changed.connect(_layout)
 
 
 func bind_player(node: Node3D) -> void:
 	player = node
+	_refresh_labels()
 
 
-func _build_stick(view: Vector2) -> void:
+func _build_stick() -> void:
 	stick_base = Control.new()
 	stick_base.name = "StickBase"
 	stick_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stick_base.size = Vector2(STICK_RADIUS * 2, STICK_RADIUS * 2)
-	stick_base.position = Vector2(110, view.y - 190)
 	add_child(stick_base)
 
 	var ring := _circle(STICK_RADIUS * 2, Color(0.55, 0.73, 0.71, 0.10), Color(0.55, 0.73, 0.71, 0.30), 2)
@@ -77,22 +81,17 @@ func _circle(diameter: float, fill: Color, edge: Color, width: int) -> Control:
 	return panel
 
 
-func _build_look(view: Vector2) -> void:
+func _build_look() -> void:
 	look_area = Control.new()
 	look_area.name = "LookArea"
 	look_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# The right two-thirds of the screen, full height: looking should never miss.
-	look_area.position = Vector2(view.x * 0.34, 0)
-	look_area.size = Vector2(view.x * 0.66, view.y)
 	add_child(look_area)
 	move_child(look_area, 0)
 
 
-func _build_buttons(view: Vector2) -> void:
-	var anchor := Vector2(view.x - 250, view.y - 210)
+func _build_buttons() -> void:
 
 	fire_button = _round_button("FIRE", Vector2(96, 96), Color("E88771"))
-	fire_button.position = anchor + Vector2(132, 52)
 	fire_button.button_down.connect(func() -> void:
 		if player:
 			player.set_fire_held(true))
@@ -102,7 +101,6 @@ func _build_buttons(view: Vector2) -> void:
 	add_child(fire_button)
 
 	melee_button = _round_button("HIT", Vector2(74, 74), Color("E0B77E"))
-	melee_button.position = anchor + Vector2(26, 6)
 	melee_button.pressed.connect(func() -> void:
 		if player:
 			player.set_fire_held(true)
@@ -111,21 +109,18 @@ func _build_buttons(view: Vector2) -> void:
 	add_child(melee_button)
 
 	reload_button = _round_button("R", Vector2(58, 58), Color("8B9B9B"))
-	reload_button.position = anchor + Vector2(160, -22)
 	reload_button.pressed.connect(func() -> void:
 		if player:
 			player.reload())
 	add_child(reload_button)
 
 	swap_button = _round_button("SWAP", Vector2(58, 58), Color("8B9B9B"))
-	swap_button.position = anchor + Vector2(96, -34)
 	swap_button.pressed.connect(func() -> void:
 		if player:
 			player.cycle_weapon(1))
 	add_child(swap_button)
 
 	crouch_button = _round_button("DUCK", Vector2(64, 64), Color("8EBAB6"))
-	crouch_button.position = anchor + Vector2(78, -110)
 	crouch_button.pressed.connect(func() -> void:
 		_crouched = not _crouched
 		if player:
@@ -197,11 +192,37 @@ func _drag_stick(at: Vector2) -> void:
 	player.set_touch_move(Vector2(offset.x / STICK_RADIUS, offset.y / STICK_RADIUS))
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_SIZE_CHANGED and is_inside_tree():
-		var size := get_viewport().get_visible_rect().size
-		if stick_base:
-			stick_base.position = Vector2(110, size.y - 190)
-		if look_area:
-			look_area.position = Vector2(size.x * 0.34, 0)
-			look_area.size = Vector2(size.x * 0.66, size.y)
+## Places every control for the current screen. Called on ready and on every resize,
+## so the layout is never a snapshot of the orientation the game happened to boot in.
+func _layout() -> void:
+	if not is_inside_tree():
+		return
+	var view := get_viewport().get_visible_rect().size
+	if stick_base:
+		stick_base.position = Vector2(96.0, view.y - 96.0 - float(STICK_RADIUS) * 2.0)
+	if look_area:
+		look_area.position = Vector2(view.x * 0.30, 0.0)
+		look_area.size = Vector2(view.x * 0.70, view.y)
+	if fire_button:
+		# The fire cluster sits in the bottom-right corner, centred on a thumb arc, with
+		# the primary action largest and closest to the thumb.
+		var centre := Vector2(view.x - 132.0, view.y - 132.0)
+		fire_button.position = centre - fire_button.size * 0.5
+		melee_button.position = centre + Vector2(-116.0, 26.0) - melee_button.size * 0.5
+		reload_button.position = centre + Vector2(-30.0, -96.0) - reload_button.size * 0.5
+		swap_button.position = centre + Vector2(74.0, -66.0) - swap_button.size * 0.5
+		crouch_button.position = centre + Vector2(-96.0, -84.0) - crouch_button.size * 0.5
+
+
+## The fire button says what it will do: a melee loadout should not offer "FIRE".
+func _refresh_labels() -> void:
+	if player == null or fire_button == null:
+		return
+	var weapon: Dictionary = {}
+	if "loadout" in player and player.loadout != null:
+		weapon = player.loadout.weapon()
+	if not weapon.is_empty():
+		var melee := String(weapon.get("mode", "")) == "melee"
+		fire_button.text = "HIT" if melee else "FIRE"
+		fire_button.visible = true
+		melee_button.visible = not melee
