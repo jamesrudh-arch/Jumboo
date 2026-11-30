@@ -2,6 +2,9 @@
 
 This folder **is** the game. Open it in Godot and press play.
 
+It is also downloadable as a single file: `releases/LEVERAGE-CinderCity-godot.zip` in the
+repository, which contains exactly this folder.
+
 ## What you need
 
 - **Godot 4.4 or newer** (built and verified on 4.7.2). The standard desktop build from

@@ -1,6 +1,7 @@
 # LEVERAGE: CINDER CITY
 
-**Download the game and play it:** [Releases → LEVERAGE-CinderCity-godot.zip](https://github.com/jamesrudh-arch/Jumboo/releases/latest)
+**Download the game and play it:** [`releases/LEVERAGE-CinderCity-godot.zip`](releases/LEVERAGE-CinderCity-godot.zip)
+— open that file's page on GitHub and choose **Download raw file**.
 
 Unzip it, open `project.godot` in **Godot 4.4 or newer**, press **F5**. The full
 instructions, including what to do if it opens grey, are in
@@ -16,6 +17,7 @@ gameplay past it yet.
 | Path | What it is |
 |---|---|
 | `game/` | the Godot project — this is the game |
+| `releases/` | the downloadable build — see its README for why a binary lives in git |
 | `docs/` | canon, pipeline, decisions, previews, and how to run the build |
 | `brand/` | approved identity source: models, type, renders |
 | `tools/` | asset cooks, the packaging script, and the in-browser engine harness used to verify renders |
@@ -23,7 +25,7 @@ gameplay past it yet.
 ## Build the download yourself
 
 ```sh
-node tools/package_game.mjs     # -> dist/LEVERAGE-CinderCity-godot.zip
+node tools/package_game.mjs     # -> releases/LEVERAGE-CinderCity-godot.zip
 ```
 
 The two call models are 32 MB of glTF and their cooked stand-in geometry is generated

@@ -20,8 +20,8 @@ node_modules/
 # two .glb files, which stay in the repository. Kept out so clones stay small.
 /game/asset_records/call/
 
-# Downloadable builds. Rebuilt by tools/package_game.mjs and attached to a release;
-# never committed, because every one of them is 36 MB of the same bytes.
+# Staging for the downloadable build. `/releases/` is committed - see the note there -
+# this is just the working copy tools/package_game.mjs assembles it in.
 /dist/
 
 # Test scenes are generated from game/tests/*.gd by tools/make_test_scene.mjs. The .gd

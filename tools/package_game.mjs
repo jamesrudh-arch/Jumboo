@@ -7,10 +7,12 @@
 // therefore runs the identity but not the call. This zip is the whole thing: project,
 // assets, cooked recipes, and a copy of the run instructions at the top level.
 //
-//   node tools/package_game.mjs            -> dist/LEVERAGE-CinderCity-godot.zip
+//   node tools/package_game.mjs            -> releases/LEVERAGE-CinderCity-godot.zip
 //
-// Then, from a clean checkout:
-//   gh release upload <tag> dist/LEVERAGE-CinderCity-godot.zip
+// The zip is committed to `releases/` rather than attached to a GitHub release: the
+// release-upload host is not reachable from the environment this was built in, and a
+// download the user cannot reach is not a deliverable. 36 MB, one file, replaced in
+// place when the game changes.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -19,7 +21,9 @@ const root = path.join(path.dirname(new URL(import.meta.url).pathname), "..");
 const gameDir = path.join(root, "game");
 const distDir = path.join(root, "dist");
 const stage = path.join(distDir, "LEVERAGE-CinderCity");
-const zip = path.join(distDir, "LEVERAGE-CinderCity-godot.zip");
+const zipStaging = path.join(distDir, "LEVERAGE-CinderCity-godot.zip");
+const releasesDir = path.join(root, "releases");
+const zip = path.join(releasesDir, "LEVERAGE-CinderCity-godot.zip");
 
 // Everything the project needs at runtime, minus the editor's import cache.
 const SKIP = new Set([".godot", ".import"]);
@@ -55,8 +59,10 @@ if (!cooked) {
 const files = copy(gameDir, stage);
 fs.copyFileSync(path.join(root, "docs", "RUN_IT.md"), path.join(stage, "READ ME FIRST.md"));
 
-fs.rmSync(zip, { force: true });
-execFileSync("zip", ["-r", "-q", zip, path.basename(stage)], { cwd: distDir });
+fs.rmSync(zipStaging, { force: true });
+execFileSync("zip", ["-r", "-q", zipStaging, path.basename(stage)], { cwd: distDir });
+fs.mkdirSync(releasesDir, { recursive: true });
+fs.copyFileSync(zipStaging, zip);
 const bytes = fs.statSync(zip).size;
 console.log(`staged ${files} files -> ${path.relative(root, stage)}`);
 console.log(`wrote ${path.relative(root, zip)} (${(bytes / 1e6).toFixed(1)} MB)`);
