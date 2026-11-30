@@ -52,6 +52,8 @@ window.__READY__ = (async () => {
     locateFile: (p) => "./" + p,
     // argv[0] is the program name and is consumed by main(); without it the first
     // real flag is eaten and nothing is loaded (that is what kept the canvas blank).
+    // `?boot=` swaps a SceneTree smoke test in for the main scene (see below). The
+    // engine here ignores `--script` entirely, so tests cannot arrive as an argument.
     arguments: ["godot", "--verbose", "++", "--capture-clock"],
     requestAnimationFrame: (cb) => raf((t) => { window.__FRAME_COUNT__++; return cb(t); }),
     print: (t) => log("OUT:", t),
@@ -65,12 +67,25 @@ window.__READY__ = (async () => {
   // Stage the project as loose files: res:// is a real directory in MEMFS, so the
   // engine reads project.godot and main.tscn exactly as it would from disk.
   await eng.initFS([]);
+  const boot = PARAMS.get("boot");
+  if (boot) log("boot override: main_scene ->", boot);
   const files = await (await fetch("/files.json")).json();
   let staged = 0;
   for (const rel of files) {
     // copy_to_fs makes the parent directories itself.
+    // `?boot=tests/scenes/x.test.tscn` runs a smoke test: the project's *main scene*
+    // is repointed at it. main.tscn itself is left alone, because the opening tests
+    // load it by name — overwriting it made a test instantiate itself forever. This
+    // build ignores `--script` and will not load a .gd as a scene, so repointing is
+    // the only route. The rewrite happens while staging, so only the harness sees it.
     const buf = new Uint8Array(await (await fetch("/game/" + rel)).arrayBuffer());
-    eng.copyToFS(ROOT + "/" + rel, buf);
+    if (boot && rel === "project.godot") {
+      const text = new TextDecoder().decode(buf).replace(
+        /^run\/main_scene="[^"]*"/m, 'run/main_scene="res://' + boot + '"');
+      eng.copyToFS(ROOT + "/" + rel, new TextEncoder().encode(text));
+    } else {
+      eng.copyToFS(ROOT + "/" + rel, buf);
+    }
     staged++;
   }
   log(`staged ${staged} project files into ${ROOT}; res:// ready`);

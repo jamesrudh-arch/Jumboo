@@ -42,6 +42,7 @@ func _ready() -> void:
 		return
 	title_group.name = "ApprovedLeverageWordmark"
 	add_child(title_group)
+	_grade_wordmark(title_group)
 	city_text = title_group.get_node_or_null("Cinder City")
 	tagline = title_group.get_node_or_null("Tagline")
 	icon = _load_model("res://assets/brand/leverage_icon_3d.glb", "icon")
@@ -148,3 +149,82 @@ func _process(delta: float) -> void:
 		if timer >= 0.9 and city_text: city_text.show()
 		if timer >= 1.7 and tagline: tagline.show()
 		if timer >= 2.5: icon.show()
+
+## The approved lockup is polished metal — M_Steel at 0.9 metallic, M_Bronze at 0.17
+## roughness; see `docs/previews/brand/leverage-wordmark-3200.png`. A 0.9-metallic
+## surface takes nearly all its colour from what it reflects, and a title card on an Ink
+## backdrop has nothing for it to reflect, so what shipped was a black wordmark with one
+## stray highlight. A reflection sky was tried and gave four unreadable streaks; a
+## runtime shader was tried and this build compiles no shader code at run time. So the
+## approved look is baked into the geometry instead: a vertical steel gradient per
+## element with a bright crown, vertex colours, an unshaded material. The `.glb` is not
+## modified — the colours are written into an in-memory copy of each mesh at load.
+func _grade_wordmark(root: Node3D) -> void:
+	var steel := _vertex_colour_material()
+	var bronze := _vertex_colour_material()
+	for child in root.get_children():
+		var mesh_node := child as MeshInstance3D
+		if not mesh_node or not mesh_node.mesh:
+			continue
+		if not mesh_node.mesh is ArrayMesh:
+			continue
+		# The approved cut is polished steel with a bronze V and its fulcrum; the strap
+		# under it is the "CINDER CITY" line, in cool silver. L2 is the V — the same
+		# node that is "Letter 3 V part 1" in the icon build.
+		var name := String(mesh_node.name)
+		var top := Color("d9e4ea")
+		var foot := Color("6f7d86")
+		var is_bronze := name.begins_with("Fulcrum") or name.begins_with("L2")
+		if is_bronze:
+			top = Color("f6cf9a")
+			foot = Color("a55f24")
+		var baked := _bake_vertical_gradient(mesh_node.mesh as ArrayMesh, top, foot)
+		if baked == null:
+			continue
+		var material := bronze if is_bronze else steel
+		# `material_override` on the instance, not a surface material and not a surface
+		# override: on this build the first two were silently ignored for these nodes (a
+		# magenta surface material changed nothing on screen, while hiding the node
+		# blanked its letter — which is how the difference was pinned down). The
+		# backdrop quad already proves `material_override` is the path that renders.
+		mesh_node.mesh = baked
+		mesh_node.material_override = material
+
+
+func _vertex_colour_material() -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	# Unshaded: the gradient is the whole look, and it must not double-apply lighting on
+	# a surface whose real material is a mirror.
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.vertex_color_use_as_albedo = true
+	material.cull_mode = BaseMaterial3D.CULL_BACK
+	return material
+
+
+## Writes a vertical ramp into the mesh's vertex colours, normalised to that element's
+## own bounding box so a stubby "CINDER CITY" glyph and a full-height letter both read.
+func _bake_vertical_gradient(source: ArrayMesh, top: Color, foot: Color) -> ArrayMesh:
+	var arrays := source.surface_get_arrays(0)
+	if arrays.is_empty():
+		return null
+	var vertices = arrays[Mesh.ARRAY_VERTEX]
+	if vertices == null or vertices.is_empty():
+		return null
+	var lo: float = INF
+	var hi: float = -INF
+	for v in vertices:
+		lo = minf(lo, v.y)
+		hi = maxf(hi, v.y)
+	var span: float = maxf(hi - lo, 0.0001)
+	var colours := PackedColorArray()
+	colours.resize(vertices.size())
+	for i in vertices.size():
+		var band: float = clampf((vertices[i].y - lo) / span, 0.0, 1.0)
+		var base: Color = foot.lerp(top, smoothstep(0.0, 1.0, band))
+		# A specular crown across the upper third: what makes it read as metal.
+		var crown: float = smoothstep(0.66, 0.97, band) * 0.35
+		colours[i] = Color(minf(base.r + crown, 1.0), minf(base.g + crown, 1.0), minf(base.b + crown, 1.0), 1.0)
+	arrays[Mesh.ARRAY_COLOR] = colours
+	var baked := ArrayMesh.new()
+	baked.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return baked

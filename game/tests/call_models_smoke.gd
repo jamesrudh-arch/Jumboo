@@ -8,7 +8,7 @@ extends SceneTree
 ## The engine should print "CALL MODELS SMOKE: ok" and exit 0.
 
 const RECIPE_DIR := "res://asset_records/call/"
-const NAMES := ["pickup", "conversation"]
+const NAMES: Array[String] = ["pickup", "conversation"]
 
 var failures: Array[String] = []
 
@@ -34,12 +34,20 @@ func _load_meta(name: String) -> Dictionary:
 func _initialize() -> void:
 	print("CALL MODELS SMOKE")
 	# The call script looks these up by name; renaming any of them breaks the scene.
-	var required_nodes := [
-		"phone grip control", "table", "char1",
-		"answer button", "answer caption", "decline button", "decline caption",
-		"caller detail", "call state", "lower note",
-	]
-	for name in NAMES:
+	# The two models do not carry the same furniture: the desk ("table") and the incoming
+	# call's "answer" controls exist only in the pickup, and the conversation is the
+	# model with the 27 elapsed-call counters. One shared list applied to both reported
+	# four false failures on the conversation.
+	for model in NAMES:
+		var name: String = model
+		var required_nodes: Array = [
+			"phone grip control", "char1", "decline button", "decline caption",
+			"call state", "lower note", "caller name", "display surface",
+		]
+		if model == "pickup":
+			required_nodes += ["table", "answer button", "answer caption", "caller detail"]
+		else:
+			required_nodes += ["elapsed call 00", "elapsed call 26"]
 		var meta := _load_meta(name)
 		if meta.is_empty():
 			continue

@@ -124,8 +124,15 @@ drive. This is the true root blocker of stage B.
 | Item | State |
 |---|---|
 | One approved frame (`cinematic_shot_study`) | **PART** — recoverable from git |
-| Dressing, shelving, crates, lighting | MISSING |
-| Interior detail, exterior, approach | MISSING |
+| Interior shell, frame, lamps, dressing | **PART** — `game/warehouse_interior.gd`, built to this doc; design target, not measured |
+| The desk the call happens at | **PART** — `game/warehouse_scene.gd`; slab from the call model, legs and light from the warehouse |
+| Exterior, approach, the shutter as a shot | MISSING |
+| The B4 cinematic itself | MISSING — the interior exists, the story beat does not |
+
+The interior is dressed to the palette and the district, not to a measured asset: 26 ×
+14 × 7.5 m shed, steel portal frame, sodium work lamps, wet concrete, rack aisles on the
+west side, a cold rim from the loading end. `docs/previews/warehouse/` holds the engine
+frames. Treat every dimension here as a stated target.
 
 ### F. The city — six districts
 

@@ -19,9 +19,21 @@ const CONNECT_AT_PICKUP_SECONDS := 1.7
 var establishing_duration := 0.0
 var establishing_elapsed := 0.0
 var camera: Camera3D
+## A separate wide lens for the establishing move. The scene camera is a 45 mm
+## portrait-ish framing for the close act, which at any usable distance from the desk
+## puts the room out of shot; the establishing move needs the room.
+var establishing_camera: Camera3D
 var stage_table: Node3D
 var stage_floor: MeshInstance3D
 var stage_table_legs: Array[MeshInstance3D] = []
+var warehouse: Node3D
+
+# The establishing move: from just inside the shutter end, down the clear east lane,
+# closing on the desk. It sits low and roughly eye height so the shed's depth reads and
+# Eli grows past the racking instead of being swallowed by it.
+const ESTABLISH_START := Vector3(5.4, 1.95, 9.6)
+const ESTABLISH_END := Vector3(2.75, 1.52, 3.5)
+const ESTABLISH_LOOK := Vector3(0.42, 1.18, 0.46)
 
 var phase := "loading"
 var error_message := ""
@@ -99,10 +111,20 @@ func _ready() -> void:
 		return
 	if establishing_duration > 0.0:
 		phase = "establishing"
+		# Establish by moving through the space rather than by holding on a grey card:
+		# the shed reads from the shutter end, then the camera settles on the desk where
+		# the phone is about to ring.
+		establishing_camera.position = ESTABLISH_START
+		establishing_camera.look_at(ESTABLISH_LOOK, Vector3.UP)
+		establishing_camera.make_current()
+		var establish_tween := create_tween()
+		establish_tween.tween_property(establishing_camera, "position", ESTABLISH_END, establishing_duration) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		await get_tree().create_timer(establishing_duration, false).timeout
 		if phase != "establishing":
 			return
 		_set_camera_progress(1.0)
+		camera.make_current()
 	if FileAccess.file_exists("res://.capture"):
 		print("CALLFLOW ringing")
 	phase = "ringing"
@@ -155,28 +177,22 @@ func _prepare_stage_table() -> bool:
 		_fail("Pickup table is missing")
 		return false
 	stage_table.reparent(self, true)
-	var floor_material := StandardMaterial3D.new()
-	floor_material.albedo_color = Color("293136")
-	floor_material.roughness = .92
-	stage_floor = _make_box("ProvisionalFloor", Vector3(6.0, .04, 6.0), Vector3(0, -.02, 0), floor_material)
-	var leg_material := StandardMaterial3D.new()
-	leg_material.albedo_color = Color("252a2c")
-	leg_material.roughness = .7
-	for x in [.17, .67]:
-		for z in [.295, .63]:
-			stage_table_legs.append(_make_box("ProvisionalDeskLeg", Vector3(.045, .905, .045), Vector3(x, .4525, z), leg_material))
+	# The desk now stands in the warehouse rather than in a grey void: canon puts the
+	# whole opening inside it ("the intro is *in* the warehouse", docs/THE_PIPELINE.md).
+	# The warehouse supplies the floor and the light; the neutral floor and legs the
+	# placeholder used are gone, and the names below are kept because the smoke tests
+	# and the establishing camera both address them.
+	warehouse = preload("res://warehouse_scene.gd").new()
+	warehouse.name = "Warehouse"
+	add_child(warehouse)
+	stage_floor = warehouse.floor
+	if stage_floor == null:
+		_fail("Warehouse floor is missing")
+		return false
+	# The desk legs are dressed by the warehouse's desk alcove; keep the array pointing
+	# at them so existing checks still measure a supported desk.
+	stage_table_legs = warehouse.desk_legs
 	return true
-
-func _make_box(node_name: String, size: Vector3, center: Vector3, material: Material) -> MeshInstance3D:
-	var box := BoxMesh.new()
-	box.size = size
-	box.material = material
-	var mesh := MeshInstance3D.new()
-	mesh.name = node_name
-	mesh.mesh = box
-	mesh.position = center
-	add_child(mesh)
-	return mesh
 
 ## A call model, through the same route the opening uses: glTF when this build has
 ## it, cooked geometry when it does not. The browser build registers no glTF type, so
@@ -246,7 +262,24 @@ func _setup_stage() -> void:
 	_set_camera_progress(0.0 if establishing_duration > 0.0 else 1.0)
 	camera.make_current()
 
+	establishing_camera = Camera3D.new()
+	establishing_camera.name = "EstablishingCamera"
+	establishing_camera.fov = 62.0
+	establishing_camera.near = 0.05
+	establishing_camera.far = 260.0
+	add_child(establishing_camera)
+
+
+## One line of engine clock every tenth of a second, only when a capture harness stages
+## `res://.capture`. Same contract as the studio's `CLOCK` line: it lets a screenshot be
+## paired with the moment it depicts instead of guessed from wall time. Silent in play.
+var _clock := 0.0
+
 func _process(delta: float) -> void:
+	if FileAccess.file_exists("res://.capture"):
+		_clock += delta
+		if int(_clock * 10.0) != int((_clock - delta) * 10.0):
+			print("CLOCK call ", phase, " ", "%.2f" % _clock)
 	if phase == "establishing" and establishing_duration > 0.0:
 		establishing_elapsed += delta
 		_set_camera_progress(clampf(establishing_elapsed / establishing_duration, 0.0, 1.0))
@@ -371,7 +404,43 @@ func _prepare_pickup_display() -> bool:
 		copy.hide()
 		pickup_phone.add_child(copy)
 		pickup_counter_parts.append(copy)
+	_light_the_display()
 	return true
+
+## The phone's display was authored for a flat studio and reads as grey plastic in the
+## shed: a lit screen barely differs from an unlit one at this distance. Rather than
+## re-cook the model, give the display meshes an emissive tint so they carry their own
+## light. Geometry, names and animation are untouched, so nothing else moves.
+func _light_the_display() -> void:
+	for part in incoming_display_parts + connected_display_parts:
+		_make_emissive(part)
+	for part in pickup_counter_parts + conversation_counter_parts:
+		_make_emissive(part)
+
+
+func _make_emissive(root: Node3D, depth: int = 0) -> void:
+	if depth > 6:
+		return
+	for child in root.get_children():
+		var mesh_node := child as MeshInstance3D
+		if mesh_node and mesh_node.mesh:
+			var count := mesh_node.mesh.get_surface_count()
+			for s in count:
+				var source := mesh_node.get_active_material(s) as StandardMaterial3D
+				var lit: StandardMaterial3D
+				if source:
+					lit = source.duplicate() as StandardMaterial3D
+				else:
+					lit = StandardMaterial3D.new()
+				# Moderate emission: the screen should glow, not bloom out into the room.
+				lit.emission_enabled = true
+				lit.emission = lit.albedo_color
+				lit.emission_energy_multiplier = 1.35
+				mesh_node.set_surface_override_material(s, lit)
+		var child_3d := child as Node3D
+		if child_3d:
+			_make_emissive(child_3d, depth + 1)
+
 
 func _set_pickup_connected() -> void:
 	if pickup_connected:

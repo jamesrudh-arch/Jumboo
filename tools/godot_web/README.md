@@ -67,9 +67,45 @@ and never names the type.
 It also has **no JPEG decoder**: `Image.load_from_file` on a `.jpg` returns an empty image
 without error. Textures are cooked to PNG for that reason.
 
+## Running the smoke tests here
+
+The tests are `SceneTree` scripts, and this build will not take one that way: it ignores
+`--script` on the command line, and it parses anything handed to `main_scene` as text
+scene format ("Parse Error: Expected '['"). So `tools/make_test_scene.mjs` converts each
+test into a real scene — `extends Node`, `_ready()` instead of `_initialize()`,
+`get_tree()` in front of `root`/`quit`/`process_frame`/`create_timer` — with the script
+embedded, and the harness repoints the project's `main_scene` at that scene when you pass
+`?boot=`:
+
+```sh
+node tools/make_test_scene.mjs
+node tools/package_godot.mjs
+node tools/godot_web/all.mjs "napi.html?boot=tests/scenes/provisional_call_smoke.test.tscn" 150000
+```
+
+`main.tscn` itself is left intact. An earlier version of this swapped the test *in* as
+`main.tscn`, which made `opening_call_smoke` instantiate itself in a loop — the opening
+tests load `res://main.tscn` by name.
+
+## Shooting a frame at a chosen moment
+
+`shoot_phase.mjs` waits for the game's own clock print instead of a wall-clock delay:
+`CAMDBG`-style lines and the studio's `CLOCK <phase> <seconds>` both work.
+
+```sh
+node tools/godot_web/shoot_phase.mjs --out /tmp/frames --at 2,12,52 \
+    --pattern "CLOCK call" --w 1080 --h 1920
+```
+
+`game/provisional_call.gd` prints `CLOCK call <phase> <seconds>` and
+`game/studio_intro_3d.gd` prints `CLOCK <phase> <seconds>`, both only when
+`res://.capture` is staged. Nothing is printed in a shipped build.
+
 ## Timing is not wall time
 
-The engine is pumped with fixed deltas and runs at roughly 0.4x real time here. Printing a
+The engine is pumped with fixed deltas and runs far slower than real time here — the
+warehouse makes a frame cost enough that a 45-second opening can take several minutes of
+wall time, and the ratio drifts with scene weight. Printing a
 clock line per 0.1 s of engine time made it ~3x slower again, so timing is taken from the
 harness, and frames are described by what they show rather than by the second they were
 taken. `game/main.gd` enables the clock on `res://.capture`; a shipped build has no such

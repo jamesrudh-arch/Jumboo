@@ -254,6 +254,10 @@ func _build_mesh(surfaces: Array, skinned: bool) -> ArrayMesh:
 
 func _build_material(surface: Dictionary) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
+	# The cook merges every surface of an object into one mesh named after the object, so
+	# without this the per-surface names are lost and nothing can identify "the icon's
+	# housing" or "the V" afterwards. The name rides on the material.
+	material.resource_name = String(surface.get("name", ""))
 	var colour: Array = surface.get("color", [0.8, 0.8, 0.8])
 	material.albedo_color = Color(float(colour[0]), float(colour[1]), float(colour[2]))
 	material.metallic = float(surface.get("metallic", 0.0))
