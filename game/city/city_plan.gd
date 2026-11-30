@@ -48,7 +48,7 @@ const DISTRICTS := {
 		"accent": "Concrete013",
 		"skyline": 0.35,
 		"lamp": AMBER,
-		"lamp_energy": 2.2,
+		"lamp_energy": 2.6,
 		"neon": 0.0,
 		"pavement": "PavingStones001",
 	},
@@ -163,8 +163,9 @@ static func roads() -> Array:
 		var x := float(i) * PLOT * 2.0
 		out.append({"start": Vector2(x, -260.0), "end": Vector2(x, 260.0), "width": 14.0, "name": "avenue_%d" % i})
 	for i in range(-2, 3):
-		var z := float(i) * PLOT * 2.0 + PLOT
-		out.append({"start": Vector2(-260.0, z), "end": Vector2(260.0, z), "width": 12.0, "name": "cross_%d" % i})
+		var cross_z: float = float(i) * PLOT * 2.0 + PLOT
+		out.append({"start": Vector2(-260.0, cross_z), "end": Vector2(260.0, cross_z),
+			"width": 12.0, "name": "cross_%d" % i})
 	return out
 
 

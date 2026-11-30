@@ -81,11 +81,15 @@ func _vec2_array(block: Dictionary) -> PackedVector2Array:
 ## Returns the assembled scene root. Node names come from the recipe unchanged,
 ## except that characters are made unique the way Godot's glTF import does (so two
 ## "Hips" cannot collide).
+const SKELETON_NAME := "Skeleton3D"
+
+
 func build() -> Node3D:
 	if not ok():
 		return null
 	var root := Node3D.new()
 	root.name = String(meta.get("name", "model")).capitalize()
+
 
 	var node_defs: Array = meta.get("nodes", [])
 	var node_objs: Array[Node3D] = []
@@ -95,7 +99,10 @@ func build() -> Node3D:
 	var skeleton_nodes: Array[Skeleton3D] = []
 	for sk in skeletons:
 		var skeleton := Skeleton3D.new()
-		skeleton.name = String(sk.get("name", "Skeleton3D"))
+		# A fixed name, because animation tracks must name this node in their path and
+		# engine-generated names ("@Skeleton3D@2") cannot be predicted. `_skinned_parent`
+		# is the only place skeletons are attached, so this name is unique.
+		skeleton.name = SKELETON_NAME
 		skeleton_nodes.append(skeleton)
 
 	for sk in skeletons:
@@ -156,6 +163,12 @@ func build() -> Node3D:
 	for sk_i in skeletons.size():
 		var skeleton: Skeleton3D = skeleton_nodes[sk_i]
 		var host := _skinned_parent(node_defs, mesh_defs, sk_i, root)
+		# Centimetres to metres. The scanned rigs are authored at ~180 units tall and
+		# the bind matrices are in those units, so scaling a node instead of the
+		# skeleton left the bones 100x apart from the mesh they drive - which draws a
+		# giant collided silhouette rather than a man. Godot has a first-class way to
+		# say "this rig is in centimetres", and it is this.
+		skeleton.motion_scale = _unit_scale(node_defs, mesh_defs, sk_i)
 		host.add_child(skeleton)
 
 	# Meshes.
@@ -169,6 +182,12 @@ func build() -> Node3D:
 			mesh_instance.name = String(m.get("name", "MeshInstance3D"))
 			mesh_instance.mesh = _build_mesh(surfaces, true)
 			mesh_instance.skin = _build_skin()
+			# A skinned mesh is placed by its skin, so any transform here multiplies
+			# into a body that is already positioned by the bind matrices. In the
+			# enemy packs the skeleton lives on a different branch from the mesh's
+			# node, and inheriting that branch's transform put a 45 m body on a 0.5 m
+			# creature. Identity is the correct, and now explicit, answer.
+			mesh_instance.transform = Transform3D.IDENTITY
 			host_node.add_child(mesh_instance)
 		else:
 			# Unskinned meshes stay separate instances so their names and materials
@@ -183,14 +202,18 @@ func build() -> Node3D:
 	# Animation.
 	if not meta.has("animation"):
 		push_warning("recipe has no animation: " + String(meta.get("name", "?")))
-	var animation := _build_animation(node_defs, node_objs)
-	if animation:
+	# The call models carry one animation; the cooked cast carries one per clip
+	# (idle, walk, shoot, death...). Both shapes are read here, so one player handles
+	# either file.
+	var built: Array = _build_animations(node_defs, node_objs, _bone_map(skeletons, node_defs))
+	if not built.is_empty():
 		var player := AnimationPlayer.new()
 		player.name = "AnimationPlayer"
 		# An AnimationMixer cannot hold an animation directly: animations live in an
 		# AnimationLibrary, which is then added to the player under a name.
 		var library := AnimationLibrary.new()
-		library.add_animation(String(meta["animation"].get("name", "Scene")), animation)
+		for entry in built:
+			library.add_animation(String(entry["name"]), entry["animation"] as Animation)
 		# The mixer resolves its track cache when a library is added, so the player must
 		# already be in the tree with its root set — otherwise every track fails to
 		# resolve and the animation plays nothing.
@@ -213,6 +236,28 @@ func build() -> Node3D:
 					skeleton.register_skin(skinned.skin)
 
 	return root
+
+
+## The scale factor between this rig's units and metres.
+##
+## Read off the topmost ancestor of the skeleton's host node: every scan in
+## `assets/characters` sits under an `Armature` node carrying 0.01, which is how the
+## exporter says "the vertices are in centimetres".
+func _unit_scale(node_defs: Array, mesh_defs: Array, skin_i: int) -> float:
+	for m in mesh_defs:
+		if int(m.get("skin", -1)) != skin_i:
+			continue
+		var at := int(node_defs[int(m["node"])].get("parent", -1))
+		var guard := 0
+		var top := at
+		while at >= 0 and guard < 64:
+			top = at
+			at = int(node_defs[at].get("parent", -1))
+			guard += 1
+		if top >= 0:
+			var s: Array = node_defs[top].get("s", [1, 1, 1])
+			return float(s[0])
+	return 1.0
 
 
 ## The skinned mesh's own node is the host; the skeleton sits beside it, as in the
@@ -269,7 +314,7 @@ func _build_material(surface: Dictionary) -> StandardMaterial3D:
 	# stayed flat-coloured.
 	var texture_file = surface.get("textureFile", null)
 	if texture_file != null and String(texture_file) != "":
-		var path := "res://asset_records/call/" + String(texture_file)
+		var path := _texture_path(String(texture_file))
 		# An image only becomes a Texture2D after Godot imports it, and there is no
 		# editor in the browser build to write the .import record — so fall back to
 		# decoding the file directly, the same way the opening loads its audio.
@@ -284,7 +329,48 @@ func _build_material(surface: Dictionary) -> StandardMaterial3D:
 			material.albedo_texture = texture
 		else:
 			push_warning("TEX could not load: " + path)
+	# A scanned face is a photogrammetry normal map; without it the skin reads as
+	# painted plastic at two metres. The ORM map does the same for fabric.
+	var normal_file = surface.get("normalFile", null)
+	if normal_file != null and String(normal_file) != "":
+		var normal_tex := _load_texture(_texture_path(String(normal_file)))
+		if normal_tex:
+			material.normal_enabled = true
+			material.normal_texture = normal_tex
+			material.normal_scale = 1.0
+	var orm_file = surface.get("ormFile", null)
+	if orm_file != null and String(orm_file) != "":
+		var orm_tex := _load_texture(_texture_path(String(orm_file)))
+		if orm_tex:
+			material.orm_texture = orm_tex
 	return material
+
+
+func _texture_path(file: String) -> String:
+	# The recipe's own directory first: the cast cook writes its textures beside its
+	# .bin, so guessing a fixed folder is what made every scanned body fall back to
+	# flat colour with a "TEX could not load" warning.
+	var own := String(meta.get("textureDir", ""))
+	if own != "" and FileAccess.file_exists(own + file):
+		return own + file
+	for dir in ["res://asset_records/cast/", "res://asset_records/call/", "res://asset_records/enemies/"]:
+		if FileAccess.file_exists(dir + file):
+			return dir + file
+	return "res://asset_records/cast/" + file
+
+
+## An image only becomes a Texture2D after Godot imports it, and there is no editor
+## in the browser build to write the .import record - so fall back to decoding the
+## file directly, the same way the opening loads its audio.
+func _load_texture(path: String) -> Texture2D:
+	var texture: Texture2D = null
+	if ResourceLoader.exists(path):
+		texture = load(path) as Texture2D
+	if texture == null and FileAccess.file_exists(path):
+		var image := Image.load_from_file(path)
+		if image and not image.is_empty():
+			texture = ImageTexture.create_from_image(image)
+	return texture
 
 
 ## Bind poses are the bones' rest transforms, which is what the recipe recorded: the
@@ -323,10 +409,45 @@ func _build_skin() -> Skin:
 	return skin
 
 
-func _build_animation(node_defs: Array, node_objs: Array[Node3D]) -> Animation:
-	if not meta.has("animation") or meta["animation"] == null:
-		return null
-	var spec: Dictionary = meta["animation"]
+## Every animation in the recipe, as `[{name, animation}]`.
+##
+## The `animations` array is the cast cook's shape; the single `animation` key is the
+## call models' shape. A recipe with neither returns an empty list and the caller
+## simply builds no player.
+## Node index -> the name of the bone it drives, for every node a skeleton owns.
+##
+## glTF animates nodes; Godot animates bones through their `Skeleton3D`. The node
+## transform of a joint *is* its bone pose, so a track aimed at the joint node does
+## nothing except fight the skeleton - the body stays in its bind pose forever. This
+## map is what lets a track be retargeted to `Skeleton3D:bone_name` instead.
+func _bone_map(skeletons: Array, node_defs: Array) -> Dictionary:
+	var out := {}
+	for sk in skeletons:
+		var names: Array = sk.get("bones", [])
+		for joint in sk.get("joints", []):
+			var j := int(joint)
+			if j >= 0 and j < names.size() and j < node_defs.size():
+				out[j] = String((names[j] as Dictionary).get("name", ""))
+	return out
+
+
+func _build_animations(node_defs: Array, node_objs: Array[Node3D], bone_of: Dictionary = {}) -> Array:
+	var out := []
+	var many: Array = meta.get("animations", [])
+	if not many.is_empty():
+		for spec in many:
+			var anim := _animation_from(spec, node_defs, node_objs, bone_of)
+			if anim:
+				out.append({"name": String((spec as Dictionary).get("name", "clip")), "animation": anim})
+		return out
+	if meta.has("animation") and meta["animation"] != null:
+		var anim := _animation_from(meta["animation"], node_defs, node_objs, bone_of)
+		if anim:
+			out.append({"name": String((meta["animation"] as Dictionary).get("name", "Scene")), "animation": anim})
+	return out
+
+
+func _animation_from(spec: Dictionary, node_defs: Array, node_objs: Array[Node3D], bone_of: Dictionary = {}) -> Animation:
 	var animation := Animation.new()
 	animation.length = float(spec.get("duration", 0.0))
 	for track in spec.get("tracks", []):
@@ -343,7 +464,14 @@ func _build_animation(node_defs: Array, node_objs: Array[Node3D]) -> Animation:
 		# glTF targets a node by name; a Godot track needs the path from the mixer's
 		# root, so the parent chain has to be walked. A bare name resolves only when
 		# the node happens to be a direct child of the root (Armature/Hips is not).
-		animation.track_set_path(track_index, NodePath("%s:%s" % [_node_path(node_defs, node_i), path]))
+		# A joint's channels belong to the skeleton, not to the node: "rotation" on a
+		# bone is a bone pose, and the track path has to say so or it does nothing.
+		var bone_name := String(bone_of.get(node_i, ""))
+		if bone_name != "":
+			animation.track_set_path(track_index, NodePath("%s:bone_pose/%s" % [
+				_skeleton_path(node_defs, bone_of, node_i), bone_name]))
+		else:
+			animation.track_set_path(track_index, NodePath("%s:%s" % [_node_path(node_defs, node_i), path]))
 		animation.value_track_set_update_mode(track_index, Animation.UPDATE_CONTINUOUS)
 		var times := _floats(track["times"])
 		var values := _floats(track["values"])
@@ -369,6 +497,35 @@ func _build_animation(node_defs: Array, node_objs: Array[Node3D]) -> Animation:
 					values[k * 3], values[k * 3 + 1], values[k * 3 + 2]
 				))
 	return animation
+
+
+## The path from the model root to the skeleton that owns this bone.
+##
+## The skeleton is attached to the skinned mesh's parent node (see `_skinned_parent`),
+## so the path is that node's path plus the skeleton's fixed name.
+func _skeleton_path(node_defs: Array, bone_of: Dictionary, node_i: int) -> String:
+	for m in meta.get("meshes", []):
+		if int(m.get("skin", -1)) < 0:
+			continue
+		var mesh_node := int(m["node"])
+		var host := int(node_defs[mesh_node].get("parent", -1))
+		if host >= 0 and (_is_ancestor(node_defs, host, node_i) or host == node_i):
+			return "%s/%s" % [_node_path(node_defs, host), SKELETON_NAME]
+		if _is_ancestor(node_defs, mesh_node, node_i):
+			return "%s/%s" % [_node_path(node_defs, mesh_node), SKELETON_NAME]
+	return SKELETON_NAME
+
+
+## True when `anc` is `node` or one of its ancestors.
+func _is_ancestor(node_defs: Array, anc: int, node: int) -> bool:
+	var at := node
+	var guard := 0
+	while at >= 0 and guard < 128:
+		if at == anc:
+			return true
+		at = int(node_defs[at].get("parent", -1))
+		guard += 1
+	return false
 
 
 ## The path from the model root to `index`, as animation tracks want it.

@@ -71,6 +71,10 @@ window.__READY__ = (async () => {
   if (boot) log("boot override: main_scene ->", boot);
   const files = await (await fetch("/files.json")).json();
   let staged = 0;
+  let bytes = 0;
+  // A failed write throws a bare ErrnoError with no filename, and the only symptom
+  // is a page that never boots. Name the file and the budget before the write so a
+  // failure points at the culprit instead of the symptom.
   for (const rel of files) {
     // copy_to_fs makes the parent directories itself.
     // `?boot=tests/scenes/x.test.tscn` runs a smoke test: the project's *main scene*
@@ -79,6 +83,8 @@ window.__READY__ = (async () => {
     // build ignores `--script` and will not load a .gd as a scene, so repointing is
     // the only route. The rewrite happens while staging, so only the harness sees it.
     const buf = new Uint8Array(await (await fetch("/game/" + rel)).arrayBuffer());
+    bytes += buf.length;
+    try {
     if (boot && rel === "project.godot") {
       const text = new TextDecoder().decode(buf).replace(
         /^run\/main_scene="[^"]*"/m, 'run/main_scene="res://' + boot + '"');
@@ -86,9 +92,13 @@ window.__READY__ = (async () => {
     } else {
       eng.copyToFS(ROOT + "/" + rel, buf);
     }
+    } catch (err) {
+      log(`STAGE FAILED at ${rel} (${buf.length} bytes, ${bytes} staged so far):`, String(err));
+      throw err;
+    }
     staged++;
   }
-  log(`staged ${staged} project files into ${ROOT}; res:// ready`);
+  log(`staged ${staged} project files (${(bytes / 1048576).toFixed(1)} MB) into ${ROOT}; res:// ready`);
 
   // Marker file: the game prints its own clock only when asked, so the shipped build
   // stays quiet and the capture build can pair frames with engine time.

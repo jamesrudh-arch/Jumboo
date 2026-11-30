@@ -19,14 +19,20 @@ extends RefCounted
 
 const ENEMY_DIR := "res://assets/arsenal/enemies/"
 const SCAN_DIR := "res://assets/characters/scans/"
+const WEAPON_DIR := "res://assets/arsenal/weapons/"
 const CAST_DIR := "res://assets/characters/cast/"
+const COOKED_CAST := "res://asset_records/cast/"
+const COOKED_ENEMIES := "res://asset_records/enemies/"
+const Recipe = preload("res://model_recipe.gd")
 
 
 static func gltf_available() -> bool:
 	return ClassDB.class_exists("GLTFDocument")
 
 
-## Loads a .glb into a scene tree. Returns null when this build has no glTF.
+## Loads a .glb into a scene tree. Returns null when this build has no glTF; the
+## caller then uses the cooked recipe, which is the same geometry in a form the
+## browser build can read.
 static func load_glb(path: String) -> Node3D:
 	if not gltf_available():
 		return null
@@ -42,24 +48,40 @@ static func load_glb(path: String) -> Node3D:
 	return scene as Node3D
 
 
-## Measured bounding height of a scene, in its own units.
+## Measured bounding height of a scene, in `root`-local units.
+##
+## Every ancestor transform between the mesh and `root` is accumulated by hand. Using
+## `MeshInstance3D.get_aabb()` alone measures a mesh's *local* box, and several of
+## these packs put a 100x scale on an intermediate node - so a 0.5 m spider measured
+## as 0.005 m and was then multiplied up to 50 m tall. The node can legitimately be
+## outside the tree when this is called, which is why it cannot use `global_transform`.
 static func measure_height(root: Node3D) -> float:
 	var lo := Vector3.INF
 	var hi := -Vector3.INF
-	var stack: Array = [root]
+	var stack: Array = [[root, Transform3D.IDENTITY]]
 	while not stack.is_empty():
-		var node: Node = stack.pop_back()
+		var entry: Array = stack.pop_back()
+		var node: Node = entry[0]
+		var xf: Transform3D = entry[1]
 		if node is MeshInstance3D:
 			var mi := node as MeshInstance3D
 			if mi.mesh:
 				var aabb := mi.get_aabb()
 				for i in 8:
-					var corner := aabb.get_endpoint(i)
-					var world: Vector3 = mi.global_transform * corner if mi.is_inside_tree() else mi.transform * corner
-					lo = lo.min(world)
-					hi = hi.max(world)
+					var corner := xf * aabb.get_endpoint(i)
+					lo = lo.min(corner)
+					hi = hi.max(corner)
+		var child_xf := xf
+		if node is Node3D and node != root:
+			child_xf = xf * (node as Node3D).transform
+		var child_xf_use := child_xf if node != root else xf
 		for child in node.get_children():
-			stack.append(child)
+			# The mesh's own transform is part of its placement; for a skinned mesh it
+			# is not, but measuring includes it, which errs towards a larger box.
+			var next := child_xf_use
+			if child is Node3D:
+				next = child_xf_use * (child as Node3D).transform
+			stack.append([child, next])
 	if lo == Vector3.INF or hi == -Vector3.INF:
 		return 0.0
 	return hi.y - lo.y
@@ -111,6 +133,10 @@ static func spawn_enemy(archetype_def: Dictionary, fallback_colour: Color = Colo
 	var root := Node3D.new()
 	var model_name := String(archetype_def.get("model", ""))
 	var inner: Node3D = load_glb(ENEMY_DIR + model_name) if model_name != "" else null
+	if inner == null and model_name != "":
+		# Same reason as the cast: the browser build has no glTF reader, so the
+		# enemy rigs are read from their cooked recipe.
+		inner = load_cooked(model_name.get_basename(), COOKED_ENEMIES)
 	if inner == null:
 		# Procedural silhouette: still a body with a readable height.
 		var mesh := MeshInstance3D.new()
@@ -125,6 +151,16 @@ static func spawn_enemy(archetype_def: Dictionary, fallback_colour: Color = Colo
 		root.add_child(mesh)
 		return root
 
+	# Godot refuses to add a child whose name collides with its new parent, and the
+	# imported rig is literally named after the character. Renaming here is what
+	# stops "Can't add child 'Marcus' to 'Marcus'".
+	inner.name = "Body"
+	# Detach first: this model was built parentless, but any model that arrived via a
+	# holder is still owned by it, and adding a node that already has a parent fails
+	# with "already has a parent" - after which the body silently does not exist. This
+	# is what made the player an invisible capsule for a whole debugging round.
+	if inner.get_parent():
+		inner.get_parent().remove_child(inner)
 	root.add_child(inner)
 	# Bodies are authored at unknown scale; normalise by measurement, never by a
 	# number copied off a catalogue page.
@@ -132,7 +168,11 @@ static func spawn_enemy(archetype_def: Dictionary, fallback_colour: Color = Colo
 	var want := float(archetype_def.get("height", 1.8))
 	if measured > 0.01:
 		var s := want / measured
-		inner.scale = Vector3.ONE * s
+		# Scale the ROOT, not the loaded model: an enemy's root sits at ground level
+		# and the mesh is a child, so scaling the model scales it around its own
+		# origin - which lifts a body off the street or buries it. This also stops the
+		# Skeleton3D from fighting the node scale.
+		root.scale = Vector3.ONE * s
 	return root
 
 
@@ -146,6 +186,41 @@ static func spawn_scan(slug: String) -> Node3D:
 	if inner == null:
 		inner = load_glb(SCAN_DIR + slug + "-rigged.glb")
 	if inner == null:
+		# No glTF in this build (the browser one): read the cooked recipe, which
+		# carries the same mesh, skeleton, skin weights, clips and all three maps.
+				inner = load_cooked(slug)
+	if inner == null:
 		return root
+	inner.name = "Body"
+	# Detach first: this model was built parentless, but any model that arrived via a
+	# holder is still owned by it, and adding a node that already has a parent fails
+	# with "already has a parent" - after which the body silently does not exist. This
+	# is what made the player an invisible capsule for a whole debugging round.
+	if inner.get_parent():
+		inner.get_parent().remove_child(inner)
 	root.add_child(inner)
+	# Normalise by measurement, exactly as the enemy bodies are. The scanned rigs are
+	# authored in centimetres under an Armature node that carries 0.01; whether that
+	# survives a given load path is not something to assume, and a 180 m man is not a
+	# subtle failure. Measuring makes the answer independent of the unit chain.
+	var measured := measure_height(inner)
+	if measured > 0.01:
+		var target := 1.8
+		if slug.begins_with("crowd_child"):
+			target = 1.1
+		elif slug.begins_with("crowd_baby"):
+			target = 0.8
+		inner.scale = Vector3.ONE * (target / measured)
 	return root
+
+
+## Builds a model from its cooked recipe, when one exists.
+static func load_cooked(name: String, dir: String = COOKED_CAST) -> Node3D:
+	var recipe_path := dir + name + ".json"
+	var bin_path := dir + name + ".bin"
+	if not FileAccess.file_exists(recipe_path) or not FileAccess.file_exists(bin_path):
+		return null
+	var builder := Recipe.new(recipe_path, bin_path)
+	if not builder.ok():
+		return null
+	return builder.build()

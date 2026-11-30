@@ -237,9 +237,15 @@ def main():
     target_path = args[0]
     out_path = args[1]
     only = None
+    decimate = 0.0
+    texture_size = 0
     for i, a in enumerate(args):
         if a == "--clips":
             only = args[i + 1].split(",")
+        elif a == "--decimate":
+            decimate = float(args[i + 1])
+        elif a == "--texture":
+            texture_size = int(args[i + 1])
 
     enable_gltf()
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -305,6 +311,35 @@ def main():
         if obj is not None:
             bpy.data.objects.remove(obj, do_unlink=True)
 
+    # --- cook: a game body is not a source body -------------------------------
+    # A scanned figure is ~300k triangles with a 2048px atlas and lands at ~13 MB,
+    # which cannot ship in a browser pack. Decimating and downscaling here keeps
+    # the geometry and the photogrammetry the repository already has, and only
+    # changes how much of it is sent.
+    if decimate > 0.0 and decimate < 1.0:
+        for obj in list(bpy.data.objects):
+            if obj.type != "MESH" or len(obj.data.polygons) < 1000:
+                continue
+            before = len(obj.data.polygons)
+            mod = obj.modifiers.new("LOD", "DECIMATE")
+            mod.decimate_type = "COLLAPSE"
+            mod.ratio = decimate
+            # The mesh is skinned, so vertex groups have to survive the collapse:
+            # this is the option that keeps weights attached to the new topology.
+            mod.use_collapse_triangulate = True
+            bpy.context.view_layer.objects.active = obj
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+            log("  decimated %s: %d -> %d triangles (ratio %.2f)"
+                % (obj.name, before, len(obj.data.polygons), decimate))
+
+    if texture_size > 0:
+        for img in list(bpy.data.images):
+            if img.size[0] > texture_size:
+                before = tuple(img.size)
+                img.scale(texture_size, texture_size)
+                log("  resized %s: %dx%d -> %dx%d"
+                    % (img.name, before[0], before[1], texture_size, texture_size))
+
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
     bpy.ops.export_scene.gltf(
         filepath=out_path,
@@ -321,7 +356,8 @@ def main():
         use_selection=False,
     )
     size = os.path.getsize(out_path)
-    log("wrote %s  %.1f MB  clips=%d" % (out_path, size / 1048576.0, len(baked)))
+    log("wrote %s  %.1f MB  clips=%d  decimate=%.2f  tex=%d"
+        % (out_path, size / 1048576.0, len(baked), decimate, texture_size))
     log("BAKED", json.dumps([b[0] for b in baked]))
 
 

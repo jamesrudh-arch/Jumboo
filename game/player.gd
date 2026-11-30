@@ -1,0 +1,418 @@
+extends CharacterBody3D
+
+## Marcus, in the street.
+##
+## The body is a realistic scanned human: `man-rigged` (the scan mapped to Marcus
+## by `docs/THE_CAST_AS_IT_EXISTS.md`), retargeted with CC0 clips and cooked to
+## 66k triangles at a 1024 atlas by `tools/retarget_animations.py`. Nothing
+## low-poly is used for a person.
+##
+## Movement is camera-relative and works from a phone thumbstick and from WASD
+## without either knowing about the other. The camera is third-person over the
+## shoulder; combat aims down the shoulder axis, which is why `aim_point()` exists
+## and nothing guesses a direction from an animation pose.
+
+signal health_changed(health: float, maximum: float)
+signal died
+signal weapon_changed(weapon: Dictionary)
+
+const Arsenal = preload("res://combat/arsenal.gd")
+const Loadout = preload("res://combat/loadout.gd")
+const Resolver = preload("res://combat/resolver.gd")
+const Feel = preload("res://combat/feel.gd")
+const BodyFactory = preload("res://combat/body_factory.gd")
+
+@export var walk_speed := 2.6
+@export var run_speed := 5.4
+@export var crouch_speed := 1.3
+@export var acceleration := 14.0
+@export var jump_velocity := 5.2
+@export var gravity := 22.0
+@export var mouse_sensitivity := 0.0022
+@export var touch_look_sensitivity := 0.004
+@export_group("Camera")
+@export var camera_distance := 3.1
+@export var camera_height := 1.55
+@export var camera_shoulder := 0.55
+@export var camera_pitch_min := -0.9
+@export var camera_pitch_max := 0.55
+
+var model: Node3D = null
+var anim: AnimationPlayer = null
+var clips: Dictionary = {}
+var _current_clip := ""
+
+var camera: Camera3D = null
+var camera_yaw := 0.0
+var camera_pitch := -0.16
+
+var health := 100.0
+var max_health := 100.0
+var down := false
+var crouching := false
+var sprinting := false
+
+var loadout: Loadout = null
+var resolver: Resolver = null
+var feel: Feel = null
+var weapon_view: Node3D = null
+
+var move_vector := Vector2.ZERO
+var look_vector := Vector2.ZERO
+var touch_move := Vector2.ZERO
+var touch_look := Vector2.ZERO
+var control_enabled := true
+var _auto_fire := false
+var _fire_held := false
+var spawn_point := Vector3.ZERO
+
+
+func _ready() -> void:
+	# Layer 1 is the world: the street floor, kerbs and building shells. Explicit
+	# values rather than defaults, because "the player falls through the floor" is
+	# almost always a mask that excludes the thing it is standing on.
+	collision_layer = 2
+	collision_mask = 1
+	spawn_point = Vector3(global_position.x, 0.15, global_position.z)
+	global_position = spawn_point
+	loadout = Loadout.new(0)
+	resolver = Resolver.new()
+	feel = Feel.new()
+	resolver.setup(self, loadout, feel)
+	_build_body()
+	_build_camera()
+	_build_weapon_view()
+	weapon_changed.emit(loadout.weapon())
+
+
+func _build_body() -> void:
+	var holder := BodyFactory.spawn_scan("marcus")
+	if holder.get_child_count() > 0:
+		model = holder.get_child(0) as Node3D
+		# spawn_scan hands back a wrapper so callers can position a body before it is
+		# in the tree; the body itself still belongs to that wrapper. Adding a node
+		# that already has a parent fails, and the failure is quiet enough to leave the
+		# player as an invisible capsule, so detach first.
+		holder.remove_child(model)
+		add_child(model)
+		anim = BodyFactory.find_animation_player(model)
+		if anim:
+			clips = _map_clips(anim.get_animation_list())
+			_play_state("idle")
+	if model == null:
+		# No glTF in this build: a readable placeholder rather than an invisible
+		# player. It is obviously a placeholder, which is honest.
+		var mesh := MeshInstance3D.new()
+		var capsule := CapsuleMesh.new()
+		capsule.radius = 0.32
+		capsule.height = 1.8
+		mesh.mesh = capsule
+		mesh.position.y = 0.9
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color("8B9B9B")
+		mesh.material_override = mat
+		add_child(mesh)
+
+
+## Retargeted clips are named plainly ("walk", "idle", "shoot"); the imported
+## scan's own two clips are "walk_Armature" and "run_Armature". Both map.
+func _map_clips(names: Array) -> Dictionary:
+	var out := {}
+	for n in names:
+		var s := String(n).to_lower()
+		var bar := s.find("|")
+		if bar >= 0:
+			s = s.substr(bar + 1)
+		for suffix in ["_armature", "_rig"]:
+			if s.ends_with(suffix):
+				s = s.substr(0, s.length() - suffix.length())
+		out[s] = String(n)
+	return out
+
+
+func _play_state(state_name: String) -> void:
+	var key := state_name
+	var clip := String(clips.get(key, ""))
+	if clip == "":
+		# Fall back rather than freeze: a missing shoot clip is not a reason to
+		# stand still.
+		match key:
+			"jog": clip = String(clips.get("run", ""))
+			"sprint": clip = String(clips.get("run", ""))
+			"shoot": clip = String(clips.get("pistol_idle", ""))
+			"punch": clip = String(clips.get("idle", ""))
+			"hit": clip = String(clips.get("idle", ""))
+			_: clip = String(clips.get("idle", ""))
+	if clip == "" or anim == null:
+		return
+	if clip == _current_clip and state_name in ["idle", "walk", "jog", "sprint", "crouch_walk", "pistol_idle"]:
+		return
+	_current_clip = clip
+	var a := anim.get_animation(clip)
+	if a:
+		a.loop_mode = Animation.LOOP_LINEAR if state_name in [
+			"idle", "walk", "jog", "sprint", "crouch_idle", "crouch_walk",
+			"pistol_idle", "talking"] else Animation.LOOP_NONE
+	anim.play(clip)
+
+
+func _build_camera() -> void:
+	camera = Camera3D.new()
+	camera.name = "PlayerCamera"
+	camera.fov = 62.0
+	camera.near = 0.05
+	camera.far = 400.0
+	# Top-level so the follow camera does not inherit the body's yaw: the player
+	# turns to face movement and the camera turns to face where the thumb says.
+	camera.top_level = true
+	add_child(camera)
+	# A Camera3D that is never made current renders nothing at all, and the failure
+	# is a black screen with a perfectly working HUD - which is exactly how this
+	# first shipped. Being the only camera in the tree is not enough, and neither is
+	# the flag: `Camera3D.current` only reaches the viewport once the node is inside
+	# the tree, so this has to come after the add_child above.
+	camera.current = true
+
+
+func _build_weapon_view() -> void:
+	weapon_view = Node3D.new()
+	weapon_view.name = "WeaponView"
+	camera.add_child(weapon_view)
+	_refresh_weapon_mesh()
+
+
+## The held weapon is real geometry from the recovered CC0 weapon pack, scaled to
+## the hand and offset into the lower right of frame. Melee shows nothing, because
+## a fist has its own silhouette.
+func _refresh_weapon_mesh() -> void:
+	for child in weapon_view.get_children():
+		child.queue_free()
+	var weapon: Dictionary = loadout.weapon()
+	var model_name := String(weapon.get("model", ""))
+	if model_name == "":
+		return
+	var inner := BodyFactory.load_glb(BodyFactory.WEAPON_DIR + model_name)
+	if inner == null:
+		return
+	var measured := BodyFactory.measure_height(inner)
+	# Normalise the longest axis to a hand-held length.
+	var box := _model_bounds(inner)
+	var longest := maxf(maxf(box.size.x, box.size.y), maxf(box.size.z, 0.05))
+	var want := 0.42 if String(weapon["mode"]) == "sidearm" else 0.85
+	if String(weapon["mode"]) == "melee":
+		want = 0.32
+	if longest > 0.001:
+		inner.scale = Vector3.ONE * (want / longest)
+	inner.position = Vector3(0.18, -0.16, -0.42)
+	inner.rotation = Vector3(0.0, PI * 0.5, 0.0)
+	weapon_view.add_child(inner)
+
+
+func _model_bounds(root: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	var stack: Array = [root]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		if node is MeshInstance3D and (node as MeshInstance3D).mesh:
+			var aabb := (node as MeshInstance3D).get_aabb()
+			box = aabb if first else box.merge(aabb)
+			first = false
+		for c in node.get_children():
+			stack.append(c)
+	return box
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not control_enabled:
+		return
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		camera_yaw -= event.relative.x * mouse_sensitivity
+		camera_pitch = clampf(camera_pitch - event.relative.y * mouse_sensitivity,
+			camera_pitch_min, camera_pitch_max)
+	elif event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			_fire_held = true
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			resolver.aiming = true
+	elif event is InputEventMouseButton and not event.pressed:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			_fire_held = false
+		elif event.button_index == MOUSE_BUTTON_RIGHT:
+			resolver.aiming = false
+
+
+## Called by the on-screen stick. Values are -1..1 in screen space.
+func set_touch_move(v: Vector2) -> void:
+	touch_move = v.limit_length(1.0)
+
+
+## Called by the look area on the right half of the screen.
+func add_touch_look(delta: Vector2) -> void:
+	touch_look += delta
+
+
+func set_fire_held(held: bool) -> void:
+	_fire_held = held
+
+
+func set_crouch(on: bool) -> void:
+	crouching = on
+
+
+func cycle_weapon(direction: int = 1) -> void:
+	var id := resolver.cycle(direction)
+	_refresh_weapon_mesh()
+	weapon_changed.emit(Arsenal.weapon_by_id(id))
+
+
+func reload() -> void:
+	resolver.reload()
+
+
+func take_damage(amount: float, _from: Node3D = null) -> void:
+	if down:
+		return
+	health -= amount
+	health_changed.emit(health, max_health)
+	_play_state("hit")
+	if health <= 0.0:
+		health = 0.0
+		down = true
+		control_enabled = false
+		_play_state("death")
+		died.emit()
+
+
+func heal(amount: float) -> void:
+	health = minf(max_health, health + amount)
+	health_changed.emit(health, max_health)
+
+
+## Where the player is pointing, in world space. Combat aims down this; the
+## animation never decides it.
+func aim_point() -> Vector3:
+	var origin := global_position + Vector3(0.0, camera_height, 0.0)
+	return origin + -camera.global_transform.basis.z.normalized() * 60.0
+
+
+func _physics_process(dt: float) -> void:
+	if not control_enabled:
+		velocity = Vector3.ZERO
+		return
+	# Clamp the timestep. A software renderer (or a phone under load) can hand the
+	# physics step an eighth of a second, and at gravity 22 that is 0.6 m of fall per
+	# frame - enough to tunnel straight through a floor and come out the other side.
+	# Simulation stability is not a luxury: without this the player falls through
+	# the street on any machine that drops frames.
+	dt = minf(dt, 1.0 / 30.0)
+
+	# Look: touch adds onto the same yaw/pitch the mouse writes, so both agree.
+	if touch_look.length_squared() > 0.0:
+		camera_yaw -= touch_look.x * touch_look_sensitivity
+		camera_pitch = clampf(camera_pitch - touch_look.y * touch_look_sensitivity,
+			camera_pitch_min, camera_pitch_max)
+		touch_look = Vector2.ZERO
+
+	move_vector = touch_move
+	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+		move_vector.y -= 1.0
+	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+		move_vector.y += 1.0
+	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+		move_vector.x -= 1.0
+	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+		move_vector.x += 1.0
+	move_vector = move_vector.limit_length(1.0)
+
+	sprinting = Input.is_key_pressed(KEY_SHIFT) and not crouching and move_vector.length() > 0.5
+	var speed := walk_speed
+	if crouching:
+		speed = crouch_speed
+	elif sprinting:
+		speed = run_speed
+
+	# Camera-relative: forward is where the camera looks, flattened.
+	var basis := Basis(Vector3.UP, camera_yaw)
+	var wish := basis * Vector3(move_vector.x, 0.0, move_vector.y)
+	if wish.length() > 1.0:
+		wish = wish.normalized()
+	var target_h := wish * speed
+	velocity.x = move_toward(velocity.x, target_h.x, acceleration * dt)
+	velocity.z = move_toward(velocity.z, target_h.z, acceleration * dt)
+
+	if not is_on_floor():
+		velocity.y -= gravity * dt
+	elif Input.is_key_pressed(KEY_SPACE) and not crouching:
+		velocity.y = jump_velocity
+
+	move_and_slide()
+
+	# A safety net: anything that puts the player under the world is recoverable, and
+	# a falling camera looks exactly like a renderer failure.
+	if global_position.y < -6.0:
+		global_position = spawn_point
+		velocity = Vector3.ZERO
+
+	# Body faces the way it is moving; when standing still it faces the camera.
+	var facing := camera_yaw
+	if Vector2(velocity.x, velocity.z).length() > 0.35:
+		facing = atan2(velocity.x, velocity.z)
+	rotation.y = lerp_angle(rotation.y, facing, minf(1.0, dt * 9.0))
+
+	_animate(dt)
+
+	# Combat: hold to fire, which covers automatic weapons without a special case.
+	feel.tick(dt)
+	var sim_dt := feel.consume(dt)
+	if sim_dt > 0.0 and (_fire_held or Input.is_key_pressed(KEY_E)) and not down:
+		var result := resolver.fire(sim_dt)
+		if not result.is_empty() and not bool(result.get("dry", false)):
+			if String((result["weapon"] as Dictionary)["mode"]) == "melee":
+				_play_state("punch")
+			else:
+				_play_state("shoot")
+		if not result.is_empty() and bool(result.get("dry", false)):
+			resolver.reload()
+
+	if Input.is_key_pressed(KEY_R) and not down:
+		resolver.reload()
+
+	_update_camera(dt)
+
+
+func _animate(_dt: float) -> void:
+	if down:
+		return
+	var planar := Vector2(velocity.x, velocity.z).length()
+	if planar < 0.15:
+		_play_state("crouch_idle" if crouching else ("pistol_idle" if resolver.aiming else "idle"))
+	elif crouching:
+		_play_state("crouch_walk")
+	elif sprinting:
+		_play_state("sprint")
+	elif planar > walk_speed + 0.3:
+		_play_state("jog")
+	else:
+		_play_state("walk")
+
+
+## The camera orbits the player. Placed explicitly rather than by composing a
+## basis, because the basis form put the camera *under the street*: `rot * (0,0,d)`
+## drops by `d*sin(pitch)` for a positive pitch, so the sign that reads as "look
+## down" also reads as "sink". Written out, the intent is checkable.
+func _update_camera(dt: float) -> void:
+	var pivot := global_position + Vector3(0.0, camera_height, 0.0)
+	var cp := cos(camera_pitch)
+	# Behind the player, on the camera's own yaw.
+	var behind := Vector3(sin(camera_yaw), 0.0, cos(camera_yaw)) * (camera_distance * cp)
+	# Looking down (a negative pitch) lifts the camera; looking up lowers it.
+	var lift := Vector3.UP * (camera_distance * -sin(camera_pitch))
+	var shoulder := Vector3(cos(camera_yaw), 0.0, -sin(camera_yaw)) * camera_shoulder
+	var want := pivot + behind + lift + shoulder
+	want += feel.offset
+	# Never below the pavement: a camera under the ground sees a black street and
+	# looks exactly like a renderer that has stopped working.
+	want.y = maxf(want.y, 0.45)
+	camera.global_position = camera.global_position.lerp(want, minf(1.0, dt * 18.0))
+	camera.rotation = Vector3(camera_pitch, camera_yaw, feel.roll)

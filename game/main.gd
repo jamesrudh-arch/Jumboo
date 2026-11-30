@@ -59,9 +59,20 @@ func _ready() -> void:
 
 
 # The opening is over. What the player must get next is playable, not a title
-# card, so this hands straight to the lane.
+# card, so this hands straight to the street.
+#
+# The swap is done here rather than by a scene change because the opening owns
+# the camera and the environment it created; leaving them in the tree would stack
+# two environments and two lights over the street.
 func _on_call_completed() -> void:
 	call_completed.emit()
+	if is_instance_valid(call_scene):
+		remove_child(call_scene)
+		call_scene.queue_free()
+	call_scene = null
+	var street := preload("res://street_scene.gd").new()
+	street.name = "CinderCityStreet"
+	add_child(street)
 
 # Error-only diagnostics, not a replacement for the approved 3D identity.
 func _show_load_error(message: String) -> void:

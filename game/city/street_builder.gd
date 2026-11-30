@@ -185,8 +185,12 @@ func _build_lamps(centre: Vector2, half: Vector2, d: Dictionary) -> void:
 	for i in count:
 		var t := (float(i) + 0.5) / float(count)
 		var x := centre.x - half.x + t * half.x * 2.0
+		# `z` is hoisted out of the per-side loop because the shopfront neon below
+		# sits on the facade line and needs the same value as the posts. Leaving it
+		# inside the loop made the neon a compile error, not a layout bug.
+		var z := centre.y + float(half.y - 6.0)
 		for side in [-1.0, 1.0]:
-			var z := centre.y + float(side) * (half.y - 6.0)
+			z = centre.y + float(side) * (half.y - 6.0)
 			# The post is geometry; the light is an omni with a short range so its pool is
 			# local. A city lit by ambient is a city that looks like a model.
 			_box("LampPost", Vector3(0.12, 6.4, 0.12), Vector3(x, 3.2, z), materials["reveal"])
@@ -195,7 +199,7 @@ func _build_lamps(centre: Vector2, half: Vector2, d: Dictionary) -> void:
 			light.name = "Lamp"
 			light.position = Vector3(x, 6.2, z)
 			light.light_color = lamp_colour
-			light.light_energy = energy
+			light.light_energy = energy * 14.0
 			light.omni_range = 16.0
 			light.omni_attenuation = 1.5
 			add_child(light)

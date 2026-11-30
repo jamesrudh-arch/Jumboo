@@ -13,7 +13,10 @@ extends RefCounted
 ## Apply functions take a Dictionary and return it mutated. GDScript has no
 ## spread operator, so `apply_mods` duplicates the weapon itself.
 
-const MODS := [
+## Not a `const`: a constant may not contain a lambda, and each mod owns one.
+## The engine rejects the whole dictionary if it does, and every caller then fails
+## to resolve `MODS` at all - a confusing error a long way from its cause.
+static var MODS: Array = [
 	{
 		"id": "extended", "name": "Extended mag", "kind": "magazine",
 		"note": "More rounds, slower reload",
@@ -209,9 +212,9 @@ static func is_trade_off(weapon: Dictionary, mod: Dictionary) -> Dictionary:
 	for key in ["power", "rate", "reach", "ammo", "pellets"]:
 		if not is_finite(before[key]):
 			continue
-		var higher_is_better := key != "rate"
+		var higher_is_better: bool = String(key) != "rate"
 		var now := after_ammo if key == "ammo" else (after_pellets if key == "pellets" else float(after[key]))
-		var delta := now - float(before[key])
+		var delta: float = now - float(before[key])
 		if is_zero_approx(delta):
 			continue
 		if (delta > 0.0) == higher_is_better:
