@@ -1,0 +1,219 @@
+extends Node3D
+
+## The street: road surface, kerbs, pavements, block faces, lamps, and the props that make
+## a street a street rather than a corridor.
+##
+## The canon's verdict on the material test (`docs/THE_STREET_AND_THE_FIFTEEN_CATEGORIES.md`)
+## was that boxes in a row read as a corridor because nothing was between them: "no street
+## furniture, no kerb detail, no doors, no signage". This file builds exactly those.
+##
+## Scale is a design target: 14 m avenues, 3.4 m pavements, 0.15 m kerbs, 3.2 m storeys.
+
+const PLAN := preload("res://city/city_plan.gd")
+const FACADE := preload("res://city/facade.gd")
+
+const ROAD_Y := 0.0
+const KERB_H := 0.15
+const PAVEMENT_W := 3.4
+
+var materials: Dictionary = {}
+var _textures: Dictionary = {}
+
+
+func _ready() -> void:
+	_load_materials()
+	build()
+
+
+func _load_materials() -> void:
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color("2a3a44")
+	glass.metallic = 0.55
+	glass.roughness = 0.18
+	# Windows read as glass at night mostly by being darker and shinier than the wall, then
+	# by what is lit *inside* them.
+	glass.emission_enabled = false
+
+	var glass_lit := StandardMaterial3D.new()
+	glass_lit.albedo_color = Color("e8dcc0")
+	glass_lit.emission_enabled = true
+	glass_lit.emission = Color("e8d9b8")
+	glass_lit.emission_energy_multiplier = 0.55
+
+	var reveal := StandardMaterial3D.new()
+	reveal.albedo_color = Color("0d1216")
+	reveal.roughness = 0.9
+
+	var black := StandardMaterial3D.new()
+	black.albedo_color = Color("05080a")
+	black.roughness = 0.95
+
+	var plinth := StandardMaterial3D.new()
+	plinth.albedo_color = Color("4a4f52")
+	plinth.roughness = 0.88
+
+	materials = {
+		"wall": _textured("Bricks023_color", Color("6a6f70")),
+		"accent": _textured("Concrete013_color", Color("7c8285")),
+		"glass": glass,
+		"glass_lit": glass_lit,
+		"reveal": reveal,
+		"black": black,
+		"plinth": plinth,
+		"road": _textured("Asphalt003_color", Color("2a2f33")),
+		"pavement": _textured("PavingStones001_color", Color("5e6366")),
+		"sign": _emissive(Color("e0b77e"), 0.9),
+	}
+
+
+## Textures are PNG because the browser engine build has no JPEG decoder; they were
+## converted at 1024 px by the street material pass.
+func _textured(name: String, tint: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = tint
+	m.roughness = 0.92
+	var path := "res://assets/street/%s.png" % name
+	if ResourceLoader.exists(path):
+		var tex := load(path) as Texture2D
+		if tex:
+			m.albedo_texture = tex
+			m.uv1_scale = Vector3(2.0, 2.0, 1.0)
+			m.uv1_triplanar = true
+	return m
+
+
+func _emissive(colour: Color, energy: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = colour
+	m.emission_enabled = true
+	m.emission = colour
+	m.emission_energy_multiplier = energy
+	return m
+
+
+func build() -> void:
+	_build_ground()
+	_build_roads()
+	_build_blocks()
+
+
+func _build_ground() -> void:
+	# One ground plane under everything, so no seam shows between road and plot.
+	var ground := MeshInstance3D.new()
+	ground.name = "Ground"
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(560, 560)
+	ground.mesh = plane
+	ground.position = Vector3(0, -0.02, 0)
+	ground.material_override = _textured("Asphalt001_color", Color("1d2226"))
+	add_child(ground)
+
+
+func _build_roads() -> void:
+	var road_mat: Material = materials["road"]
+	var pave: Material = materials["pavement"]
+	for road in PLAN.roads():
+		var start: Vector2 = road["start"]
+		var end: Vector2 = road["end"]
+		var width: float = road["width"]
+		var mid := (start + end) * 0.5
+		var length := start.distance_to(end)
+		var along_x := absf(end.x - start.x) > absf(end.y - start.y)
+
+		# carriageway
+		var size := Vector3(length, 0.04, width) if along_x else Vector3(width, 0.04, length)
+		_box("Road_" + String(road["name"]), size, Vector3(mid.x, ROAD_Y, mid.y), road_mat)
+
+		# kerbs either side, and pavement behind each kerb
+		for side in [-1.0, 1.0]:
+			var offset := (width * 0.5 + 0.15) * float(side)
+			var kerb_pos := Vector3(mid.x, KERB_H * 0.5, mid.y + offset) if along_x \
+				else Vector3(mid.x + offset, KERB_H * 0.5, mid.y)
+			var kerb_size := Vector3(length, KERB_H, 0.3) if along_x else Vector3(0.3, KERB_H, length)
+			_box("Kerb", kerb_size, kerb_pos, materials["plinth"])
+
+			var pave_offset := (width * 0.5 + 0.3 + PAVEMENT_W * 0.5) * float(side)
+			var pave_pos := Vector3(mid.x, KERB_H, mid.y + pave_offset) if along_x \
+				else Vector3(mid.x + pave_offset, KERB_H, mid.y)
+			var pave_size := Vector3(length, 0.06, PAVEMENT_W) if along_x else Vector3(PAVEMENT_W, 0.06, length)
+			_box("Pavement", pave_size, pave_pos, pave)
+
+		# centre line, dashed
+		var dashes := int(length / 8.0)
+		for d in dashes:
+			var t := (float(d) + 0.5) / float(maxi(dashes, 1))
+			var p := start.lerp(end, t)
+			var dash := Vector3(3.0, 0.02, 0.16) if along_x else Vector3(0.16, 0.02, 3.0)
+			_box("RoadMark", dash, Vector3(p.x, 0.03, p.y), materials["glass_lit"])
+
+
+func _build_blocks() -> void:
+	# Building frontages on the plot grid, one row per block face along each avenue.
+	var facade := FACADE.new(2024)
+	for district_key in PLAN.DISTRICTS:
+		var d: Dictionary = PLAN.DISTRICTS[district_key]
+		var centre: Vector2 = d["centre"]
+		var extent: Vector2 = d["extent"]
+		var half := extent * 0.5
+		# Walk the block faces nearest the district centre outwards.
+		var rows := 3
+		for row in rows:
+			for side in [-1.0, 1.0]:
+				var z := centre.y + float(side) * (half.y - float(row) * 22.0)
+				var x := centre.x - half.x + 8.0
+				while x < centre.x + half.x - 8.0:
+					var width := facade.rng.randf_range(14.0, 26.0)
+					if x + width > centre.x + half.x - 6.0:
+						break
+					var storeys := facade.rng.randi_range(int(d["storeys"].x), int(d["storeys"].y))
+					var frontier := Vector2(x + width * 0.5, z)
+					# Frontage faces the street: toward the district centre.
+					var to_centre := (centre - frontier).normalized()
+					var facing := atan2(to_centre.x, to_centre.y)
+					facade.build(self, Vector3(frontier.x, 0.0, frontier.y), facing,
+						width, facade.rng.randf_range(16.0, 26.0), storeys, materials)
+					x += width + facade.rng.randf_range(2.0, 7.0)
+
+		# The district's own light: lamp posts along its facing edge, in its palette.
+		_build_lamps(centre, half, d)
+
+
+func _build_lamps(centre: Vector2, half: Vector2, d: Dictionary) -> void:
+	var lamp_colour: Color = d["lamp"]
+	var energy: float = d["lamp_energy"]
+	var count := maxi(3, int(half.x / 18.0))
+	for i in count:
+		var t := (float(i) + 0.5) / float(count)
+		var x := centre.x - half.x + t * half.x * 2.0
+		for side in [-1.0, 1.0]:
+			var z := centre.y + float(side) * (half.y - 6.0)
+			# The post is geometry; the light is an omni with a short range so its pool is
+			# local. A city lit by ambient is a city that looks like a model.
+			_box("LampPost", Vector3(0.12, 6.4, 0.12), Vector3(x, 3.2, z), materials["reveal"])
+			_box("LampHead", Vector3(0.7, 0.14, 0.3), Vector3(x, 6.4, z), materials["sign"])
+			var light := OmniLight3D.new()
+			light.name = "Lamp"
+			light.position = Vector3(x, 6.2, z)
+			light.light_color = lamp_colour
+			light.light_energy = energy
+			light.omni_range = 16.0
+			light.omni_attenuation = 1.5
+			add_child(light)
+
+		# Neon on the venues: a lit vertical on the facade line, canon's Violet Mile.
+		if float(d["neon"]) > 0.5:
+			var neon := _box("Neon", Vector3(0.3, 4.5, 0.2), Vector3(x + 2.4, 3.4, z + 1.2),
+				_emissive(Color("c46ad0"), 1.6))
+			neon.set_meta("neon", true)
+
+
+func _box(node_name: String, size: Vector3, at: Vector3, material: Material) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var node := MeshInstance3D.new()
+	node.name = node_name
+	node.mesh = mesh
+	node.position = at
+	node.material_override = material
+	add_child(node)
+	return node
