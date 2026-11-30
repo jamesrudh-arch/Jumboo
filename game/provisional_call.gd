@@ -50,7 +50,7 @@ var caption_label: Label
 func _ready() -> void:
 	_setup_stage()
 	_setup_caption_ui()
-	pickup = _load_model(PICKUP_PATH)
+	pickup = _load_model(PICKUP_PATH, "pickup")
 	if not pickup:
 		return
 	add_child(pickup)
@@ -60,7 +60,7 @@ func _ready() -> void:
 	if not pickup_animation:
 		_fail("Pickup animation is missing")
 		return
-	conversation = _load_model(TALK_PATH)
+	conversation = _load_model(TALK_PATH, "conversation")
 	if not conversation:
 		return
 	add_child(conversation)
@@ -103,6 +103,8 @@ func _ready() -> void:
 		if phase != "establishing":
 			return
 		_set_camera_progress(1.0)
+	if FileAccess.file_exists("res://.capture"):
+		print("CALLFLOW ringing")
 	phase = "ringing"
 	ringing_elapsed = 0.0
 	_update_ringing_visuals(0.0)
@@ -114,6 +116,8 @@ func _ready() -> void:
 func _begin_pickup() -> void:
 	if phase != "ringing":
 		return
+	if FileAccess.file_exists("res://.capture"):
+		print("CALLFLOW pickup")
 	phase = "pickup"
 	ring_player.stop()
 	pickup_phone.transform = phone_rest_transform
@@ -126,6 +130,8 @@ func _pickup_finished(_name: StringName) -> void:
 		return
 	pickup.hide()
 	conversation.show()
+	if FileAccess.file_exists("res://.capture"):
+		print("CALLFLOW conversation")
 	phase = "conversation"
 	_set_counter(pickup_animation.get_animation(_animation_name(pickup_animation)).length - CONNECT_AT_PICKUP_SECONDS, false)
 	conversation_animation.animation_finished.connect(_conversation_finished, CONNECT_ONE_SHOT)
@@ -135,6 +141,8 @@ func _pickup_finished(_name: StringName) -> void:
 func _conversation_finished(_name: StringName) -> void:
 	if phase != "conversation":
 		return
+	if FileAccess.file_exists("res://.capture"):
+		print("CALLFLOW complete: pickup+conversation+audio played to the end")
 	phase = "complete"
 	call_completed.emit()
 
@@ -174,6 +182,12 @@ func _make_box(node_name: String, size: Vector3, center: Vector3, material: Mate
 ## it, cooked geometry when it does not. The browser build registers no glTF type, so
 ## a hard `GLTFDocument.new()` here is a parse error that stops the whole script.
 func _load_model(path: String, cooked_name := "") -> Node3D:
+	# Animated call models come from their recipe on builds without glTF: the call is
+	# driven by its AnimationPlayer, so geometry alone would not be enough.
+	if cooked_name != "" and not BrandGeometry.has_gltf():
+		var built := BrandGeometry.load_recipe(cooked_name)
+		if built:
+			return built
 	var loaded := BrandGeometry.load_any(path, cooked_name)
 	var model = loaded[0]
 	if model == null:
@@ -403,8 +417,13 @@ func _update_ringing_visuals(t: float) -> void:
 
 func _set_camera_progress(progress: float) -> void:
 	var smooth := smoothstep(0.0, 1.0, progress)
-	camera.position = Vector3(2.3, 1.95, 4.5).lerp(Vector3(1.8, 1.8, 4.0), smooth)
-	camera.look_at(Vector3(.18, 1.30, .16), Vector3.UP)
+	# Two framings: the phone at the table, and the caller as they answer. Portrait
+	# has less width than the 16:9 viewport this was tuned on, so the camera sits
+	# back far enough to hold the figure and the table together.
+	# The top of the head was cropping; the target sits a little lower and the
+	# camera further back so the figure and the table read as one shot.
+	camera.position = Vector3(3.5, 2.35, 7.1).lerp(Vector3(2.5, 2.2, 5.9), smooth)
+	camera.look_at(Vector3(.16, 1.22, .18), Vector3.UP)
 
 func _fail(message: String) -> void:
 	error_message = message

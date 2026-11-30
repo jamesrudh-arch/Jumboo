@@ -46,6 +46,12 @@ node tools/godot_web/shot_napi.mjs /tmp/out 540 960 3.0,5.0,7.0
 `serve.mjs` generates the stage manifest (`/files.json`) per request, so adding a script
 or asset never leaves a stale list behind; that bug cost an hour.
 
+## Running the whole opening
+
+The call models need their own cook, `node tools/cook_call_models.mjs`, and the pack
+grows to ~72 MB with them.
+`docs/THE_CALL_MODELS.md` records what that cook keeps and the six bugs found doing it.
+
 ## What the engine cannot do here
 
 The wasm build has **no glTF support**: `ClassDB.class_exists("GLTFDocument")` is false
@@ -57,6 +63,9 @@ builds `ArrayMesh`es from them. The native build still loads the `.glb` directly
 Consequence worth knowing: a bare `GLTFDocument` identifier is a **parse error** on this
 build, and so is a typed cast of it. The helper instantiates through `ClassDB.instantiate`
 and never names the type.
+
+It also has **no JPEG decoder**: `Image.load_from_file` on a `.jpg` returns an empty image
+without error. Textures are cooked to PNG for that reason.
 
 ## Timing is not wall time
 

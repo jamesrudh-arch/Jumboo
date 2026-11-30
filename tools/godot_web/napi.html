@@ -77,9 +77,8 @@ window.__READY__ = (async () => {
 
   // Marker file: the game prints its own clock only when asked, so the shipped build
   // stays quiet and the capture build can pair frames with engine time.
-  // No capture marker: printing a clock line per 0.1 s of engine time costs about
-  // 400 ms each here and slows the pass by 3x, which defeats the point of watching it.
-  // Frames are timed from the harness instead.
+  // Marker: enables the game's own diagnostics (recipe tree, engine clock). Off in play.
+  eng.copyToFS("/.capture", new Uint8Array([1]));
 
   eng.initConfig({ canvas, canvasResizePolicy: 2, focusCanvas: false });
   log("initConfig ok");

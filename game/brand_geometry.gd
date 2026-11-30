@@ -93,6 +93,19 @@ static func load_model(cooked_name: String) -> Node3D:
 	return root
 
 
+## An animated call model from its recipe, or null when it has not been cooked.
+static func load_recipe(name: String) -> Node3D:
+	var dir := "res://asset_records/call/"
+	var recipe := dir + name + ".json"
+	var bin_path := dir + name + ".bin"
+	if not FileAccess.file_exists(recipe) or not FileAccess.file_exists(bin_path):
+		return null
+	var builder := preload("res://model_recipe.gd").new(recipe, bin_path)
+	if not builder.ok():
+		return null
+	return builder.build()
+
+
 ## The model at `path`, from glTF when this build has it and from cooked geometry
 ## otherwise. Returns null with `error` set when neither route can supply it.
 static func load_any(path: String, cooked_name: String) -> Array:
