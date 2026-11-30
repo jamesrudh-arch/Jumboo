@@ -112,9 +112,12 @@ func _build_roof_lights() -> void:
 		lamp.name = "WorkLamp_%d" % i
 		lamp.position = Vector3(0, height - 1.0, z)
 		lamp.light_color = sodium
-		lamp.light_energy = 2.1
-		lamp.omni_range = 12.0
-		lamp.omni_attenuation = 1.4
+		lamp.light_energy = 2.4
+		# 12 m reached clean through the open shutter and lit the yard, which turned the
+		# night outside into a pale plaza. 8.5 m still covers the 14 m width from four lamps
+		# 6.5 m apart, and gives the shed the falloff it needed.
+		lamp.omni_range = 8.5
+		lamp.omni_attenuation = 1.6
 		lamp.shadow_enabled = i % 2 == 0
 		add_child(lamp)
 		# a visible fitting so the light has a source in frame
@@ -152,23 +155,23 @@ func _build_shutter_end() -> void:
 	roll.mesh.surface_set_material(0, steel)
 	add_child(roll)
 
-	# Night beyond: a dark plane with the yard's cold glow, so the opening reads as depth.
-	var yard := MeshInstance3D.new()
-	yard.name = "YardBeyond"
-	var quad := QuadMesh.new()
-	quad.size = Vector2(width * 1.6, height)
-	yard.mesh = quad
-	yard.position = Vector3(0, height * 0.5, length * 0.5 + 6.0)
-	yard.mesh.surface_set_material(0, _emit_material(Color("1b2733"), 0.9))
-	add_child(yard)
+	# The night yard. It used to be one flat plane and it read as a black wall, which is
+	# the worst thing the opening frame of the film can do: the shot looks *out* here, so
+	# this is the depth in it. Built as real geometry — ground, container lane, a lamp,
+	# and a fogged silhouette — because emissive planes alone give no parallax.
+	_build_yard()
 
-	# A cold rim from the yard, low and blue against the sodium interior.
+	# A cold rim from the yard, low and blue against the sodium interior. It is a rim, so
+	# it has to stop at the sill: at energy 2.0 over a 14 m range it lit the whole yard and
+	# the night outside came out as a pale grey plaza. Short range, tight falloff, and it
+	# only kisses the concrete either side of the shutter.
 	var yard_light := OmniLight3D.new()
 	yard_light.name = "YardGlow"
 	yard_light.position = Vector3(0, 2.2, length * 0.5 - 1.5)
 	yard_light.light_color = Color("8eb6c8")
-	yard_light.light_energy = 2.0
-	yard_light.omni_range = 14.0
+	yard_light.light_energy = 0.9
+	yard_light.omni_range = 7.0
+	yard_light.omni_attenuation = 2.0
 	add_child(yard_light)
 
 
@@ -312,9 +315,14 @@ func _concrete_material() -> StandardMaterial3D:
 
 func _asphalt_material() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
-	m.albedo_color = PALETTE_INK.lightened(0.08)
-	m.roughness = 0.55   # damp, so the lamps streak across it
-	m.metallic = 0.05
+	# Dark enough that the sodium pools read as pools. At the original PALETTE_INK + 0.08
+	# the floor under a lamp went to near-white in the foreground of every wide shot.
+	m.albedo_color = PALETTE_INK.darkened(0.42)
+	# Damp, not polished. At roughness 0.55 with a roughness map multiplied in, the dark
+	# patches of the map went to near-mirror and the sodium lamps blew the floor out to
+	# white across half the frame. 0.86 keeps the streaks and loses the glare.
+	m.roughness = 0.86
+	m.metallic = 0.0
 	var tex := _texture("res://assets/warehouse/concrete_roughness.png")
 	if tex:
 		m.roughness_texture = tex
@@ -357,4 +365,103 @@ func _emit_material(colour: Color, energy: float) -> StandardMaterial3D:
 	m.emission_enabled = true
 	m.emission = colour
 	m.emission_energy_multiplier = energy
+	return m
+
+## What is through the shutter: a Breakwater loading yard at night. Canon puts warehouses
+## at Breakwater among "container lanes, customs offices, ferry infrastructure", so the
+## view out is containers, a lamp, and the dark past them — not a painted backdrop.
+func _build_yard() -> void:
+	var yard := Node3D.new()
+	yard.name = "Yard"
+	add_child(yard)
+
+	# Ground. The shed floor ends at the sill; this continues the same wet asphalt out.
+	var ground := _box("YardGround", Vector3(56.0, 0.2, 40.0), Vector3(0, -0.1, length * 0.5 + 20.0), yard)
+	# The yard ground is darker than the shed floor on purpose: it is beyond the lamps,
+	# lit only by the yard post, and the interior's four sodium lamps would otherwise
+	# turn the whole outside into a pale plaza (they did, at the first attempt).
+	# Unshaded, with the night value written into the colour. Two facts forced this: the
+	# shed's lamps carry into the yard and wash any lit surface to a pale grey, and on this
+	# renderer an unshaded material is the only one whose colour reliably survives lighting
+	# (same finding as the title card). The yard is *not* lit by the shed; it is lit by its
+	# own post, and the post's pool is drawn by the ground colour instead of computed.
+	ground.mesh.surface_set_material(0, _night_material(Color("1a2530")))
+
+	# The apron: the concrete at the sill, outside the lamps. It is a separate strip in the
+	# yard's night value because the lit shed floor otherwise ran 4 m into the dark and drew
+	# a bright bar across the bottom third of the opening frame. Loading bays have this edge
+	# for real — the lamps stop where the building does.
+	var apron := _box("YardApron", Vector3(width, 0.2, 8.0), Vector3(0, -0.1, length * 0.5 + 4.0), yard)
+	apron.mesh.surface_set_material(0, _night_material(Color("232f39")))
+
+	# The container lane: two rows running away from the shutter, staggered so they read
+	# in depth rather than as a wall. Muted steel, a rusted one, a faded olive one.
+	var tints := [Color("3c4a50"), Color("5a4238"), Color("414b42"), Color("33424d")]
+	for row in 2:
+		var x_row: float = -7.4 + float(row) * 12.6
+		for i in 5:
+			var z: float = length * 0.5 + 9.5 + float(i) * 7.4 + float(row) * 3.2
+			var body := _box("Container_%d_%d" % [row, i], Vector3(2.44, 2.59, 6.06),
+				Vector3(x_row + float(i % 2) * 0.5, 1.295, z), yard)
+			var tint: Color = tints[(row * 5 + i) % tints.size()].darkened(0.45)
+			body.mesh.surface_set_material(0, _flat_material(tint, 0.8))
+			# Corrugation: vertical ribs on the long faces. Without them a container is an
+			# untextured cube, which is exactly how the first pass read.
+			for rib in 9:
+				var rz: float = z - 2.6 + float(rib) * 0.65
+				for side in [-1.0, 1.0]:
+					var rib_mesh := _box("ContainerRib_%d_%d_%d" % [row, i, rib],
+						Vector3(0.06, 2.45, 0.12),
+						Vector3(x_row + float(i % 2) * 0.5 + side * 1.23, 1.295, rz), yard)
+					rib_mesh.mesh.surface_set_material(0, _flat_material(tint.lightened(0.12), 0.75))
+
+	# A yard lamp on its own post: one cold light out in the dark, which is what makes the
+	# outside read as bigger than the shed.
+	var post := _box("YardPost", Vector3(0.18, 9.0, 0.18), Vector3(-8.5, 4.5, length * 0.5 + 14.0), yard)
+	post.mesh.surface_set_material(0, _steel_material())
+	var head := _box("YardLampHead", Vector3(1.0, 0.22, 0.5), Vector3(-8.5, 9.0, length * 0.5 + 14.0), yard)
+	head.mesh.surface_set_material(0, _emit_material(Color("cfe4ee"), 1.4))
+	var spill := OmniLight3D.new()
+	spill.name = "YardLampLight"
+	spill.position = Vector3(-8.5, 8.6, length * 0.5 + 14.0)
+	spill.light_color = Color("bcd7e4")
+	spill.light_energy = 2.4
+	spill.omni_range = 15.0
+	spill.omni_attenuation = 1.6
+	yard.add_child(spill)
+
+	# Far bank: a fogged silhouette so the lane has an end. Flat, dark, and far enough
+	# that the scene's depth haze does the work.
+	# A true silhouette: this is 34 m out and it is the largest single surface in the
+	# opening frame. At #202b34 it read as a lit grey wall filling the middle of the shot
+	# — the "pale plaza" that three passes of light tuning could not fix, because the
+	# problem was never the lighting. Black albedo, and let depth haze separate it.
+	# The far bank, as a broken skyline rather than one slab: a single 70 x 12 rectangle
+	# read as a black box floating in the dark, with a hard top edge across the frame.
+	for i in 5:
+		var w: float = 10.0 + float(i % 3) * 5.0
+		var h: float = 7.0 + float((i * 7) % 5) * 2.4
+		var bx: float = -26.0 + float(i) * 12.0
+		var block := _box("YardFar_%d" % i, Vector3(w, h, 0.4),
+			Vector3(bx, h * 0.5, length * 0.5 + 34.0 + float(i % 2) * 3.0), yard)
+		block.mesh.surface_set_material(0, _night_material(Color("0b1218")))
+
+	# Markings on the ground, faded: containers need lanes to sit in.
+	for i in 4:
+		var line := _box("YardLine_%d" % i, Vector3(0.12, 0.02, 12.0),
+			Vector3(-3.6 + float(i) * 2.4, 0.012, length * 0.5 + 8.0), yard)
+		line.mesh.surface_set_material(0, _night_material(Color("4a4a42")))
+
+
+func _flat_material(colour: Color, roughness: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = colour
+	m.roughness = roughness
+	return m
+
+## Yard surfaces: unshaded, colour as authored. See `_build_yard` for why.
+func _night_material(colour: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = colour
 	return m

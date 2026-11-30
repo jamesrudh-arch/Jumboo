@@ -13,7 +13,7 @@ repository's Releases page; `node tools/package_game.mjs` rebuilds it.
 |---|---|---|
 | Studio identity | 3.7 s | approved D'Youngs mark, key/rim lights, sting |
 | Title card | 4.0 s | approved v2 wordmark, steel with the bronze V, and the "CINDER CITY" strap |
-| Establishing | 30.0 s | a camera move down the warehouse's east lane onto Eli at the desk |
+| Establishing | 30.0 s | opens looking out through the shutter at the night yard, then turns and travels down the east lane onto Eli at the desk |
 | Ringing | 3.0 s | synthesized ring, phone shake, screen lit |
 | Pickup | 3.67 s | phone lifted to the ear, screen switches to connected at 1.7 s |
 | Conversation | 24.36 s | dialogue with elapsed-call counter; optional captions |
@@ -31,6 +31,13 @@ infrastructure, warehouses and the final exchange site"
 targets rather than measured assets, so the shed is a stated target: 26 × 14 × 7.5 m,
 steel portal frame, sodium work lamps on the frame, wet concrete, a cold rim from the
 shutter end. It is not an approved environment.
+
+Through the shutter is a Breakwater loading yard: container rows, a yard lamp on its own
+post, a broken skyline beyond. It exists because the establishing move opens looking *out*
+— the way out, before the scene traps us in — and that frame has to have depth in it. Its
+surfaces are unshaded with the night value in the colour: the shed's lamps carry past the
+sill, and on this renderer a lit surface in the yard washed out to pale grey no matter
+what its albedo was.
 
 `warehouse.floor` and `warehouse.desk_legs` are the names the call scene and the tests
 address. The call model supplies the desk slab (`table`); the warehouse supplies the legs

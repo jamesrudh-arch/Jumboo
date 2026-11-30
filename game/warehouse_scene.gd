@@ -99,11 +99,13 @@ func _build_ambience() -> void:
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = PALETTE_STEEL
 	environment.ambient_light_energy = 0.22
-	# Damp air: a shallow depth haze so the far end of the shed falls off.
+	# Damp air: a shallow depth haze so the far end of the shed falls off. It was 0.022,
+	# which is fine across the 26 m shed but at the yard's 40 m it fogged nearly half the
+	# frame to a light grey and the night outside read as an overcast plaza.
 	environment.fog_enabled = true
-	environment.fog_light_color = Color("26313a")
-	environment.fog_light_energy = 0.5
-	environment.fog_density = 0.022
+	environment.fog_light_color = Color("1a232b")
+	environment.fog_light_energy = 0.35
+	environment.fog_density = 0.010
 	environment.fog_sky_affect = 0.0
 	# Tone mapping stays neutral; the game is photographic, not stylised.
 	environment.tonemap_mode = Environment.TONE_MAPPER_ACES

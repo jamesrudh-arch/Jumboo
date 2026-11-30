@@ -28,12 +28,18 @@ var stage_floor: MeshInstance3D
 var stage_table_legs: Array[MeshInstance3D] = []
 var warehouse: Node3D
 
-# The establishing move: from just inside the shutter end, down the clear east lane,
-# closing on the desk. It sits low and roughly eye height so the shed's depth reads and
-# Eli grows past the racking instead of being swallowed by it.
-const ESTABLISH_START := Vector3(5.4, 1.95, 9.6)
-const ESTABLISH_END := Vector3(2.75, 1.52, 3.5)
-const ESTABLISH_LOOK := Vector3(0.42, 1.18, 0.46)
+## The establishing move, as keys. It opens looking *out* through the shutter at the yard
+## — the way out, shown before the scene traps us in — then turns and travels down the
+## clear east lane to the desk. `pos` is the camera, `look` is what it aims at. Timing is
+## normalised over the establishing duration, so the shot keeps its shape at any length.
+const ESTABLISH_KEYS := [
+	# The look-out beat is deliberately short: held any longer, the turn spent a third of
+	# the move facing an unlit wall and the shot went dark in the middle.
+	{"at": 0.00, "pos": Vector3(3.6, 2.15, 6.6), "look": Vector3(-3.4, 2.3, 16.0)},
+	{"at": 0.18, "pos": Vector3(4.7, 2.05, 8.5), "look": Vector3(-4.4, 2.5, 17.0)},
+	{"at": 0.46, "pos": Vector3(4.9, 1.88, 7.4), "look": Vector3(0.4, 2.35, 2.6)},
+	{"at": 1.00, "pos": Vector3(2.75, 1.52, 3.5), "look": Vector3(0.42, 1.18, 0.46)},
+]
 
 var phase := "loading"
 var error_message := ""
@@ -111,15 +117,11 @@ func _ready() -> void:
 		return
 	if establishing_duration > 0.0:
 		phase = "establishing"
-		# Establish by moving through the space rather than by holding on a grey card:
-		# the shed reads from the shutter end, then the camera settles on the desk where
-		# the phone is about to ring.
-		establishing_camera.position = ESTABLISH_START
-		establishing_camera.look_at(ESTABLISH_LOOK, Vector3.UP)
+		# Establish by moving through the space rather than by holding on a grey card.
+		# The move is driven from `_process` off the engine clock rather than by a tween:
+		# a tween can only push the position, so the shot could not be keyed to turn.
+		_set_establishing_shot(0.0)
 		establishing_camera.make_current()
-		var establish_tween := create_tween()
-		establish_tween.tween_property(establishing_camera, "position", ESTABLISH_END, establishing_duration) \
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		await get_tree().create_timer(establishing_duration, false).timeout
 		if phase != "establishing":
 			return
@@ -282,7 +284,9 @@ func _process(delta: float) -> void:
 			print("CLOCK call ", phase, " ", "%.2f" % _clock)
 	if phase == "establishing" and establishing_duration > 0.0:
 		establishing_elapsed += delta
-		_set_camera_progress(clampf(establishing_elapsed / establishing_duration, 0.0, 1.0))
+		var t: float = clampf(establishing_elapsed / establishing_duration, 0.0, 1.0)
+		_set_establishing_shot(t)
+		_set_camera_progress(t)
 	elif phase == "ringing":
 		ringing_elapsed += delta
 		_update_ringing_visuals(ringing_elapsed)
@@ -484,6 +488,8 @@ func _update_ringing_visuals(t: float) -> void:
 		pickup_phone.transform = phone_rest_transform
 		ringing_light.light_energy = 0.0
 
+## The close camera's framing, used during the establishing move so that when the shot
+## hands over there is no jump. It lerps between two framings of the desk.
 func _set_camera_progress(progress: float) -> void:
 	var smooth := smoothstep(0.0, 1.0, progress)
 	# Two framings: the phone at the table, and the caller as they answer. Portrait
@@ -493,6 +499,31 @@ func _set_camera_progress(progress: float) -> void:
 	# camera further back so the figure and the table read as one shot.
 	camera.position = Vector3(3.5, 2.35, 7.1).lerp(Vector3(2.5, 2.2, 5.9), smooth)
 	camera.look_at(Vector3(.16, 1.22, .18), Vector3.UP)
+
+## The establishing move: interpolate the keys, ease it, and aim the camera. `look_at`
+## is fine here because the position is set for this frame first — the earlier version
+## aimed once and then let a tween move the camera past its own target.
+func _set_establishing_shot(t: float) -> void:
+	if not establishing_camera:
+		return
+	var eased := smoothstep(0.0, 1.0, t)
+	var pos: Vector3 = ESTABLISH_KEYS[0]["pos"]
+	var look: Vector3 = ESTABLISH_KEYS[0]["look"]
+	for i in range(ESTABLISH_KEYS.size() - 1):
+		var a: Dictionary = ESTABLISH_KEYS[i]
+		var b: Dictionary = ESTABLISH_KEYS[i + 1]
+		if eased >= float(a["at"]) and eased <= float(b["at"]):
+			var span: float = maxf(float(b["at"]) - float(a["at"]), 0.0001)
+			var k: float = smoothstep(0.0, 1.0, (eased - float(a["at"])) / span)
+			pos = (a["pos"] as Vector3).lerp(b["pos"] as Vector3, k)
+			look = (a["look"] as Vector3).lerp(b["look"] as Vector3, k)
+			break
+		if eased > float(b["at"]):
+			pos = b["pos"]
+			look = b["look"]
+	# A slight drift in, so the room grows rather than sliding past.
+	establishing_camera.position = pos
+	establishing_camera.look_at(look, Vector3.UP)
 
 func _fail(message: String) -> void:
 	error_message = message
