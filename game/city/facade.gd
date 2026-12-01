@@ -221,6 +221,116 @@ func build(parent: Node3D, frontage: Vector3, facing: float, width: float,
 	return root
 
 
+## A low-rise house, as opposed to a block of flats.
+##
+## `house_kind`: 0 bungalow, 1 two-storey house, 2 duplex (two front doors, two households).
+## The difference between a street of blocks and a street people live on is not the height,
+## it is that a house has a pitched roof, a front garden, a chimney, windows of domestic size
+## rather than a curtain wall, and a front door at human scale. This builds that, in the same
+## wall materials as the district, so it still belongs where it is.
+func build_house(parent_root: Node3D, frontage: Vector3, facing: float, width: float,
+		depth: float, materials: Dictionary, house_kind: int = 1, collide: bool = true) -> Node3D:
+	var root := Node3D.new()
+	root.name = "House"
+	parent_root.add_child(root)
+	root.position = frontage
+	root.rotation.y = facing
+
+	var wall: Material = materials["wall"]
+	var stone: Material = materials["plinth"]
+	var dark: Material = materials["reveal"]
+	var glass: Material = materials.get("glass_lit", materials["glass"])
+	var roof_mat: Material = materials.get("roof", materials.get("accent", wall))
+
+	var storeys := 1 if house_kind == 0 else 2
+	var storey_h := 2.9
+	var plinth_h := 0.35
+	var wall_h := plinth_h + float(storeys) * storey_h
+	# Roof pitch in metres of rise per metre of half-span. Steep enough to read as a roof
+	# from the street, shallow enough not to look like a chapel.
+	var rise := width * 0.24
+
+	_box(root, "Walls", Vector3(width, wall_h, depth), Vector3(0, wall_h * 0.5, -depth * 0.5), wall)
+	_box(root, "Footing", Vector3(width + 0.24, plinth_h, depth + 0.1),
+		Vector3(0, plinth_h * 0.5, -depth * 0.5), stone)
+
+	# --- pitched roof: two slabs meeting at a ridge, with a gable end at each side.
+	var slope_len := sqrt(pow(width * 0.5 + 0.35, 2.0) + rise * rise)
+	var pitch := atan2(rise, width * 0.5 + 0.35)
+	for side in [-1.0, 1.0]:
+		var slab := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(slope_len, 0.18, depth + 0.7)
+		slab.mesh = mesh
+		slab.position = Vector3(float(side) * (width * 0.25 + 0.17), wall_h + rise * 0.5,
+			-depth * 0.5)
+		slab.rotation.z = float(side) * -pitch
+		slab.material_override = roof_mat
+		root.add_child(slab)
+	# Gables: triangle-ish stack of boxes, cheap and it reads correctly at any distance.
+	var steps := 5
+	for k in steps:
+		var t := float(k) / float(steps - 1)
+		var w := width * (1.0 - t * 0.92)
+		_box(root, "Gable", Vector3(w, rise / float(steps), 0.16),
+			Vector3(0, wall_h + rise * t + rise / float(steps) * 0.5, -0.06), wall)
+	# Ridge cap and a chimney.
+	_box(root, "Ridge", Vector3(0.22, 0.14, depth + 0.72), Vector3(0, wall_h + rise, -depth * 0.5), dark)
+	_box(root, "Chimney", Vector3(0.62, 1.5, 0.62),
+		Vector3(width * 0.28, wall_h + rise * 0.58, -depth * 0.62), wall)
+	_box(root, "ChimneyPot", Vector3(0.28, 0.34, 0.28),
+		Vector3(width * 0.28, wall_h + rise * 0.58 + 0.9, -depth * 0.62), dark)
+
+	# --- windows: domestic proportions, one per bay per storey, with a sill.
+	var bays := maxi(2, int(round(width / 3.2)))
+	var bay_w := width / float(bays)
+	for st in storeys:
+		for b in bays:
+			var x := -width * 0.5 + (float(b) + 0.5) * bay_w
+			var gy := plinth_h + float(st) * storey_h + storey_h * 0.52
+			_box(root, "Window", Vector3(bay_w * 0.44, storey_h * 0.44, 0.06),
+				Vector3(x, gy, 0.02), dark)
+			var lit: bool = rng.randf() < 0.55
+			_box(root, "Pane", Vector3(bay_w * 0.38, storey_h * 0.38, 0.03),
+				Vector3(x, gy, 0.055), glass if lit else materials["black"])
+			_box(root, "Sill", Vector3(bay_w * 0.5, 0.08, 0.16), Vector3(x, gy - storey_h * 0.24, 0.07), stone)
+			_box(root, "Head", Vector3(bay_w * 0.5, 0.09, 0.12), Vector3(x, gy + storey_h * 0.24, 0.06), stone)
+			# Glazing bars.
+			_box(root, "Bar", Vector3(0.04, storey_h * 0.38, 0.02), Vector3(x, gy, 0.07), dark)
+			_box(root, "Bar", Vector3(bay_w * 0.38, 0.04, 0.02), Vector3(x, gy, 0.07), dark)
+
+	# --- doors. A house has one; a duplex has two, which is the whole point of a duplex.
+	var doors := 2 if house_kind == 2 else 1
+	for d in doors:
+		var dx := 0.0 if doors == 1 else (float(d) - 0.5) * width * 0.5
+		var door_w := 0.95
+		_box(root, "DoorSurround", Vector3(door_w + 0.24, 2.2, 0.1),
+			Vector3(dx, 1.1, 0.03), stone)
+		_box(root, "Door", Vector3(door_w, 2.05, 0.08),
+			Vector3(dx, 1.02, 0.07), materials.get("door", dark))
+		_box(root, "DoorGlass", Vector3(door_w * 0.6, 0.6, 0.02),
+			Vector3(dx, 1.55, 0.1), glass)
+		# A little canopy over each door.
+		_box(root, "Porch", Vector3(door_w + 0.5, 0.1, 0.7), Vector3(dx, 2.35, 0.36), roof_mat)
+		# Step.
+		_box(root, "Step", Vector3(door_w + 0.5, 0.14, 0.5), Vector3(dx, 0.07, 0.42), stone)
+
+	# --- front garden: a low wall at the boundary and a path to the door.
+	_box(root, "GardenWall", Vector3(width, 0.55, 0.18), Vector3(0, 0.28, 2.9), stone)
+	_box(root, "GardenPath", Vector3(1.0, 0.06, 2.6), Vector3(0, 0.03, 1.6), stone)
+
+	if collide:
+		var body := StaticBody3D.new()
+		body.name = "Body"
+		body.collision_layer = BLOCK_LAYER
+		body.collision_mask = 0
+		root.add_child(body)
+		_slab(body, "Walls", Vector3(width, wall_h, depth), Vector3(0, wall_h * 0.5, -depth * 0.5))
+		_slab(body, "GardenWall", Vector3(width, 0.55, 0.18), Vector3(0, 0.28, 2.9))
+
+	return root
+
+
 ## A collision box in the building's own space.
 func _slab(body: StaticBody3D, node_name: String, box: Vector3, at: Vector3) -> void:
 	var shape := CollisionShape3D.new()

@@ -29,6 +29,13 @@ function collect(dir, base = dir, out = []) {
       if (entry.name === "cast_glb_only") continue;
       collect(full, base, out);
     } else if (!entry.name.endsWith(".import")) {
+      // Source glTF is editor food. Nothing in the harness can read it: this engine
+      // build ships without the glTF module, so every model is loaded from the cooked
+      // records under asset_records/. Shipping the .glb files anyway put the pack over
+      // 120 MB, and the engine's staging ceiling is around that figure - which is why
+      // files sorted late in the index (the intro audio, among others) failed to open
+      // with "Can't open file from path", on a file that was demonstrably in the pack.
+      if (entry.name.endsWith(".glb")) continue;
       out.push({ rel, full, size: fs.statSync(full).size });
     }
   }

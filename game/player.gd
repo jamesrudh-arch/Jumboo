@@ -31,8 +31,8 @@ const BodyFactory = preload("res://combat/body_factory.gd")
 @export var mouse_sensitivity := 0.0022
 @export var touch_look_sensitivity := 0.004
 @export_group("Camera")
-@export var camera_distance := 3.7
-@export var camera_height := 1.55
+@export var camera_distance := 5.2
+@export var camera_height := 2.35
 @export var camera_shoulder := 0.45
 @export var camera_pitch_min := -0.9
 @export var camera_pitch_max := 0.55
@@ -164,7 +164,9 @@ func _play_state(state_name: String) -> void:
 func _build_camera() -> void:
 	camera = Camera3D.new()
 	camera.name = "PlayerCamera"
-	camera.fov = 62.0
+	# 72 degrees, not 62: a phone held in landscape at arm's length subtends a wider angle
+	# than a monitor, and a narrow FOV in that format reads as looking through a drainpipe.
+	camera.fov = 72.0
 	camera.near = 0.05
 	camera.far = 400.0
 	# Top-level so the follow camera does not inherit the body's yaw: the player

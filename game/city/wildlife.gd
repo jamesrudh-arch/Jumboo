@@ -11,6 +11,7 @@ extends Node3D
 ## and traffic is a handful of box-built cars on a loop. On a phone that is a rounding
 ## error next to a 200k-triangle scanned body.
 
+const Vehicle := preload("res://city/vehicle.gd")
 const CAR_COLOURS := [
 	Color("2a3138"), Color("3d4650"), Color("6b5a4a"), Color("4a5a52"),
 	Color("5b3a3a"), Color("8a8f92"),
@@ -225,84 +226,27 @@ func _build_traffic() -> void:
 
 
 func _make_car() -> Node3D:
-	var car := Node3D.new()
-	car.name = "Car"
+	# Same lofted body as the parked cars, so moving and stationary traffic are the same
+	# machine. Headlight beams are added here because traffic lights the road and a parked
+	# car does not.
 	var colour: Color = CAR_COLOURS[_rng.randi_range(0, CAR_COLOURS.size() - 1)]
-	var paint := StandardMaterial3D.new()
-	paint.albedo_color = colour
-	paint.metallic = 0.6
-	paint.roughness = 0.35
-	var body := MeshInstance3D.new()
-	var body_mesh := BoxMesh.new()
-	body_mesh.size = Vector3(1.85, 0.65, 4.3)
-	body.mesh = body_mesh
-	body.position.y = 0.62
-	body.material_override = paint
-	car.add_child(body)
-
-	var cabin := MeshInstance3D.new()
-	var cabin_mesh := BoxMesh.new()
-	cabin_mesh.size = Vector3(1.6, 0.6, 2.1)
-	cabin.mesh = cabin_mesh
-	cabin.position = Vector3(0.0, 1.22, -0.15)
-	var glass := StandardMaterial3D.new()
-	glass.albedo_color = Color("131a20")
-	glass.metallic = 0.4
-	glass.roughness = 0.15
-	cabin.material_override = glass
-	car.add_child(cabin)
-
-	var tyre := StandardMaterial3D.new()
-	tyre.albedo_color = Color("0b0d0f")
-	tyre.roughness = 0.95
+	var kind := "sedan"
+	var roll := _rng.randf()
+	if roll > 0.86:
+		kind = "van"
+	elif roll > 0.66:
+		kind = "hatch"
+	var car := Vehicle.build(self, Vector3.ZERO, 0.0, colour, kind, null, true)
+	car.name = "Car"
 	for side in [-1.0, 1.0]:
-		for end in [-1.0, 1.0]:
-			var wheel := MeshInstance3D.new()
-			var wheel_mesh := BoxMesh.new()
-			wheel_mesh.size = Vector3(0.24, 0.56, 0.56)
-			wheel.mesh = wheel_mesh
-			wheel.position = Vector3(0.86 * float(side), 0.3, 1.42 * float(end))
-			wheel.material_override = tyre
-			car.add_child(wheel)
-
-	# Headlights: emissive panels plus a spot each, so the light actually lands on the road.
-	for side in [-1.0, 1.0]:
-		var lamp := MeshInstance3D.new()
-		var lamp_mesh := BoxMesh.new()
-		lamp_mesh.size = Vector3(0.34, 0.16, 0.08)
-		lamp.mesh = lamp_mesh
-		lamp.position = Vector3(0.6 * float(side), 0.62, 2.16)
-		var glow := StandardMaterial3D.new()
-		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		glow.albedo_color = Color("ffe9c4")
-		glow.emission_enabled = true
-		glow.emission = Color("ffe9c4")
-		glow.emission_energy_multiplier = 2.2
-		lamp.material_override = glow
-		car.add_child(lamp)
 		var beam := SpotLight3D.new()
 		beam.light_color = Color("ffe6bd")
 		beam.light_energy = 3.4
 		beam.spot_range = 26.0
 		beam.spot_angle = 32.0
-		beam.position = Vector3(0.6 * float(side), 0.62, 2.2)
+		beam.position = Vector3(0.6 * float(side), 0.66, 2.1)
 		beam.rotation = Vector3(deg_to_rad(-8.0), 0.0, 0.0)
 		car.add_child(beam)
-
-	# Tail lights: red, and the thing that makes traffic readable from behind.
-	var tail := MeshInstance3D.new()
-	var tail_mesh := BoxMesh.new()
-	tail_mesh.size = Vector3(1.5, 0.14, 0.06)
-	tail.mesh = tail_mesh
-	tail.position = Vector3(0.0, 0.66, -2.16)
-	var red := StandardMaterial3D.new()
-	red.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	red.albedo_color = Color("c8382c")
-	red.emission_enabled = true
-	red.emission = Color("c8382c")
-	red.emission_energy_multiplier = 1.6
-	tail.material_override = red
-	car.add_child(tail)
 	return car
 
 
@@ -327,6 +271,13 @@ func _move_traffic(dt: float) -> void:
 			car.position = Vector3(-140.0 + lane, 0.0, along - 10.0)
 			car.rotation.y = 0.0 if direction > 0.0 else PI
 		car.visible = absf(along) < 150.0
+
+
+## Bats come out at dusk and go to ground at dawn. They were flying at eight in the
+## morning, in numbers, across a blue sky - which read as debris, not wildlife.
+func set_night(is_night: bool) -> void:
+	if _bats != null and is_instance_valid(_bats):
+		_bats.visible = is_night
 
 
 func _add_box(surface: SurfaceTool, size: Vector3, at: Vector3) -> void:

@@ -38,6 +38,8 @@ var _clock := 0.0
 var stars: MultiMeshInstance3D = null
 var doors: Node3D = null
 var sky_material: ProceduralSkyMaterial = null
+var wildlife: Node3D = null
+var crowd: Node3D = null
 var moon: MeshInstance3D = null
 var _sky_bucket := -1
 var sky_dome: MeshInstance3D = null
@@ -55,6 +57,8 @@ func _ready() -> void:
 	_build_environment()
 	_build_city()
 	_spawn_player()
+	# After the player, because the crowd culls against the camera.
+	_build_crowd()
 	_start_pressure()
 	_build_ui()
 	_checkpoint()
@@ -354,7 +358,11 @@ func _recolour_dome(top: Color, horizon: Color) -> void:
 ## a player who stands still for a minute watches the sky come up. Everything that depends
 ## on the hour hangs off this one value: sky colours, sun or moon light, and whether the
 ## street can be seen at all.
-const DAY_START_HOUR := 5.2
+# Start in the working day, not at midnight. A playtest that opens at 00:40 shows the
+# player a dark street and nothing else, and the first thing they said was that the city
+# looked like a 1990s game - which is what any city looks like with no daylight on it.
+# 08:10 gives a bright morning, long shadows, and visible colour on the walls.
+const DAY_START_HOUR := 8.2
 const DAY_LENGTH := 300.0
 const SUNRISE_HOUR := 6.0
 const SUNSET_HOUR := 18.6
@@ -398,22 +406,45 @@ func _advance_clock(dt: float) -> void:
 		if bucket != _sky_bucket:
 			_sky_bucket = bucket
 			_recolour_dome(top, hor)
+	if env != null:
+		# Ambient and fog follow the clock. They were set once at build to a night value and
+		# never touched, so even at 08:00 the street was lit as though it were 00:40: every
+		# wall the same cold grey, which is most of why it read as a 90s render.
+		var day_f: float = clampf(height, 0.0, 1.0)
+		# Ambient does the shadow fill, not the lighting. Turned up to 1.15 it washed every
+		# wall to white and the whole street read as a blown-out stock photo. Daylight is
+		# the sun's job; ambient only stops the shadows going black.
+		env.ambient_light_color = Color(0.14, 0.20, 0.27).lerp(Color(0.46, 0.51, 0.58), day_f)
+		env.ambient_light_energy = lerpf(0.75, 0.62, day_f)
+		env.fog_light_color = Color(0.09, 0.13, 0.17).lerp(Color(0.55, 0.60, 0.66), day_f)
+		# Daytime air is much clearer than night air: fog that hides the skyline at night
+		# turns a morning street into soup.
+		env.fog_density = lerpf(0.006, 0.0016, day_f)
+		env.tonemap_exposure = lerpf(1.05, 0.82, day_f)
+		env.glow_intensity = lerpf(0.55, 0.22, day_f)
 	if sun != null:
 		# One directional for both: the moon is a weak cold fill, the sun is a hard warm
 		# key. Between them the street goes from lamps-only to daylight.
 		var day_amount: float = clampf(height, 0.0, 1.0)
 		var dusk_amount: float = clampf(1.0 - absf(height) * 4.0, 0.0, 1.0)
-		sun.light_energy = lerpf(0.30, 1.15, day_amount)
+		sun.light_energy = lerpf(0.30, 1.25, day_amount)
 		sun.light_color = Color(0.62, 0.71, 0.80).lerp(Color(1.0, 0.94, 0.84), day_amount)
 		sun.light_color = sun.light_color.lerp(Color(1.0, 0.72, 0.52), dusk_amount * 0.7 * day_amount)
 		sun.rotation = Vector3(deg_to_rad(-9.0 - 46.0 * clampf(height, -1.0, 1.0)),
 			deg_to_rad(36.0 + 40.0 * day_amount), 0.0)
 		sun.shadow_enabled = height > 0.02
+		# Long morning shadows are what make a street read as three-dimensional. Off at
+		# night (nothing casts anything useful) and soft in the middle of the day.
+		if sun.shadow_enabled:
+			sun.shadow_blur = 1.4
+			sun.directional_shadow_max_distance = 90.0
 	if stars != null:
 		# Stars fade as the sky brightens, which is the detail that sells a real dawn.
 		stars.visible = height < 0.16
 	if moon != null:
 		moon.visible = height < 0.10
+	if wildlife != null and wildlife.has_method("set_night"):
+		wildlife.set_night(height < 0.12)
 
 
 func _build_destination() -> void:
@@ -542,6 +573,18 @@ func _build_wildlife() -> void:
 	var life := preload("res://city/wildlife.gd").new()
 	life.name = "Wildlife"
 	add_child(life)
+	# Held so the clock can put the bats away at dawn and bring the birds out.
+	wildlife = life
+
+
+func _build_crowd() -> void:
+	var people := preload("res://city/crowd.gd").new()
+	people.name = "Crowd"
+	add_child(people)
+	crowd = people
+	if player != null:
+		people.follow(player)
+	people.build(Vector2(PLAY_ORIGIN.x, PLAY_ORIGIN.y))
 
 
 func _build_city() -> void:

@@ -7,10 +7,11 @@ extends Node3D
 ## wrecks. Each has a collider, so they are cover and they are obstacles: Marcus has to
 ## walk round them, which is what makes the space feel like it has a floor plan.
 ##
-## Everything is built from boxes and cylinders, so the whole set costs a few thousand
-## triangles and no assets. Placement is deterministic: the seed is fixed, so the same
-## street appears every run and a capture can be repeated exactly.
+## Placement is deterministic: the seed is fixed, so the same street appears every run and
+## a capture can be repeated exactly. The cars come from `vehicle.gd`, which lofts a real
+## body; everything else here is still small enough to build from boxes and cylinders.
 
+const Vehicle := preload("res://city/vehicle.gd")
 const SEED := 3311
 const OBSTACLE_LAYER := 1
 
@@ -69,40 +70,26 @@ func _parked_cars() -> void:
 
 
 func _make_parked_car(at: Vector3, yaw: float, body: StaticBody3D) -> void:
-	var car := Node3D.new()
-	car.name = "ParkedCar"
-	car.position = at
-	car.rotation.y = yaw
-	add_child(car)
-	var paint := _material(Color("2f373f").lerp(Color("6b5a4a"), _rng.randf()), 0.4, 0.55)
-	if _rng.randf() < 0.2:
-		paint.albedo_color = Color("8a8f92")
-	var shell := MeshInstance3D.new()
-	var shell_mesh := BoxMesh.new()
-	shell_mesh.size = Vector3(1.85, 0.72, 4.3)
-	shell.mesh = shell_mesh
-	shell.position.y = 0.66
-	shell.material_override = paint
-	car.add_child(shell)
-	var cabin := MeshInstance3D.new()
-	var cabin_mesh := BoxMesh.new()
-	cabin_mesh.size = Vector3(1.62, 0.62, 2.15)
-	cabin.mesh = cabin_mesh
-	cabin.position = Vector3(0.0, 1.26, -0.2)
-	cabin.material_override = _material(Color("161d24"), 0.12, 0.3)
-	car.add_child(cabin)
-	var tyre := _material(Color("0b0d0f"), 0.95)
-	for side in [-1.0, 1.0]:
-		for end in [-1.0, 1.0]:
-			var wheel := MeshInstance3D.new()
-			var wheel_mesh := BoxMesh.new()
-			wheel_mesh.size = Vector3(0.26, 0.58, 0.6)
-			wheel.mesh = wheel_mesh
-			wheel.position = Vector3(0.87 * float(side), 0.31, 1.44 * float(end))
-			wheel.material_override = tyre
-			car.add_child(wheel)
-	# A little rubbish under one wheel so the cars are not showroom-clean.
-	_solid(Vector3(1.9, 1.5, 4.4), Vector3(0, 0.75, 0), yaw, body, "Car")
+	# Paint from a plausible street palette rather than random RGB: a real kerb is full of
+	# silver, black, white and the occasional dark red. The occasional colour is what makes
+	# the row read as parked cars rather than a fleet.
+	# Mid-tone colours dominate. The first palette was mostly near-black, and under a
+	# morning sky a row of near-black cars reads as a row of dark lumps with no shape.
+	var palette := [
+		Color("b9c0c6"), Color("2b3238"), Color("dcdad4"), Color("4a5560"),
+		Color("8d939a"), Color("6b2b28"), Color("2f4a66"), Color("a8a49c"),
+		Color("3d5c4a"), Color("7d6a52"), Color("c4c8cb"), Color("55303f"),
+	]
+	var paint: Color = palette[_rng.randi() % palette.size()]
+	# A little grime, so the paint is not showroom-uniform.
+	paint = paint.lerp(Color("3a3630"), _rng.randf_range(0.0, 0.16))
+	var roll := _rng.randf()
+	var kind := "sedan"
+	if roll > 0.82:
+		kind = "van"
+	elif roll > 0.6:
+		kind = "hatch"
+	Vehicle.build(self, at, yaw, paint, kind, body)
 
 
 ## Bins, skips and dumpsters in the alleys and outside the shops.

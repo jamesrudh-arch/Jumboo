@@ -200,7 +200,10 @@ func build() -> Node3D:
 				host_node.add_child(instance)
 
 	# Animation.
-	if not meta.has("animation"):
+	# The cooked cast stores its clips under `animations`, the call models under `animation`.
+	# Warning about the former was noise on every crowd member - the clips were there all
+	# along and were being built a few lines below.
+	if not meta.has("animation") and not meta.has("animations"):
 		push_warning("recipe has no animation: " + String(meta.get("name", "?")))
 	# The call models carry one animation; the cooked cast carries one per clip
 	# (idle, walk, shoot, death...). Both shapes are read here, so one player handles
@@ -324,6 +327,15 @@ func _build_material(surface: Dictionary) -> StandardMaterial3D:
 		if texture == null and FileAccess.file_exists(path):
 			var image := Image.load_from_file(path)
 			if image and not image.is_empty():
+				# These atlases are 2048 square. Four characters at that size is 64 MB of
+				# VRAM before a single frame is drawn, and the browser build has a hard
+				# ceiling it hits while the first street is still being built - which shows
+				# up as everything failing to load after a certain point, not as a texture
+				# problem. Bodies are seen from a few metres at most on a phone, so 1024 is
+				# indistinguishable and a quarter of the memory.
+				if image.get_width() > 1024 or image.get_height() > 1024:
+					image.resize(mini(image.get_width(), 1024), mini(image.get_height(), 1024),
+						Image.INTERPOLATE_LANCZOS)
 				texture = ImageTexture.create_from_image(image)
 		if texture:
 			material.albedo_texture = texture

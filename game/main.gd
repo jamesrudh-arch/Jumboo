@@ -3,19 +3,53 @@ extends Node3D
 ## Emitted when the opening sequence is over and control should move to gameplay.
 signal call_completed
 
-# The previous unapproved gameplay prototype was removed. The opening now
-# connects to a provisional call; its establishing shot is a placeholder.
-var shot: Node3D
-var call_scene: Node3D
-# Test overrides are set before this node enters the scene tree.
+## Boot.
+##
+## The rule this file now follows: **something is always on screen, and it is always
+## skippable.** The previous version hard-`preload`ed the opening script, so if anything in
+## that script's own dependency chain failed to compile - a missing cooked record, an API the
+## device's engine build does not have, a project opened before imports finished - `main.gd`
+## itself failed, the scene tree stayed empty, and the app showed the engine's clear colour.
+## That is a grey screen, and grey with no text is indistinguishable from a crash.
+##
+## So:
+##   1. a brand screen goes up on the first frame, before any other work
+##   2. everything downstream is loaded at runtime, guarded, and reported on that screen
+##   3. any tap or key skips straight into the street
+##   4. if a stage fails, the street still loads - a cold open is never a dead end
+
+var shot: Node3D = null
+var call_scene: Node3D = null
 var studio_duration := 3.7
 var title_duration := 4.0
-var establishing_duration := 30.0
-# Set by a capture harness; the opening prints its engine clock so frames can be
-# paired with the moment they show. Off in play.
+var establishing_duration := 14.0
 var capture_clock := false
+var street_started := false
+
+var _boot_layer: CanvasLayer = null
+var _boot_status: Label = null
+var _boot_hint: Label = null
+var _skipped := false
+
 
 func _ready() -> void:
+	# 1. The screen, first, before anything that can fail.
+	_build_boot_screen()
+	# Let one frame draw before the heavy work. Without this the brand screen is built and
+	# then immediately blocked on by city generation, so the player still sees nothing for
+	# several seconds - which is the same complaint arriving by a different route.
+	await get_tree().process_frame
+	capture_clock = FileAccess.file_exists("res://.capture")
+	# A hard budget on the whole opening. The 3D identity models are large, and on a phone
+	# the first thing that must happen is that the player is playing - not watching a logo
+	# for a minute. Whatever stage has not finished by then is dropped.
+	_budget(14.0)
+	_start_opening()
+
+
+## Everything the opening needs, loaded at runtime and individually guarded.
+func _start_opening() -> void:
+	_set_status("LOADING")
 	var world := WorldEnvironment.new()
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
@@ -25,68 +59,237 @@ func _ready() -> void:
 	environment.ambient_light_energy = 0.7
 	world.environment = environment
 	add_child(world)
-	shot = preload("res://studio_intro_3d.gd").new()
-	# The command line reaches a game because it is passed straight through to Godot's
-	# own arguments; play never passes it.
-	# A capture harness stages this marker; a shipped build never has it. Command-line
-	# flags cannot be used because the hosting shim builds the engine's own argv.
-	if FileAccess.file_exists("res://.capture"):
-		capture_clock = true
+	world.name = "BootEnvironment"
+
+	var intro_script := load("res://studio_intro_3d.gd")
+	if intro_script == null or not (intro_script is Script):
+		_bail("opening script unavailable")
+		return
+	shot = (intro_script as Script).new()
+	if shot == null:
+		_bail("opening script could not be created")
+		return
 	shot.capture_clock = capture_clock
 	add_child(shot)
-	if shot.load_error != "":
-		_show_load_error(shot.load_error)
+	# `load_error` is set during the script's own `_ready`, which `add_child` has now run.
+	var problem := String(shot.get("load_error"))
+	if problem != "":
+		_bail(problem)
 		return
+	_set_status("")
 	await get_tree().create_timer(studio_duration, false).timeout
+	if _skipped or street_started:
+		return
 	if is_instance_valid(shot):
 		shot.reveal_title()
 	await get_tree().create_timer(title_duration, false).timeout
+	if _skipped or street_started:
+		return
+	_clear_opening()
+	_set_status("LOADING CITY")
+	await get_tree().process_frame
+	_start_call()
+
+
+## The phone call, guarded the same way.
+func _start_call() -> void:
+	var packed = load("res://provisional_call.tscn")
+	if packed == null:
+		_bail("call scene unavailable")
+		return
+	call_scene = (packed as PackedScene).instantiate()
+	if call_scene == null:
+		_bail("call scene could not be created")
+		return
+	call_scene.establishing_duration = establishing_duration
+	if not call_scene.call_completed.is_connected(_on_call_completed):
+		call_scene.call_completed.connect(_on_call_completed, CONNECT_ONE_SHOT)
+	add_child(call_scene)
+	_set_status("")
+	_watchdog(establishing_duration + 12.0)
+
+
+## Removes whatever part of the opening is on screen, and the environment it created.
+func _clear_opening() -> void:
 	if is_instance_valid(shot):
 		remove_child(shot)
 		shot.queue_free()
-		remove_child(world)
-		world.queue_free()
-		call_scene = preload("res://provisional_call.tscn").instantiate()
-		call_scene.establishing_duration = establishing_duration
-		# The call emits `call_completed` when the conversation animation ends.
-		# Nothing listened to it, so the opening ran out into a held black frame
-		# with no way forward: the one thing a cold open must never do is stop.
-		# The hand-off is explicit and single-shot rather than a polled flag, so a
-		# scene that fails to emit is visibly stuck instead of silently looping.
-		if not call_scene.call_completed.is_connected(_on_call_completed):
-			call_scene.call_completed.connect(_on_call_completed, CONNECT_ONE_SHOT)
-		add_child(call_scene)
+	shot = null
+	if is_instance_valid(call_scene):
+		remove_child(call_scene)
+		call_scene.queue_free()
+	call_scene = null
+	for child in get_children():
+		if child is WorldEnvironment:
+			remove_child(child)
+			child.queue_free()
 
 
-# The opening is over. What the player must get next is playable, not a title
-# card, so this hands straight to the street.
-#
-# The swap is done here rather than by a scene change because the opening owns
-# the camera and the environment it created; leaving them in the tree would stack
-# two environments and two lights over the street.
+## A stage failed. Say so, then go to the game anyway.
+func _bail(reason: String) -> void:
+	push_warning("Opening skipped: " + reason)
+	_set_status("SKIPPING OPENING")
+	skip_opening()
+
+
+## Enforces the opening's total time budget.
+func _budget(seconds: float) -> void:
+	await get_tree().create_timer(seconds, false).timeout
+	if street_started:
+		return
+	push_warning("Opening exceeded its %.0fs budget; entering the street." % seconds)
+	_skipped = true
+	skip_opening()
+
+
+## A tap or a key during the opening goes straight to the street. The opening is a cold
+## open, not a toll booth: on a phone the first thing a player does is touch the screen.
+func _input(event: InputEvent) -> void:
+	# `_input`, not `_unhandled_input`. The boot screen is a full-rect ColorRect in a
+	# CanvasLayer, and a Control consumes mouse and touch before unhandled input ever runs -
+	# so the first version's "tap anywhere to skip" was a label that lied. Input this early
+	# in the chain is the only place that is guaranteed to see the tap.
+	if _skipped or street_started:
+		return
+	var pressed_now := false
+	if event is InputEventScreenTouch:
+		pressed_now = (event as InputEventScreenTouch).pressed
+	elif event is InputEventMouseButton:
+		pressed_now = (event as InputEventMouseButton).pressed
+	elif event is InputEventKey:
+		pressed_now = (event as InputEventKey).pressed
+	elif event is InputEventScreenDrag:
+		pressed_now = true
+	if pressed_now:
+		_skipped = true
+		skip_opening()
+
+
+func skip_opening() -> void:
+	if street_started:
+		return
+	_clear_opening()
+	_enter_street()
+
+
+func _watchdog(limit: float) -> void:
+	await get_tree().create_timer(limit, false).timeout
+	if call_scene != null and is_instance_valid(call_scene):
+		push_warning("Call scene did not complete in %.0fs; skipping to the street." % limit)
+		_on_call_completed()
+
+
 func _on_call_completed() -> void:
 	call_completed.emit()
 	if is_instance_valid(call_scene):
 		remove_child(call_scene)
 		call_scene.queue_free()
 	call_scene = null
-	var street := preload("res://street_scene.gd").new()
+	_enter_street()
+
+
+## The street, whatever route got here. One place, so the intro, the skip and the fallback
+## cannot drift apart.
+func _enter_street() -> void:
+	if street_started:
+		return
+	street_started = true
+	_set_status("LOADING CITY")
+	var street_script := load("res://street_scene.gd")
+	if street_script == null:
+		_set_status("CITY FAILED TO LOAD")
+		return
+	var street: Node3D = (street_script as Script).new()
+	if street == null:
+		_set_status("CITY FAILED TO LOAD")
+		return
 	street.name = "CinderCityStreet"
 	add_child(street)
+	# The street builds in `_ready`, which `add_child` has now run.
+	await get_tree().process_frame
+	_set_status("")
+	_hide_boot_screen()
 
-# Error-only diagnostics, not a replacement for the approved 3D identity.
-func _show_load_error(message: String) -> void:
-	push_error(message)
-	var layer := CanvasLayer.new()
-	add_child(layer)
+
+# ---------------------------------------------------------------- the boot screen
+
+## Brand-token screen that exists from the first frame. Deliberately built from nothing but
+## a ColorRect and two Labels, so there is no way for it to fail.
+func _build_boot_screen() -> void:
+	_boot_layer = CanvasLayer.new()
+	_boot_layer.name = "BootScreen"
+	_boot_layer.layer = 64
+	add_child(_boot_layer)
+
 	var background := ColorRect.new()
 	background.color = Color("10171d")
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(background)
-	var label := Label.new()
-	label.text = "IDENTITY COULD NOT START\n" + message + "\nPlease reopen the project and allow imports to finish."
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(label)
+	_boot_layer.add_child(background)
+
+	# A centred stack rather than four full-rect labels: anchors and offsets on a full-rect
+	# label centre the *label*, and a negative offset moved the text off the top edge. This
+	# uses a VBox in the middle of the screen so the block is centred as a block, which is
+	# also how the title card needs to read.
+	var column := VBoxContainer.new()
+	column.set_anchors_preset(Control.PRESET_FULL_RECT)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 6)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boot_layer.add_child(column)
+
+	var title := Label.new()
+	title.text = "LEVERAGE"
+	title.add_theme_font_size_override("font_size", 58)
+	title.add_theme_color_override("font_color", Color("F0EDE5"))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(title)
+
+	var subtitle := Label.new()
+	subtitle.text = "C I N D E R   C I T Y"
+	subtitle.add_theme_font_size_override("font_size", 18)
+	subtitle.add_theme_color_override("font_color", Color("8EBAB6"))
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(subtitle)
+
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 44)
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(gap)
+
+	_boot_status = Label.new()
+	_boot_status.text = ""
+	_boot_status.add_theme_font_size_override("font_size", 14)
+	_boot_status.add_theme_color_override("font_color", Color("E0B77E"))
+	_boot_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boot_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_boot_status)
+
+	_boot_hint = Label.new()
+	_boot_hint.text = "tap anywhere to skip"
+	_boot_hint.add_theme_font_size_override("font_size", 12)
+	_boot_hint.add_theme_color_override("font_color", Color("8B9B9B"))
+	_boot_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boot_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_boot_hint)
+
+
+func _set_status(text: String) -> void:
+	if _boot_status != null and is_instance_valid(_boot_status):
+		_boot_status.text = text
+
+
+## Fades the whole overlay out and frees it. The street has its own HUD in a lower layer, so
+## this layer has to go or it sits on top of the game forever.
+func _hide_boot_screen() -> void:
+	if _boot_layer == null or not is_instance_valid(_boot_layer):
+		return
+	var layer := _boot_layer
+	_boot_layer = null
+	var tween := create_tween()
+	tween.tween_property(layer.get_child(0), "modulate:a", 0.0, 0.6)
+	await tween.finished
+	if is_instance_valid(layer):
+		remove_child(layer)
+		layer.queue_free()

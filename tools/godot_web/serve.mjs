@@ -30,7 +30,11 @@ function stageManifest() {
       // cast_glb_only holds three source scans (25 MB) that only a stock editor can
       // import; the harness has no glTF importer and stages every listed file into
       // MEMFS, so listing them is what blew the staging budget. packaged the same way.
-      if (e.isDirectory()) { if (e.name !== ".godot" && e.name !== "cast_glb_only" && e.name !== "intro" && e.name !== "cast") walk(full, base, out); }
+      // `cast_glb_only` is source glTF that nothing in this engine can read; the cooked
+      // records under asset_records/ are what the game actually loads. Everything else is
+      // staged, including `intro` and `cast` - excluding those two is why the call audio and
+      // the whole cast failed to open with "Cannot open file" on a file that was there.
+      if (e.isDirectory()) { if (e.name !== ".godot" && e.name !== "cast_glb_only") walk(full, base, out); }
       else if (!e.name.endsWith(".import")) out.push(path.relative(base, full).split(path.sep).join("/"));
     }
     return out;

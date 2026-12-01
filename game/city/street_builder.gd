@@ -12,6 +12,8 @@ extends Node3D
 const PLAN := preload("res://city/city_plan.gd")
 const FACADE := preload("res://city/facade.gd")
 const FURNITURE := preload("res://city/street_furniture.gd")
+const LOTS := preload("res://city/lots.gd")
+const ART := preload("res://city/street_art.gd")
 
 const ROAD_Y := 0.0
 const KERB_H := 0.15
@@ -82,9 +84,14 @@ func _load_materials() -> void:
 		"reveal": reveal,
 		"black": black,
 		"plinth": plinth,
-		"road": _textured("Asphalt003_color", Color("ffffff"), 6.0),
-		"pavement": _textured("PavingStones001_color", Color("ffffff"), 2.0),
+		"road": _textured("AsphaltRoad_color", Color("ffffff"), 7.0),
+		"pavement": _textured("PavingSlabs_color", Color("ffffff"), 3.2),
 		"sign": _emissive(Color("e0b77e"), 0.9),
+		# Roofs are a different material from walls on every real building: slate or tile
+		# against brick or render. Without it the pitched roofs read as the same block.
+		"roof": _textured("Bricks026_color", Color("3a302c"), 1.4),
+		# Painted timber in the district's own dark accent.
+		"door": _textured("Concrete013_color", Color("2f3a3f"), 1.2),
 	}
 
 
@@ -131,18 +138,18 @@ func build() -> void:
 	_build_blocks()
 	# Street furniture lives in its own file; see city/street_furniture.gd.
 	FURNITURE.new(self, materials).build()
+	# Graffiti, posters, drains, kerbside clutter, oil and water. See city/street_art.gd.
+	ART.new(self, 8123).build()
 
 
 func _build_ground() -> void:
-	# One ground plane under everything, so no seam shows between road and plot.
-	var ground := MeshInstance3D.new()
-	ground.name = "Ground"
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(560, 560)
-	ground.mesh = plane
-	ground.position = Vector3(0, -0.02, 0)
-	ground.material_override = _textured("Asphalt001_color", Color("1d2226"))
-	add_child(ground)
+	# Ground, lots, gardens and boundary walls live in city/lots.gd. What used to be here
+	# was one 560 m asphalt plane, so the space between buildings - the part you look at
+	# most while walking - was tarmac and nothing else.
+	#
+	# Lots go down first so roads and pavements cut across them, which is the order they
+	# were built in reality.
+	LOTS.new(self, materials, 5501).build(PLAN.DISTRICTS)
 
 
 func _build_roads() -> void:
@@ -226,6 +233,8 @@ func _build_blocks() -> void:
 						"glass_cool": materials["glass_cool"],
 						"reveal": materials["reveal"],
 						"plinth": materials["plinth"],
+						"roof": materials["roof"],
+						"door": materials["door"],
 						"black": materials["black"],
 						"sign": materials["sign"],
 					}
@@ -233,8 +242,23 @@ func _build_blocks() -> void:
 					# Frontage faces the street: toward the district centre.
 					var to_centre := (centre - frontier).normalized()
 					var facing := atan2(to_centre.x, to_centre.y)
-					facade.build(self, Vector3(frontier.x, 0.0, frontier.y), facing,
-						width, facade.rng.randf_range(16.0, 26.0), storeys, district_materials, variant)
+					# Houses, not blocks, wherever the district is residential and low.
+					# A city where every building is a five-storey block is a city with
+					# nowhere to live: the whole point of a neighbourhood is bungalows and
+					# two-storey houses between the blocks.
+					var residential: bool = String(d.get("character", "")).contains("residential")
+					var low: bool = storeys <= 3
+					if residential and low and facade.rng.randf() < 0.78:
+						var house_kind := 0
+						if facade.rng.randf() < 0.62:
+							house_kind = 1
+						elif facade.rng.randf() < 0.35:
+							house_kind = 2
+						facade.build_house(self, Vector3(frontier.x, 0.0, frontier.y), facing,
+							width, facade.rng.randf_range(9.0, 13.0), district_materials, house_kind)
+					else:
+						facade.build(self, Vector3(frontier.x, 0.0, frontier.y), facing,
+							width, facade.rng.randf_range(16.0, 26.0), storeys, district_materials, variant)
 					x += width + facade.rng.randf_range(2.0, 7.0)
 
 		# The district's own light: lamp posts along its facing edge, in its palette.

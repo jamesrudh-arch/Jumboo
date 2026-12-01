@@ -10,6 +10,7 @@ const TALK_PATH := "res://assets/intro/provisional_conversation.glb"
 const VOICE_PATH := "res://assets/intro/first_call_preview.wav"
 const RING_PATH := "res://assets/intro/incoming_ring.wav"
 const CAPTION_DATA := preload("res://call_caption_data.gd")
+const CALL_SECONDS := 23.0
 const RING_SECONDS := 3.0
 # The baked phone starts lifting shortly after 1.667 seconds.
 const CONNECT_AT_PICKUP_SECONDS := 1.7
@@ -68,25 +69,25 @@ var caption_label: Label
 func _ready() -> void:
 	_setup_stage()
 	_setup_caption_ui()
+	# The two call models are ~28 MB of cooked geometry: a 23-second conversation and a
+	# phone pickup, both fully rigged. Loading them is the single largest memory event in
+	# the whole build, and on the browser and on a phone it is enough to push everything
+	# loaded afterwards - the cast, the street, the audio - over the line. So the models are
+	# optional and the call is written to work without them: audio and captions carry it,
+	# which is what a call actually is. With the geometry present you also get the figures.
 	pickup = _load_model(PICKUP_PATH, "pickup")
-	if not pickup:
-		return
-	add_child(pickup)
-	if not _prepare_stage_table():
-		return
-	pickup_animation = _find_animation(pickup)
-	if not pickup_animation:
-		_fail("Pickup animation is missing")
-		return
-	conversation = _load_model(TALK_PATH, "conversation")
-	if not conversation:
-		return
-	add_child(conversation)
-	conversation.hide()
-	conversation_animation = _find_animation(conversation)
-	if not conversation_animation:
-		_fail("Conversation animation is missing")
-		return
+	if pickup != null:
+		add_child(pickup)
+		_prepare_stage_table()
+		pickup_animation = _find_animation(pickup)
+		conversation = _load_model(TALK_PATH, "conversation")
+		if conversation != null:
+			add_child(conversation)
+			conversation.hide()
+			conversation_animation = _find_animation(conversation)
+	var models_ok := pickup_animation != null
+	if not models_ok:
+		push_warning("Call models unavailable; running the call on audio and captions.")
 	var ring := _load_audio(RING_PATH)
 	var voice := _load_audio(VOICE_PATH)
 	if not ring or not voice:
@@ -98,23 +99,21 @@ func _ready() -> void:
 	voice_player = AudioStreamPlayer.new()
 	voice_player.stream = voice
 	add_child(voice_player)
-	pickup_animation.play(_animation_name(pickup_animation))
-	pickup_animation.seek(0.0, true)
-	pickup_animation.pause()
-	pickup_phone = pickup.find_child("phone grip control", true, false) as Node3D
-	if not pickup_phone:
-		_fail("Pickup phone control is missing")
-		return
-	phone_rest_transform = pickup_phone.transform
-	ringing_light = OmniLight3D.new()
-	ringing_light.name = "ProvisionalRingingLight"
-	ringing_light.position = Vector3(0, .025, 0)
-	ringing_light.light_color = Color.WHITE
-	ringing_light.light_energy = 0.0
-	ringing_light.omni_range = .32
-	pickup_phone.add_child(ringing_light)
-	if not _prepare_pickup_display():
-		return
+	if models_ok:
+		pickup_animation.play(_animation_name(pickup_animation))
+		pickup_animation.seek(0.0, true)
+		pickup_animation.pause()
+		pickup_phone = pickup.find_child("phone grip control", true, false) as Node3D
+		if pickup_phone:
+			phone_rest_transform = pickup_phone.transform
+			ringing_light = OmniLight3D.new()
+			ringing_light.name = "ProvisionalRingingLight"
+			ringing_light.position = Vector3(0, .025, 0)
+			ringing_light.light_color = Color.WHITE
+			ringing_light.light_energy = 0.0
+			ringing_light.omni_range = .32
+			pickup_phone.add_child(ringing_light)
+		_prepare_pickup_display()
 	if establishing_duration > 0.0:
 		phase = "establishing"
 		# Establish by moving through the space rather than by holding on a grey card.
@@ -140,6 +139,11 @@ func _ready() -> void:
 func _begin_pickup() -> void:
 	if phase != "ringing":
 		return
+	if pickup_animation == null:
+		# No call geometry in this build: the audio still runs, so the call is heard, and
+		# the captions still play, so it is read. Straight to the conversation beat.
+		_begin_conversation_without_models()
+		return
 	if FileAccess.file_exists("res://.capture"):
 		print("CALLFLOW pickup")
 	phase = "pickup"
@@ -148,6 +152,19 @@ func _begin_pickup() -> void:
 	ringing_light.light_energy = 0.0
 	pickup_animation.animation_finished.connect(_pickup_finished, CONNECT_ONE_SHOT)
 	pickup_animation.play()
+
+## The audio-and-captions path. Everything the call does with geometry is skipped; the
+## voice play, the caption track and the completion signal are not.
+func _begin_conversation_without_models() -> void:
+	phase = "conversation"
+	ring_player.stop()
+	voice_player.play()
+	_set_counter(CALL_SECONDS, false)
+	await get_tree().create_timer(CALL_SECONDS, false).timeout
+	if phase != "conversation":
+		return
+	call_completed.emit()
+
 
 func _pickup_finished(_name: StringName) -> void:
 	if phase != "pickup":
