@@ -92,7 +92,7 @@ func _build_base() -> void:
 func _verges(d: Dictionary) -> void:
 	var centre: Vector2 = d["centre"]
 	var half: Vector2 = (d["extent"] as Vector2) * 0.5
-	var lawn := _textured("Grass001_color", Color("9aa68c"), 3.0)
+	var lawn := _textured("Grass001_color", Color("7f8a74"), 3.0)
 	# The avenue grid is fixed, so verges run along each avenue at a known offset from it,
 	# on both sides, in stretches rather than the full length.
 	for road in _roads:

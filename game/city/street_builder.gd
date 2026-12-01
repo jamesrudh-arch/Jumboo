@@ -97,7 +97,15 @@ func _load_materials() -> void:
 
 ## Textures are PNG because the browser engine build has no JPEG decoder; they were
 ## converted at 1024 px by the street material pass.
+var _texture_cache: Dictionary = {}
+
+
 func _textured(name: String, tint: Color, metres_per_tile: float = 3.0) -> StandardMaterial3D:
+	# Cached by everything that affects the result. Forty buildings each building their own
+	# copy of the same brick map is forty texture uploads of the same image.
+	var key := "%s|%s|%.2f" % [name, tint.to_html(), metres_per_tile]
+	if _texture_cache.has(key):
+		return _texture_cache[key]
 	var m := StandardMaterial3D.new()
 	m.albedo_color = tint
 	m.roughness = 0.92
@@ -120,6 +128,19 @@ func _textured(name: String, tint: Color, metres_per_tile: float = 3.0) -> Stand
 		m.uv1_triplanar = true
 		m.uv1_scale = Vector3(1.0 / metres_per_tile, 1.0 / metres_per_tile, 1.0 / metres_per_tile)
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	_texture_cache[key] = m
+	return m
+
+
+## Glass, darkened for daylight. A window that is a mid-blue mirror at 08:00 reads as
+## plastic; real glass in daylight is dark and reflects the sky, which is what makes a
+## facade look like a facade rather than a wall with panels stuck on it.
+func _glass_for(d: Dictionary) -> StandardMaterial3D:
+	var tint: Color = d.get("glass_tint", Color("22303a"))
+	var m := StandardMaterial3D.new()
+	m.albedo_color = tint
+	m.metallic = 0.75
+	m.roughness = 0.09
 	return m
 
 
@@ -225,10 +246,17 @@ func _build_blocks() -> void:
 						variant = 1
 					# The district's own materials, with a fallback so an unmapped name
 					# is a plain wall rather than a crash.
+					# The texture name picks the surface, but every district was drawing it at
+					# white, so a brick street and a concrete street came out the same pale
+					# grey under a morning sun. The tint comes from the district's own
+					# palette: warm brick where it is residential, cool slate in the corporate
+					# quarter, soot and rust in the yards.
+					var tint: Color = d.get("tint", Color("ffffff"))
+					var accent_tint: Color = d.get("accent_tint", tint)
 					var district_materials := {
-						"wall": materials.get(String(d.get("wall", "Bricks023")), materials["wall"]),
-						"accent": materials.get(String(d.get("accent", "Concrete013")), materials["accent"]),
-						"glass": materials["glass"],
+						"wall": _textured(String(d.get("wall", "Bricks023")) + "_color", tint, 2.6),
+						"accent": _textured(String(d.get("accent", "Concrete013")) + "_color", accent_tint, 3.2),
+						"glass": _glass_for(d),
 						"glass_lit": materials["glass_lit"],
 						"glass_cool": materials["glass_cool"],
 						"reveal": materials["reveal"],

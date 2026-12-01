@@ -43,6 +43,7 @@ var crowd: Node3D = null
 var moon: MeshInstance3D = null
 var _sky_bucket := -1
 var sky_dome: MeshInstance3D = null
+var clouds: Node3D = null
 
 var env: Environment = null
 var _blip_tick := 0
@@ -131,6 +132,7 @@ func _build_environment() -> void:
 
 	_build_stars()
 	_build_sky_dome()
+	_build_clouds()
 	_build_wildlife()
 	_build_obstacles()
 	_build_doors()
@@ -316,6 +318,48 @@ func _build_sky_dome() -> void:
 	_recolour_dome(Color(0.039, 0.063, 0.094), Color(0.157, 0.196, 0.243))
 
 
+## Cloud layer: soft, layered quads high above the city, drifting slowly and lit by the
+## same colours as the sky. A clear gradient is what a render of a sky looks like; a sky with
+## cloud in it is what a sky looks like.
+func _build_clouds() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.vertex_color_use_as_albedo = true
+	var root := Node3D.new()
+	root.name = "Clouds"
+	add_child(root)
+	clouds = root
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 771
+	for i in 30:
+		var puff := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		var size := rng.randf_range(90.0, 220.0)
+		quad.size = Vector2(size, size * rng.randf_range(0.35, 0.6))
+		puff.mesh = quad
+		var angle := rng.randf_range(0.0, TAU)
+		var dist := rng.randf_range(120.0, 300.0)
+		var height := rng.randf_range(95.0, 175.0)
+		puff.position = Vector3(cos(angle) * dist, height, sin(angle) * dist)
+		# Face the centre, so every cloud is seen face-on from anywhere in the play area.
+		puff.look_at(Vector3(0.0, height * 0.6, 0.0), Vector3.UP)
+		var c := Color(1, 1, 1, rng.randf_range(0.18, 0.42))
+		puff.set_instance_shader_parameter("", c)
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.albedo_color = c
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		# A radial fade rather than a hard-edged quad: the edge of a cloud is not a line.
+		m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		puff.material_override = m
+		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(puff)
+
+
 func _recolour_dome(top: Color, horizon: Color) -> void:
 	if sky_dome == null:
 		return
@@ -441,6 +485,41 @@ func _advance_clock(dt: float) -> void:
 	if stars != null:
 		# Stars fade as the sky brightens, which is the detail that sells a real dawn.
 		stars.visible = height < 0.16
+	if street != null and street.materials.has("glass_lit"):
+		# Interior light has to go out in daylight. These are emissive materials, and an
+		# emissive window glows through a lit wall - at 08:00 the whole city read as if the
+		# night lighting had simply been left switched on.
+		var day_f: float = clampf(height, 0.0, 1.0)
+		var warm := street.materials["glass_lit"] as StandardMaterial3D
+		if warm != null:
+			warm.emission_energy_multiplier = lerpf(0.85, 0.06, day_f)
+		if street.materials.has("glass_cool"):
+			var cool := street.materials["glass_cool"] as StandardMaterial3D
+			if cool != null:
+				cool.emission_energy_multiplier = lerpf(0.6, 0.04, day_f)
+		if street.materials.has("sign"):
+			var sign_mat := street.materials["sign"] as StandardMaterial3D
+			if sign_mat != null:
+				sign_mat.emission_energy_multiplier = lerpf(0.9, 0.25, day_f)
+	if clouds != null:
+		# Tint the cloud with the sky and drift it. At night there is no cloud to see past
+		# the city's own light, so the layer fades out rather than sitting there as grey
+		# rectangles on a dark sky.
+		var day_f: float = clampf(height, 0.0, 1.0)
+		clouds.position.x = fmod(clouds.position.x + 0.35 * (1.0 + day_f), 400.0)
+		clouds.visible = day_f > 0.04
+		if clouds.visible:
+			var lit: Color = Color(0.20, 0.24, 0.30).lerp(Color(1.0, 0.99, 0.97), clampf(day_f * 2.0, 0.0, 1.0))
+			# A touch of the horizon's warmth at dawn and dusk, which is what makes a
+			# sunrise visible in the cloud rather than only in the sky behind it.
+			var dusk: float = clampf(1.0 - absf(height) * 4.0, 0.0, 1.0)
+			lit = lit.lerp(Color(0.95, 0.66, 0.52), dusk * 0.55)
+			for puff in clouds.get_children():
+				if puff is MeshInstance3D:
+					var mi := puff as MeshInstance3D
+					if mi.material_override is StandardMaterial3D:
+						var m := mi.material_override as StandardMaterial3D
+						m.albedo_color = Color(lit.r, lit.g, lit.b, m.albedo_color.a)
 	if moon != null:
 		moon.visible = height < 0.10
 	if wildlife != null and wildlife.has_method("set_night"):
