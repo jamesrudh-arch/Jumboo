@@ -96,6 +96,7 @@ func _build_vitals() -> void:
 	vitals = PanelContainer.new()
 	vitals.name = "Vitals"
 	vitals.add_theme_stylebox_override("panel", _plate_style())
+	vitals.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(vitals)
 
 	var column := VBoxContainer.new()
@@ -108,6 +109,7 @@ func _build_vitals() -> void:
 
 	health_label = Label.new()
 	health_label.text = "MARCUS"
+	health_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	health_label.add_theme_font_size_override("font_size", 15)
 	health_label.add_theme_color_override("font_color", Color("F0EDE5"))
 	header.add_child(health_label)
@@ -149,6 +151,9 @@ func _build_weapon_readout() -> void:
 	var plate := PanelContainer.new()
 	plate.name = "WeaponReadout"
 	plate.add_theme_stylebox_override("panel", _plate_style())
+	# Display only. A PanelContainer stops mouse/touch by default, and this plate sits in
+	# layer 2 over the touch controls in layer 1 - it was eating the fire button.
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(plate)
 	# Bottom-right, clear of the fire cluster's thumb arc.
 	plate.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -156,10 +161,12 @@ func _build_weapon_readout() -> void:
 	plate.anchor_top = 1.0
 	plate.anchor_right = 1.0
 	plate.anchor_bottom = 1.0
+	# Above the thumb cluster, not under it: the fire button's arc reaches ~180 px up from
+	# the bottom edge, so the readout sits above that.
 	plate.offset_left = -300.0
-	plate.offset_top = -78.0
+	plate.offset_top = -212.0
 	plate.offset_right = -18.0
-	plate.offset_bottom = -18.0
+	plate.offset_bottom = -152.0
 
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 0)
@@ -174,6 +181,7 @@ func _build_weapon_readout() -> void:
 
 	ammo_label = Label.new()
 	ammo_label.text = "-- / --"
+	ammo_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ammo_label.add_theme_font_size_override("font_size", 26)
 	ammo_label.add_theme_color_override("font_color", Color("F0EDE5"))
 	ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -246,6 +254,7 @@ func _build_compass() -> void:
 	compass = Compass.new()
 	compass.name = "Compass"
 	compass.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	compass.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(compass)
 
 
@@ -286,6 +295,7 @@ func _build_objective() -> void:
 	objective_panel = PanelContainer.new()
 	objective_panel.name = "ObjectivePanel"
 	objective_panel.add_theme_stylebox_override("panel", _plate_style())
+	objective_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	objective_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	objective_panel.anchor_left = 1.0
 	objective_panel.anchor_right = 1.0

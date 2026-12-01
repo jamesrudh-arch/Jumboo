@@ -201,7 +201,21 @@ func _build_blocks() -> void:
 					var width := facade.rng.randf_range(14.0, 26.0)
 					if x + width > centre.x + half.x - 6.0:
 						break
+					# Heights vary plot by plot, not just by district: a street where every
+					# building hits the same parapet line is the same blockout problem as
+					# one where every facade is the same.
 					var storeys := facade.rng.randi_range(int(d["storeys"].x), int(d["storeys"].y))
+					if facade.rng.randf() < 0.22:
+						storeys = maxi(2, storeys - 2)
+					elif facade.rng.randf() < 0.14:
+						storeys += 2
+					# Architectural type: 0 walk-up, 1 concrete mid-rise, 2 glass tower.
+					var variant := 0
+					var roll_type := facade.rng.randf()
+					if roll_type > 0.78:
+						variant = 2
+					elif roll_type > 0.48:
+						variant = 1
 					# The district's own materials, with a fallback so an unmapped name
 					# is a plain wall rather than a crash.
 					var district_materials := {
@@ -220,7 +234,7 @@ func _build_blocks() -> void:
 					var to_centre := (centre - frontier).normalized()
 					var facing := atan2(to_centre.x, to_centre.y)
 					facade.build(self, Vector3(frontier.x, 0.0, frontier.y), facing,
-						width, facade.rng.randf_range(16.0, 26.0), storeys, district_materials)
+						width, facade.rng.randf_range(16.0, 26.0), storeys, district_materials, variant)
 					x += width + facade.rng.randf_range(2.0, 7.0)
 
 		# The district's own light: lamp posts along its facing edge, in its palette.

@@ -22,6 +22,9 @@ extends RefCounted
 const BAY_W := 3.0          # structural bay width
 const PLINTH_H := 0.9       # kerb to first window
 const STOREY_H := 3.2
+## Collision layer for built geometry. The player's mask is 1, so buildings share the
+## ground's layer and nothing in the street can be walked through.
+const BLOCK_LAYER := 1
 
 var rng: RandomNumberGenerator
 
@@ -36,8 +39,12 @@ func _init(seed_value: int) -> void:
 ##
 ## `filter` is the district's wall material and palette; `height` and `storeys` come from
 ## the district table so a district reads as itself.
+## `variant` picks an architectural type: 0 is the brick walk-up this file started as,
+## 1 is a concrete mid-rise, 2 is a glass tower. Before this every block on every street
+## was the same building at a different width, which reads as a blockout no matter how
+## good the windows are.
 func build(parent: Node3D, frontage: Vector3, facing: float, width: float,
-		depth: float, storeys: int, materials: Dictionary) -> Node3D:
+		depth: float, storeys: int, materials: Dictionary, variant: int = 0, collide: bool = true) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Building"
 	parent.add_child(root)
@@ -51,6 +58,27 @@ func build(parent: Node3D, frontage: Vector3, facing: float, width: float,
 	var dark: Material = materials["reveal"]
 	var stone: Material = materials["plinth"]
 
+	# Three architectural types, chosen by the district's own weighting. Before this every
+	# building on every street was the same walk-up at a different width, which is exactly
+	# the "they all look identical" complaint, and no amount of window detail fixes it.
+	var storey_h := STOREY_H
+	var bay_w_target := BAY_W
+	var band_material: Material = accent
+	match variant:
+		1:
+			# Concrete mid-rise: taller storeys, wider bays, horizontal banding. Reads as
+			# the social housing that makes up most of a district like this.
+			storey_h = STOREY_H * 1.12
+			bay_w_target = BAY_W * 1.45
+			wall = materials.get("accent", wall)
+			band_material = materials.get("plinth", accent)
+		2:
+			# Glass tower: full-height glazing in narrow bays, a set-back crown and no
+			# sign band. The night-time silhouette is the point of it.
+			storey_h = STOREY_H * 1.3
+			bay_w_target = BAY_W * 0.8
+			wall = materials.get("glass", wall)
+			band_material = materials.get("accent", accent)
 	# The structural mass, set back by the bay depth so the facade plane sits in front of
 	# it and the windows are actual holes with a wall behind.
 	_box(root, "Core", Vector3(width - 0.4, height, depth - 0.6),
@@ -61,19 +89,22 @@ func build(parent: Node3D, frontage: Vector3, facing: float, width: float,
 
 	# Plaza and corner returns: the facade wraps, so a building seen at an angle is not a
 	# cardboard cut-out.
-	var bays := maxi(1, int(round(width / BAY_W)))
+	var bays := maxi(1, int(round(width / bay_w_target)))
 	var bay_w := width / float(bays)
 
 	for storey in storeys:
-		var y0 := PLINTH_H + float(storey) * STOREY_H
+		var y0 := PLINTH_H + float(storey) * storey_h
 		for bay in bays:
 			var x := -width * 0.5 + (float(bay) + 0.5) * bay_w
 			# The reveal: a recessed frame, darker than the wall, so the window sits in a
 			# hole. Three thin boxes — two jambs and a head — plus a sill.
 			var reveal_d := 0.34
 			var glass_w := bay_w * 0.62
-			var glass_h := STOREY_H * 0.62
-			var gy := y0 + STOREY_H * 0.52
+			var glass_h := storey_h * 0.62
+			if variant == 2:
+				# Floor-to-ceiling glazing: the tower's whole identity at night.
+				glass_h = storey_h * 0.86
+			var gy := y0 + storey_h * 0.52
 			_box(root, "Reveal", Vector3(glass_w, glass_h, 0.02),
 				Vector3(x, gy, -reveal_d + 0.02), glass)
 			# jambs
@@ -113,11 +144,34 @@ func build(parent: Node3D, frontage: Vector3, facing: float, width: float,
 					Vector3(x, gy, -reveal_d + 0.04), materials["black"])
 		# Structural band between storeys, proud of the glass line.
 		_box(root, "Spandrel", Vector3(width + 0.1, 0.34, 0.24),
-			Vector3(0, y0 + STOREY_H - 0.17, 0.06), accent)
+			Vector3(0, y0 + storey_h - 0.17, 0.06), band_material)
 
 	# Entrance: a wider, taller opening at the middle bay of the plinth, with a canopy.
+	# The doorway is a hole, not a painted panel: the collider below is split around it,
+	# so the only way in is through the door.
 	var entrance_x := 0.0
-	_box(root, "Entrance", Vector3(2.4, 2.6, 0.04), Vector3(entrance_x, 1.3, 0.02), glass)
+	var door_material: Material = materials.get("door", dark)
+	var door_w := 2.4
+	var door_h := 2.6
+	_box(root, "DoorHead", Vector3(door_w, 0.12, 0.04), Vector3(entrance_x, door_h + 0.06, 0.02), dark)
+	# Two leaves, hinged at the jambs. They sit open at an angle, so the hole in the
+	# facade reads as a doorway with a door in it rather than as a missing panel, and
+	# the street gets to see a lit lobby through the gap.
+	var leaf_w := door_w * 0.5
+	for side in [-1.0, 1.0]:
+		var leaf := _box(root, "DoorLeaf", Vector3(leaf_w, door_h - 0.06, 0.07),
+			Vector3(0, door_h * 0.5, 0), door_material)
+		leaf.position = Vector3(entrance_x + float(side) * (door_w * 0.5 - leaf_w * 0.5), door_h * 0.5, 0.14)
+		# Hinged: push the free edge inwards by rotating about the jamb.
+		leaf.transform.basis = Basis(Vector3.UP, float(side) * -0.95)
+		# Which way this leaf swings when it opens: it must move into the building, so the
+		# sign is the opposite of the jamb it hangs from.
+		leaf.set_meta("hinge", -float(side))
+		leaf.position = Vector3(entrance_x + float(side) * door_w * 0.5, door_h * 0.5, 0.14)
+		leaf.translate_object_local(Vector3(float(side) * -leaf_w * 0.5, 0, 0))
+	# Lobby behind the door: a warm slab of light so an open doorway is not a black hole.
+	_box(root, "Lobby", Vector3(door_w - 0.3, door_h - 0.2, 0.06),
+		Vector3(entrance_x, door_h * 0.5, -0.45), materials.get("lobby", accent))
 	_box(root, "DoorFrame", Vector3(2.7, 0.12, 0.3), Vector3(entrance_x, 2.66, 0.1), dark)
 	_box(root, "DoorFrame", Vector3(0.12, 2.6, 0.3), Vector3(entrance_x - 1.32, 1.3, 0.1), dark)
 	_box(root, "DoorFrame", Vector3(0.12, 2.6, 0.3), Vector3(entrance_x + 1.32, 1.3, 0.1), dark)
@@ -140,7 +194,42 @@ func build(parent: Node3D, frontage: Vector3, facing: float, width: float,
 	_box(root, "SideReturn", Vector3(0.3, height * 0.9, depth * 0.7),
 		Vector3(width * 0.5, height * 0.45, -depth * 0.5), accent)
 
+	# Collision. Without this the city had a floor and nothing else, so Marcus walked
+	# through every wall in it - the single worst fault in the playtest, and the reason
+	# the doorway had to become a real hole rather than a painted panel.
+	if collide:
+		var body := StaticBody3D.new()
+		body.name = "Body"
+		body.collision_layer = BLOCK_LAYER
+		body.collision_mask = 0
+		root.add_child(body)
+		var half_w := width * 0.5
+		var side_w := half_w - door_w * 0.5
+		if side_w > 0.05:
+			_slab(body, "WallL", Vector3(side_w, height, 0.5),
+				Vector3(-(door_w * 0.5 + side_w * 0.5), height * 0.5, 0.25))
+			_slab(body, "WallR", Vector3(side_w, height, 0.5),
+				Vector3(door_w * 0.5 + side_w * 0.5, height * 0.5, 0.25))
+		# Lintel over the doorway: the door is walkable, the wall above it is not.
+		_slab(body, "Lintel", Vector3(door_w, height - door_h, 0.5),
+			Vector3(0, door_h + (height - door_h) * 0.5, 0.25))
+		_slab(body, "Core", Vector3(width, height, maxf(1.0, depth - 0.6)),
+			Vector3(0, height * 0.5, -depth * 0.5 - 0.3))
+		_slab(body, "SideL", Vector3(0.4, height, depth), Vector3(-half_w, height * 0.5, -depth * 0.5))
+		_slab(body, "SideR", Vector3(0.4, height, depth), Vector3(half_w, height * 0.5, -depth * 0.5))
+
 	return root
+
+
+## A collision box in the building's own space.
+func _slab(body: StaticBody3D, node_name: String, box: Vector3, at: Vector3) -> void:
+	var shape := CollisionShape3D.new()
+	shape.name = node_name
+	var mesh := BoxShape3D.new()
+	mesh.size = box
+	shape.shape = mesh
+	shape.position = at
+	body.add_child(shape)
 
 
 func _box(parent: Node3D, node_name: String, size: Vector3, at: Vector3, material: Material) -> MeshInstance3D:

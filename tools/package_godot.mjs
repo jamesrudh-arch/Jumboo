@@ -21,6 +21,12 @@ function collect(dir, base = dir, out = []) {
       // The editor's import cache is machine-specific and huge; the scripts read
       // the source .glb/.wav directly when no imported resource exists.
       if (entry.name === ".godot") continue;
+      // No engine in this environment has a glTF importer, so the harness cannot load
+      // these anyway; the cooked records under asset_records/ are what it reads. Ship
+      // the scanned cast in the downloadable zip (where a stock editor imports glTF and
+      // the raw rigs matter) but not into the harness pack, which has a hard staging
+      // ceiling around 65 MB of bytes.
+      if (entry.name === "cast_glb_only") continue;
       collect(full, base, out);
     } else if (!entry.name.endsWith(".import")) {
       out.push({ rel, full, size: fs.statSync(full).size });

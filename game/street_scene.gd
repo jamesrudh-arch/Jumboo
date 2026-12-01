@@ -35,6 +35,14 @@ var touch: CanvasLayer = null
 ## play.
 var capture_clock := false
 var _clock := 0.0
+var stars: MultiMeshInstance3D = null
+var doors: Node3D = null
+var sky_material: ProceduralSkyMaterial = null
+var moon: MeshInstance3D = null
+var _sky_bucket := -1
+var sky_dome: MeshInstance3D = null
+
+var env: Environment = null
 var _blip_tick := 0
 ## Where the first mission points. The shop is the north end of Hearthline; the marker
 ## exists so the player has somewhere to go, not merely somewhere to stand.
@@ -71,7 +79,7 @@ func _checkpoint() -> void:
 
 func _build_environment() -> void:
 	world = WorldEnvironment.new()
-	var env := Environment.new()
+	env = Environment.new()
 	# Night: a city does not get its light from the sky. The lamps do the work and
 	# the sky is a low, cold fill so shadows are not black.
 	# A real sky rather than a flat clear colour. At night the gradient does the work
@@ -85,6 +93,8 @@ func _build_environment() -> void:
 	sky_mat.sky_curve = 0.22
 	sky_mat.ground_bottom_color = Color("080c10")
 	sky_mat.ground_horizon_color = Color("1a222b")
+	sky.sky_material = sky_mat
+	sky_material = sky_mat
 	sky_mat.sun_angle_max = 8.0
 	sky_mat.sun_curve = 0.15
 	sky_mat.sky_energy_multiplier = 0.9
@@ -92,6 +102,35 @@ func _build_environment() -> void:
 	sky.radiance_size = Sky.RADIANCE_SIZE_128
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
+
+	# The moon. Not a light - a disc on the sky, because the light already comes from the
+	# sun and a second directional at 0.3 would flatten the street's own lamps.
+	moon = MeshInstance3D.new()
+	moon.name = "Moon"
+	var disc := SphereMesh.new()
+	disc.radius = 26.0
+	disc.height = 52.0
+	disc.radial_segments = 24
+	disc.rings = 12
+	moon.mesh = disc
+	var moon_mat := StandardMaterial3D.new()
+	moon_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	moon_mat.albedo_color = Color("dfe8f2")
+	moon_mat.emission_enabled = true
+	moon_mat.emission = Color("cddcef")
+	moon_mat.emission_energy_multiplier = 1.4
+	moon.material_override = moon_mat
+	# High and to the north-west, well outside the play area and inside the far clip.
+	moon.position = Vector3(-180.0, 190.0, 260.0)
+	moon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(moon)
+
+	_build_stars()
+	_build_sky_dome()
+	_build_wildlife()
+	_build_obstacles()
+	_build_doors()
+	_build_destination()
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("243445")
 	env.ambient_light_energy = 0.75
@@ -140,6 +179,310 @@ func _build_environment() -> void:
 	rim.omni_range = 22.0
 	rim.position = Vector3(11.0, 4.2, -126.0)
 	add_child(rim)
+
+
+## Stars, as points on a sphere. A city sky with no stars reads as a painted backdrop;
+## the haze does most of the work, but the bright ones come through and that is what makes
+## the sky have depth.
+## Stars: 220 small quads on a sphere around the world, re-oriented towards the camera each
+## frame. A city sky with no stars reads as a painted backdrop; the haze does most of the
+## work, and the bright ones coming through is what gives the sky depth.
+func _build_stars() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4471
+	var star_mat := StandardMaterial3D.new()
+	star_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	star_mat.albedo_color = Color(0.90, 0.94, 1.0)
+	star_mat.emission_enabled = true
+	star_mat.emission = Color(0.82, 0.88, 1.0)
+	star_mat.emission_energy_multiplier = 1.6
+	star_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var quad := QuadMesh.new()
+	quad.size = Vector2(2.6, 2.6)
+	stars = MultiMeshInstance3D.new()
+	stars.name = "Stars"
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = quad
+	mm.instance_count = 220
+	for i in mm.instance_count:
+		var dir := Vector3(rng.randf_range(-1.0, 1.0), rng.randf_range(0.16, 1.0), rng.randf_range(-1.0, 1.0))
+		if dir.length() < 0.15:
+			dir = Vector3(0.0, 1.0, 0.0)
+		var at := dir.normalized() * 600.0
+		var scale: float = rng.randf_range(0.5, 1.6)
+		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * scale), at))
+	stars.multimesh = mm
+	stars.material_override = star_mat
+	stars.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Behind everything and unlit; the sky shader draws the gradient under it.
+	add_child(stars)
+
+
+## Stars must face the camera or they vanish edge-on as the view turns.
+func _turn_stars() -> void:
+	if stars == null or player == null or player.camera == null:
+		return
+	var mm: MultiMesh = stars.multimesh
+	if mm == null:
+		return
+	var cam: Vector3 = player.camera.global_position
+	for i in mm.instance_count:
+		var xf: Transform3D = mm.get_instance_transform(i)
+		var at: Vector3 = xf.origin
+		var up := Vector3.UP
+		var forward: Vector3 = at - cam
+		if forward.length() < 0.01:
+			continue
+		var right: Vector3 = up.cross(forward).normalized()
+		var real_up: Vector3 = forward.normalized().cross(right).normalized()
+		var scale: float = xf.basis.get_scale().x
+		mm.set_instance_transform(i, Transform3D(Basis(right * scale, real_up * scale, forward.normalized() * scale), at))
+
+
+## Proves the walls are solid: walk the player straight at the nearest building face and
+## report how far they got. Capture builds only.
+var _probe_done := false
+func _collision_probe() -> void:
+	if _probe_done or not capture_clock or player == null or _clock < 6.0:
+		return
+	_probe_done = true
+	# Take the three buildings nearest the spawn and walk at them twice: once into the
+	# wall beside the entrance, once into the doorway. The wall must stop Marcus, the door
+	# must let him through to the core behind it. Anything else is the walking-through-
+	# walls fault again.
+	var candidates: Array = []
+	for node in get_tree().get_nodes_in_group("__never__"):
+		pass
+	var stack: Array = [self]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is StaticBody3D and n.name == "Body":
+			var d: float = n.global_position.distance_to(Vector3(6.0, 0.0, -120.0))
+			candidates.append([d, n])
+		for c in n.get_children():
+			stack.append(c)
+	candidates.sort_custom(func(a, b): return a[0] < b[0])
+	var report: Array = []
+	for idx in mini(3, candidates.size()):
+		var building: StaticBody3D = candidates[idx][1]
+		var xf: Transform3D = building.global_transform
+		for lane in ["wall", "door"]:
+			# 2.2 m off the door centre puts the walk in solid wall.
+			var lateral := 0.0 if lane == "door" else 2.2
+			var from: Vector3 = xf * Vector3(lateral, 0.0, 6.0)
+			player.global_position = from
+			player.velocity = Vector3.ZERO
+			var steps := 0
+			var travelled := 0.0
+			var hit := "none"
+			while steps < 200:
+				steps += 1
+				player.velocity = (xf * Vector3(lateral, 0.0, -6.0)) - from
+				player.velocity = player.velocity.normalized() * 5.0
+				player.move_and_slide()
+				travelled = player.global_position.distance_to(from)
+				if player.get_slide_collision_count() > 0:
+					hit = str(player.get_slide_collision(0).get_collider().name)
+					break
+				if travelled > 7.0:
+					break
+			report.append("b%d/%s %.2fm %s" % [idx, lane, travelled, hit])
+	print("COLLIDE " + " | ".join(report))
+	player.global_position = Vector3(6.0, 0.0, -120.0)
+
+
+## The visible sky: a dome of vertex-coloured latitude bands, far enough out to sit behind
+## every building and inside the camera's 400 m far clip. Rebuilt only when the hour moves,
+## so a full day costs a handful of small mesh rebuilds rather than one per frame.
+const DOME_RADIUS := 360.0
+const DOME_BANDS := 12
+
+func _build_sky_dome() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var dome := MeshInstance3D.new()
+	dome.name = "SkyDome"
+	dome.material_override = mat
+	dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(dome)
+	sky_dome = dome
+	_recolour_dome(Color(0.039, 0.063, 0.094), Color(0.157, 0.196, 0.243))
+
+
+func _recolour_dome(top: Color, horizon: Color) -> void:
+	if sky_dome == null:
+		return
+	var verts := PackedVector3Array()
+	var colours := PackedColorArray()
+	var ground: Color = top.darkened(0.55)
+	for band in DOME_BANDS:
+		var t0: float = float(band) / float(DOME_BANDS)
+		var t1: float = float(band + 1) / float(DOME_BANDS)
+		# Elevation from above the camera's head down to below the horizon.
+		var e0: float = lerpf(1.35, -0.5, t0)
+		var e1: float = lerpf(1.35, -0.5, t1)
+		var k0: float = pow(clampf(t0, 0.0, 1.0), 2.2)
+		var k1: float = pow(clampf(t1, 0.0, 1.0), 2.2)
+		var c0: Color = top.lerp(horizon, k0) if t0 < 0.9 else horizon.lerp(ground, clampf((t0 - 0.9) / 0.1, 0.0, 1.0))
+		var c1: Color = top.lerp(horizon, k1) if t1 < 0.9 else horizon.lerp(ground, clampf((t1 - 0.9) / 0.1, 0.0, 1.0))
+		var segments := 18
+		for i in segments:
+			var a0: float = TAU * float(i) / float(segments)
+			var a1: float = TAU * float(i + 1) / float(segments)
+			var p00 := Vector3(cos(a0) * cos(e0), sin(e0), sin(a0) * cos(e0)) * DOME_RADIUS
+			var p01 := Vector3(cos(a1) * cos(e0), sin(e0), sin(a1) * cos(e0)) * DOME_RADIUS
+			var p10 := Vector3(cos(a0) * cos(e1), sin(e1), sin(a0) * cos(e1)) * DOME_RADIUS
+			var p11 := Vector3(cos(a1) * cos(e1), sin(e1), sin(a1) * cos(e1)) * DOME_RADIUS
+			verts.append_array([p00, p01, p11, p00, p11, p10])
+			colours.append_array([c0, c0, c1, c0, c1, c1])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_COLOR] = colours
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	sky_dome.mesh = mesh
+
+
+## Marcus is going somewhere. A pool of light and a shaft of it coming down on the shop
+## door he has been sent to, so the answer to "where am I going" is visible from thirty
+## metres away and not just an arrow on the minimap.
+## The clock. A full day runs in DAY_LENGTH seconds, starting just before first light, so
+## a player who stands still for a minute watches the sky come up. Everything that depends
+## on the hour hangs off this one value: sky colours, sun or moon light, and whether the
+## street can be seen at all.
+const DAY_START_HOUR := 5.2
+const DAY_LENGTH := 300.0
+const SUNRISE_HOUR := 6.0
+const SUNSET_HOUR := 18.6
+var hour := DAY_START_HOUR
+
+func _advance_clock(dt: float) -> void:
+	hour = fmod(hour + dt * 24.0 / DAY_LENGTH, 24.0)
+	# Height of the sun: -1 at midnight, +1 at noon.
+	var t: float = (hour - SUNRISE_HOUR) / (SUNSET_HOUR - SUNRISE_HOUR)
+	var height: float = sin(t * PI) if t > 0.0 and t < 1.0 else -clampf(absf(t - 0.5) * 2.0 - 0.0, 0.05, 1.0)
+	if sky_material != null:
+		# Four keys: night, first light, day, last light. Blended by sun height, with the
+		# warm horizon colours only present while the sun is near it - that is what makes
+		# a sunrise read as a sunrise rather than as a brighter night.
+		var night_top := Color(0.039, 0.063, 0.094)
+		var night_hor := Color(0.157, 0.196, 0.243)
+		var dawn_top := Color(0.129, 0.165, 0.243)
+		var dawn_hor := Color(0.780, 0.478, 0.310)
+		var day_top := Color(0.243, 0.435, 0.694)
+		var day_hor := Color(0.686, 0.784, 0.859)
+		var top: Color
+		var hor: Color
+		if height < 0.0:
+			var k: float = clampf((height + 0.45) / 0.45, 0.0, 1.0)
+			top = night_top.lerp(dawn_top, k)
+			hor = night_hor.lerp(dawn_hor, k * k)
+		else:
+			var k: float = clampf(height / 0.55, 0.0, 1.0)
+			top = dawn_top.lerp(day_top, k)
+			hor = dawn_hor.lerp(day_hor, k)
+		sky_material.sky_top_color = top
+		sky_material.sky_horizon_color = hor
+		sky_material.ground_horizon_color = hor.darkened(0.55)
+		sky_material.ground_bottom_color = top.darkened(0.6)
+		sky_material.sky_energy_multiplier = lerpf(0.9, 1.35, clampf(height, 0.0, 1.0))
+		# The Sky resource keeps drawing whatever colours it was generated with in this
+		# build, so recolouring its material leaves midnight overhead at noon. The visible
+		# sky is therefore a vertex-coloured dome whose bands are rebuilt when the hour
+		# moves; the Environment's Sky stays behind it as the ambient/radiance source.
+		var bucket := int(hour * 6.0)
+		if bucket != _sky_bucket:
+			_sky_bucket = bucket
+			_recolour_dome(top, hor)
+	if sun != null:
+		# One directional for both: the moon is a weak cold fill, the sun is a hard warm
+		# key. Between them the street goes from lamps-only to daylight.
+		var day_amount: float = clampf(height, 0.0, 1.0)
+		var dusk_amount: float = clampf(1.0 - absf(height) * 4.0, 0.0, 1.0)
+		sun.light_energy = lerpf(0.30, 1.15, day_amount)
+		sun.light_color = Color(0.62, 0.71, 0.80).lerp(Color(1.0, 0.94, 0.84), day_amount)
+		sun.light_color = sun.light_color.lerp(Color(1.0, 0.72, 0.52), dusk_amount * 0.7 * day_amount)
+		sun.rotation = Vector3(deg_to_rad(-9.0 - 46.0 * clampf(height, -1.0, 1.0)),
+			deg_to_rad(36.0 + 40.0 * day_amount), 0.0)
+		sun.shadow_enabled = height > 0.02
+	if stars != null:
+		# Stars fade as the sky brightens, which is the detail that sells a real dawn.
+		stars.visible = height < 0.16
+	if moon != null:
+		moon.visible = height < 0.10
+
+
+func _build_destination() -> void:
+	var beacon := Node3D.new()
+	beacon.name = "Destination"
+	beacon.position = OBJECTIVE_AT
+	add_child(beacon)
+	# Threshold light on the ground: a ring you can see before you can see the sign.
+	var ring := MeshInstance3D.new()
+	var ring_mesh := CylinderMesh.new()
+	ring_mesh.top_radius = 1.9
+	ring_mesh.bottom_radius = 1.9
+	ring_mesh.height = 0.03
+	ring.mesh = ring_mesh
+	ring.position.y = 0.06
+	var ring_mat := StandardMaterial3D.new()
+	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_mat.albedo_color = Color("e0b77e")
+	ring_mat.emission_enabled = true
+	ring_mat.emission = Color("e0b77e")
+	ring_mat.emission_energy_multiplier = 2.0
+	ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring_mat.albedo_color.a = 0.55
+	ring.material_override = ring_mat
+	beacon.add_child(ring)
+	# A soft shaft of light rising from it, so it reads from the far end of the street.
+	var shaft := MeshInstance3D.new()
+	var shaft_mesh := CylinderMesh.new()
+	shaft_mesh.top_radius = 1.2
+	shaft_mesh.bottom_radius = 1.9
+	shaft_mesh.height = 7.0
+	shaft.mesh = shaft_mesh
+	shaft.position.y = 3.5
+	var shaft_mat := StandardMaterial3D.new()
+	shaft_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shaft_mat.albedo_color = Color(0.88, 0.72, 0.49, 0.10)
+	shaft_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	shaft_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	shaft.material_override = shaft_mat
+	shaft.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	beacon.add_child(shaft)
+	var lamp := OmniLight3D.new()
+	lamp.light_color = Color("e8c496")
+	lamp.light_energy = 2.6
+	lamp.omni_range = 9.0
+	lamp.position.y = 2.6
+	beacon.add_child(lamp)
+
+
+## Doors: collected from the facades once they exist, then opened by proximity.
+func _build_doors() -> void:
+	doors = preload("res://city/doors.gd").new()
+	doors.name = "Doors"
+	add_child(doors)
+	doors.bind_player(player)
+	doors.collect()
+
+
+func _build_obstacles() -> void:
+	var props := preload("res://city/obstacles.gd").new()
+	props.name = "Obstacles"
+	add_child(props)
+	props.build()
+
+
+func _build_wildlife() -> void:
+	var life := preload("res://city/wildlife.gd").new()
+	life.name = "Wildlife"
+	add_child(life)
 
 
 func _build_city() -> void:
@@ -225,14 +568,21 @@ func _build_ui() -> void:
 
 
 func _process(dt: float) -> void:
-	if not capture_clock:
-		return
+	# The world runs in the shipped build, not only in captures. This used to sit behind
+	# the capture-clock flag, so in play nothing moved: no dawn, no stars turning, no
+	# minimap repaint. Only the diagnostics below are capture-only.
 	_clock += dt
+	_advance_clock(dt)
 	_refresh_blips()
+	_turn_stars()
+	if capture_clock:
+		_collision_probe()
 	var packed: bool = player != null and player.get_child_count() > 0
 	# `CLOCK street <seconds>` for the harness, plus the build facts that are worth
 	# seeing in the log: whether the scanned body loaded and how big the street is.
 	if int(_clock * 10.0) % 5 == 0:
+		if not capture_clock:
+			return
 		# Where things actually are, not just that they exist: a body at the wrong
 		# scale or under the floor looks identical to a missing one in a screenshot.
 		var meshes := 0

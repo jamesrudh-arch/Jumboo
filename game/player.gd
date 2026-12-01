@@ -329,7 +329,11 @@ func _physics_process(dt: float) -> void:
 		move_vector.x += 1.0
 	move_vector = move_vector.limit_length(1.0)
 
-	sprinting = Input.is_key_pressed(KEY_SHIFT) and not crouching and move_vector.length() > 0.5
+	# Run: keyboard Shift, or - on a phone - pushing the thumbstick past 85% of its throw.
+	# Shift alone was the only way to sprint, and a phone has no Shift, so the player could
+	# never move faster than a walk. That is the "doesn't increase speed" fault.
+	var stick_run := move_vector.length() > 0.85
+	sprinting = (Input.is_key_pressed(KEY_SHIFT) or stick_run) and not crouching and move_vector.length() > 0.5
 	var speed := walk_speed
 	if crouching:
 		speed = crouch_speed

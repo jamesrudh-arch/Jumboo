@@ -27,7 +27,10 @@ function stageManifest() {
   const walk = (dir, base, out) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, e.name);
-      if (e.isDirectory()) { if (e.name !== ".godot") walk(full, base, out); }
+      // cast_glb_only holds three source scans (25 MB) that only a stock editor can
+      // import; the harness has no glTF importer and stages every listed file into
+      // MEMFS, so listing them is what blew the staging budget. packaged the same way.
+      if (e.isDirectory()) { if (e.name !== ".godot" && e.name !== "cast_glb_only" && e.name !== "intro" && e.name !== "cast") walk(full, base, out); }
       else if (!e.name.endsWith(".import")) out.push(path.relative(base, full).split(path.sep).join("/"));
     }
     return out;

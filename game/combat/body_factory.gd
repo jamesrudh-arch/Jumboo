@@ -20,7 +20,12 @@ extends RefCounted
 const ENEMY_DIR := "res://assets/arsenal/enemies/"
 const SCAN_DIR := "res://assets/characters/scans/"
 const WEAPON_DIR := "res://assets/arsenal/weapons/"
+# Two locations for the same three scans. `cast/` is what the downloadable project ships
+# for a stock editor (real .glb, importable); `cast_glb_only/` keeps them out of the
+# browser harness pack, which has a staging ceiling and no glTF importer anyway. Either
+# path is tried, and the cooked recipe is the final fallback.
 const CAST_DIR := "res://assets/characters/cast/"
+const CAST_GLB_DIR := "res://assets/characters/cast_glb_only/"
 const COOKED_CAST := "res://asset_records/cast/"
 const COOKED_ENEMIES := "res://asset_records/enemies/"
 const Recipe = preload("res://model_recipe.gd")
@@ -182,7 +187,9 @@ static func spawn_enemy(archetype_def: Dictionary, fallback_colour: Color = Colo
 ## while falling back to the original scan.
 static func spawn_scan(slug: String) -> Node3D:
 	var root := Node3D.new()
-	var inner: Node3D = load_glb(CAST_DIR + slug + ".glb")
+	var inner: Node3D = load_glb(CAST_GLB_DIR + slug + ".glb")
+	if inner == null:
+		inner = load_glb(CAST_DIR + slug + ".glb")
 	if inner == null:
 		inner = load_glb(SCAN_DIR + slug + "-rigged.glb")
 	if inner == null:
