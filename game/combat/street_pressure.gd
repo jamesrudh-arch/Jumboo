@@ -175,6 +175,15 @@ func _build_offer(next_wave: int) -> Array:
 	return options
 
 
+## Field patch: the other half of the between-wave choice. Restores a slice of health
+## without being a full heal, so taking it is a real trade against taking another wave.
+func patch_up() -> void:
+	if player and player.has_method("heal"):
+		player.heal(25.0)
+	elif player and "health" in player:
+		player.health = minf(player.max_health if "max_health" in player else 100.0, player.health + 25.0)
+
+
 func continue_run() -> void:
 	if active:
 		return

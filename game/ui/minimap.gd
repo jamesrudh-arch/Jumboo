@@ -18,6 +18,8 @@ var _objective := Vector3.INF
 var _blips: Array = []
 var _roads: Array = []
 var _blocks: Array = []
+var _buildings: Array = []
+var _time := 0.0
 var _built := false
 
 
@@ -27,7 +29,8 @@ func _ready() -> void:
 	set_process(true)
 
 
-func _process(_dt: float) -> void:
+func _process(dt: float) -> void:
+	_time += dt
 	queue_redraw()
 
 
@@ -99,6 +102,21 @@ func _draw() -> void:
 	var inner := plate.grow(-1.0)
 	var scale: float = size.x / METRES_ACROSS
 
+	# Land behind everything: a warm-asphalt tone rather than pure black, so the roads and
+	# the blocks have something to sit on and the plate does not read as a hole.
+	draw_rect(inner, Color(0.086, 0.114, 0.133, 1.0))
+	# A fine grid at 10 m, faint. It gives the map a scale you can read a distance off.
+	var grid := 10.0 * scale
+	var offset := fposmod(_player.x * scale, grid)
+	var y := inner.position.y - grid + fposmod(_player.z * scale, grid)
+	var x := inner.position.x - grid + offset
+	while x < inner.end.x:
+		draw_line(Vector2(x, inner.position.y), Vector2(x, inner.end.y), Color(0.55, 0.73, 0.71, 0.05), 1.0)
+		x += grid
+	while y < inner.end.y:
+		draw_line(Vector2(inner.position.x, y), Vector2(inner.end.x, y), Color(0.55, 0.73, 0.71, 0.05), 1.0)
+		y += grid
+
 	for block in _blocks:
 		var centre: Vector2 = block["centre"]
 		var extent: Vector2 = block["extent"]
@@ -106,15 +124,37 @@ func _draw() -> void:
 		var r := Rect2(tl, extent * scale)
 		if not inner.intersects(r):
 			continue
-		draw_rect(r, Color(0.20, 0.25, 0.29, 0.85))
-		draw_rect(r, Color(0.55, 0.73, 0.71, 0.28), false, 1.0)
+		draw_rect(r, Color(0.149, 0.192, 0.227, 0.92))
+		draw_rect(r, Color(0.55, 0.73, 0.71, 0.30), false, 1.0)
+		# Individual footprints inside the block, so the district reads as a grid of
+		# buildings and not as one grey field. Deterministic, from the same metres.
+		for i in 3:
+			var fx: float = r.position.x + r.size.x * (0.12 + 0.29 * float(i))
+			var fy: float = r.position.y + r.size.y * 0.16
+			var fw: float = r.size.x * 0.19
+			var fh: float = r.size.y * 0.60
+			if inner.intersects(Rect2(fx, fy, fw, fh)):
+				draw_rect(Rect2(fx, fy, fw, fh), Color(0.26, 0.31, 0.35, 0.95))
 
 	for road in _roads:
 		var a := _world_to_map(road["start"])
 		var b := _world_to_map(road["end"])
 		var w: float = maxf(1.5, float(road["width"]) * scale)
-		draw_line(a, b, Color(0.52, 0.58, 0.60, 1.0), w)
-		draw_line(a, b, Color(0.78, 0.82, 0.80, 0.55), maxf(0.8, w - 3.0))
+		# Kerb, asphalt, then a dashed centre line: three passes is what makes a road read
+		# as a road at 168 px instead of as a grey stripe.
+		draw_line(a, b, Color(0.36, 0.42, 0.45, 1.0), w)
+		draw_line(a, b, Color(0.55, 0.61, 0.63, 1.0), maxf(1.0, w - 2.0))
+		var dash := maxf(2.0, w * 0.16)
+		var span := a.distance_to(b)
+		if span > 6.0:
+			var dir := (b - a) / span
+			var step := dash * 3.0
+			var t := 0.0
+			while t < span:
+				var p0 := a + dir * t
+				var p1 := a + dir * minf(t + dash, span)
+				draw_line(p0, p1, Color(0.85, 0.86, 0.80, 0.75), maxf(0.6, w * 0.10))
+				t += step
 
 	# Hostiles, then the objective, then the player on top: the player is never hidden.
 	for entry in _blips:
@@ -135,6 +175,13 @@ func _draw() -> void:
 		])
 		draw_colored_polygon(points, Color("E0B77E"))
 
+	# The shop he is going to, as a light: a diamond is a waypoint, a light is a place.
+	if _objective != Vector3.INF:
+		var op := _world_to_map(Vector2(_objective.x, _objective.z)).clamp(inner.position, inner.end)
+		var pulse: float = 3.0 + 2.0 * sin(_time * 3.0)
+		draw_circle(op, pulse, Color(0.88, 0.72, 0.49, 0.28))
+		draw_line(op, _world_to_map(Vector2(_objective.x, _objective.z)).clamp(inner.position, inner.end), Color(0, 0, 0, 0), 1.0)
+
 	var centre := size * 0.5
 	# A wedge, not a dot: the minimap must show facing, or it is a picture of a place
 	# rather than a picture of where you are in it.
@@ -144,6 +191,10 @@ func _draw() -> void:
 	var wing_l := centre - left * 5.0 + forward * 4.0
 	var wing_r := centre + left * 5.0 + forward * 4.0
 	draw_colored_polygon(PackedVector2Array([nose, wing_l, wing_r]), Color("F0EDE5"))
+
+	# Faint range rings, so distance is readable at a glance.
+	for ring in [1, 2]:
+		draw_arc(centre, float(ring) * 26.0, 0.0, TAU, 40, Color(0.55, 0.73, 0.71, 0.10), 1.0)
 
 	# North mark: fixed to the plate, because the map is north-up.
 	var font := ThemeDB.fallback_font

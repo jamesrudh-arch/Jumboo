@@ -51,6 +51,7 @@ var max_health := 100.0
 var down := false
 var crouching := false
 var sprinting := false
+var _locomotion := "idle"
 
 var loadout: Loadout = null
 var resolver: Resolver = null
@@ -248,7 +249,18 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Called by the on-screen stick. Values are -1..1 in screen space.
 func set_touch_move(v: Vector2) -> void:
-	touch_move = v.limit_length(1.0)
+	# Rescale past a dead zone instead of using the raw offset. Without this a thumb
+	# resting a couple of pixels off centre reports a small constant vector, Marcus
+	# creeps forward and the animation flickers between idle and walk - the "glitches
+	# while walking" the playtest saw is partly this. Inside the zone it is zero, and
+	# outside it ramps from zero so there is no jump when it leaves.
+	const DEAD := 0.18
+	var mag := v.length()
+	if mag < DEAD:
+		touch_move = Vector2.ZERO
+		return
+	var scaled := (mag - DEAD) / (1.0 - DEAD)
+	touch_move = v.normalized() * minf(scaled, 1.0)
 
 
 ## Called by the look area on the right half of the screen.
@@ -352,8 +364,16 @@ func _physics_process(dt: float) -> void:
 	if wish.length() > 1.0:
 		wish = wish.normalized()
 	var target_h := wish * speed
-	velocity.x = move_toward(velocity.x, target_h.x, acceleration * dt)
-	velocity.z = move_toward(velocity.z, target_h.z, acceleration * dt)
+	# Accelerate more slowly than Marcus stops. A single rate made the first step laggy and
+	# the stop a skate; run speed also takes longer to reach than walk, which is what sells
+	# the difference between the two.
+	var rate := acceleration
+	if wish.length() < 0.01:
+		rate = acceleration * 2.4
+	elif sprinting:
+		rate = acceleration * 0.8
+	velocity.x = move_toward(velocity.x, target_h.x, rate * dt)
+	velocity.z = move_toward(velocity.z, target_h.z, rate * dt)
 
 	if not is_on_floor():
 		velocity.y -= gravity * dt
@@ -403,16 +423,34 @@ func _animate(_dt: float) -> void:
 	if down:
 		return
 	var planar := Vector2(velocity.x, velocity.z).length()
-	if planar < 0.15:
-		_play_state("crouch_idle" if crouching else ("pistol_idle" if resolver.aiming else "idle"))
+	# Hysteresis on every threshold. Two thresholds without a gap meant that walking right
+	# at `walk_speed` flipped between two states every other frame, and because a state
+	# change replays the clip from the start, the legs resynchronised constantly. That is
+	# the "glitches while walking" fault: the body was fine, the state machine was
+	# oscillating.
+	var was_walking := _locomotion != "idle"
+	if planar < (0.08 if was_walking else 0.18):
+		_locomotion = "idle"
 	elif crouching:
-		_play_state("crouch_walk")
+		_locomotion = "crouch_walk"
 	elif sprinting:
-		_play_state("sprint")
-	elif planar > walk_speed + 0.3:
-		_play_state("jog")
+		_locomotion = "sprint"
+	elif planar > (walk_speed if _locomotion == "jog" else walk_speed + 1.1):
+		_locomotion = "jog"
 	else:
-		_play_state("walk")
+		_locomotion = "walk"
+	if _locomotion == "idle":
+		_play_state("crouch_idle" if crouching else ("pistol_idle" if resolver.aiming else "idle"))
+	else:
+		_play_state(_locomotion)
+	# Match the clip's rate to the ground speed: the legs move at the speed Marcus does, so
+	# there is no skating. The clips are authored around a reference speed, so the ratio is
+	# clamped to keep a fast sprint from looking like a cartoon.
+	if anim != null and _locomotion in ["walk", "jog", "sprint", "crouch_walk"]:
+		var reference: float = walk_speed if _locomotion == "walk" else (run_speed if _locomotion == "sprint" else (walk_speed + run_speed) * 0.5)
+		if _locomotion == "crouch_walk":
+			reference = crouch_speed
+		anim.speed_scale = clampf(planar / maxf(reference, 0.1), 0.75, 1.35)
 
 
 ## The camera orbits the player. Placed explicitly rather than by composing a

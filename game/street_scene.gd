@@ -472,7 +472,66 @@ func _build_doors() -> void:
 	doors.collect()
 
 
-func _build_obstacles() -> void:
+## Every button, hit-tested for real: a touch event is pushed through the input pipeline at
+## the centre of the control's rect, and we read the state the button is supposed to drive.
+## Calling the handler directly would prove nothing - the faults were a panel swallowing
+## the event, a control placed off-screen, and a handler that did not exist.
+##
+## `button_down` fires on the press and `pressed` fires on the release, so the probe samples
+## twice: after the down (hold buttons) and after the up (tap buttons).
+var _buttons_probed := false
+var _reload_seen := false
+func _button_probe() -> void:
+	if _buttons_probed or touch == null:
+		return
+	_buttons_probed = true
+	var results: Array = []
+	var pairs := [
+		["fire", touch.fire_button],
+		["melee", touch.melee_button],
+		["reload", touch.reload_button],
+		["crouch", touch.crouch_button],
+		["swap", touch.swap_button],
+	]
+	for pair in pairs:
+		var label: String = pair[0]
+		var btn: Control = pair[1]
+		if btn == null or not is_instance_valid(btn):
+			results.append("%s=MISSING" % label)
+			continue
+		var rect: Rect2 = btn.get_global_rect()
+		var at: Vector2 = rect.get_center()
+		var press := InputEventScreenTouch.new()
+		press.index = 0
+		press.pressed = true
+		press.position = at
+		Input.parse_input_event(press)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var held := ""
+		if label == "fire" or label == "melee":
+			held = "down:%s" % str(player._fire_held)
+		var release := InputEventScreenTouch.new()
+		release.index = 0
+		release.pressed = false
+		release.position = at
+		Input.parse_input_event(release)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var after := ""
+		if label in ["crouch", "reload", "swap"]:
+			after = "crouch=%s" % str(player.crouching)
+		elif label == "reload":
+			after = "loadout=%s" % String(player.resolver.loadout.current)
+		elif label == "swap":
+			after = "loadout=%s" % String(player.resolver.loadout.current)
+		elif label == "melee":
+			after = "state=%s" % player._locomotion
+		results.append("%s%s %s" % [label, ("(" + held + ")") if held != "" else "", after])
+	print("BUTTONS " + " | ".join(results))
+
+
+func _build_obstacles() -> void:func _build_obstacles() -> void:
 	var props := preload("res://city/obstacles.gd").new()
 	props.name = "Obstacles"
 	add_child(props)
@@ -577,6 +636,10 @@ func _process(dt: float) -> void:
 	_turn_stars()
 	if capture_clock:
 		_collision_probe()
+	# Buttons are probed as soon as the interface exists, not on a clock threshold: the
+	# probe awaits frames, and a coroutine that starts late never finishes inside a
+	# capture window.
+	_button_probe()
 	var packed: bool = player != null and player.get_child_count() > 0
 	# `CLOCK street <seconds>` for the harness, plus the build facts that are worth
 	# seeing in the log: whether the scanned body loaded and how big the street is.

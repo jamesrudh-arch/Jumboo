@@ -19,6 +19,12 @@ window/size/viewport_height=1080
 window/handheld/orientation=4
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/size/window_width_override=1280
+# The web host sets the canvas to its own size and the engine is told nothing, so it
+# boots at its default and then resizes - which on a phone-shaped default means the
+# interface is laid out for a 1920x3413 screen for the first frames. The layout uses
+# the live viewport, so this is only about not starting from the wrong aspect.
+window/size/window_height_override=720
 
 [audio]
 general/ios/session_category=3

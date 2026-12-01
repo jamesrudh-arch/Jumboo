@@ -161,12 +161,11 @@ func _build_weapon_readout() -> void:
 	plate.anchor_top = 1.0
 	plate.anchor_right = 1.0
 	plate.anchor_bottom = 1.0
-	# Above the thumb cluster, not under it: the fire button's arc reaches ~180 px up from
-	# the bottom edge, so the readout sits above that.
+	# Clear of the thumb cluster, which occupies the bottom-right 260 px square.
 	plate.offset_left = -300.0
-	plate.offset_top = -212.0
+	plate.offset_top = -336.0
 	plate.offset_right = -18.0
-	plate.offset_bottom = -152.0
+	plate.offset_bottom = -276.0
 
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 0)
@@ -347,15 +346,18 @@ func _layout() -> void:
 	if vitals == null:
 		return
 	var view := get_viewport().get_visible_rect().size
-	vitals.position = Vector2(18.0, view.y - 18.0 - vitals.size.y)
+	vitals.position = Vector2(18.0, view.y - 214.0)
 	if vitals.size.y < 10.0:
 		# Before the first layout pass the panel has no height yet; the anchor does it.
 		vitals.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 		vitals.anchor_top = 1.0
 		vitals.anchor_bottom = 1.0
+		# Above the thumbstick. The stick occupies the bottom-left 148 px square, and a
+		# health bar sitting on top of it is a health bar nobody reads and a stick nobody
+		# can find.
 		vitals.offset_left = 18.0
-		vitals.offset_top = -96.0
-		vitals.offset_bottom = -18.0
+		vitals.offset_top = -214.0
+		vitals.offset_bottom = -186.0
 		vitals.offset_right = 264.0
 		banner_holder.offset_top = view.y * 0.12
 	if compass and compass.has_method("place"):
@@ -460,6 +462,100 @@ func _refresh_weapon() -> void:
 			ammo_label.text = "--"
 		else:
 			ammo_label.text = "%d / %d" % [int(rounds), int(player.loadout.reserve_left())]
+
+
+## Between waves: a real choice card, not a banner. Two tiles you can hit with a thumb,
+## built from the wave definition so the label and the note come from the game rather than
+## from the layout. This is the screen the playtest kept finding non-functional buttons on:
+## `show_offer` was called from street_scene.gd and did not exist anywhere, so every wave
+## cleared ended in a silent error and no choice at all.
+var _offer_panel: Control = null
+var _offer_buttons: Array = []
+
+func show_offer(options: Array, pressure: Node = null) -> void:
+	clear_offer()
+	if options.is_empty():
+		return
+	var shade := ColorRect.new()
+	shade.name = "OfferShade"
+	shade.color = Color(0.03, 0.05, 0.07, 0.55)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(shade)
+	_offer_panel = shade
+
+	var column := VBoxContainer.new()
+	column.set_anchors_preset(Control.PRESET_CENTER)
+	column.anchor_left = 0.5
+	column.anchor_right = 0.5
+	column.anchor_top = 0.5
+	column.anchor_bottom = 0.5
+	column.offset_left = -330.0
+	column.offset_right = 330.0
+	column.offset_top = -150.0
+	column.offset_bottom = 150.0
+	column.add_theme_constant_override("separation", 14)
+	shade.add_child(column)
+
+	var title := Label.new()
+	title.text = "STREET CLEAR"
+	title.add_theme_font_size_override("font_size", 32)
+	title.add_theme_color_override("font_color", Color("F0EDE5"))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(title)
+	var hint := Label.new()
+	hint.text = "choose before the block wakes up"
+	hint.add_theme_font_size_override("font_size", 15)
+	hint.add_theme_color_override("font_color", Color("8EBAB6"))
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(hint)
+
+	for option in options:
+		var tile := Button.new()
+		tile.custom_minimum_size = Vector2(0.0, 78.0)
+		tile.add_theme_font_size_override("font_size", 21)
+		tile.text = "%s\n%s" % [String(option.get("label", "continue")), String(option.get("note", ""))]
+		tile.add_theme_color_override("font_color", Color("F0EDE5"))
+		tile.add_theme_color_override("font_hover_color", Color("ffffff"))
+		var normal := StyleBoxFlat.new()
+		normal.bg_color = Color(0.09, 0.13, 0.16, 0.96)
+		normal.border_color = Color(0.56, 0.73, 0.71, 0.55)
+		normal.set_border_width_all(1)
+		normal.set_corner_radius_all(4)
+		normal.content_margin_left = 18.0
+		normal.content_margin_right = 18.0
+		tile.add_theme_stylebox_override("normal", normal)
+		var hover := normal.duplicate() as StyleBoxFlat
+		hover.bg_color = Color(0.15, 0.22, 0.26, 0.98)
+		hover.border_color = Color(0.88, 0.72, 0.49, 0.9)
+		tile.add_theme_stylebox_override("hover", hover)
+		tile.add_theme_stylebox_override("pressed", hover)
+		var pick: Dictionary = option
+		tile.pressed.connect(func() -> void: _choose(pick, pressure))
+		column.add_child(tile)
+		_offer_buttons.append(tile)
+
+
+func _choose(option: Dictionary, pressure: Node) -> void:
+	clear_offer()
+	var kind := String(option.get("kind", ""))
+	if pressure == null:
+		return
+	if kind == "health":
+		if pressure.has_method("patch_up"):
+			pressure.patch_up()
+		if pressure.has_method("continue_run"):
+			pressure.continue_run()
+	else:
+		if pressure.has_method("continue_run"):
+			pressure.continue_run()
+
+
+func clear_offer() -> void:
+	if _offer_panel != null and is_instance_valid(_offer_panel):
+		_offer_panel.queue_free()
+	_offer_panel = null
+	_offer_buttons.clear()
 
 
 func show_banner(title: String, note: String = "") -> void:

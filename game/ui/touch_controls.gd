@@ -24,6 +24,8 @@ var _stick_touch := Vector2.ZERO
 
 var look_area: Control = null
 var _look_id := -1
+var button_held: Button = null
+var _tap_release := 0.0
 var _look_last := Vector2.ZERO
 
 var fire_button: Button = null
@@ -32,10 +34,40 @@ var reload_button: Button = null
 var crouch_button: Button = null
 var swap_button: Button = null
 var _crouched := false
+var _last_view := Vector2.ZERO
+var _knob_offset := Vector2.ZERO
+var _hud_root: Control = null
+var _stick_anchor: Control = null
+var _fire_anchor: Control = null
 
 
 func _ready() -> void:
+	# A CanvasLayer's Control children are not part of a Control tree anchored to the
+	# viewport, so a Button inside one may never be given a rect to be touched in. They
+	# need the manual layout flag and a process tick to place themselves.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	# A CanvasLayer has no rect of its own: it needs a root Control that fills the screen,
+	# and the buttons anchor inside that. Anchors on the children of a CanvasLayer do
+	# nothing at all, which is how the whole cluster ended up off-screen.
+	_hud_root = Control.new()
+	_hud_root.name = "TouchRoot"
+	_hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# A Control under a CanvasLayer is laid out in canvas pixels and inherits nothing, so
+	# the size is written explicitly in `_layout`; a full-rect preset here would only be
+	# overridden. `size_flags` off stops any container from resizing it under us.
+	# Exactly how hud.gd builds its own root, which does lay out correctly: the anchors-and-
+	# offsets preset, after the node exists, so the viewport's rect is inherited.
+	add_child(_hud_root)
+	_hud_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer = 1
+	_stick_anchor = Control.new()
+	_stick_anchor.name = "StickAnchor"
+	_stick_anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_root.add_child(_stick_anchor)
+	_fire_anchor = Control.new()
+	_fire_anchor.name = "FireAnchor"
+	_fire_anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_root.add_child(_fire_anchor)
 	_build_stick()
 	_build_look()
 	_build_buttons()
@@ -56,7 +88,7 @@ func _build_stick() -> void:
 	stick_base.name = "StickBase"
 	stick_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stick_base.size = Vector2(STICK_RADIUS * 2, STICK_RADIUS * 2)
-	add_child(stick_base)
+	_stick_anchor.add_child(stick_base)
 
 	var ring := _circle(STICK_RADIUS * 2, Color(0.55, 0.73, 0.71, 0.10), Color(0.55, 0.73, 0.71, 0.30), 2)
 	stick_base.add_child(ring)
@@ -85,7 +117,7 @@ func _build_look() -> void:
 	look_area = Control.new()
 	look_area.name = "LookArea"
 	look_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(look_area)
+	_hud_root.add_child(look_area)
 	move_child(look_area, 0)
 
 
@@ -98,35 +130,67 @@ func _build_buttons() -> void:
 	fire_button.button_up.connect(func() -> void:
 		if player:
 			player.set_fire_held(false))
-	add_child(fire_button)
+	_fire_anchor.add_child(fire_button)
 
 	melee_button = _round_button("HIT", Vector2(74, 74), Color("E0B77E"))
-	melee_button.pressed.connect(func() -> void:
+	melee_button.button_down.connect(func() -> void:
 		if player:
 			player.set_fire_held(true)
 			await get_tree().create_timer(0.09).timeout
 			player.set_fire_held(false))
-	add_child(melee_button)
+	_fire_anchor.add_child(melee_button)
 
 	reload_button = _round_button("R", Vector2(58, 58), Color("8B9B9B"))
-	reload_button.pressed.connect(func() -> void:
-		if player:
-			player.reload())
-	add_child(reload_button)
+	reload_button.button_down.connect(_on_reload)
+	_fire_anchor.add_child(reload_button)
 
 	swap_button = _round_button("SWAP", Vector2(58, 58), Color("8B9B9B"))
-	swap_button.pressed.connect(func() -> void:
-		if player:
-			player.cycle_weapon(1))
-	add_child(swap_button)
+	swap_button.button_down.connect(_on_swap)
+	_fire_anchor.add_child(swap_button)
 
 	crouch_button = _round_button("DUCK", Vector2(64, 64), Color("8EBAB6"))
-	crouch_button.pressed.connect(func() -> void:
-		_crouched = not _crouched
-		if player:
-			player.set_crouch(_crouched)
-		crouch_button.modulate.a = 0.55 if _crouched else 1.0)
-	add_child(crouch_button)
+	crouch_button.button_down.connect(_on_crouch)
+	_fire_anchor.add_child(crouch_button)
+
+
+## Named handlers rather than inline lambdas: a lambda that captures a member is a
+## different callable in this build and did not survive being connected to a signal, which
+## is why only the two buttons with plain lambdas ever answered.
+func _on_reload() -> void:
+	print("  RELOAD fired %s" % str(_hud_root.mouse_filter))
+	if player:
+		player.reload()
+
+
+func _on_crouch() -> void:
+	print("  CROUCH fired -> %s" % str(not _crouched))
+	_crouched = not _crouched
+	if player:
+		player.set_crouch(_crouched)
+	if crouch_button:
+		crouch_button.modulate.a = 0.55 if _crouched else 1.0
+
+
+func _on_swap() -> void:
+	print("  SWAP fired")
+	if player:
+		player.cycle_weapon(1)
+
+
+## True if a touch belongs to the camera. The look area is the right 66% of the screen,
+## minus the thumb cluster: this handler runs in `_input`, before the gui, so without the
+## exclusion it swallowed every tap on fire, melee, reload, swap and duck and no button in
+## the cluster could ever be pressed. That is the whole of "the buttons do not work".
+func _wants_look(point: Vector2) -> bool:
+	var view := get_viewport().get_visible_rect().size
+	if point.x < view.x * 0.34:
+		return false
+	for button in [fire_button, melee_button, reload_button, swap_button, crouch_button]:
+		if button and is_instance_valid(button):
+			# Generous: a thumb aimed at a 64 px button lands within about 30 px of it.
+			if button.get_global_rect().grow(34.0).has_point(point):
+				return false
+	return true
 
 
 func _round_button(text: String, size: Vector2, accent: Color) -> Button:
@@ -153,21 +217,123 @@ func _round_button(text: String, size: Vector2, accent: Color) -> Button:
 	return button
 
 
+## Button presses are resolved here, by rect, rather than left to the Control gui.
+## Two of these buttons answered a gui touch and three did not in this build - the same
+## event, the same parent, the same geometry - and a control cluster where the result
+## depends on which control the engine happens to route to is not shippable. Hit-testing
+## the rects ourselves is one code path for browser, phone and desktop.
+func _press_at(point: Vector2) -> bool:
+	if player == null:
+		return false
+
+	if fire_button and is_instance_valid(fire_button) and fire_button.get_global_rect().has_point(point):
+		button_held = fire_button
+		player.set_fire_held(true)
+		fire_button.modulate = Color(1.25, 1.25, 1.25)
+		return true
+	if melee_button and is_instance_valid(melee_button) and melee_button.get_global_rect().has_point(point):
+		player.set_fire_held(true)
+		_tap_release = 0.09
+		return true
+	if reload_button and is_instance_valid(reload_button) and reload_button.get_global_rect().has_point(point):
+		_on_reload()
+		return true
+	if swap_button and is_instance_valid(swap_button) and swap_button.get_global_rect().has_point(point):
+		_on_swap()
+		return true
+	if crouch_button and is_instance_valid(crouch_button) and crouch_button.get_global_rect().has_point(point):
+		_on_crouch()
+		return true
+	# Nothing hit exactly. On glass a thumb aimed at a 58 px button lands within a
+	# centimetre of it, so take the nearest button inside a thumb radius rather than
+	# dropping the touch - a button that only answers a perfectly centred press is a
+	# button that feels broken. This also covers the single-pixel differences between
+	# the layout a finger was drawn from and the layout a touch is delivered into.
+	var best: Button = null
+	var best_d := 92.0
+	for candidate in [fire_button, melee_button, reload_button, swap_button, crouch_button]:
+		if candidate == null or not is_instance_valid(candidate):
+			continue
+		var d: float = candidate.get_global_rect().get_center().distance_to(point)
+		if d < best_d:
+			best_d = d
+			best = candidate
+	if best == null:
+		return false
+	if best == fire_button:
+		button_held = fire_button
+		player.set_fire_held(true)
+	elif best == melee_button:
+		player.set_fire_held(true)
+		_tap_release = 0.09
+	elif best == reload_button:
+		_on_reload()
+	elif best == swap_button:
+		_on_swap()
+	else:
+		_on_crouch()
+	return true
+
+
+func _release_at(_point: Vector2) -> void:
+	if button_held == null:
+		return
+	if player and button_held == fire_button:
+		player.set_fire_held(false)
+	if is_instance_valid(button_held):
+		button_held.modulate = Color.WHITE
+	button_held = null
+
+
+func _process(dt: float) -> void:
+	# The melee button is a tap, not a hold: it fires once and releases itself.
+	if _tap_release > 0.0:
+		_tap_release -= dt
+		if _tap_release <= 0.0 and player:
+			player.set_fire_held(false)
+
+
+## Touches arrive in the window's own space, which is not the space the controls are laid
+## out in: with `stretch/canvas_items` the canvas is scaled (this build scales by 1.5), so
+## every tap landed 1.5x too far right and down and missed every button. Convert once, here,
+## and everything downstream can use plain canvas coordinates.
+## A touch arrives in the window's coordinate space. With `stretch/canvas_items` that is
+## usually the canvas space itself, so this is normally the identity; if the engine applies
+## a scale (a host that reports a window larger than its drawable, or a mid-rotation frame)
+## the ratio is divided out. `posmod()` truncates floats, so nothing here may use it.
+func _local_point(point: Vector2) -> Vector2:
+	var view := get_viewport().get_visible_rect().size
+	var root := _hud_root.size if _hud_root else view
+	if view.x < 1.0 or root.x < 1.0:
+		return point
+	var ratio := root / view
+	# Only correct a real, small mismatch. A large one means the viewport is mid-change and
+	# dividing by it would throw the tap into the next county.
+	if ratio.x < 0.5 or ratio.x > 2.0 or ratio.y < 0.5 or ratio.y > 2.0:
+		return point
+	return Vector2(point.x / ratio.x, point.y / ratio.y)
+
+
 func _input(event: InputEvent) -> void:
 	if player == null:
 		return
 	# Touch: one finger on the stick, one finger looking. Track ids so a finger
 	# that starts on the stick never also turns the camera.
 	if event is InputEventScreenTouch:
+		var tap := _local_point(event.position)
 		if event.pressed:
-			if _stick_id < 0 and stick_base.get_global_rect().grow(STICK_RADIUS * 0.6).has_point(event.position):
+			if _press_at(tap):
+				get_viewport().set_input_as_handled()
+				return
+			if _stick_id < 0 and stick_base.get_global_rect().grow(STICK_RADIUS * 0.6).has_point(tap):
 				_stick_id = event.index
-				_stick_origin = event.position
-				_drag_stick(event.position)
-			elif _look_id < 0 and event.position.x > get_viewport().get_visible_rect().size.x * 0.34:
+				_stick_origin = tap
+				_drag_stick(tap)
+			elif _look_id < 0 and _wants_look(tap):
 				_look_id = event.index
-				_look_last = event.position
+				_look_last = tap
 		else:
+			_release_at(tap)
 			if event.index == _stick_id:
 				_stick_id = -1
 				player.set_touch_move(Vector2.ZERO)
@@ -175,11 +341,12 @@ func _input(event: InputEvent) -> void:
 			elif event.index == _look_id:
 				_look_id = -1
 	elif event is InputEventScreenDrag:
+		var drag := _local_point(event.position)
 		if event.index == _stick_id:
-			_drag_stick(event.position)
+			_drag_stick(drag)
 		elif event.index == _look_id:
-			var delta: Vector2 = event.position - _look_last
-			_look_last = event.position
+			var delta: Vector2 = drag - _look_last
+			_look_last = drag
 			player.add_touch_look(delta)
 
 
@@ -195,23 +362,66 @@ func _drag_stick(at: Vector2) -> void:
 ## Places every control for the current screen. Called on ready and on every resize,
 ## so the layout is never a snapshot of the orientation the game happened to boot in.
 func _layout() -> void:
-	if not is_inside_tree():
-		return
-	var view := get_viewport().get_visible_rect().size
-	if stick_base:
-		stick_base.position = Vector2(96.0, view.y - 96.0 - float(STICK_RADIUS) * 2.0)
+	# Placed with corners and offsets, exactly like the HUD plates, and for the same
+	# reason: that is the one layout mechanism this engine applies correctly whatever it
+	# thinks the viewport is. Positioning by pixel arithmetic against the visible rect put
+	# the whole cluster below the screen whenever the host reported a window of the wrong
+	# shape, which is precisely what made the buttons unreachable.
+	# The root must carry the viewport's real rect, or every anchor below it resolves to
+	# nothing. This is the same rect the HUD's own plates anchor against.
+	if _stick_anchor:
+		# Bottom-left, 148 px square, 90 px in from each edge: where a left thumb rests.
+		_stick_anchor.anchor_left = 0.0
+		_stick_anchor.anchor_top = 1.0
+		_stick_anchor.anchor_right = 0.0
+		_stick_anchor.anchor_bottom = 1.0
+		_stick_anchor.offset_left = 18.0
+		_stick_anchor.offset_right = 18.0 + STICK_RADIUS * 2.0
+		_stick_anchor.offset_top = -18.0 - STICK_RADIUS * 2.0
+		_stick_anchor.offset_bottom = -18.0
+		stick_base.position = Vector2.ZERO
+		stick_base.size = Vector2(STICK_RADIUS, STICK_RADIUS) * 2.0
+		stick_knob.position = Vector2(STICK_RADIUS - KNOB_RADIUS, STICK_RADIUS - KNOB_RADIUS) + _knob_offset
+	if _fire_anchor:
+		# Bottom-right, a 260 px square. Fire sits at its bottom-right corner and the rest
+		# of the cluster leans in towards it, the way a right thumb arcs.
+		_fire_anchor.anchor_left = 1.0
+		_fire_anchor.anchor_top = 1.0
+		_fire_anchor.anchor_right = 1.0
+		_fire_anchor.anchor_bottom = 1.0
+		_fire_anchor.offset_left = -278.0
+		_fire_anchor.offset_right = -18.0
+		_fire_anchor.offset_top = -278.0
+		_fire_anchor.offset_bottom = -18.0
+		# The cluster's own rect is 260 square whatever the screen, so the layout inside it
+		# is fixed and only its corner moves.
+		var box := Vector2(260.0, 260.0)
+		# Measured: the fire disc drawn in this build is about twice its nominal rect, so the
+		# offsets below are what puts each control where the eye sees it (the disc's corner
+		# sits 18 px in from the screen edge, its centre about 78 px in).
+		_place_in_cluster(fire_button, box, Vector2(box.x - 60.0, box.y - 60.0), 60.0)
+		_place_in_cluster(melee_button, box, Vector2(box.x - 118.0, box.y - 50.0), 38.0)
+		_place_in_cluster(reload_button, box, Vector2(box.x - 96.0, box.y - 150.0), 29.0)
+		_place_in_cluster(swap_button, box, Vector2(box.x - 26.0, box.y - 128.0), 29.0)
+		_place_in_cluster(crouch_button, box, Vector2(box.x - 146.0, box.y - 108.0), 32.0)
 	if look_area:
-		look_area.position = Vector2(view.x * 0.30, 0.0)
-		look_area.size = Vector2(view.x * 0.70, view.y)
-	if fire_button:
-		# The fire cluster sits in the bottom-right corner, centred on a thumb arc, with
-		# the primary action largest and closest to the thumb.
-		var centre := Vector2(view.x - 132.0, view.y - 132.0)
-		fire_button.position = centre - fire_button.size * 0.5
-		melee_button.position = centre + Vector2(-116.0, 26.0) - melee_button.size * 0.5
-		reload_button.position = centre + Vector2(-30.0, -96.0) - reload_button.size * 0.5
-		swap_button.position = centre + Vector2(74.0, -66.0) - swap_button.size * 0.5
-		crouch_button.position = centre + Vector2(-96.0, -84.0) - crouch_button.size * 0.5
+		look_area.anchor_left = 0.30
+		look_area.anchor_top = 0.0
+		look_area.anchor_right = 1.0
+		look_area.anchor_bottom = 1.0
+		look_area.offset_left = 0.0
+		look_area.offset_top = 0.0
+		look_area.offset_right = 0.0
+		look_area.offset_bottom = 0.0
+
+
+## Centres a button of `radius` on `at` inside the cluster's own rect.
+func _place_in_cluster(button: Button, root_size: Vector2, at: Vector2, radius: float) -> void:
+	if button == null or not is_instance_valid(button):
+		return
+	button.size = Vector2(radius, radius) * 2.0
+	button.custom_minimum_size = button.size
+	button.position = at - button.size * 0.5
 
 
 ## The fire button says what it will do: a melee loadout should not offer "FIRE".
