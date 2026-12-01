@@ -120,6 +120,14 @@ func _textured(name: String, tint: Color, metres_per_tile: float = 3.0) -> Stand
 	if tex == null and FileAccess.file_exists(path):
 		var image := Image.load_from_file(path)
 		if image and not image.is_empty():
+			# Ten street maps at 1024² is 40 MB of texture memory before a single object is
+			# drawn, and the browser build has a hard ceiling it reaches while the city is
+			# still being generated - which shows up as everything after that point failing,
+			# not as a texture problem. 512² at the same tiling is indistinguishable at the
+			# distance a wall is ever seen on a phone.
+			if image.get_width() > 512 or image.get_height() > 512:
+				image.resize(mini(image.get_width(), 512), mini(image.get_height(), 512),
+					Image.INTERPOLATE_LANCZOS)
 			tex = ImageTexture.create_from_image(image)
 	if tex:
 		m.albedo_texture = tex

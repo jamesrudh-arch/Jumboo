@@ -333,8 +333,8 @@ func _build_material(surface: Dictionary) -> StandardMaterial3D:
 				# up as everything failing to load after a certain point, not as a texture
 				# problem. Bodies are seen from a few metres at most on a phone, so 1024 is
 				# indistinguishable and a quarter of the memory.
-				if image.get_width() > 1024 or image.get_height() > 1024:
-					image.resize(mini(image.get_width(), 1024), mini(image.get_height(), 1024),
+				if image.get_width() > 512 or image.get_height() > 512:
+					image.resize(mini(image.get_width(), 512), mini(image.get_height(), 512),
 						Image.INTERPOLATE_LANCZOS)
 				texture = ImageTexture.create_from_image(image)
 		if texture:

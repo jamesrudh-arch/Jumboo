@@ -30,7 +30,11 @@ const Recipe := preload("res://model_recipe.gd")
 # Six rigged figures in total, and the rest as cheap silhouettes. The number is set by what
 # a software renderer can carry, not by what looks good in a hero shot: the headless harness
 # dies with more, and it dies the same way a mid-range phone would.
-const WALKERS := 5
+# Three rigged and two standing, with the rest as silhouettes. This is a memory and frame
+# budget decision, not an aesthetic one: a rigged figure is 41,000 vertices, a 2048² texture
+# atlas and a per-frame skeleton update, and the browser build was running out of memory and
+# then becoming unresponsive with more of them alive. A phone is the same shape of problem.
+const WALKERS := 3
 const STANDERS := 2
 const EXTRAS := 30
 const CULL_DISTANCE := 70.0

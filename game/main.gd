@@ -20,9 +20,9 @@ signal call_completed
 
 var shot: Node3D = null
 var call_scene: Node3D = null
-var studio_duration := 3.7
-var title_duration := 4.0
-var establishing_duration := 14.0
+var studio_duration := 3.2
+var title_duration := 3.4
+var establishing_duration := 6.0
 var capture_clock := false
 var street_started := false
 
@@ -76,7 +76,12 @@ func _start_opening() -> void:
 	if problem != "":
 		_bail(problem)
 		return
+	# The logo is now on screen. The boot card has done its job, and leaving it up would hide
+	# the very thing it was covering for - which is exactly what happened: the card stayed
+	# opaque over the studio mark and the wordmark for seven seconds, so the opening read as
+	# "no DeYoung logo and no 3D".
 	_set_status("")
+	_hide_boot_screen(0.35)
 	await get_tree().create_timer(studio_duration, false).timeout
 	if _skipped or street_started:
 		return
@@ -105,8 +110,16 @@ func _start_call() -> void:
 	if not call_scene.call_completed.is_connected(_on_call_completed):
 		call_scene.call_completed.connect(_on_call_completed, CONNECT_ONE_SHOT)
 	add_child(call_scene)
-	_set_status("")
-	_watchdog(establishing_duration + 12.0)
+	# The card comes back for the wait, because a 6-second establishing shot over a black
+	# screen looks like a hang. It sits *behind* the call scene's own layer so the 3D is
+	# never covered once the call starts drawing.
+	_show_boot_screen()
+	_set_status("THE CALL")
+	await get_tree().create_timer(1.2, false).timeout
+	if call_scene != null and is_instance_valid(call_scene):
+		_hide_boot_screen(0.5)
+		_set_status("")
+	_watchdog(establishing_duration + 20.0)
 
 
 ## Removes whatever part of the opening is on screen, and the environment it created.
@@ -194,7 +207,10 @@ func _enter_street() -> void:
 	if street_started:
 		return
 	street_started = true
-	_set_status("LOADING CITY")
+	# The city takes a few seconds to generate on a phone. Say so on the card rather than
+	# showing black, and free the card as soon as the street is in the tree.
+	_show_boot_screen()
+	_set_status("BUILDING THE CITY")
 	var street_script := load("res://street_scene.gd")
 	if street_script == null:
 		_set_status("CITY FAILED TO LOAD")
@@ -205,6 +221,7 @@ func _enter_street() -> void:
 		return
 	street.name = "CinderCityStreet"
 	add_child(street)
+	_free_boot_screen()
 	# The street builds in `_ready`, which `add_child` has now run.
 	await get_tree().process_frame
 	_set_status("")
@@ -218,11 +235,15 @@ func _enter_street() -> void:
 func _build_boot_screen() -> void:
 	_boot_layer = CanvasLayer.new()
 	_boot_layer.name = "BootScreen"
-	_boot_layer.layer = 64
+	# The card is the bottom of the stack: everything real - the call captions at layer 3 and
+	# the gameplay HUD at layer 2 - draws over it. It stays visible only while the 3D behind
+	# it is black, and it is freed the moment the street is up.
+	_boot_layer.layer = 1
 	add_child(_boot_layer)
 
 	var background := ColorRect.new()
 	background.color = Color("10171d")
+	background.name = "Backdrop"
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_boot_layer.add_child(background)
 
@@ -282,14 +303,30 @@ func _set_status(text: String) -> void:
 
 ## Fades the whole overlay out and frees it. The street has its own HUD in a lower layer, so
 ## this layer has to go or it sits on top of the game forever.
-func _hide_boot_screen() -> void:
+func _show_boot_screen() -> void:
+	if _boot_layer == null or not is_instance_valid(_boot_layer):
+		return
+	_boot_layer.visible = true
+	if _boot_layer.get_child_count() > 0:
+		(_boot_layer.get_child(0) as CanvasItem).modulate.a = 1.0
+
+
+## Fades the card out. It stays in the tree, hidden and transparent, so a later stage can
+## bring it back without rebuilding it - and it is dropped for good once the street is up.
+func _hide_boot_screen(duration: float = 0.6) -> void:
+	if _boot_layer == null or not is_instance_valid(_boot_layer):
+		return
+	var tween := create_tween()
+	tween.tween_property(_boot_layer.get_child(0), "modulate:a", 0.0, duration)
+	await tween.finished
+	if _boot_layer != null and is_instance_valid(_boot_layer):
+		_boot_layer.visible = false
+
+
+func _free_boot_screen() -> void:
 	if _boot_layer == null or not is_instance_valid(_boot_layer):
 		return
 	var layer := _boot_layer
 	_boot_layer = null
-	var tween := create_tween()
-	tween.tween_property(layer.get_child(0), "modulate:a", 0.0, 0.6)
-	await tween.finished
-	if is_instance_valid(layer):
-		remove_child(layer)
-		layer.queue_free()
+	remove_child(layer)
+	layer.queue_free()

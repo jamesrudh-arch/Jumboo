@@ -11,10 +11,13 @@ var icon: Node3D
 var key_light: OmniLight3D
 var ident: AudioStreamPlayer
 const BrandGeometry := preload("res://brand_geometry.gd")
-# Orthographic frame width per phase (KEEP_WIDTH). Measured: the v2 lockup is
-# 8.34 units wide, the studio mark 3.62 — each gets a margin rather than a crop.
 var capture_clock := false
-const STUDIO_FRAME_WIDTH := 4.6
+# Orthographic frame width per phase (KEEP_WIDTH), in world units across the screen.
+# These are fallbacks only: `_fit_frames()` measures both lockups from their own bounds
+# and overwrites the measured values before the camera is built. The original constants
+# were guessed, and a guess that is too tight puts the camera *inside* the mark, which
+# is what "there is no DeYoung logo" looked like - one enormous letter filling the frame.
+const STUDIO_FRAME_WIDTH := 11.0
 const TITLE_FRAME_WIDTH := 9.4
 var timer := 0.0
 var phase := "studio"
@@ -43,6 +46,12 @@ func _ready() -> void:
 	title_group.name = "ApprovedLeverageWordmark"
 	add_child(title_group)
 	_grade_wordmark(title_group)
+	# The studio mark needs the same treatment. Its raw materials are a near-black metal
+	# (albedo ~0.14) lit by two lights, which on an Ink backdrop renders as an almost
+	# invisible silhouette - the reason "there is no DeYoung logo" held even after the
+	# framing was fixed. The approved D'Youngs cut is an Ink/Paper pair: a dark D with a
+	# Paper interior and an Amber Y.
+	_grade_wordmark(studio_group, true)
 	city_text = title_group.get_node_or_null("Cinder City")
 	tagline = title_group.get_node_or_null("Tagline")
 	icon = _load_model("res://assets/brand/leverage_icon_3d.glb", "icon")
@@ -67,12 +76,14 @@ func _ready() -> void:
 	rim.light_energy = 2.5
 	rim.omni_range = 24
 	add_child(rim)
+	# Measure first: the frame width has to exist before the camera is positioned, otherwise
+	# the first frame is composed against a constant and only corrects itself later.
+	_fit_frames()
 	camera = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	# The approved lockup is 8.34 units wide and about one unit tall; the studio mark
-	# is 3.62 wide and 4.70 tall. An orthographic camera that keeps *height* shows only
-	# 3.8 units across a portrait phone, which cuts the wordmark to a fragment, so the
-	# frame is kept by width and each phase sets the width it needs.
+	# An orthographic camera that keeps *height* shows only a narrow band across a
+	# landscape screen and cuts the wordmark to a fragment, so the frame is kept by
+	# width and each phase uses the width measured for it in `_fit_frames()`.
 	camera.keep_aspect = Camera3D.KEEP_WIDTH
 	camera.size = TITLE_FRAME_WIDTH
 	add_child(camera)
@@ -87,10 +98,81 @@ func _ready() -> void:
 
 # Standard imported scenes are preferred. If the editor has not completed its
 # import, parse the original binary glTF instead of failing at script preload.
+## Measures each lockup and sets the orthographic frame width to fit it with a margin.
+##
+## The camera is orthographic and keeps its *width*, so the frame width is the number of
+## world units visible across the screen. A mark that is 9 units wide needs a frame wider
+## than 9, and the original constant of 4.6 put the camera inside the letters.
+var STUDIO_FRAME_WIDTH_MEASURED := 11.0
+var TITLE_FRAME_WIDTH_MEASURED := 9.4
+
+
+func _fit_frames() -> void:
+	var studio_box := _model_box(studio_group)
+	var title_box := _model_box(title_group)
+	# `Camera3D.size` with KEEP_WIDTH and an orthographic projection is the visible
+	# *width* on a landscape viewport and the visible height on a portrait one. The scene is
+	# landscape, so the fit has to allow for the aspect: a mark needs a frame whose width is
+	# wider than it is and whose height covers its height too.
+	var aspect := 16.0 / 9.0
+	if get_viewport() != null:
+		var vp := get_viewport().get_visible_rect().size
+		if vp.y > 0.0:
+			aspect = vp.x / vp.y
+	if studio_box.size.x > 0.1:
+		var by_width: float = studio_box.size.x * 1.25
+		var by_height: float = studio_box.size.y * 1.5 * aspect
+		STUDIO_FRAME_WIDTH_MEASURED = maxf(by_width, by_height)
+	if title_box.size.x > 0.1:
+		var tw: float = title_box.size.x * 1.12
+		var th: float = title_box.size.y * 1.6 * aspect
+		TITLE_FRAME_WIDTH_MEASURED = maxf(tw, th)
+
+
+## The centre of a model's bounds, in its own parent space.
+func _model_centre(root: Node3D) -> Vector3:
+	var box := _model_box(root)
+	return box.get_center()
+
+
+func _model_box(root: Node3D) -> AABB:
+	if root == null or not is_instance_valid(root):
+		return AABB()
+	var lo := Vector3(INF, INF, INF)
+	var hi := Vector3(-INF, -INF, -INF)
+	var found := false
+	var stack: Array = [[root, Transform3D.IDENTITY]]
+	while not stack.is_empty():
+		var entry: Array = stack.pop_back()
+		var node: Node = entry[0]
+		var xf: Transform3D = entry[1]
+		if node is MeshInstance3D:
+			var mi := node as MeshInstance3D
+			if mi.mesh:
+				var aabb := mi.get_aabb()
+				for corner in 8:
+					var p := xf * aabb.get_endpoint(corner)
+					lo = Vector3(minf(lo.x, p.x), minf(lo.y, p.y), minf(lo.z, p.z))
+					hi = Vector3(maxf(hi.x, p.x), maxf(hi.y, p.y), maxf(hi.z, p.z))
+					found = true
+		for child in node.get_children():
+			if child is Node3D:
+				stack.append([child, xf * (child as Node3D).transform])
+			else:
+				stack.append([child, xf])
+	if not found:
+		return AABB()
+	return AABB(lo, hi - lo)
+
+
 ## A model from the approved .glb when this build can read glTF, and from the cooked
 ## geometry of that same file when it cannot. The cooked route exists because the
 ## browser engine build has no glTF at all; without it the opening draws nothing.
 func _load_model(path: String, cooked_name: String) -> Node3D:
+	# A print either side, because this is where the real entry path stops: the browser
+	# build has ClassDB.class_exists("GLTFDocument") true but no glTF module behind it, so
+	# the glTF branch is taken and never returns. Without the two prints the whole boot is a
+	# silent 40-second pause on a title card.
 	var loaded := BrandGeometry.load_any(path, cooked_name)
 	var model = loaded[0]
 	if model == null:
@@ -129,11 +211,20 @@ func _update_camera() -> void:
 	# The studio mark is a tall portrait form; the title lockup is wide and shallow. They
 	# cannot share a target height or a distance.
 	var is_title := phase == "title"
-	var target := Vector3(0, 2.85 if is_title else 2.45, 0)
+	# The target is the model's own centre, not a guessed height. The original constants
+	# assumed the lockups sat at 2.45-2.85 on the Y axis; the D'Youngs mark is centred near
+	# 1.0, so the camera aimed well above it and the top of a letter filled the frame.
+	var centre := _model_centre(title_group if is_title else studio_group)
+	var target := centre
 	var dist := 26.0 if is_title else 18.0
-	camera.size = TITLE_FRAME_WIDTH if is_title else STUDIO_FRAME_WIDTH
+	camera.size = TITLE_FRAME_WIDTH_MEASURED if is_title else STUDIO_FRAME_WIDTH_MEASURED
+	# Near and far have to bracket the subject. An orthographic camera with the default
+	# near plane at 0.05 is fine at 18 units; at 4 units it clips, which also produces the
+	# "one giant letter" symptom from the other direction.
+	camera.near = 0.5
+	camera.far = 200.0
 	camera.position = target + Vector3(dist * sin(angle), lerpf(0.8, 0.2, progress), dist * cos(angle))
-	camera.look_at(to_global(target), Vector3.UP)
+	camera.look_at(target, Vector3.UP)
 
 func _process(delta: float) -> void:
 	# --capture-clock prints the engine's own notion of time, so a capture harness can
@@ -159,7 +250,7 @@ func _process(delta: float) -> void:
 ## approved look is baked into the geometry instead: a vertical steel gradient per
 ## element with a bright crown, vertex colours, an unshaded material. The `.glb` is not
 ## modified — the colours are written into an in-memory copy of each mesh at load.
-func _grade_wordmark(root: Node3D) -> void:
+func _grade_wordmark(root: Node3D, is_studio_mark := false) -> void:
 	var steel := _vertex_colour_material()
 	var bronze := _vertex_colour_material()
 	for child in root.get_children():
@@ -178,6 +269,26 @@ func _grade_wordmark(root: Node3D) -> void:
 		if is_bronze:
 			top = Color("f6cf9a")
 			foot = Color("a55f24")
+		if is_studio_mark:
+			# "D" is the outer frame (surface 0), "Y" the core (surface 1), and the
+			# "Studio name" typography is the small D'YOUNGS GAMES line underneath.
+			# The cooked loader replaces every space in a surface name with an underscore,
+			# so "DY | Y core_1" arrives as "DY_|_Y_core_1". Undo that before matching,
+			# rather than trying to guess the underscore form of each name.
+			var plain := name.replace("_", " ")
+			if plain.contains("| D"):
+				top = Color("f0ede5")
+				foot = Color("b9bfc2")
+			elif plain.contains("| Y"):
+				top = Color("f6cf9a")
+				foot = Color("b57a34")
+			elif plain.contains("Studio"):
+				top = Color("e5e3db")
+				foot = Color("97a0a3")
+			else:
+				top = Color("f0ede5")
+				foot = Color("a8b0b3")
+			is_bronze = false
 		var baked := _bake_vertical_gradient(mesh_node.mesh as ArrayMesh, top, foot)
 		if baked == null:
 			continue

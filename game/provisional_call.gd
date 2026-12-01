@@ -225,8 +225,11 @@ func _load_model(path: String, cooked_name := "") -> Node3D:
 			return built
 	var loaded := BrandGeometry.load_any(path, cooked_name)
 	var model = loaded[0]
+	# Optional, per the comment in `_ready()`. A missing call model must never surface as
+	# an error card: audio and captions carry the call, and a full-screen "CALL TEST COULD
+	# NOT START" over the opening is indistinguishable from the game being broken.
 	if model == null:
-		_fail("CALL PLACEHOLDER\nThe conversation models have not been cooked for this build yet.")
+		push_warning("Call model unavailable (%s): %s" % [cooked_name, String(loaded[1])])
 	return model
 
 func _load_audio(path: String) -> AudioStream:
@@ -323,6 +326,10 @@ func _process(delta: float) -> void:
 func _setup_caption_ui() -> void:
 	var layer := CanvasLayer.new()
 	layer.name = "CallCaptions"
+	# Above the boot card at layer 1, below the gameplay HUD at layer 2. Without an explicit
+	# layer this defaults to 1 and the boot card, also at 1 and added later, drew its opaque
+	# background straight over the captions.
+	layer.layer = 3
 	add_child(layer)
 	var root := Control.new()
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE

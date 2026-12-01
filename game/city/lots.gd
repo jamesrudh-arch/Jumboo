@@ -299,6 +299,10 @@ func _textured(name: String, tint: Color, metres_per_tile: float) -> StandardMat
 	if tex == null and FileAccess.file_exists(path):
 		var image := Image.load_from_file(path)
 		if image and not image.is_empty():
+			# 512², same reason as the street maps: texture memory is the ceiling here.
+			if image.get_width() > 512 or image.get_height() > 512:
+				image.resize(mini(image.get_width(), 512), mini(image.get_height(), 512),
+					Image.INTERPOLATE_LANCZOS)
 			tex = ImageTexture.create_from_image(image)
 	if tex:
 		m.albedo_texture = tex
