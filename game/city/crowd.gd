@@ -21,13 +21,18 @@ extends Node3D
 const BodyFactory := preload("res://combat/body_factory.gd")
 const Recipe := preload("res://model_recipe.gd")
 
-# Eight, not thirty. One cooked rig is 41,000 vertices and 173,000 indices; thirty of them
-# is over a million skinned vertices, which is a frame rate the format cannot carry and a
-# crash the harness demonstrated. The rest of the population is cheap figures placed further
-# out, where a silhouette is all anyone sees anyway.
-const WALKERS := 8
-const STANDERS := 5
-const EXTRAS := 22
+# Four rigged walkers, two standing. One cooked rig is 41,000 vertices and 173,000 indices
+# with 24 bones, so every one of them costs a skeleton update and a skinned draw; eight of
+# them together were enough to bring the headless software renderer down mid-run, which is
+# the same ceiling a mid-range phone would hit. The population is carried by cheap figures
+# instead, which is the correct trade on mobile: a silhouette at 20 m reads as a person and
+# costs 30 triangles.
+# Six rigged figures in total, and the rest as cheap silhouettes. The number is set by what
+# a software renderer can carry, not by what looks good in a hero shot: the headless harness
+# dies with more, and it dies the same way a mid-range phone would.
+const WALKERS := 5
+const STANDERS := 2
+const EXTRAS := 30
 const CULL_DISTANCE := 70.0
 ## Metres per second. A relaxed walk, because a street full of people power-walking reads
 ## as a chase scene.
