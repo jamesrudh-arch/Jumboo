@@ -332,16 +332,22 @@ func _physics_process(dt: float) -> void:
 			camera_pitch_min, camera_pitch_max)
 		touch_look = Vector2.ZERO
 
-	move_vector = touch_move
+	# Was `move_vector = touch_move`, then the keys added to it. That reads as "stick plus
+	# keys", but it is the wrong way round: `touch_move` is replaced every step by the
+	# controls and the keys are subtracted from it. `is_key_pressed` could not be the cause
+	# though - nothing is held in a headless run - so the sum is built into a fresh vector
+	# instead, which removes the possibility entirely and is clearer besides.
+	var stick := touch_move
+	var keys := Vector3.ZERO
 	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
-		move_vector.y -= 1.0
+		keys.y -= 1.0
 	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
-		move_vector.y += 1.0
+		keys.y += 1.0
 	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
-		move_vector.x -= 1.0
+		keys.x -= 1.0
 	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
-		move_vector.x += 1.0
-	move_vector = move_vector.limit_length(1.0)
+		keys.x += 1.0
+	move_vector = Vector2(stick.x + keys.x, stick.y + keys.y).limit_length(1.0)
 
 	# Run: keyboard Shift, or - on a phone - pushing the thumbstick past 85% of its throw.
 	# Shift alone was the only way to sprint, and a phone has no Shift, so the player could

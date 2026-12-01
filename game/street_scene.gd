@@ -40,6 +40,10 @@ var doors: Node3D = null
 var sky_material: ProceduralSkyMaterial = null
 var wildlife: Node3D = null
 var crowd: Node3D = null
+var mission = null
+var phone_speaker := ""
+var phone_text := ""
+var phone_until := 0.0
 var moon: MeshInstance3D = null
 var _sky_bucket := -1
 var sky_dome: MeshInstance3D = null
@@ -57,10 +61,12 @@ func _ready() -> void:
 	capture_clock = FileAccess.file_exists("res://.capture")
 	_build_environment()
 	_build_city()
+	_carve_lane()
 	_spawn_player()
 	# After the player, because the crowd culls against the camera.
 	_build_crowd()
 	_start_pressure()
+	_start_mission()
 	_build_ui()
 	_checkpoint()
 
@@ -591,6 +597,80 @@ func _build_doors() -> void:
 ## twice: after the down (hold buttons) and after the up (tap buttons).
 var _buttons_probed := false
 var _reload_seen := false
+## Walks the player toward the current objective, for captures only.
+##
+## A mission that cannot be completed in a run cannot be verified, and every step of Rent Day
+## is a travel step until the fight. This drives the same `set_touch_move` the thumbstick
+## drives, so what it proves about the mission is real even though the walking is scripted.
+func _autowalk() -> void:
+	var goal: Dictionary = mission.current_objective()
+	if goal.is_empty() or player == null:
+		return
+	var at: Vector3 = goal.get("at", Vector3.ZERO)
+	var to := Vector2(at.x - player.global_position.x, at.z - player.global_position.z)
+	if to.length() < 2.0:
+		player.set_touch_move(Vector2.ZERO)
+		return
+	var dir := to.normalized()
+	# A world direction has to go through the inverse of the camera basis to become a stick
+	# reading, because the player maps `(stick.x, 0, stick.y)` through `Basis(UP, camera_yaw)`.
+	# Getting the sign of that last component wrong walked Marcus directly away from the
+	# objective, into the roadworks barrier 20 m behind him, and looked exactly like a wall.
+	var basis := Basis(Vector3.UP, _last_camera_yaw())
+	var local := basis.inverse() * Vector3(dir.x, 0.0, dir.y)
+	player.set_touch_move(Vector2(local.x, local.z) * 0.95)
+
+
+## The first body in front of the player that they cannot pass, and what it is.
+##
+## Written because "the player stops at z = -94.6" is a symptom, not a diagnosis, and three
+## guesses at the cause were wrong. This asks the physics server directly.
+func _blocker_probe() -> void:
+	if int(_clock * 10.0) % 20 != 0:
+		return
+	if player == null:
+		return
+	var from: Vector3 = player.global_position + Vector3(0.0, 1.0, 0.0)
+	var to: Vector3 = from + Vector3(0.0, 0.0, -3.0)
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.collision_mask = 1
+	var space := get_world_3d().direct_space_state
+	var hit := space.intersect_ray(query)
+	if hit.is_empty():
+		print("BLOCKER none ahead")
+		return
+	var obj = hit.get("collider")
+	print("BLOCKER %s at %s" % [
+		obj.name if obj is Node else "?",
+		str((hit.get("position") as Vector3).snapped(Vector3.ONE * 0.1))])
+
+
+func _last_camera_yaw() -> float:
+	if player == null:
+		return 0.0
+	return float(player.get("camera_yaw"))
+
+
+## Mission state, on the same cadence as the clock line, so the loop can be read out of a
+## run rather than inferred from a screenshot.
+func _mission_probe() -> void:
+	if int(_clock * 10.0) % 10 != 0:
+		return
+	if mission == null:
+		print("MISSION none")
+		return
+	var step: Dictionary = mission.current_step()
+	var goal: Dictionary = mission.current_objective()
+	print("MISSION step=%d kind=%s t=%.1f hostiles=%d live=%s goal=%s ppos=%s" % [
+		mission.step_index,
+		String(step.get("kind", "done")),
+		mission.step_elapsed,
+		pressure.live.size() if pressure != null else 0,
+		str(goal.get("title", "-")),
+		str(goal.get("at", "-")),
+		str(player.global_position.snapped(Vector3.ONE * 0.1)) if player else "-"])
+
+
 func _button_probe() -> void:
 	if _buttons_probed or touch == null:
 		return
@@ -641,7 +721,16 @@ func _button_probe() -> void:
 	print("BUTTONS " + " | ".join(results))
 
 
-func _build_obstacles() -> void:func _build_obstacles() -> void:
+## The mission street. Runs after the city and before the obstacles, so the corridor is
+## emptied of buildings and the obstacle pass then never puts a car in the roadway.
+func _carve_lane() -> void:
+	var lane := preload("res://city/lane.gd").new()
+	lane.name = "MissionLane"
+	add_child(lane)
+	lane.clear_lane(street)
+
+
+func _build_obstacles() -> void:
 	var props := preload("res://city/obstacles.gd").new()
 	props.name = "Obstacles"
 	add_child(props)
@@ -718,14 +807,79 @@ func _start_pressure() -> void:
 	add_child(pressure)
 	var bounds := Rect2(PLAY_ORIGIN.x - 70.0, PLAY_ORIGIN.y - 70.0, 140.0, 140.0)
 	pressure.configure(player, bounds)
-	# The street does not wait: the first wave walks in while the player is still
-	# getting their bearings, which is the fiction of a block that has already
-	# decided you are a problem.
-	pressure.begin(1)
+	# The mission decides when this begins. Starting here meant a fight arrived before the
+	# player had been told who anyone was.
 	pressure.wave_started.connect(_on_wave_started)
 	pressure.wave_cleared.connect(_on_wave_cleared)
 	pressure.body_spawned.connect(_on_body_spawned)
 	pressure.offer_ready.connect(_on_offer_ready)
+
+
+## The job. Built after the player and the pressure manager, because it drives both.
+##
+## The first thing on screen now is a title card for the mission rather than a banner about a
+## wave: the wave is the mission's third step, not the game.
+func _start_mission() -> void:
+	mission = preload("res://mission/mission.gd").new()
+	mission.name = "Mission"
+	add_child(mission)
+	mission.step_started.connect(_on_mission_step)
+	mission.mission_completed.connect(_on_mission_completed)
+	mission.wants_call.connect(_on_mission_call)
+	# The pressure director does not start itself any more: the mission owns when the fight
+	# begins, because a fight with no framing is what the street had before.
+	mission.play(mission.RENT_DAY)
+
+
+func _on_mission_step(index: int, step: Dictionary) -> void:
+	if hud == null:
+		return
+	var kind := String(step.get("kind", ""))
+	# Objective marker only exists for steps that have somewhere to go. Showing a marker to
+	# a point during a "hold the corner" step is how a map stops being believed.
+	if step.has("title") and step.has("at"):
+		hud.set_objective(String(step.get("title", "")), String(step.get("note", "")),
+			step.get("at", Vector3.ZERO))
+	elif hud.objective_panel != null:
+		hud.objective_panel.visible = false
+	if index == 0:
+		hud.show_banner("RENT DAY", String(step.get("note", "")) + "  ·  " + String(mission.definition.get("title", "")))
+	elif kind == "reach":
+		hud.show_banner(String(step.get("title", "")), String(step.get("note", "")))
+	elif kind == "clear":
+		hud.show_banner(String(step.get("title", "")), String(step.get("note", "")))
+		# The fight starts here, and only here.
+		if pressure != null and not pressure.active:
+			pressure.begin(1)
+	elif kind == "escape":
+		hud.show_banner(String(step.get("title", "")), String(step.get("note", "")))
+		# The rest of them, arriving. Escalating on the escape step means the player has a
+		# fight they can choose to have or to walk away from.
+		if pressure != null:
+			pressure.begin(2)
+
+
+func _on_mission_call(speaker: String, line: String, seconds: float) -> void:
+	# A call during play is a caption and a beat, never a modal: on a phone a full-screen
+	# call during a fight blocks the controls.
+	phone_speaker = speaker
+	phone_text = line
+	phone_until = _clock + seconds
+	if hud != null:
+		hud.show_banner(speaker, line)
+	print("CALL %s: %s" % [speaker, line])
+
+
+func _on_mission_completed(result: Dictionary) -> void:
+	if hud != null:
+		hud.show_banner("MISSION COMPLETE", String(result.get("title", "")).to_upper())
+		hud.set_objective("MISSION COMPLETE", "Rent Day", player.global_position if player else Vector3.ZERO)
+		if hud.objective_panel != null:
+			hud.objective_panel.visible = false
+	# The street keeps living after the job: they will come back, but not for a moment.
+	if pressure != null:
+		pressure.stop()
+	print("MISSION %s complete in %.1fs" % [result.get("id", ""), result.get("seconds", 0.0)])
 
 
 func _build_ui() -> void:
@@ -754,10 +908,18 @@ func _process(dt: float) -> void:
 	# minimap repaint. Only the diagnostics below are capture-only.
 	_clock += dt
 	_advance_clock(dt)
+	if mission != null:
+		mission.note_hostiles(pressure.live.size() if pressure != null else 0)
+		if player != null:
+			if capture_clock:
+				_autowalk()
+			mission.check_world(player.global_position, false)
 	_refresh_blips()
 	_turn_stars()
 	if capture_clock:
 		_collision_probe()
+		_mission_probe()
+		_blocker_probe()
 	# Buttons are probed as soon as the interface exists, not on a clock threshold: the
 	# probe awaits frames, and a coroutine that starts late never finishes inside a
 	# capture window.
@@ -826,6 +988,8 @@ func _on_wave_started(index: int, title: String, threat: float) -> void:
 func _on_wave_cleared(index: int) -> void:
 	if hud:
 		hud.show_banner("STREET CLEAR", "wave %d" % index)
+	if mission != null:
+		mission.note_wave_cleared()
 
 
 func _on_body_spawned(body: Node3D) -> void:
