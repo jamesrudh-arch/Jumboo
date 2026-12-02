@@ -84,8 +84,11 @@ func _load_materials() -> void:
 		"reveal": reveal,
 		"black": black,
 		"plinth": plinth,
-		"road": _textured("AsphaltRoad_color", Color("ffffff"), 7.0),
-		"pavement": _textured("PavingSlabs_color", Color("ffffff"), 3.2),
+		# The asphalt map is rendered at 1 m per tile, with real 8-14 mm aggregate in it;
+        # tiling it at 7 m stretched the aggregate into a smear and the tar seams into
+        # wandering scribbles. Kerb and pavement maps are the same 1 m tile.
+        "road": _textured("AsphaltRoad_color", Color("ffffff"), 1.6),
+		"pavement": _textured("PavingSlabs_color", Color("ffffff"), 1.8),
 		"sign": _emissive(Color("e0b77e"), 0.9),
 		# Roofs are a different material from walls on every real building: slate or tile
 		# against brick or render. Without it the pitched roofs read as the same block.

@@ -31,6 +31,9 @@ var crosshair: Control = null
 var compass: Control = null
 var minimap: Control = null
 var marker: Control = null
+
+## The viewport size the layout was last computed for. See `_process`.
+var _last_view := Vector2(-1.0, -1.0)
 var objective_panel: PanelContainer = null
 var objective_title: Label = null
 var objective_note: Label = null
@@ -369,7 +372,15 @@ func _layout() -> void:
 
 
 func _process(_dt: float) -> void:
-	_layout()
+	# Layout only when the viewport actually changed shape. `_layout()` sets anchors and
+	# offsets on a dozen controls; setting the same anchor every frame still marks the
+	# control dirty, and the minimap's `queue_redraw` then redraws a canvas full of lines
+	# sixty times a second for a map that has not moved. On the software rasteriser that
+	# was most of the frame budget.
+	var view := get_viewport_rect().size
+	if view != _last_view:
+		_last_view = view
+		_layout()
 	_update_marker()
 	_update_hud()
 	if compass and player and compass.has_method("set_heading"):

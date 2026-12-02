@@ -10,6 +10,8 @@ extends Node3D
 ## `--showcase=<kind>` selects what to build; `--capture-viewport` streams the frames out
 ## the same way the street does.
 
+const ModelLibrary := preload("res://model_library.gd")
+
 var kinds := ["saloon", "hatch", "van"]
 var spin := 0.0
 
@@ -53,6 +55,10 @@ func _ready() -> void:
 	fill.light_energy = 0.6
 	add_child(fill)
 
+	if kinds[0] == "furniture":
+		_show_furniture()
+		_finish_camera(Vector3(0.0, 2.2, 7.4), Vector3(0.0, 0.9, 0.0))
+		return
 	if kinds[0] == "wildlife":
 		_show_wildlife()
 		_finish_camera(Vector3(0.10, 0.75, 2.35), Vector3(0.10, 0.18, 0.0))
@@ -189,5 +195,40 @@ func _show_wildlife() -> void:
 	ground.position = Vector3(0.0, -0.01, 0.0)
 	var gm := StandardMaterial3D.new()
 	gm.albedo_color = Color("9aa1a6")
+	ground.material_override = gm
+	add_child(ground)
+
+
+## The street furniture, at the size it is actually seen. Every one of these used to be a
+## `BoxMesh`; this is the check that they are now the modelled objects.
+func _show_furniture() -> void:
+	var pieces := [
+		["bollard", Vector3(-3.2, 0.0, 0.0), 0.0],
+		["bin", Vector3(-2.2, 0.0, 0.0), 0.4],
+		["hydrant", Vector3(-1.35, 0.0, 0.0), -0.3],
+		["planter", Vector3(-0.35, 0.0, 0.0), 0.2],
+		["bench", Vector3(1.35, 0.0, 0.0), 1.4],
+		["sign", Vector3(2.9, 0.0, 0.0), 0.0],
+	]
+	for entry in pieces:
+		var name := String(entry[0])
+		var at: Vector3 = entry[1]
+		var yaw: float = float(entry[2])
+		var mesh := ModelLibrary.build_mesh(name)
+		if mesh == null:
+			continue
+		var node := MeshInstance3D.new()
+		node.name = name.capitalize()
+		node.mesh = mesh
+		node.position = at
+		node.rotation.y = yaw
+		add_child(node)
+	var ground := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(26, 14)
+	ground.mesh = plane
+	var gm := StandardMaterial3D.new()
+	gm.albedo_color = Color("4a4f52")
+	gm.roughness = 0.9
 	ground.material_override = gm
 	add_child(ground)

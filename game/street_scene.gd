@@ -347,46 +347,76 @@ func _build_sky_dome() -> void:
 ## Cloud layer: soft, layered quads high above the city, drifting slowly and lit by the
 ## same colours as the sky. A clear gradient is what a render of a sky looks like; a sky with
 ## cloud in it is what a sky looks like.
+## Cloud layer.
+##
+## These were quads with an alpha value and a comment claiming a radial fade, but no texture
+## was ever assigned - so each one drew as a hard-edged translucent polygon, and from the
+## street they read as grey slabs floating in the sky. A cloud sprite needs a soft falloff,
+## so the falloff is generated here: a small radial-gradient image built at startup, then a
+## chain of overlapping puffs per cloud, which is how a cumulus is shaped - a flat base and a
+## swelling top, not one flat card.
 func _build_clouds() -> void:
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.vertex_color_use_as_albedo = true
 	var root := Node3D.new()
 	root.name = "Clouds"
 	add_child(root)
 	clouds = root
+	var sprite := _cloud_texture()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 771
-	for i in 30:
-		var puff := MeshInstance3D.new()
-		var quad := QuadMesh.new()
-		var size := rng.randf_range(90.0, 220.0)
-		quad.size = Vector2(size, size * rng.randf_range(0.35, 0.6))
-		puff.mesh = quad
+	for c in 14:
+		var centre := Vector3.ZERO
 		var angle := rng.randf_range(0.0, TAU)
-		var dist := rng.randf_range(120.0, 300.0)
-		var height := rng.randf_range(95.0, 175.0)
-		puff.position = Vector3(cos(angle) * dist, height, sin(angle) * dist)
-		# Face the centre, so every cloud is seen face-on from anywhere in the play area.
-		# `look_at` requires the node to be in the tree and this one is not yet added, so
-		# it is aimed from a position instead. It was one of thirty "Node not inside tree"
-		# errors per frame, and the clouds were left facing +Z regardless of where they sat.
-		puff.look_at_from_position(puff.position, Vector3(0.0, height * 0.6, 0.0), Vector3.UP)
-		var c := Color(1, 1, 1, rng.randf_range(0.18, 0.42))
-		puff.set_instance_shader_parameter("", c)
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.albedo_color = c
-		m.cull_mode = BaseMaterial3D.CULL_DISABLED
-		# A radial fade rather than a hard-edged quad: the edge of a cloud is not a line.
-		m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-		puff.material_override = m
-		puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(puff)
+		var dist := rng.randf_range(150.0, 330.0)
+		var base_height := rng.randf_range(88.0, 150.0)
+		centre = Vector3(cos(angle) * dist, base_height, sin(angle) * dist)
+		var spread := rng.randf_range(26.0, 60.0)
+		# A cloud is a cluster of puffs: a wide flat base and a narrower, higher crown.
+		var puffs := 7 + rng.randi_range(0, 4)
+		for p in puffs:
+			var t := float(p) / float(puffs - 1)
+			var local := Vector3(rng.randf_range(-spread, spread), 0.0, rng.randf_range(-spread * 0.5, spread * 0.5))
+			# Rises towards the middle of the cluster, so the top rounds off.
+			local.y = spread * 0.30 * sin(t * PI) + rng.randf_range(-6.0, 12.0)
+			var quad := QuadMesh.new()
+			var size := rng.randf_range(70.0, 150.0)
+			quad.size = Vector2(size, size * rng.randf_range(0.42, 0.62))
+			var puff := MeshInstance3D.new()
+			puff.mesh = quad
+			puff.position = centre + local
+			puff.look_at_from_position(puff.position, Vector3(0.0, centre.y * 0.7, 0.0), Vector3.UP)
+			var m := StandardMaterial3D.new()
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			# Alpha comes from the texture, so the sprite can fade. Without this flag the
+			# albedo texture's alpha is multiplied in but the vertex alpha is ignored, and
+			# with `TRANSFORM` off a billboard would fight `look_at_from_position`.
+			m.albedo_texture = sprite
+			m.albedo_color = Color(1.0, 1.0, 1.0, rng.randf_range(0.35, 0.62))
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+			m.no_depth_test = false
+			puff.material_override = m
+			puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(puff)
+
+
+## A radial-gradient alpha sprite, generated once. 96 px is enough: it is never seen close.
+func _cloud_texture() -> ImageTexture:
+	var size := 96
+	var image := Image.create(size, size, false, Image.FORMAT_RGBA8)
+	for y in size:
+		for x in size:
+			var u := (float(x) + 0.5) / float(size) * 2.0 - 1.0
+			var v := (float(y) + 0.5) / float(size) * 2.0 - 1.0
+			# Slightly wider than tall, and a soft shoulder rather than a linear ramp, so
+			# the edge of the puff disappears instead of stepping.
+			var d := sqrt(u * u + v * v * 1.35)
+			var a: float = clampf(1.0 - d, 0.0, 1.0)
+			a = a * a * (3.0 - 2.0 * a)
+			a = pow(a, 1.25)
+			image.set_pixel(x, y, Color(1.0, 1.0, 1.0, a))
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
 
 
 func _recolour_dome(top: Color, horizon: Color) -> void:
