@@ -69,6 +69,11 @@ func _ready() -> void:
 	_start_mission()
 	_build_ui()
 	_checkpoint()
+	# `--overview` parks a camera above the play area and makes it current, so the city can
+	# be looked at as a plan rather than inferred from a shoulder-height view with a wall in
+	# it. Diagnostics only; nothing in play reads it.
+	if OS.get_cmdline_args().has("--overview"):
+		_build_overview_camera()
 
 
 ## The checkpoint beat.
@@ -86,6 +91,21 @@ func _checkpoint() -> void:
 	# A beat of grace before the block decides the player is a problem, so the banner can
 	# be read. The waves were starting before the player had a chance to look around.
 	player.control_enabled = true
+
+
+## A high three-quarter view of the play area, for judging layout and lighting.
+func _build_overview_camera() -> void:
+	var eye := Camera3D.new()
+	eye.name = "OverviewCamera"
+	eye.fov = 62.0
+	eye.near = 0.5
+	eye.far = 900.0
+	eye.position = Vector3(74.0, 58.0, -30.0)
+	add_child(eye)
+	eye.look_at(Vector3(0.0, 2.0, -112.0), Vector3.UP)
+	eye.make_current()
+	if player != null and player.camera != null:
+		player.camera.current = false
 
 
 func _build_environment() -> void:

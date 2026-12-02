@@ -29,6 +29,8 @@ extends Node3D
 ## infrastructure are why the far end is a shutter onto a container yard, and why the
 ## floor is asphalt rather than a finished slab.
 
+const ModelLibrary := preload("res://model_library.gd")
+
 const PALETTE_INK := Color("10171D")
 const PALETTE_PAPER := Color("F0EDE5")
 const PALETTE_STEEL := Color("8B9B9B")
@@ -212,11 +214,27 @@ func _build_dressing() -> void:
 			for side in [0.0, 1.0]:
 				_stick(Vector3(0.12, rack_h, 0.12), Vector3(x + side * aisle_w, rack_h * 0.5, z), steel)
 			z += 2.2
-		# shelf beams and the pallets sitting on them
+		# Shelf structure. This used to be one 2.8 m x 0.1 m x rack_len plate per level -
+		# a solid steel table forty metres long, which is what the establishing shot was
+		# looking at. Real racking is two narrow beams at the front and back edges with
+		# cross-members between them, open underneath, so that is what is built here: the
+		# beams are 0.06 m wide and the deck between them is a row of open slats.
 		var x_mid: float = x + aisle_w * 0.5
 		for level in levels:
 			var y: float = 0.45 + float(level) * (rack_h - 0.6) / float(levels - 1)
-			_stick(Vector3(aisle_w, 0.1, rack_len), Vector3(x_mid, y, rack_mid), steel)
+			for edge in [0.0, 1.0]:
+				var beam_x: float = x + float(edge) * aisle_w
+				_stick(Vector3(0.065, 0.115, rack_len), Vector3(beam_x, y, rack_mid), steel)
+			# Cross-members every 1.1 m, so the deck reads as slatted and not as a plate.
+			var cz := rack_z0
+			while cz < rack_z1:
+				_stick(Vector3(aisle_w - 0.065, 0.045, 0.05),
+					Vector3(x_mid, y - 0.02, cz), steel)
+				cz += 1.1
+			# End plates where the beams hook the uprights.
+			for pz in [rack_z0, rack_z1]:
+				_stick(Vector3(0.09, 0.16, 0.035), Vector3(x, y, pz), steel)
+				_stick(Vector3(0.09, 0.16, 0.035), Vector3(x + aisle_w, y, pz), steel)
 			var pz := rack_z0 + 1.2
 			var n := 0
 			while pz < rack_z1 - 1.0:
@@ -225,10 +243,14 @@ func _build_dressing() -> void:
 				pz += 3.1
 				n += 1
 
-	# Drums by the north wall.
+	# Drums by the north wall. Modelled with a ribbed body, two rolling hoops and bungs;
+	# a bare cylinder next to a person reads as a can.
 	for i in 7:
 		var dx: float = -4.6 + float(i % 4) * 0.75
 		var dz: float = -length * 0.5 + 1.4 + float(i / 4) * 0.8
+		if _prop_mesh("drum") != null:
+			_prop("drum", Vector3(dx, 0.0, dz), 1.0, 0.0).name = "Drum_%d" % i
+			continue
 		var drum := CylinderMesh.new()
 		drum.top_radius = 0.29
 		drum.bottom_radius = 0.29
@@ -257,13 +279,21 @@ func _build_dressing() -> void:
 
 
 func _crate(at: Vector3, timber: Material, crate_mat: Material, scale_factor: float) -> void:
-	var s := 0.82 * scale_factor
-	var body := _box("Crate_%d" % dressing.get_child_count(), Vector3(s, s, s), at + Vector3(0, s * 0.5, 0), dressing)
+	var s := 0.82
+	# The modelled crate has its origin at its centre and is 0.82 m cubed, so it is placed
+	# half a crate up and scaled to the requested size. A quarter turn each time keeps a row
+	# of crates from looking stamped.
+	if _prop_mesh("crate") != null:
+		var crate := _prop("crate", at + Vector3(0, s * 0.5 * scale_factor, 0), scale_factor,
+			PI * 0.5 * float(dressing.get_child_count() % 4))
+		crate.name = "Crate_%d" % dressing.get_child_count()
+		return
+	var body := _box("Crate_%d" % dressing.get_child_count(), Vector3(s * scale_factor, s * scale_factor, s * scale_factor), at + Vector3(0, s * 0.5 * scale_factor, 0), dressing)
 	body.mesh.surface_set_material(0, crate_mat)
 	# slat banding, so it reads as crated goods at a glance
 	for band in 2:
-		var y: float = at.y + s * (0.3 + 0.4 * float(band))
-		var slat := _box("Slat", Vector3(s * 1.02, 0.06, s * 1.02), Vector3(at.x, y, at.z), dressing)
+		var y: float = at.y + s * scale_factor * (0.3 + 0.4 * float(band))
+		var slat := _box("Slat", Vector3(s * 1.02 * scale_factor, 0.06, s * 1.02 * scale_factor), Vector3(at.x, y, at.z), dressing)
 		slat.mesh.surface_set_material(0, timber)
 
 
@@ -288,10 +318,57 @@ func _box(node_name: String, size: Vector3, at: Vector3, host: Node3D = null) ->
 	return node
 
 
+## The cooked geometry record for a Blender-built prop, as a mesh.
+##
+## The heavy warehouse props - the banded crate, the cartons, the steel drums, the pallets -
+## are modelled in `tools/blender/warehouse.py` and cooked to `asset_records/models/` by
+## `tools/cook_models.mjs`. Placing the real thing is what stops the warehouse reading as a
+## room full of cubes: the crates here used to be `BoxMesh`es with two flat bands painted on,
+## which is exactly what a placeholder looks like at arm's length.
+##
+## Returns null when the record was not cooked, so a build from a bare checkout still runs.
+var _prop_meshes: Dictionary = {}
+
+func _prop_mesh(prop: String) -> ArrayMesh:
+	if _prop_meshes.has(prop):
+		return _prop_meshes[prop]
+	var record := "res://asset_records/models/%s.json" % prop
+	if not FileAccess.file_exists(record):
+		_prop_meshes[prop] = null
+		return null
+	# One mesh, every surface, each with its own cooked material. Taking the first child of
+	# `build()` lost every surface but the first - and the material with it, because it lives
+	# on the `MeshInstance3D` - so every prop arrived white.
+	var mesh := ModelLibrary.build_mesh(prop)
+	_prop_meshes[prop] = mesh
+	return mesh
+
+
+## Places a cooked prop at `at`, optionally scaled and turned. Returns the node, or a plain
+## box if the record is missing - a missing prop must not take the whole room down.
+func _prop(prop: String, at: Vector3, scale_factor: float = 1.0, yaw: float = 0.0,
+		host: Node3D = null) -> MeshInstance3D:
+	var target: Node3D = host if host != null else dressing
+	var mesh := _prop_mesh(prop)
+	var node := MeshInstance3D.new()
+	node.name = prop.capitalize()
+	node.position = at
+	node.rotation.y = yaw
+	node.scale = Vector3.ONE * scale_factor
+	if mesh != null:
+		node.mesh = mesh
+	else:
+		var fallback := BoxMesh.new()
+		fallback.size = Vector3(0.8, 0.8, 0.8) * scale_factor
+		node.mesh = fallback
+	target.add_child(node)
+	return node
+
+
 # ---------------------------------------------------------------------------
 # Materials. Texture files are PNG because the browser engine build has no JPEG
 # decoder; see docs/THE_CALL_MODELS.md.
-# ---------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
 
 func _texture(path: String) -> Texture2D:
 	if not FileAccess.file_exists(path):

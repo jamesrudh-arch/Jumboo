@@ -117,8 +117,10 @@ func _build_look() -> void:
 	look_area = Control.new()
 	look_area.name = "LookArea"
 	look_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Added first, so it sits behind the buttons without a `move_child` call. `move_child` is
+	# a method on the *parent*; called on this node it looked for a child called LookArea,
+	# did not find one, and logged "Child is not a child of this node" on every boot.
 	_hud_root.add_child(look_area)
-	move_child(look_area, 0)
 
 
 func _build_buttons() -> void:

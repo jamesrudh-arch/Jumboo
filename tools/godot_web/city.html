@@ -1,0 +1,41 @@
+<!doctype html><html><body style="margin:0;background:#000">
+<canvas id="c" width="1280" height="720"></canvas>
+<script type="module">
+// Boots the REAL entry scene and streams the engine's own framebuffer out.
+//
+// showcase.html swaps in a test scene, which is how a broken boot stayed invisible: the
+// scene that a player actually launches was never the scene being photographed. This page
+// runs main.tscn, with the opening and everything after it, and asks the engine to capture
+// its own viewport so the street can be looked at rather than inferred.
+window.__HARNESS_LOG__ = [];
+const log = (...a) => { const s = a.map(String).join(" "); window.__HARNESS_LOG__.push(s); console.log("[engine]", s); };
+const canvas = document.getElementById("c");
+const q = new URLSearchParams(location.search);
+const W = Number(q.get("w") || 1280), H = Number(q.get("h") || 720);
+canvas.width = W; canvas.height = H;
+const raf = (cb) => setTimeout(() => cb(performance.now()), 16);
+window.__READY__ = (async () => {
+  const { default: createModule } = await import("./godot.web.template_release.wasm32.nothreads.js");
+  const eng = await createModule({
+    canvas, locateFile: (p) => "./" + p,
+    arguments: ["--main-pack", "/game.pck"],
+    requestAnimationFrame: (cb) => raf((t) => cb(t)),
+    print: (t) => log("OUT:", t), printErr: (t) => log("ERR:", t),
+    noExitRuntime: true,
+  });
+  window.__ENGINE__ = eng;
+  const pck = new Uint8Array(await (await fetch("/game.pck")).arrayBuffer());
+  eng.copyToFS("/game.pck", pck);
+  await eng.initFS([]);
+  eng.initConfig({ canvas, canvasResizePolicy: 2, focusCanvas: false });
+  const argv = ["--main-pack", "/game.pck", "--path", "/", "--main-scene", "res://main.tscn",
+    "--capture-viewport"];
+  // `skip=1` jumps the opening, for isolating the street. Default is the real boot.
+  if (q.get("skip") === "1") argv.push("--skip-opening");
+  if (q.get("overview") === "1") argv.push("--overview");
+  setTimeout(() => {
+    try { log("entry", eng.callMain(argv)); } catch (e) { log("THREW", e?.message || e); }
+  }, 50);
+  return eng;
+})();
+</script></body></html>

@@ -267,37 +267,79 @@ func build_house(parent_root: Node3D, frontage: Vector3, facing: float, width: f
 		slab.rotation.z = float(side) * -pitch
 		slab.material_override = roof_mat
 		root.add_child(slab)
-	# Gables: triangle-ish stack of boxes, cheap and it reads correctly at any distance.
-	var steps := 5
-	for k in steps:
-		var t := float(k) / float(steps - 1)
-		var w := width * (1.0 - t * 0.92)
-		_box(root, "Gable", Vector3(w, rise / float(steps), 0.16),
-			Vector3(0, wall_h + rise * t + rise / float(steps) * 0.5, -0.06), wall)
+	# Gable ends: a real triangular prism each side, not a stack of boxes. The stack showed
+	# as a staircase of shoulders poking above the roof line, which is the single most
+	# "blockout" silhouette a house can have.
+	_gable_prism(root, "Gable", width * 0.5, rise, 0.16,
+		Vector3(0.0, wall_h, -0.06), wall)
+	_gable_prism(root, "GableBack", width * 0.5, rise, 0.16,
+		Vector3(0.0, wall_h, -depth + 0.06), wall)
 	# Ridge cap and a chimney.
 	_box(root, "Ridge", Vector3(0.22, 0.14, depth + 0.72), Vector3(0, wall_h + rise, -depth * 0.5), dark)
-	_box(root, "Chimney", Vector3(0.62, 1.5, 0.62),
-		Vector3(width * 0.28, wall_h + rise * 0.58, -depth * 0.62), wall)
-	_box(root, "ChimneyPot", Vector3(0.28, 0.34, 0.28),
-		Vector3(width * 0.28, wall_h + rise * 0.58 + 0.9, -depth * 0.62), dark)
+	# The chimney stands on the roof, so its base has to start below the ridge line and it
+	# has to clear it: a stack that floats at ridge height is a chimney with nothing under it.
+	var chim_x := width * 0.28
+	var chim_z := -depth * 0.62
+	var roof_at_chim := wall_h + rise * (1.0 - absf(chim_x) / (width * 0.5 + 0.35))
+	var chim_h := 2.05
+	_box(root, "Chimney", Vector3(0.62, chim_h, 0.62),
+		Vector3(chim_x, roof_at_chim + chim_h * 0.5 - 0.30, chim_z), wall)
+	# A stone course at the top, then two pots, then the black flue mouths.
+	_box(root, "ChimneyBand", Vector3(0.72, 0.10, 0.72),
+		Vector3(chim_x, roof_at_chim + chim_h - 0.28, chim_z), stone)
+	for p in 2:
+		var pot_x := chim_x + (float(p) - 0.5) * 0.26
+		_box(root, "ChimneyPot", Vector3(0.17, 0.36, 0.17),
+			Vector3(pot_x, roof_at_chim + chim_h - 0.05, chim_z), stone)
+		var flue := MeshInstance3D.new()
+		var flue_mesh := CylinderMesh.new()
+		flue_mesh.top_radius = 0.055
+		flue_mesh.bottom_radius = 0.065
+		flue_mesh.height = 0.05
+		flue_mesh.radial_segments = 10
+		flue.mesh = flue_mesh
+		flue.position = Vector3(pot_x, roof_at_chim + chim_h + 0.13, chim_z)
+		flue.material_override = dark
+		root.add_child(flue)
 
 	# --- windows: domestic proportions, one per bay per storey, with a sill.
 	var bays := maxi(2, int(round(width / 3.2)))
 	var bay_w := width / float(bays)
+	# A window is a hole with glass set back in it: jambs, a head, a sill that projects and
+	# throws a shadow, and a glazing bar. Drawn as flat panels on the wall face, which is
+	# what these were, every window reads as a sticker and the whole house as a painted box.
+	var reveal_d := 0.20
+	var win_w := bay_w * 0.46
+	var win_h := storey_h * 0.46
 	for st in storeys:
 		for b in bays:
 			var x := -width * 0.5 + (float(b) + 0.5) * bay_w
 			var gy := plinth_h + float(st) * storey_h + storey_h * 0.52
-			_box(root, "Window", Vector3(bay_w * 0.44, storey_h * 0.44, 0.06),
-				Vector3(x, gy, 0.02), dark)
+			# The wall is a solid box whose front face is z = 0, so an opening cannot be
+			# *cut* into it here (no CSG in this build). The opening is therefore layered
+			# in front of the wall face, each layer a step further out: dark reveal, then
+			# glass set back inside it, then jambs/head projecting, then a projecting sill
+			# whose shadow does the work of a hole. Recessing these behind z = 0 - the first
+			# attempt - buried every window inside the wall.
+			_box(root, "WindowOpening", Vector3(win_w, win_h, 0.035),
+				Vector3(x, gy, 0.018), dark)
 			var lit: bool = rng.randf() < 0.55
-			_box(root, "Pane", Vector3(bay_w * 0.38, storey_h * 0.38, 0.03),
-				Vector3(x, gy, 0.055), glass if lit else materials["black"])
-			_box(root, "Sill", Vector3(bay_w * 0.5, 0.08, 0.16), Vector3(x, gy - storey_h * 0.24, 0.07), stone)
-			_box(root, "Head", Vector3(bay_w * 0.5, 0.09, 0.12), Vector3(x, gy + storey_h * 0.24, 0.06), stone)
-			# Glazing bars.
-			_box(root, "Bar", Vector3(0.04, storey_h * 0.38, 0.02), Vector3(x, gy, 0.07), dark)
-			_box(root, "Bar", Vector3(bay_w * 0.38, 0.04, 0.02), Vector3(x, gy, 0.07), dark)
+			_box(root, "Pane", Vector3(win_w * 0.90, win_h * 0.90, 0.03),
+				Vector3(x, gy, 0.030), (materials.get("glass_lit", glass) if lit else materials["black"]))
+			_box(root, "JambL", Vector3(0.075, win_h + 0.16, 0.075),
+				Vector3(x - win_w * 0.5 - 0.038, gy, 0.038), stone)
+			_box(root, "JambR", Vector3(0.075, win_h + 0.16, 0.075),
+				Vector3(x + win_w * 0.5 + 0.038, gy, 0.038), stone)
+			_box(root, "Lintel", Vector3(win_w + 0.24, 0.10, 0.075),
+				Vector3(x, gy + win_h * 0.5 + 0.05, 0.038), stone)
+			# A projecting sill, which is what puts a shadow line under every window.
+			_box(root, "Sill", Vector3(win_w + 0.26, 0.075, 0.19),
+				Vector3(x, gy - win_h * 0.5 - 0.04, 0.085), stone)
+			# Glazing bars, just proud of the glass.
+			_box(root, "Bar", Vector3(0.032, win_h * 0.90, 0.02),
+				Vector3(x, gy, 0.047), stone)
+			_box(root, "Bar", Vector3(win_w * 0.90, 0.032, 0.02),
+				Vector3(x, gy, 0.047), stone)
 
 	# --- doors. A house has one; a duplex has two, which is the whole point of a duplex.
 	var doors := 2 if house_kind == 2 else 1
@@ -329,6 +371,44 @@ func build_house(parent_root: Node3D, frontage: Vector3, facing: float, width: f
 		_slab(body, "GardenWall", Vector3(width, 0.55, 0.18), Vector3(0, 0.28, 2.9))
 
 	return root
+
+
+## A triangular prism: the gable end of a pitched roof, as one solid piece.
+##
+## `half_w` is half the span at the base, `rise` the height of the ridge above it, `thick`
+## the wall thickness. Built as a six-vertex prism so the slopes are flat planes and the
+## silhouette is a triangle, which is what a gable actually is.
+func _gable_prism(parent: Node3D, node_name: String, half_w: float, rise: float, thick: float,
+		at: Vector3, material: Material) -> void:
+	var hz := thick * 0.5
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Front and back triangular faces.
+	for face in [-1.0, 1.0]:
+		var z := float(face) * hz
+		var a := Vector3(-half_w, 0.0, z)
+		var b := Vector3(half_w, 0.0, z)
+		var c := Vector3(0.0, rise, z)
+		if face < 0.0:
+			surface.add_vertex(a); surface.add_vertex(c); surface.add_vertex(b)
+		else:
+			surface.add_vertex(a); surface.add_vertex(b); surface.add_vertex(c)
+	# The two slopes and the base, as quads.
+	var corners := [
+		[Vector3(-half_w, 0.0, -hz), Vector3(0.0, rise, -hz), Vector3(0.0, rise, hz), Vector3(-half_w, 0.0, hz)],
+		[Vector3(0.0, rise, -hz), Vector3(half_w, 0.0, -hz), Vector3(half_w, 0.0, hz), Vector3(0.0, rise, hz)],
+		[Vector3(-half_w, 0.0, -hz), Vector3(-half_w, 0.0, hz), Vector3(half_w, 0.0, hz), Vector3(half_w, 0.0, -hz)],
+	]
+	for quad in corners:
+		surface.add_vertex(quad[0]); surface.add_vertex(quad[1]); surface.add_vertex(quad[2])
+		surface.add_vertex(quad[0]); surface.add_vertex(quad[2]); surface.add_vertex(quad[3])
+	surface.generate_normals()
+	var node := MeshInstance3D.new()
+	node.name = node_name
+	node.mesh = surface.commit()
+	node.position = at
+	node.material_override = material
+	parent.add_child(node)
 
 
 ## A collision box in the building's own space.

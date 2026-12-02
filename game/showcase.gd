@@ -53,6 +53,15 @@ func _ready() -> void:
 	fill.light_energy = 0.6
 	add_child(fill)
 
+	if kinds[0] == "wildlife":
+		_show_wildlife()
+		_finish_camera(Vector3(0.10, 0.75, 2.35), Vector3(0.10, 0.18, 0.0))
+		return
+	if kinds[0] == "houses" or kinds[0] == "blocks":
+		_show_buildings()
+		_finish_camera(Vector3(0.0, 9.0, 30.0), Vector3(-6.0, 0.0, 0.0))
+		return
+
 	var vehicle := preload("res://city/vehicle.gd")
 	# One kind, four yaws: a single image then shows the side, the front, the other side and
 	# the rear of the same car, which is how the silhouette actually has to be judged.
@@ -79,3 +88,106 @@ func _ready() -> void:
 func _capture_frame() -> void:
 	var png := get_viewport().get_texture().get_image().save_png_to_buffer()
 	print("SHOWCASE bytes=%d b64=%s" % [png.size(), Marshalls.raw_to_base64(png)])
+
+
+# ---------------------------------------------------------------- buildings
+
+## Three housing types side by side, which is the whole point: a bungalow, a two-storey
+## detached house and a duplex have to be distinguishable at a glance from the street.
+func _show_buildings() -> void:
+	var facade = preload("res://city/facade.gd").new(4407)
+	var mats := _building_materials()
+	var kinds := [0, 1, 2]
+	for i in kinds.size():
+		var at := Vector3((float(i) - 1.0) * 15.5, 0.0, 0.0)
+		# Facing +Z (toward the camera). The facade builds backwards from the frontage
+		# line, so the front of each house sits on z = 0.
+		facade.build_house(self, at, 0.0, 12.0, 10.0, mats, kinds[i], false)
+
+
+func _building_materials() -> Dictionary:
+	var brick := StandardMaterial3D.new()
+	brick.albedo_color = Color("9a6b52")
+	brick.roughness = 0.94
+	var render := StandardMaterial3D.new()
+	render.albedo_color = Color("d8d3c8")
+	render.roughness = 0.88
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color("b3aea3")
+	stone.roughness = 0.9
+	var roof := StandardMaterial3D.new()
+	roof.albedo_color = Color("4a4a4e")
+	roof.roughness = 0.8
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color("1b1e22")
+	dark.roughness = 0.8
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color("25313a")
+	glass.metallic = 0.5
+	glass.roughness = 0.08
+	var lit := StandardMaterial3D.new()
+	lit.albedo_color = Color("f3d9a8")
+	lit.emission_enabled = true
+	lit.emission = Color("f3d9a8")
+	lit.emission_energy_multiplier = 0.7
+	var door := StandardMaterial3D.new()
+	door.albedo_color = Color("2f4a66")
+	door.roughness = 0.5
+	return {
+		"wall": brick, "accent": render, "glass": glass, "glass_lit": lit,
+		"glass_cool": glass, "reveal": dark, "plinth": stone, "roof": roof,
+		"door": door, "black": dark, "sign": stone,
+	}
+
+
+func _finish_camera(pos: Vector3, look: Vector3) -> void:
+	var cam := Camera3D.new()
+	cam.position = pos
+	add_child(cam)
+	cam.look_at_from_position(pos, look, Vector3.UP)
+	cam.fov = 45.0
+	cam.make_current()
+	var ticker := Node.new()
+	ticker.name = "ShowcaseCapture"
+	ticker.set_script(load("res://viewport_capture.gd"))
+	ticker.set("owner_main", self)
+	add_child(ticker)
+
+
+# ---------------------------------------------------------------- animals
+
+## The animals, enlarged and on the ground where they can be judged. They are normally 35 cm
+## and 20 cm objects seen at a distance, which is exactly why they have to be right: the eye
+## only ever gets the silhouette, and a silhouette is all a wrong model has.
+func _show_wildlife() -> void:
+	# Instantiated but NOT added to the tree: `wildlife.gd` spawns its whole population in
+	# `_ready`, so adding it here filled the studio with birds, bats and moving traffic.
+	var wildlife = preload("res://city/wildlife.gd").new()
+	var specs := [
+		["_bird_mesh", Vector3(-0.62, 0.20, 0.0), 3.4],
+		["_bat_mesh", Vector3(-0.06, 0.24, 0.0), 2.6],
+		["_moth_mesh", Vector3(0.40, 0.12, 0.0), 11.0],
+		["_rat_mesh", Vector3(0.92, 0.09, 0.0), 3.4],
+	]
+	var mats := [Color("8d939a"), Color("241f22"), Color("c8b189"), Color("6b6259")]
+	for i in specs.size():
+		var node := MeshInstance3D.new()
+		node.mesh = wildlife.call(String(specs[i][0]))
+		node.position = specs[i][1]
+		node.scale = Vector3.ONE * float(specs[i][2])
+		var m := StandardMaterial3D.new()
+		m.albedo_color = mats[i]
+		m.roughness = 0.82
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		node.material_override = m
+		add_child(node)
+	# A faint ground plane, so the ratios read.
+	var ground := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(4, 2)
+	ground.mesh = plane
+	ground.position = Vector3(0.0, -0.01, 0.0)
+	var gm := StandardMaterial3D.new()
+	gm.albedo_color = Color("9aa1a6")
+	ground.material_override = gm
+	add_child(ground)

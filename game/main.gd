@@ -283,9 +283,9 @@ func _capture_frame() -> void:
 	var png := image.save_png_to_buffer()
 	print("VIEWPORT name=c%d bytes=%d b64=%s" % [_capture_index, png.size(),
 		Marshalls.raw_to_base64(png)])
-	_capture_index += 1
-	if _capture_index >= 8:
-		_capture_wanted = false
+	# The cap is the file's own budget (`viewport_capture.gd` stops calling at MAX_SHOTS).
+	# A second, smaller cap here silently truncated every run to eight frames - which is
+	# how the boot could be "captured" for minutes and still never photographed the street.
 
 
 # ---------------------------------------------------------------- the boot screen

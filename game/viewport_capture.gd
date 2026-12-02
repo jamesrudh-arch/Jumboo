@@ -15,9 +15,11 @@ extends Node
 
 var owner_main: Node
 var elapsed := 0.0
-var gap := 1.0
+# Frames are expensive under a software rasteriser, so the interval is a budget, not a
+# preference: a shorter gap costs frames-per-capture and buys nothing.
+var gap := 2.5
 var shots := 0
-const MAX_SHOTS := 40
+const MAX_SHOTS := 60
 
 
 
