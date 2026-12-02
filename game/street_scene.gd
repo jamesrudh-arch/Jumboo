@@ -351,7 +351,10 @@ func _build_clouds() -> void:
 		var height := rng.randf_range(95.0, 175.0)
 		puff.position = Vector3(cos(angle) * dist, height, sin(angle) * dist)
 		# Face the centre, so every cloud is seen face-on from anywhere in the play area.
-		puff.look_at(Vector3(0.0, height * 0.6, 0.0), Vector3.UP)
+		# `look_at` requires the node to be in the tree and this one is not yet added, so
+		# it is aimed from a position instead. It was one of thirty "Node not inside tree"
+		# errors per frame, and the clouds were left facing +Z regardless of where they sat.
+		puff.look_at_from_position(puff.position, Vector3(0.0, height * 0.6, 0.0), Vector3.UP)
 		var c := Color(1, 1, 1, rng.randf_range(0.18, 0.42))
 		puff.set_instance_shader_parameter("", c)
 		var m := StandardMaterial3D.new()

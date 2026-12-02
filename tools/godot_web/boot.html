@@ -35,6 +35,8 @@ window.__READY__ = (async () => {
   const { default: Godot } = await import("./godot.web.template_release.wasm32.nothreads.js");
   const engine = await Godot({
     canvas: document.getElementById("canvas"),
+    // `--capture-viewport`: the engine reads its own framebuffer and prints it as base64.
+    // Opt-in per page load (?capture) so a normal session prints nothing.
     arguments: ["--main-pack", "/game.pck"],
     print: (t) => log(t),
     printErr: (t) => log("err:", t),

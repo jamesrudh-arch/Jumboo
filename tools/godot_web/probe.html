@@ -15,7 +15,9 @@ try {
   log("initConfig done");
 
   const attempts = [
-    ["callMain(args)", () => eng.callMain(["--main-pack", "/game.pck"])],
+    ["callMain(args)", () => eng.callMain(["--main-pack", "/game.pck"].concat(
+      new URLSearchParams(location.search).has("capture") ? ["--capture-viewport"] : [],
+      new URLSearchParams(location.search).has("skip") ? ["--skip-opening"] : []))],
     ["_main()", () => eng._main(0, 0)],
     ["godot_web_main", () => {
       const args = ["godot", "--main-pack", "/game.pck"];

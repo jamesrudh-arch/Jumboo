@@ -51,6 +51,9 @@ export function buildPack(projectDir, outFile, { verbose = false } = {}) {
   const bodies = [];
   for (const f of files) {
     const data = fs.readFileSync(f.full);
+    // Godot looks files up as "res://<path>" and simpler paths are tried too, but the
+    // index itself names the pack's root entries without the scheme (see the reader:
+    // `simplified_path.trim_prefix("res://")`). Project-level files carry no prefix.
     const nameBytes = enc.encode(f.rel);
     const padded = nameBytes.length + 1; // NUL terminated
     index.push({ ...f, data, nameBytes, padded });
@@ -58,45 +61,50 @@ export function buildPack(projectDir, outFile, { verbose = false } = {}) {
     offset += padded + data.length;
   }
 
-  // Header: magic, version, engine version triple, pack version triple, reserved.
-  const header = Buffer.alloc(4 + 4 + 12 + 12 + 4 + 16 * 4);
+  // Header layout, taken from Godot's own reader (core/io/file_access_pack.cpp,
+  // PackedSourcePCK::try_open_pack) rather than from guesswork. For pack format V2:
+  //
+  //   u32 magic, u32 version, u32 ver_major, u32 ver_minor, u32 ver_patch,
+  //   u32 pack_flags, u64 file_base, 16 x u32 reserved        <- 96 bytes
+  //   u32 file_count
+  //   per file: u32 name_len, name bytes (NOT nul-terminated), u64 offset, u64 size,
+  //             16 bytes md5, u32 flags
+  //
+  // `file_base` is added to every offset. With the PACK_REL_FILEBASE flag clear it is an
+  // absolute pack position, so it is set to the start of the data section and each entry's
+  // offset is relative to that.
+  const HEADER_LEN = 4 + 4 + 12 + 4 + 8 + 16 * 4;
+  const header = Buffer.alloc(HEADER_LEN);
   let p = 0;
   header.writeUInt32LE(PCK_MAGIC, p); p += 4;
   header.writeUInt32LE(PACK_FORMAT_VERSION, p); p += 4;
-  // Written as majors/minors for 4.4.1 — the format only changes on a major.
-  for (const v of [4, 4, 1, 4, 4, 1]) { header.writeUInt32LE(v, p); p += 4; }
-  header.writeUInt32LE(0, p); p += 4; // pack flags
-  // The engine reserves 16 file-offset fields; they stay zero for the index path.
-  const headerLen = p + 16 * 4;
+  for (const v of [4, 4, 1]) { header.writeUInt32LE(v, p); p += 4; }
+  header.writeUInt32LE(0, p); p += 4; // pack flags: not encrypted, absolute file base
+  // The 16 reserved u32s stay zero; they are base file offsets for the old 16-file format.
 
-  // Each index entry is a NUL-terminated path, then the 64-bit offset and size.
-  const entrySize = (f) => f.nameBytes.length + 1 + 8 + 8;
-  const indexLen = index.reduce((n, f) => n + entrySize(f), 0);
-  const indexData = Buffer.alloc(indexLen);
-
-  let q = 0;
-  for (const f of index) {
-    indexData.write(f.nameBytes.toString("latin1"), q, "latin1"); q += f.nameBytes.length;
-    indexData.writeUInt8(0, q); q += 1;
-  }
-
-  // Bodies begin 16-byte aligned after the header and the index.
   const align = (n) => (n + 15) & ~15;
-  const dataStart = align(headerLen + indexLen);
+  const entrySize = (f) => 4 + f.nameBytes.length + 8 + 8 + 16 + 4;
+  const indexLen = index.reduce((n, f) => n + entrySize(f), 0);
+  const countData = Buffer.alloc(4);
+  countData.writeUInt32LE(index.length, 0);
+  const dataStart = align(HEADER_LEN + 4 + indexLen);
+  header.writeBigUInt64LE(BigInt(dataStart), 24);
 
-  let cursor = dataStart;
-  const offsets = [];
-  q = 0;
+  const indexData = Buffer.alloc(indexLen);
+  let q = 0;
+  let rel = 0;
   for (const f of index) {
-    offsets.push(cursor);
-    q += f.nameBytes.length + 1;
-    indexData.writeBigUInt64LE(BigInt(cursor), q); q += 8;
+    indexData.writeUInt32LE(f.nameBytes.length, q); q += 4;
+    Buffer.from(f.nameBytes).copy(indexData, q); q += f.nameBytes.length;
+    indexData.writeBigUInt64LE(BigInt(rel), q); q += 8;
     indexData.writeBigUInt64LE(BigInt(f.data.length), q); q += 8;
-    cursor += f.data.length;
+    indexData.fill(0, q, q + 16); q += 16; // md5, unused by this build
+    indexData.writeUInt32LE(0, q); q += 4; // flags
+    rel += f.data.length;
   }
 
-  const parts = [header, indexData];
-  if (dataStart > headerLen + indexLen) parts.push(Buffer.alloc(dataStart - headerLen - indexLen));
+  const parts = [header, countData, indexData];
+  if (dataStart > HEADER_LEN + 4 + indexLen) parts.push(Buffer.alloc(dataStart - HEADER_LEN - 4 - indexLen));
   for (const f of index) parts.push(f.data);
 
   const pack = Buffer.concat(parts);

@@ -224,7 +224,14 @@ func _update_camera() -> void:
 	camera.near = 0.5
 	camera.far = 200.0
 	camera.position = target + Vector3(dist * sin(angle), lerpf(0.8, 0.2, progress), dist * cos(angle))
-	camera.look_at(target, Vector3.UP)
+	# `look_at` needs the node to be inside the tree; `_update_camera` is first called from
+	# `_ready`, and the intro is built before it is added as a child. Thirty "Node not
+	# inside tree" errors and a camera pointing at the origin is what that produced, and
+	# the intro then never presented.
+	if camera.is_inside_tree():
+		camera.look_at(target, Vector3.UP)
+	else:
+		camera.look_at_from_position(camera.position, target, Vector3.UP)
 
 func _process(delta: float) -> void:
 	# --capture-clock prints the engine's own notion of time, so a capture harness can

@@ -24,6 +24,9 @@ var studio_duration := 3.2
 var title_duration := 3.4
 var establishing_duration := 6.0
 var capture_clock := false
+var _capture_wanted := false
+var _capture_index := 0
+const _capture_gap := 2.0
 var street_started := false
 
 var _boot_layer: CanvasLayer = null
@@ -43,8 +46,19 @@ func _ready() -> void:
 	# A hard budget on the whole opening. The 3D identity models are large, and on a phone
 	# the first thing that must happen is that the player is playing - not watching a logo
 	# for a minute. Whatever stage has not finished by then is dropped.
+	# `--skip-opening` goes straight to the city. This is for looking at the street: under
+	# SwiftShader the opening takes minutes, which made seeing the city nearly impossible
+	# and meant every claim about it rested on log lines.
+	if OS.get_cmdline_args().has("--skip-opening"):
+		# Arm the capture *before* entering the street: `_enter_street` awaits, so anything
+		# after the call does not run until the street is built, and the arming never
+		# happened at all.
+		_start_viewport_capture()
+		_enter_street()
+		return
 	_budget(14.0)
 	_start_opening()
+	_start_viewport_capture()
 
 
 ## Everything the opening needs, loaded at runtime and individually guarded.
@@ -226,6 +240,52 @@ func _enter_street() -> void:
 	await get_tree().process_frame
 	_set_status("")
 	_hide_boot_screen()
+
+
+# ------------------------------------------------------------- viewport self-capture
+
+## Streams the rendered frame out as base64 through stdout.
+##
+## The harness's browser screenshot is useless exactly where it matters: once the city is
+## live `Page.captureScreenshot` fails with "Internal error" and `canvas.toDataURL` hangs,
+## so every claim about the street has had to be made from log lines. The engine can read
+## its own framebuffer, which is the one thing a software rasteriser in a headless browser
+## cannot interfere with. Off by default; `--capture-viewport` turns it on, and nothing in
+## a normal session ever prints megabytes of base64.
+func _start_viewport_capture() -> void:
+	if not OS.get_cmdline_args().has("--capture-viewport"):
+		return
+	# `get_cmdline_args`, not `get_cmdline_user_args`: the latter only returns what follows
+	# a bare `--`, and the harness passes the flag as an ordinary argument.
+	_capture_wanted = true
+	# A Timer node, not `_process`: this node's `_process` stopped being called after a
+	# single frame on the skip path while the engine kept rendering, and awaiting a
+	# SceneTreeTimer inside a coroutine resumed only once. A Timer is driven by the scene
+	# tree and fires regardless of what the main script is doing.
+	# A dedicated always-on node, not this script and not a Timer. `_process` on this node
+	# stopped being called after one frame on the skip path, and a `Timer` added here never
+	# fired either - while every other system in the game (mission, player, HUD) kept
+	# running. So the capture lives in the same kind of node everything else uses.
+	var ticker := Node.new()
+	ticker.name = "ViewportCapture"
+	ticker.set_script(load("res://viewport_capture.gd"))
+	ticker.set("owner_main", self)
+	add_child(ticker)
+
+
+func _capture_frame() -> void:
+	if not _capture_wanted:
+		return
+	var image := get_viewport().get_texture().get_image()
+	if image == null:
+		print("VIEWPORT frame %d unavailable" % _capture_index)
+		return
+	var png := image.save_png_to_buffer()
+	print("VIEWPORT name=c%d bytes=%d b64=%s" % [_capture_index, png.size(),
+		Marshalls.raw_to_base64(png)])
+	_capture_index += 1
+	if _capture_index >= 8:
+		_capture_wanted = false
 
 
 # ---------------------------------------------------------------- the boot screen
