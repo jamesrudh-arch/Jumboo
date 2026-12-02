@@ -85,3 +85,30 @@ surface maps — is built in **Blender** (`tools/blender/`) and cooked into the 
 GDScript geometry is now limited to things a generator has to lay out procedurally: walls,
 road slabs, kerbs, window reveals, cables. If a hand-written `BoxMesh` is standing in for a
 recognisable object, that is a bug against this standard.
+
+
+## The street, as it stands
+
+Verified from frames of the real boot (`/tmp/st19`, 640×360, `--skip`), 17 frames per run:
+
+- **Asphalt** — rendered in Blender, 1 m tile, real aggregate and tar seams. No scribbles.
+- **Paving, yard slabs, lawns, brick, concrete** — all Blender maps, all tinted rather than
+  drawn white, because at full sun a pure-white albedo is a white plate on the ground.
+- **Sky** — a procedural gradient, a moon, drifting cloud sprites and a star field that
+  fades with the dawn. No opaque geometry.
+- **Frontages** — recessed glazing bays with jambs, heads, sills and glazing bars; dark glass;
+  brick, concrete or stone depending on the district; lit bays fading out by day.
+- **Vehicles** — cooked Blender models, parked and moving, with glass, lamps and number plates.
+- **Player, HUD, objectives, dialogue** — all present and driving the mission.
+
+Still known-faulty, in the order they would be attacked next:
+
+1. **Pedestrians and wildlife read as silhouettes at distance** — they are built, and they
+   move, but they have not been looked at from close range since the models were cooked.
+2. **The lot mid-distance on the left is bare earth** with a few shrubs, where the reference
+   is a forecourt, a yard with bins, or a piece of grass. It is textured now, but it is empty.
+3. **Nothing is wet.** There are puddles in `street_art.gd`, but the road has no reflective
+   sheen after rain, and rain itself is missing from the effects list.
+4. **Only the spawn street has been verified.** The rest of the city is built by the same
+   code, but "same code" has been wrong before — the boot, the stars and the exposure all
+   proved it. Each district needs frames of its own before it can be called done.
