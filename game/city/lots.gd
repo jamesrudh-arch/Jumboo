@@ -149,8 +149,11 @@ func _fences(d: Dictionary) -> void:
 	var half: Vector2 = (d["extent"] as Vector2) * 0.5
 	# Render and blockwork, not the district's brick: a 1.5 m brick wall at eye level reads
 	# as a bridge abutment. These are the garden walls a residential street actually has.
-	var render := _solid(Color("8d8b82"), 0.92)
-	var block := _solid(Color("6f6a60"), 0.94)
+	# Textured, and darker than they were. These are 1.5 m walls with 20 m runs, standing a
+	# metre from the player's shoulder, and flat `#8d8b82` at full sun came out at 211/255 -
+	# a cream slab beside the pavement that read as an untextured placeholder, because it was.
+	var render := _textured("Concrete013_color", Color("8a867e"), 1.6)
+	var block := _textured("Bricks026_color", Color("6f6a60"), 1.6)
 	for i in 12:
 		var length := rng.randf_range(8.0, 20.0)
 		var at := Vector3(centre.x + rng.randf_range(-half.x + 18.0, half.x - 18.0), 0.0,

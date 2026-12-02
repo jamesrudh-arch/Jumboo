@@ -83,17 +83,37 @@ func _blocks_lane(node: Node3D) -> bool:
 	return true
 
 
+func _street_texture(name: String, tint: Color, metres_per_tile: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = tint
+	m.roughness = 0.93
+	var path := "res://assets/street/%s.png" % name
+	var tex: Texture2D = null
+	if ResourceLoader.exists(path):
+		tex = load(path) as Texture2D
+	if tex == null and FileAccess.file_exists(path):
+		var image := Image.load_from_file(path)
+		if image and not image.is_empty():
+			if image.get_width() > 512 or image.get_height() > 512:
+				image.resize(512, 512, Image.INTERPOLATE_LANCZOS)
+			tex = ImageTexture.create_from_image(image)
+	if tex != null:
+		m.albedo_texture = tex
+		m.uv1_scale = Vector3(1.0 / metres_per_tile, 1.0 / metres_per_tile, 1.0)
+		m.uv1_triplanar = true
+	return m
+
+
 ## Rebuilds the lane's edges: a kerb wall on each side and a line of buildings set back,
 ## so clearing the corridor does not leave a bare field with a road in it.
 func _dress_lane(root: Node3D, rng: RandomNumberGenerator) -> void:
 	var keeper := preload("res://city/facade.gd")
 	var facade := keeper.new(4242)
-	var wall := StandardMaterial3D.new()
-	wall.albedo_color = Color("a89484")
-	wall.roughness = 0.95
-	var accent := StandardMaterial3D.new()
-	accent.albedo_color = Color("8f8a80")
-	accent.roughness = 0.9
+	# Textured, not flat tints. These two materials are the frontages either side of the
+	# spawn, and they were the last untextured surfaces in the street's view: a 15 m wide
+	# blank tan wall beside the pavement, which reads as a hoarding rather than a building.
+	var wall := _street_texture("Bricks023_color", Color("c9b4a2"), 2.6)
+	var accent := _street_texture("Concrete013_color", Color("b0aca4"), 3.2)
 	var glass := StandardMaterial3D.new()
 	glass.albedo_color = Color("1e2a33")
 	glass.metallic = 0.7
@@ -109,9 +129,7 @@ func _dress_lane(root: Node3D, rng: RandomNumberGenerator) -> void:
 	var dark := StandardMaterial3D.new()
 	dark.albedo_color = Color("0d1216")
 	dark.roughness = 0.9
-	var plinth := StandardMaterial3D.new()
-	plinth.albedo_color = Color("4a4f52")
-	plinth.roughness = 0.88
+	var plinth := _street_texture("Concrete013_color", Color("5a6064"), 2.0)
 	var mats := {
 		"wall": wall, "accent": accent, "glass": glass, "glass_lit": lit,
 		"glass_cool": lit, "reveal": dark, "plinth": plinth, "black": dark,
