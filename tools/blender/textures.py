@@ -310,9 +310,102 @@ def brick():
     _render(os.path.join(OUT, "Bricks023_color.png"))
 
 
+# ----------------------------------------------------------------------------- yard slab
+
+def yard_slab():
+    """A back-yard hard standing: poured concrete, worn, stained, with a wet patch."""
+    lib.reset()
+    _flat_lit()
+    plane = _plane()
+    mat = bpy.data.materials.new("YardTex")
+    mat.use_nodes = True
+    tree = mat.node_tree
+    tree.nodes.clear()
+    out = node(tree, "ShaderNodeOutputMaterial")
+    bsdf = node(tree, "ShaderNodeEmission")
+    tree.links.new(bsdf.outputs["Emission"], out.inputs["Surface"])
+    tex = node(tree, "ShaderNodeTexCoord")
+    mapping = node(tree, "ShaderNodeMapping")
+    mapping.inputs["Scale"].default_value = (0.5, 0.5, 1.0)
+    tree.links.new(tex.outputs["Object"], mapping.inputs["Vector"])
+
+    grain = node(tree, "ShaderNodeTexNoise")
+    grain.inputs["Scale"].default_value = 160.0
+    grain.inputs["Detail"].default_value = 7.0
+    tree.links.new(mapping.outputs["Vector"], grain.inputs["Vector"])
+    stain = node(tree, "ShaderNodeTexNoise")
+    stain.inputs["Scale"].default_value = 3.4
+    stain.inputs["Detail"].default_value = 6.0
+    tree.links.new(mapping.outputs["Vector"], stain.inputs["Vector"])
+    ramp = node(tree, "ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.25
+    ramp.color_ramp.elements[0].color = (0.105, 0.104, 0.098, 1.0)
+    ramp.color_ramp.elements[1].position = 0.78
+    ramp.color_ramp.elements[1].color = (0.215, 0.212, 0.202, 1.0)
+    tree.links.new(stain.outputs["Fac"], ramp.inputs["Fac"])
+    mix, a, b = mix_rgb(tree, "OVERLAY", 0.30, None, None)
+    tree.links.new(ramp.outputs["Color"], a)
+    tree.links.new(grain.outputs["Fac"], b)
+    tree.links.new(_result(mix), bsdf.inputs["Color"])
+    plane.data.materials.append(mat)
+    _ortho_camera(2.0)
+    _render(os.path.join(OUT, "Concrete013_color.png"))
+
+
+# ---------------------------------------------------------------------------------- grass
+#
+# A lawn is not a green rectangle: it is thousands of blades, in clumps, with worn patches
+# where people walk and darker growth under the edges.
+
+def grass():
+    lib.reset()
+    _flat_lit()
+    plane = _plane()
+    mat = bpy.data.materials.new("GrassTex")
+    mat.use_nodes = True
+    tree = mat.node_tree
+    tree.nodes.clear()
+    out = node(tree, "ShaderNodeOutputMaterial")
+    bsdf = node(tree, "ShaderNodeEmission")
+    tree.links.new(bsdf.outputs["Emission"], out.inputs["Surface"])
+    tex = node(tree, "ShaderNodeTexCoord")
+    mapping = node(tree, "ShaderNodeMapping")
+    mapping.inputs["Scale"].default_value = (0.5, 0.5, 1.0)
+    tree.links.new(tex.outputs["Object"], mapping.inputs["Vector"])
+
+    # Blade-scale noise, warped by a second noise so the clumps are irregular.
+    warp = node(tree, "ShaderNodeTexNoise")
+    warp.inputs["Scale"].default_value = 22.0
+    warp.inputs["Detail"].default_value = 4.0
+    tree.links.new(mapping.outputs["Vector"], warp.inputs["Vector"])
+    blades = node(tree, "ShaderNodeTexNoise")
+    blades.inputs["Scale"].default_value = 320.0
+    blades.inputs["Detail"].default_value = 8.0
+    blades.inputs["Roughness"].default_value = 0.72
+    tree.links.new(mapping.outputs["Vector"], blades.inputs["Vector"])
+    clumps = node(tree, "ShaderNodeTexNoise")
+    clumps.inputs["Scale"].default_value = 9.0
+    clumps.inputs["Detail"].default_value = 5.0
+    tree.links.new(mapping.outputs["Vector"], clumps.inputs["Vector"])
+
+    ramp = node(tree, "ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.28
+    ramp.color_ramp.elements[0].color = (0.055, 0.100, 0.038, 1.0)
+    ramp.color_ramp.elements[1].position = 0.74
+    ramp.color_ramp.elements[1].color = (0.145, 0.205, 0.078, 1.0)
+    tree.links.new(clumps.outputs["Fac"], ramp.inputs["Fac"])
+    mix, a, b = mix_rgb(tree, "OVERLAY", 0.55, None, None)
+    tree.links.new(ramp.outputs["Color"], a)
+    tree.links.new(blades.outputs["Fac"], b)
+    tree.links.new(_result(mix), bsdf.inputs["Color"])
+    plane.data.materials.append(mat)
+    _ortho_camera(2.0)
+    _render(os.path.join(OUT, "Grass001_color.png"))
+
+
 def render_all() -> int:
     os.makedirs(OUT, exist_ok=True)
-    for fn in (asphalt, concrete, brick):
+    for fn in (asphalt, concrete, brick, yard_slab, grass):
         fn()
         print(f"rendered {fn.__name__}", flush=True)
     return 0

@@ -377,7 +377,7 @@ func _process(_dt: float) -> void:
 	# control dirty, and the minimap's `queue_redraw` then redraws a canvas full of lines
 	# sixty times a second for a map that has not moved. On the software rasteriser that
 	# was most of the frame budget.
-	var view := get_viewport_rect().size
+	var view := get_viewport().get_visible_rect().size
 	if view != _last_view:
 		_last_view = view
 		_layout()

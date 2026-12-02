@@ -17,7 +17,7 @@ var owner_main: Node
 var elapsed := 0.0
 # Frames are expensive under a software rasteriser, so the interval is a budget, not a
 # preference: a shorter gap costs frames-per-capture and buys nothing.
-var gap := 2.5
+var gap := 6.0
 var shots := 0
 const MAX_SHOTS := 60
 
@@ -25,6 +25,9 @@ const MAX_SHOTS := 60
 
 func _process(delta: float) -> void:
 	if owner_main == null or shots >= MAX_SHOTS:
+		# Say so. A capture that silently stops is indistinguishable from a capture that
+		# never started, and both have cost real time diagnosing a game that was fine.
+		print("CAPTURE stopping: owner=%s shots=%d" % [str(owner_main != null), shots])
 		set_process(false)
 		return
 	elapsed += delta

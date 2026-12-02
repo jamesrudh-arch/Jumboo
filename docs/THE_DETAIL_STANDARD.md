@@ -58,3 +58,30 @@ a minute — so anything that can be judged on its own gets a showcase scene (`g
 instead. **Look at the object before claiming it is right.** A log line saying a car was built
 is not evidence that it looks like a car; that mistake is what produced the version described
 at the top of this file.
+
+## How this is checked, revised
+
+The showcase approach above was not enough, and it cost a release. Every showcase render
+looked fine while the game itself was unplayable to look at: the real boot put the camera
+into a brick wall, the intro mark never cleared, the road was covered in black scribbles,
+220 opaque star quads filled the sky, and the warehouse was dressed in cubes. **None of that
+is visible in a showcase render, because the showcase renders a different scene.**
+
+So the check is now two checks, and both are mandatory:
+
+1. **The object**, in `game/showcase.gd`, from several angles (`show.mjs`).
+2. **The game**, booted from `main.tscn`, played to the street, and looked at:
+   `node tools/godot_web/run.mjs 400000 /tmp/run --skip`. Frames come from the engine's own
+   viewport readback, so what is captured is the framebuffer, not a screenshot of a page.
+
+A claim about how the game looks is only ever made from a frame of the game.
+
+## Where the assets come from now
+
+Everything that is a *thing* — vehicles, animals, insects, warehouse props, street furniture,
+surface maps — is built in **Blender** (`tools/blender/`) and cooked into the engine
+(`tools/cook_models.mjs`, `game/model_library.gd`). See `docs/BLENDER_PIPELINE.md`.
+
+GDScript geometry is now limited to things a generator has to lay out procedurally: walls,
+road slabs, kerbs, window reveals, cables. If a hand-written `BoxMesh` is standing in for a
+recognisable object, that is a bug against this standard.

@@ -28,11 +28,23 @@ window.__READY__ = (async () => {
   eng.copyToFS("/game.pck", pck);
   await eng.initFS([]);
   eng.initConfig({ canvas, canvasResizePolicy: 2, focusCanvas: false });
-  const argv = ["--main-pack", "/game.pck", "--path", "/", "--main-scene", "res://main.tscn",
-    "--capture-viewport"];
+  const argv = ["--main-pack", "/game.pck", "--path", "/", "--main-scene", "res://main.tscn"];
+  // `stop=1` disables the viewport readback, which stalls for minutes on a software
+  // rasteriser once the street is up. The engine's own movie writer is the alternative.
+  if (q.get("stop") !== "1") argv.push("--capture-viewport");
   // `skip=1` jumps the opening, for isolating the street. Default is the real boot.
   if (q.get("skip") === "1") argv.push("--skip-opening");
   if (q.get("overview") === "1") argv.push("--overview");
+  // The engine's own frame writer. It runs a fixed number of frames as fast as the
+  // rasteriser allows and writes each one to user:// - no readback from JS, no capture
+  // node, no waiting for a hook that may never fire.
+  if (q.get("movie") === "1") {
+    // The PNG+WAV writer opens an audio file next to the frames; without a writable
+    // audio path it fails on every frame with `f_wav.is_null()`.
+    argv.push("--write-movie", "/frames/frame.avi");
+    argv.push("--fixed-fps", "2");
+    argv.push("--resolution", "960x540");
+  }
   setTimeout(() => {
     try { log("entry", eng.callMain(argv)); } catch (e) { log("THREW", e?.message || e); }
   }, 50);

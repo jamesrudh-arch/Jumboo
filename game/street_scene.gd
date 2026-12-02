@@ -74,6 +74,10 @@ func _ready() -> void:
 	# it. Diagnostics only; nothing in play reads it.
 	if OS.get_cmdline_args().has("--overview"):
 		_build_overview_camera()
+	# Startup cost, printed once. The street takes minutes to build under a software
+	# rasteriser, and without a number there is no way to tell a slow build from a ceiling
+	# being hit - both look like a game that never draws.
+	print("STREET built in %d ms" % Time.get_ticks_msec())
 
 
 ## The checkpoint beat.
@@ -229,6 +233,14 @@ func _build_stars() -> void:
 	star_mat.emission = Color(0.82, 0.88, 1.0)
 	star_mat.emission_energy_multiplier = 1.6
 	star_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	# A sprite, not a bare quad. 220 unshaded quads of 2.6 m at 600 m are opaque grey
+	# squares: before the stars fade out at dawn, the sky fills with hard-edged slabs, which
+	# is exactly what they looked like in a capture of the street. A star needs a soft round
+	# core, so the falloff is generated.
+	star_mat.albedo_texture = _sky_sprite(0.30)
+	star_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	star_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	star_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var quad := QuadMesh.new()
 	quad.size = Vector2(2.6, 2.6)
 	stars = MultiMeshInstance3D.new()
@@ -400,8 +412,16 @@ func _build_clouds() -> void:
 			root.add_child(puff)
 
 
-## A radial-gradient alpha sprite, generated once. 96 px is enough: it is never seen close.
+## A soft round sprite for a cloud: a wide, gentle falloff.
 func _cloud_texture() -> ImageTexture:
+	return _sky_sprite(1.25)
+
+
+## A radial-gradient alpha sprite, generated once. 96 px is enough: it is never seen close.
+##
+## `power` shapes the falloff: low values give a wide soft blob (a cloud), high values give a
+## tight bright core with a faint halo (a star).
+func _sky_sprite(power: float) -> ImageTexture:
 	var size := 96
 	var image := Image.create(size, size, false, Image.FORMAT_RGBA8)
 	for y in size:
@@ -413,7 +433,7 @@ func _cloud_texture() -> ImageTexture:
 			var d := sqrt(u * u + v * v * 1.35)
 			var a: float = clampf(1.0 - d, 0.0, 1.0)
 			a = a * a * (3.0 - 2.0 * a)
-			a = pow(a, 1.25)
+			a = pow(a, power)
 			image.set_pixel(x, y, Color(1.0, 1.0, 1.0, a))
 	image.generate_mipmaps()
 	return ImageTexture.create_from_image(image)
