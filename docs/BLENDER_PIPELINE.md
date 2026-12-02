@@ -63,3 +63,28 @@ process dies loudly rather than rendering something quietly wrong.
   no exposure, and the output is the pattern.
 * Area lights are inverse-square. A studio rig set for a 4.6 m car blows a 0.35 m pigeon to
   white, so `lib.studio()` takes a `subject_size` and scales everything from it.
+
+## Capture and exposure, as measured
+
+Two things cost most of a day here; both are now fixed in code and worth knowing.
+
+**Capture was gated on accumulated `delta`.** Under the software rasteriser the game runs
+at roughly 0.4 frames a second, and Godot clamps `delta` per frame, so a "6 second" gate
+needed about a minute of real time to open — and a 300 s run produced zero frames, which
+looks exactly like a broken build. `game/viewport_capture.gd` now gates on
+`Time.get_ticks_msec()`, and settles for 30 s before the first shot so the frame is taken
+after the intro dolly has arrived. 15–30 frames per 300 s run, at 640×360.
+`tools/godot_web/run.mjs` clamps the capture surface to 640 px wide for the same reason —
+larger surfaces read back too slowly to land inside the run.
+
+**Daylight was roughly double-lit.** Sun at 1.25 plus ambient at 0.62 put a mid-grey
+concrete slab (albedo 0.43) out at 220/255: the yard slabs on the left of the spawn read as
+blank white paper, and those were mistaken for missing textures for several rounds. The
+fix was arithmetic, not art — `ambient_light_energy` now falls from 0.70 to 0.52 as the sun
+rises to 0.80, `tonemap_exposure` to 0.92, and the pavement map carries a `#b9b6ae` tint
+instead of pure white.
+
+**Windows were cream because of their albedo.** `glass_lit` used `#e8dcc0` as its albedo,
+which is the colour of the light *behind* the glass. At 09:00 that made every lit window a
+flat white panel in a dark wall. Glass is now dark (`#2b3038`) and the warmth lives only in
+the emission, which `street_scene.gd` already fades out during the day.

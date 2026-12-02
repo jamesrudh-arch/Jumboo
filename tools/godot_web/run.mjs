@@ -18,14 +18,23 @@ const positional = args.filter((a) => !a.startsWith("--"));
 const wait = Number(positional[0] || 90000);
 const out = positional[1] || "/tmp/run";
 const skip = args.includes("--skip");
+// Readback budget. The engine's framebuffer readback has to finish inside the run before
+// anything is written, and on the software rasteriser that ceiling is around a 640x360
+// surface. Larger captures produce a clean log and zero frames, which reads exactly like a
+// broken build - hence the clamp and the warning.
 const overview = args.includes("--overview");
-const movie = args.includes("--movie");
 const argVal = (n, d) => {
   const i = args.indexOf(n);
   return i >= 0 ? args[i + 1] : d;
 };
 const W = Number(argVal("--w", 1280));
 const H = Number(argVal("--h", 720));
+const CAP_W = 640;
+const scale = Math.min(1, CAP_W / W);
+const CW = Math.round(W * scale);
+const CH = Math.round(H * scale);
+if (scale < 1) console.log(`note: clamping ${W}x${H} to ${CW}x${CH} for capture`);
+
 const port = 8095;
 
 fs.rmSync(out, { recursive: true, force: true });
@@ -67,49 +76,9 @@ p.on("console", (m) => {
     console.log("LOG", t.slice(0, 220));
   }
 });
-await p.goto(`http://127.0.0.1:${port}/city.html?w=${W}&h=${H}${skip ? "&skip=1" : ""}${overview ? "&overview=1" : ""}${movie ? "&movie=1&stop=1" : ""}`,
+await p.goto(`http://127.0.0.1:${port}/city.html?w=${CW}&h=${CH}${skip ? "&skip=1" : ""}${overview ? "&overview=1" : ""}`,
   { waitUntil: "domcontentloaded", timeout: 300000 });
 await new Promise((r) => setTimeout(r, wait));
-
-// With `--movie`, the engine writes frames to its own filesystem. Pull them out before the
-// page closes: this is the route that works when the viewport readback stalls, because the
-// engine is writing each frame it renders rather than being asked for one at a time.
-if (movie) {
-  try {
-    const frames = await p.evaluate(() => {
-      const FS = window.__ENGINE__ && window.__ENGINE__.FS;
-      if (!FS) return [];
-      let dir = "/frames";
-      let names = [];
-      try { names = FS.readdir(dir); } catch (e) { return [{ error: String(e) }]; }
-      const out = [];
-      for (const name of names) {
-        if (name === "." || name === "..") continue;
-        if (!/\.(png|avi|wav)$/.test(name)) continue;
-        const bytes = FS.readFile(dir + "/" + name);
-        let binary = "";
-        const chunk = 0x8000;
-        for (let i = 0; i < bytes.length; i += chunk) {
-          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-        }
-        out.push([name, btoa(binary)]);
-      }
-      return out;
-    });
-    for (const entry of frames) {
-      if (Array.isArray(entry)) {
-        const [name, b64] = entry;
-        fs.writeFileSync(`${out}/${name}`, Buffer.from(b64, "base64"));
-        n += 1;
-      } else {
-        console.log("movie frames unavailable:", entry.error);
-      }
-    }
-    console.log(`extracted ${n} movie frames`);
-  } catch (e) {
-    console.log("movie extraction failed:", e.message);
-  }
-}
 
 await new Promise((r) => setTimeout(r, 300));
 if (logStream) logStream.end();

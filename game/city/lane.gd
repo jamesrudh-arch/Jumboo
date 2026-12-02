@@ -99,7 +99,10 @@ func _dress_lane(root: Node3D, rng: RandomNumberGenerator) -> void:
 	glass.metallic = 0.7
 	glass.roughness = 0.1
 	var lit := StandardMaterial3D.new()
-	lit.albedo_color = Color("e8dcc0")
+	# Dark glass with a warm emission, not a cream panel. The lane is the street the player
+	# spawns on, so its materials are the first facades anyone sees: a cream albedo made every
+	# lit window a flat white slab against a brown wall in daylight.
+	lit.albedo_color = Color("2b3038")
 	lit.emission_enabled = true
 	lit.emission = Color("e8d9b8")
 	lit.emission_energy_multiplier = 0.5

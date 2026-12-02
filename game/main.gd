@@ -258,7 +258,7 @@ func _start_viewport_capture() -> void:
 	# `get_cmdline_args`, not `get_cmdline_user_args`: the latter only returns what follows
 	# a bare `--`, and the harness passes the flag as an ordinary argument.
 	_capture_wanted = true
-	print("CAPTURE armed: 6.0s interval, %d frame budget" % 60)
+	print("CAPTURE armed: 4s wall-clock interval, 60 frame budget")
 	# A Timer node, not `_process`: this node's `_process` stopped being called after a
 	# single frame on the skip path while the engine kept rendering, and awaiting a
 	# SceneTreeTimer inside a coroutine resumed only once. A Timer is driven by the scene

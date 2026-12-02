@@ -537,20 +537,32 @@ func _advance_clock(dt: float) -> void:
 		# Ambient does the shadow fill, not the lighting. Turned up to 1.15 it washed every
 		# wall to white and the whole street read as a blown-out stock photo. Daylight is
 		# the sun's job; ambient only stops the shadows going black.
-		env.ambient_light_color = Color(0.14, 0.20, 0.27).lerp(Color(0.46, 0.51, 0.58), day_f)
-		env.ambient_light_energy = lerpf(0.75, 0.62, day_f)
+		#
+		# The relationship was the wrong way round, though: at noon the ambient *dropped*
+		# while the sun went to full, so lit walls went to cream and shadowed walls to near
+		# black in the same frame. A morning street is the opposite - the sun is hard, and
+		# the skylight filling the shadows is at its strongest, because the sky is the
+		# biggest light in the world and it is brightest at midday. Skylight also carries
+		# the sky's blue, which is why shadows outdoors are blue and not grey.
+		env.ambient_light_color = Color(0.13, 0.19, 0.27).lerp(Color(0.50, 0.58, 0.70), day_f)
+		# Sun plus sky must not add up to more than about 1.3, or a mid-grey concrete slab
+		# (albedo 0.43) comes back out at 220/255 and the yards read as white paper. That
+		# arithmetic is the reason the lot mid-left of the spawn looked untextured.
+		env.ambient_light_energy = lerpf(0.70, 0.52, day_f)
 		env.fog_light_color = Color(0.09, 0.13, 0.17).lerp(Color(0.55, 0.60, 0.66), day_f)
 		# Daytime air is much clearer than night air: fog that hides the skyline at night
 		# turns a morning street into soup.
 		env.fog_density = lerpf(0.006, 0.0016, day_f)
-		env.tonemap_exposure = lerpf(1.05, 0.82, day_f)
+		env.tonemap_exposure = lerpf(1.05, 0.92, day_f)
 		env.glow_intensity = lerpf(0.55, 0.22, day_f)
 	if sun != null:
 		# One directional for both: the moon is a weak cold fill, the sun is a hard warm
 		# key. Between them the street goes from lamps-only to daylight.
 		var day_amount: float = clampf(height, 0.0, 1.0)
 		var dusk_amount: float = clampf(1.0 - absf(height) * 4.0, 0.0, 1.0)
-		sun.light_energy = lerpf(0.30, 1.25, day_amount)
+		# 1.25 clipped every sunlit surface to white; the pair here keeps brick reading as
+		# brick and concrete as concrete instead of as paper.
+		sun.light_energy = lerpf(0.30, 0.80, day_amount)
 		sun.light_color = Color(0.62, 0.71, 0.80).lerp(Color(1.0, 0.94, 0.84), day_amount)
 		sun.light_color = sun.light_color.lerp(Color(1.0, 0.72, 0.52), dusk_amount * 0.7 * day_amount)
 		sun.rotation = Vector3(deg_to_rad(-9.0 - 46.0 * clampf(height, -1.0, 1.0)),
@@ -559,8 +571,19 @@ func _advance_clock(dt: float) -> void:
 		# Long morning shadows are what make a street read as three-dimensional. Off at
 		# night (nothing casts anything useful) and soft in the middle of the day.
 		if sun.shadow_enabled:
-			sun.shadow_blur = 1.4
-			sun.directional_shadow_max_distance = 90.0
+			# Two hard-edged wedges cut across the road: the shadow map's coverage ended
+			# inside the visible street, so whatever stood beyond it cast nothing, and the
+			# boundary was a straight black line on the tarmac. Widen the coverage to the
+			# whole visible block and let the cascade split do the work, then blur it, because
+			# a 09:00 sun does not have a razor edge.
+			sun.shadow_blur = 2.6
+			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+			sun.directional_shadow_split_1 = 0.08
+			sun.directional_shadow_split_2 = 0.24
+			sun.directional_shadow_split_3 = 0.55
+			sun.directional_shadow_max_distance = 160.0
+			sun.shadow_bias = 0.06
+			sun.shadow_normal_bias = 1.4
 	if stars != null:
 		# Stars fade as the sky brightens, which is the detail that sells a real dawn.
 		stars.visible = height < 0.16

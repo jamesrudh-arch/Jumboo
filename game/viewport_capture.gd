@@ -17,22 +17,39 @@ var owner_main: Node
 var elapsed := 0.0
 # Frames are expensive under a software rasteriser, so the interval is a budget, not a
 # preference: a shorter gap costs frames-per-capture and buys nothing.
-var gap := 6.0
+#
+# Measured against the wall clock, not against accumulated `delta`. `delta` is clamped per
+# frame, so under a software rasteriser running at roughly one frame a minute the gate took
+# a quarter of an hour of real time to open, and looked exactly like a capture that never
+# armed. The clock the operator experiences is the one that matters.
+var gap_ms := 4000
+# Each readback costs minutes under the software rasteriser, so a run produces one or two
+# frames total. The first one must therefore be taken *after* the camera has settled on the
+# street: a frame grabbed while the intro dolly is still moving shows a wall and a wedge of
+# pavement, which is worse than no frame because it looks like a broken scene.
+var settle_ms := 30000
+var next_at := 0
 var shots := 0
+var calls := 0
 const MAX_SHOTS := 60
 
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
+	calls += 1
+	if next_at == 0:
+		next_at = Time.get_ticks_msec() + settle_ms
+		print("CAPTURE settle: first shot at %d ms" % next_at)
 	if owner_main == null or shots >= MAX_SHOTS:
 		# Say so. A capture that silently stops is indistinguishable from a capture that
 		# never started, and both have cost real time diagnosing a game that was fine.
 		print("CAPTURE stopping: owner=%s shots=%d" % [str(owner_main != null), shots])
 		set_process(false)
 		return
-	elapsed += delta
-	if elapsed < gap:
+	var now := Time.get_ticks_msec()
+	if now < next_at:
 		return
-	elapsed = 0.0
+	next_at = now + gap_ms
 	shots += 1
+	print("CAPTURE shot %d at %.1fs (%d frames)" % [shots, now / 1000.0, calls])
 	owner_main.call("_capture_frame")

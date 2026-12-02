@@ -40,18 +40,32 @@ func _load_materials() -> void:
 	# A city at night is lit from inside its windows. Two variants, because a block where
 	# every lit window is the same amber reads as a texture rather than as people.
 	var glass_lit := StandardMaterial3D.new()
-	glass_lit.albedo_color = Color("e8dcc0")
+	# The albedo is the *glass*, not the light behind it. A cream albedo was the window's
+	# daytime colour, so at 09:00 every lit window in the city was a flat white panel set in
+	# a dark wall, and the facades read as punched cards. Dark glass plus emission gives the
+	# same warm window at night and a dark window by day, which is what glass does.
+	glass_lit.albedo_color = Color("2b3038")
 	glass_lit.emission_enabled = true
 	glass_lit.emission = Color("e8d9b8")
 	glass_lit.emission_energy_multiplier = 0.85
 	glass_lit.roughness = 0.35
 
 	var glass_cool := StandardMaterial3D.new()
-	glass_cool.albedo_color = Color("cfe0ea")
+	glass_cool.albedo_color = Color("26313a")
 	glass_cool.emission_enabled = true
 	glass_cool.emission = Color("a8c8e0")
 	glass_cool.emission_energy_multiplier = 0.6
 	glass_cool.roughness = 0.3
+
+	# Road paint is its own material, not a borrowed glass. It was reusing `glass_lit`, so the
+	# markings shared the window's colour and its emission: white lines that glowed at night
+	# and went grey by day whenever the glass was toned down.
+	var paint := StandardMaterial3D.new()
+	paint.albedo_color = Color("d8d6cd")
+	paint.roughness = 0.72
+	paint.emission_enabled = true
+	paint.emission = Color("4a4a44")
+	paint.emission_energy_multiplier = 0.35
 
 	var reveal := StandardMaterial3D.new()
 	reveal.albedo_color = Color("0d1216")
@@ -79,6 +93,7 @@ func _load_materials() -> void:
 		"wall": _textured("Bricks023_color", Color("ffffff"), 2.6),
 		"accent": _textured("Concrete013_color", Color("ffffff"), 3.2),
 		"glass": glass,
+		"paint": paint,
 		"glass_lit": glass_lit,
 		"glass_cool": glass_cool,
 		"reveal": reveal,
@@ -88,7 +103,10 @@ func _load_materials() -> void:
         # tiling it at 7 m stretched the aggregate into a smear and the tar seams into
         # wandering scribbles. Kerb and pavement maps are the same 1 m tile.
         "road": _textured("AsphaltRoad_color", Color("ffffff"), 1.6),
-		"pavement": _textured("PavingSlabs_color", Color("ffffff"), 1.8),
+		# Tinted down from pure white: PavingSlabs averages 151/255 and at full sun that
+		# came out at 200, so the pavement and the yard slabs both read as blank paper
+		# rather than as stone. A pavement is a mid grey with warm aggregate in it.
+		"pavement": _textured("PavingSlabs_color", Color("b9b6ae"), 1.8),
 		"sign": _emissive(Color("e0b77e"), 0.9),
 		# Roofs are a different material from walls on every real building: slate or tile
 		# against brick or render. Without it the pitched roofs read as the same block.
@@ -219,7 +237,7 @@ func _build_roads() -> void:
 			var t := (float(d) + 0.5) / float(maxi(dashes, 1))
 			var p := start.lerp(end, t)
 			var dash := Vector3(3.0, 0.02, 0.16) if along_x else Vector3(0.16, 0.02, 3.0)
-			_box("RoadMark", dash, Vector3(p.x, 0.03, p.y), materials["glass_lit"])
+			_box("RoadMark", dash, Vector3(p.x, 0.03, p.y), materials["paint"])
 
 
 func _build_blocks() -> void:
