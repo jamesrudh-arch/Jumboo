@@ -235,6 +235,15 @@ func _enter_street() -> void:
 		return
 	street.name = "CinderCityStreet"
 	add_child(street)
+	# `--tour` drives a scripted play-through so the frames show the game being played
+	# rather than a camera parked at the spawn point. Diagnostics only.
+	if OS.get_cmdline_args().has("--tour"):
+		var tour_script := load("res://tour.gd")
+		if tour_script != null:
+			var tour: Node = (tour_script as Script).new()
+			tour.name = "Tour"
+			add_child(tour)
+			tour.call("begin", street)
 	_free_boot_screen()
 	# The street builds in `_ready`, which `add_child` has now run.
 	await get_tree().process_frame

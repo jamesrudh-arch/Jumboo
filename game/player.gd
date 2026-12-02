@@ -53,6 +53,12 @@ var crouching := false
 var sprinting := false
 var _locomotion := "idle"
 
+## The car this player is sitting in, or null. Set by `driveable_car.gd`.
+var vehicle: Node3D = null
+## Where the interact prompt would put them: the nearest car door, if any.
+var nearby_vehicle: Node3D = null
+var _enter_held := false
+
 var loadout: Loadout = null
 var resolver: Resolver = null
 var feel: Feel = null
@@ -314,6 +320,65 @@ func aim_point() -> Vector3:
 	return origin + -camera.global_transform.basis.z.normalized() * 60.0
 
 
+## Find the nearest free car and let `F` get into it.
+##
+## Polled rather than driven by an area trigger: a trigger box around a 4.5 m car has to be
+## either too small to be reliable or large enough to fire through a wall, and the street is
+## narrow. A distance check against a handful of cars costs nothing and cannot misfire.
+func _update_vehicle_prompt() -> void:
+	if vehicle != null:
+		nearby_vehicle = null
+		return
+	var best: Node3D = null
+	var best_d := 3.2 * 3.2
+	for node in get_tree().get_nodes_in_group("vehicles"):
+		var car := node as Node3D
+		if car == null or not is_instance_valid(car):
+			continue
+		if car.has_method("driven_by_nobody") and not bool(car.call("driven_by_nobody")):
+			continue
+		var d := global_position.distance_squared_to(car.global_position)
+		if d < best_d:
+			best_d = d
+			best = car
+	nearby_vehicle = best
+	if best != null and Input.is_key_pressed(KEY_F) and not _enter_held:
+		_enter_held = true
+		enter_vehicle(best)
+	elif not Input.is_key_pressed(KEY_F):
+		_enter_held = false
+
+
+## Get into the nearest car. Called by the interact key and by the touch prompt.
+func enter_vehicle(car: Node3D) -> void:
+	if car == null or vehicle != null:
+		return
+	vehicle = car
+	# The body goes with the camera. Leaving Marcus standing on the kerb while the camera
+	# drives away is the single most obvious way this feature can look broken.
+	visible = false
+	collision_layer = 0
+	collision_mask = 0
+	velocity = Vector3.ZERO
+	set_physics_process(false)
+	if camera != null:
+		camera.current = false
+	car.call("enter", self)
+
+
+## Step out at `at`, facing `yaw`. The car calls this, so the player never has to poll it.
+func leave_vehicle(at: Vector3, yaw: float) -> void:
+	vehicle = null
+	global_position = at
+	rotation.y = yaw
+	visible = true
+	collision_layer = 1
+	collision_mask = 1
+	set_physics_process(true)
+	if camera != null:
+		camera.current = true
+
+
 func _physics_process(dt: float) -> void:
 	if not control_enabled:
 		velocity = Vector3.ZERO
@@ -324,6 +389,7 @@ func _physics_process(dt: float) -> void:
 	# Simulation stability is not a luxury: without this the player falls through
 	# the street on any machine that drops frames.
 	dt = minf(dt, 1.0 / 30.0)
+	_update_vehicle_prompt()
 
 	# Look: touch adds onto the same yaw/pitch the mouse writes, so both agree.
 	if touch_look.length_squared() > 0.0:

@@ -27,20 +27,29 @@ var gap_ms := 4000
 # frames total. The first one must therefore be taken *after* the camera has settled on the
 # street: a frame grabbed while the intro dolly is still moving shows a wall and a wedge of
 # pavement, which is worse than no frame because it looks like a broken scene.
+## `--tour` runs a scripted sequence, so its frames are the deliverable rather than a look at
+## the street: settle long enough for the camera to park, then take one every second or so of
+## wall clock. Outside a tour the default stands.
 var settle_ms := 30000
 var next_at := 0
 var shots := 0
 var calls := 0
-const MAX_SHOTS := 60
+## Raised for `--tour`, which has more stops than a look-at-the-street run needs.
+var max_shots := 60
 
 
 
 func _process(_delta: float) -> void:
 	calls += 1
+	if OS.get_cmdline_args().has("--tour"):
+		settle_ms = 30000
+		gap_ms = 2600
+		# The tour has sixteen stops; sixty frames ran out before the menu and the city views.
+		max_shots = 160
 	if next_at == 0:
 		next_at = Time.get_ticks_msec() + settle_ms
 		print("CAPTURE settle: first shot at %d ms" % next_at)
-	if owner_main == null or shots >= MAX_SHOTS:
+	if owner_main == null or shots >= max_shots:
 		# Say so. A capture that silently stops is indistinguishable from a capture that
 		# never started, and both have cost real time diagnosing a game that was fine.
 		print("CAPTURE stopping: owner=%s shots=%d" % [str(owner_main != null), shots])

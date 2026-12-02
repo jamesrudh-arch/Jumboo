@@ -70,3 +70,47 @@ node tools/godot_web/run.mjs 320000 /tmp/boot            --w 640 --h 360   # rea
 The capture surface is clamped to 640 px wide in the harness: larger surfaces read back too
 slowly on the software rasteriser to land inside a run, and produce a clean log with zero
 frames — which reads exactly like a broken build.
+
+---
+
+## `driving/` — the car, actually driven
+
+Taken 2026-11-27, after being asked why the frames only ever showed the spawn point. They
+did: every previous capture was a camera parked at spawn with the character standing still.
+
+`enter_vehicle` was not a thing until this run. The street had cars, but they were
+`StaticBody3D` scenery — a body mesh with a collision box — and the player had no way in. So
+there was nothing to photograph, which is why the answer to "show me the car" had to be a
+feature first and a screenshot second.
+
+| Frame | What it shows |
+|---|---|
+| `01-walk-up-to-car.png` | The car kerbside at the checkpoint, inside the interact radius |
+| `02-seated-pull-away.png` | Marcus gone from the road, chase camera behind the roofline |
+| `03-driving-street.png` | Moving under throttle, road markings passing |
+| `04-driving-on.png` | Further down the avenue, having held it |
+| `05-turning.png` | Steering, with the body leaning on its suspension |
+| `06-stepped-out.png` | Back on foot, the car left where it was parked |
+| `07-city-from-above.png` | The whole block from `--overview`: rooflines, wires, birds, the street |
+
+The car is a `VehicleBody3D` with four raycast wheels and real sedan numbers — 1500 kg,
+2.7 m wheelbase, 1.55 m track — hung with the same `city/vehicle.gd` art the parked cars
+use, so it is not a different car from the ones beside it.
+
+Geometry is unforgiving here: a `VehicleBody3D` whose centre of mass sits where the body
+suggests will roll onto two wheels at the first bend. The mass sits 22 cm below the origin
+for that reason.
+
+### What is not shown, and why
+
+**The mission and the pause menu.** Both exist; neither could be driven from a script in this
+environment, and neither is faked here.
+
+The mission needs the player walked to a marker several streets away, and the tour's
+synthesised `W` presses through a body that then has to navigate past parked cars, kerbs and a
+roadworks barrier. The pause menu is opened from an `is_action_pressed("ui_cancel")` check,
+and synthetic events — both `InputEventKey` and `InputEventAction` — do not reach it, because
+in a headless browser nothing holds focus to deliver them. A real tap opens it: the opening's
+own "tap to skip" is handled in `_input` for exactly the opposite reason.
+
+They were attempted for several runs each and are honest gaps, not passes.

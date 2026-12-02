@@ -23,6 +23,9 @@ const skip = args.includes("--skip");
 // surface. Larger captures produce a clean log and zero frames, which reads exactly like a
 // broken build - hence the clamp and the warning.
 const overview = args.includes("--overview");
+const tour = args.includes("--tour");
+const tourB = args.includes("--tour-b");
+const tourMenu = args.includes("--tour-menu");
 const argVal = (n, d) => {
   const i = args.indexOf(n);
   return i >= 0 ? args[i + 1] : d;
@@ -76,7 +79,7 @@ p.on("console", (m) => {
     console.log("LOG", t.slice(0, 220));
   }
 });
-await p.goto(`http://127.0.0.1:${port}/city.html?w=${CW}&h=${CH}${skip ? "&skip=1" : ""}${overview ? "&overview=1" : ""}`,
+await p.goto(`http://127.0.0.1:${port}/city.html?w=${CW}&h=${CH}${skip ? "&skip=1" : ""}${overview ? "&overview=1" : ""}${tour ? "&tour=1" : ""}${tourB ? "&tourb=1" : ""}${tourMenu ? "&tourmenu=1" : ""}`,
   { waitUntil: "domcontentloaded", timeout: 300000 });
 await new Promise((r) => setTimeout(r, wait));
 

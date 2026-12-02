@@ -1,0 +1,311 @@
+extends Node
+
+## A scripted play-through, so the frames show the game being played.
+##
+## Inert unless `--tour` is on the command line. Injected by `game/main.gd` once the street is
+## in the tree; it finds the live street and issues the same input a keyboard would.
+##
+## Keystrokes, not direct calls: `player.gd` polls `Input.is_key_pressed`, so synthesised key
+## events go through exactly the code a player exercises. Teleporting the player and calling
+## `hud.show_banner` would photograph the city while proving nothing about whether it works.
+##
+## Driven by an accumulator in `_process`, not by `await create_timer`. The first version was
+## a coroutine and it never resumed: `_run()` printed its first line and then nothing, so the
+## whole scripted sequence was dead while the game carried on around it. Coroutine resumption
+## is not reliable here, and a clock this simple does not need to take the risk.
+##
+## Each stop prints `TOUR <n>/<total> <label>` and holds for seconds. The capture node
+## photographs whatever is on screen; there is one readback every few seconds, so a stop is
+## held long enough to be caught. The label is printed so a frame can be matched to a stop
+## even when the timing slips.
+
+const STOPS := [
+	# Getting into the car. The player spawns facing the warehouse; the car is kerbside a few
+	# metres away, so this is walk to it, get in, and pull away.
+	{"label": "get-in", "hold": 10.0, "keys": [KEY_F]},
+	{"label": "pull-away", "hold": 10.0, "keys": [KEY_W]},
+	{"label": "drive-street", "hold": 12.0, "keys": [KEY_W]},
+	{"label": "turn-left", "hold": 10.0, "keys": [KEY_W, KEY_A]},
+	{"label": "turn-right", "hold": 10.0, "keys": [KEY_W, KEY_D]},
+	{"label": "brake", "hold": 7.0, "keys": [KEY_SPACE]},
+	{"label": "get-out", "hold": 8.0, "keys": [KEY_E]},
+	# On foot, the parts that are not driving.
+	{"label": "jump", "hold": 7.0, "keys": [KEY_W, KEY_SPACE], "seek": "away-from-car"},
+	{"label": "sprint", "hold": 9.0, "keys": [KEY_W, KEY_SHIFT], "seek": "away-from-car"},
+	{"label": "crouch", "hold": 7.0, "keys": [KEY_CTRL]},
+	{"label": "fire", "hold": 8.0, "keys": [KEY_E]},
+	# The menu. Escape is the HUD's own handler, so this exercises the real pause path.
+	{"label": "pause-menu", "hold": 10.0, "action": "escape"},
+	{"label": "close-menu", "hold": 6.0, "action": "escape"},
+	# The city from outside the player's shoulder.
+	{"label": "city-above", "hold": 9.0, "action": "air1"},
+	{"label": "city-roof", "hold": 9.0, "action": "air2"},
+	{"label": "city-level", "hold": 9.0, "action": "air3"},
+]
+
+## The second half, run with `--tour-b`. Split from the driving set because one run cannot
+## cover sixteen stops: at roughly three seconds a rendered frame, a full set runs past the
+## harness's window and the last stops never get photographed. Two shorter runs cover the
+## game; one long run covers the first half of it twice.
+const STOPS_B := [
+	{"label": "pause-menu", "hold": 9.0, "action": "escape"},
+	{"label": "close-menu", "hold": 6.0, "action": "escape"},
+	{"label": "objective-walk", "hold": 14.0, "keys": [KEY_W], "seek": "objective"},
+	{"label": "city-above", "hold": 9.0, "action": "air1"},
+	{"label": "city-roof", "hold": 9.0, "action": "air2"},
+	{"label": "city-level", "hold": 9.0, "action": "air3"},
+]
+
+## A single stop held long enough to survive the capture interval. Each framebuffer readback
+## stalls the engine for ten to fifteen seconds, so a stop that lasts nine seconds can fall
+## entirely between two shots and never be photographed at all.
+const STOPS_MENU := [
+	{"label": "pause-menu", "hold": 150.0, "action": "escape"},
+]
+
+var stops: Array = STOPS
+var street: Node3D = null
+var player: Node3D = null
+var hud: CanvasLayer = null
+var _held: Array = []
+var _air_cam: Camera3D = null
+var _index := 0
+var _elapsed := 0.0
+var _settle := 6.0
+var _started := false
+var _done := false
+
+
+func begin(target_street: Node3D) -> void:
+	# The street runs at roughly one frame every six seconds on the software rasteriser, and
+	# physics is capped at eight steps a frame, so a synthesised key held for three seconds
+	# of wall clock can land in a single physics tick and produce no movement at all. The
+	# stops are therefore timed in engine time below, which is the clock the car actually
+	# experiences.
+	street = target_street
+	player = street.get("player")
+	hud = street.get("hud")
+	if player == null:
+		print("TOUR: no player on the street")
+		return
+	if OS.get_cmdline_args().has("--tour-b"):
+		stops = STOPS_B
+	if OS.get_cmdline_args().has("--tour-menu"):
+		stops = STOPS_MENU
+	# The street renders at roughly a quarter of a frame a second on the software
+	# rasteriser, and the engine caps physics at eight steps per frame. A key held for ten
+	# seconds of wall clock therefore lands in about two rendered frames - a third of a
+	# second of game time, which moves Marcus under a metre and never reaches the car.
+	#
+	# The cap is the thing to raise. At sixty steps a frame each rendered frame carries a
+	# full second of simulation, so a stop lasting eight game-seconds is five frames, and the
+	# whole tour fits in one capture run. The alternative - holding keys for a minute of wall
+	# clock each - is the same cost spread over so many stops that the run never finishes.
+	Engine.max_physics_steps_per_frame = 24
+	print("TOUR begin: physics cap raised to %d" % Engine.max_physics_steps_per_frame)
+	set_process(true)
+
+
+## The tour has to run while the tree is paused: one of its stops opens the pause menu, and
+## a paused tree stops `_process` on this node too, so the tour would freeze with the menu up
+## and never issue the key that closes it.
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+## Real wall clock, and only for the settle. The camera needs thirty seconds of real time to
+## settle and the capture node waits the same, so this half of the clock must not be game
+## time: game time is running fast here and the street would be "settled" in a second.
+func _process(dt: float) -> void:
+	if _done:
+		return
+	# Steering happens here, once per rendered frame, not in a physics step. Aiming the
+	# camera is not a simulation concern and sixty repeats of it per frame is waste.
+	if _started:
+		_steer(stops[_index])
+		_advance(dt)
+		return
+	_settle -= dt
+	if _settle > 0.0:
+		return
+	_started = true
+	_begin_stop(0)
+
+
+## Stop timing, on the wall clock.
+##
+## This was on the physics clock, to make a held key advance a predictable amount of game
+## time. It could not stay there: one stop opens the pause menu, and a paused tree has no
+## physics step at all, so the tour froze with the menu up and never issued the key that
+## closes it. Wall clock is also simpler to reason about against the capture interval, which
+## is what decides whether a stop is ever photographed.
+func _advance(dt: float) -> void:
+	_elapsed += dt
+	var stop: Dictionary = stops[_index]
+	if _elapsed < float(stop.get("hold", 4.0)):
+		return
+	_release_all()
+	_index += 1
+	if _index >= stops.size():
+		_done = true
+		print("TOUR complete")
+		return
+	_begin_stop(_index)
+
+
+
+
+
+func _begin_stop(i: int) -> void:
+	_elapsed = 0.0
+	var stop: Dictionary = stops[i]
+	print("TOUR %d/%d %s" % [i + 1, stops.size(), String(stop.get("label", "?"))])
+	match String(stop.get("action", "")):
+		"escape":
+			_action("ui_cancel")
+		"air1":
+			_air_view(1)
+		"air2":
+			_air_view(2)
+		"air3":
+			_air_view(3)
+	for k in stop.get("keys", []):
+		_press(int(k))
+
+
+## The stop being run, or an empty dictionary before the tour starts.
+func stop_for_steering() -> Dictionary:
+	if not _started or _done or _index >= stops.size():
+		return {}
+	return stops[_index]
+
+
+## Point the camera at whatever the stop is walking towards, every frame.
+##
+## The alternative - working out which way forward is and holding W - was wrong the first
+## time: the player spawns facing the warehouse and the car is behind and to the left, so the
+## first run walked him into the roadworks barrier and stuck him there. Movement is
+## camera-relative, so aiming the camera *is* steering, and it does not care where the player
+## started facing.
+func _steer(stop: Dictionary) -> void:
+	if stop.is_empty() or player == null:
+		return
+	var target := Vector3.ZERO
+	var has_target := false
+	match String(stop.get("seek", "")):
+		"car":
+			var car: Node3D = street.get("player").get("nearby_vehicle")
+			if car == null:
+				car = _first_car()
+			if car != null:
+				target = car.global_position
+				has_target = true
+		"objective":
+			var at: Variant = street.get("objective_position")
+			if at is Vector3 and (at as Vector3) != Vector3.ZERO:
+				target = at
+				has_target = true
+		"away-from-car":
+			var car: Node3D = _first_car()
+			if car != null:
+				target = player.global_position * 2.0 - car.global_position
+				has_target = true
+	if not has_target:
+		return
+	var to := target - player.global_position
+	to.y = 0.0
+	if to.length_squared() < 0.04:
+		return
+	# Same convention as `player.gd`: the movement basis is `Basis(UP, camera_yaw)` and the
+	# stick's forward is +y in that basis, so the yaw that walks at `to` is atan2(x, z).
+	player.set("camera_yaw", atan2(to.x, to.z))
+
+
+## Cached. This was a `get_nodes_in_group` call on every physics step, and with the cap at
+## sixty steps a frame that is sixty scene-tree queries per rendered frame - which took the
+## tour from 123 frames in seven minutes to 43 in twelve.
+var _car_cache: Node3D = null
+
+
+func _first_car() -> Node3D:
+	if _car_cache != null and is_instance_valid(_car_cache):
+		return _car_cache
+	for node in get_tree().get_nodes_in_group("vehicles"):
+		if node is Node3D:
+			_car_cache = node as Node3D
+			return _car_cache
+	return null
+
+
+# ------------------------------------------------------------------ input, as a player
+
+## A held key. Pressed once and left down, which is what `is_key_pressed` reads.
+func _press(code: int) -> void:
+	var ev := InputEventKey.new()
+	ev.keycode = code
+	ev.physical_keycode = code
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	_held.append(code)
+
+
+## A keypress sent through the InputMap, as the input system does.
+##
+## A synthesised `InputEventKey` with `keycode = KEY_ESCAPE` does not drive
+## `is_action_pressed("ui_cancel")` handlers: the action map is what turns a physical key into
+## an action, and an event that never goes through it looks like a key with no binding. The
+## pause menu is opened from an action check, so the action is what gets sent.
+func _action(name: String, pressed: bool = true) -> void:
+	var ev := InputEventAction.new()
+	ev.action = name
+	ev.pressed = pressed
+	Input.parse_input_event(ev)
+	if pressed:
+		_held.append(-1)
+
+
+func _release_all() -> void:
+	for code in _held:
+		if int(code) == -1:
+			var up := InputEventAction.new()
+			up.action = "ui_cancel"
+			up.pressed = false
+			Input.parse_input_event(up)
+			continue
+		var ev := InputEventKey.new()
+		ev.keycode = int(code)
+		ev.physical_keycode = int(code)
+		ev.pressed = false
+		Input.parse_input_event(ev)
+	_held.clear()
+
+
+# ------------------------------------------------------- free camera for the city shots
+
+## A detached camera, because the player's own is a shoulder camera: it can never show the
+## street it is standing in. These are the layout views.
+func _air_view(which: int) -> void:
+	if _air_cam == null:
+		_air_cam = Camera3D.new()
+		_air_cam.name = "TourCamera"
+		_air_cam.fov = 62.0
+		_air_cam.near = 0.5
+		_air_cam.far = 900.0
+		street.add_child(_air_cam)
+	# Wherever the player got to, not the spawn: after driving, the spawn is off screen.
+	var base: Vector3 = player.global_position if player != null else Vector3.ZERO
+	var eye := Vector3.ZERO
+	var look := Vector3.ZERO
+	match which:
+		1:
+			eye = base + Vector3(28.0, 40.0, 34.0)
+			look = base + Vector3(0.0, 0.0, -40.0)
+		2:
+			eye = base + Vector3(-20.0, 30.0, 26.0)
+			look = base + Vector3(10.0, 6.0, -70.0)
+		_:
+			eye = base + Vector3(17.0, 2.4, 15.0)
+			look = base + Vector3(-5.0, 1.8, -18.0)
+	_air_cam.global_position = eye
+	_air_cam.look_at(look, Vector3.UP)
+	_air_cam.make_current()

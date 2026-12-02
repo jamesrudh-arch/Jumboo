@@ -35,6 +35,10 @@ window.__READY__ = (async () => {
   // `skip=1` jumps the opening, for isolating the street. Default is the real boot.
   if (q.get("skip") === "1") argv.push("--skip-opening");
   if (q.get("overview") === "1") argv.push("--overview");
+  // `tour=1` runs the scripted play-through: get in the car, drive, fight, open the menu.
+  if (q.get("tour") === "1") argv.push("--tour");
+  if (q.get("tourb") === "1") argv.push("--tour-b");
+  if (q.get("tourmenu") === "1") argv.push("--tour-menu");
   setTimeout(() => {
     try { log("entry", eng.callMain(argv)); } catch (e) { log("THREW", e?.message || e); }
   }, 50);

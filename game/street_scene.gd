@@ -63,6 +63,7 @@ func _ready() -> void:
 	_build_city()
 	_carve_lane()
 	_spawn_player()
+	_spawn_driveable_car()
 	# After the player, because the crowd culls against the camera.
 	_build_crowd()
 	_start_pressure()
@@ -874,6 +875,32 @@ func _build_city() -> void:
 	shape.position.y = 0.0
 	floor_body.add_child(shape)
 	add_child(floor_body)
+
+
+## One car on this street is the player's.
+##
+## The rest are parked scenery with collision boxes, which is honest for a street seen on
+## foot and useless the moment someone wants to drive. This one sits kerbside a few metres
+## from the warehouse door, facing down the road, so it is the first thing found when the
+## player walks out - and it is built from the same `city/vehicle.gd` art as the scenery, so
+## it does not look like a different game's car.
+func _spawn_driveable_car() -> void:
+	var packed := load("res://vehicle/driveable_car.gd")
+	if packed == null:
+		push_warning("No driveable car script; the street is on foot only.")
+		return
+	var car: Node3D = (packed as Script).new()
+	car.name = "DriveableCar"
+	car.add_to_group("vehicles")
+	add_child(car)
+	# Beside the checkpoint, on the road and pointing down the avenue. The first version put
+	# it twenty metres away, which meant the player's first act in the city was to work out
+	# which of the parked cars was theirs and walk around a roadworks barrier to reach it.
+	# A checkpoint that hands you the keys should hand you the car.
+	# Two and a half metres off the player's shoulder - inside `player.gd`'s 3.2 m interact
+	# radius, so the first frame of the game has "get in" available rather than a car to
+	# walk to. The x offset matches `_spawn_player`'s +6.0 so the two do not drift apart.
+	car.call("place", Vector3(PLAY_ORIGIN.x + 3.6, 0.0, PLAY_ORIGIN.y + 20.0), 0.0)
 
 
 func _spawn_player() -> void:
