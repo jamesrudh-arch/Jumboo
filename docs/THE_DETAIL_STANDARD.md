@@ -112,3 +112,40 @@ Still known-faulty, in the order they would be attacked next:
 4. **Only the spawn street has been verified.** The rest of the city is built by the same
    code, but "same code" has been wrong before — the boot, the stars and the exposure all
    proved it. Each district needs frames of its own before it can be called done.
+
+## Open defect: the cast is frozen in its bind pose
+
+The player, and every other model that comes from a cooked recipe, renders in the rest
+pose: arms held out at 45°, legs straight. All 23 clips are present, `idle` is selected,
+`is_playing` is true, and nothing moves.
+
+Found on 2026-11-27 by booting the game **without** `--skip`, which no previous run in this
+session had done. Every earlier verification used `--skip`, and the street frames look
+plausible enough that the frozen character reads as a low-detail pose rather than a fault.
+
+Two real bugs were found and one is fixed:
+
+**Fixed — `_bone_map` conflated two different orderings.** `joints[slot]` is the glTF node
+index for bone *slot*; `bones[slot]` is that slot's name. The code indexed the names by the
+node index, so 52 of 56 nodes were assigned someone else's bone name. Every track path
+still resolved, because the names are all real bone names — which is why this survived so
+long. `LeftUpLeg` was being driven by the `LeftFoot` channel.
+
+**Not fixed.** With the mapping corrected, the pose still does not move. What is established:
+
+- `idle` holds 162 tracks, none empty; `LeftArm`'s rotation track has 76 keys of 4 floats.
+- The path `Armature/Skeleton3D:bone_pose/LeftArm` resolves from the mixer's root.
+- Skeleton has 54 bones, all names present; one skinned mesh, bone arrays present.
+- `anim.seek(0, true)` then `seek(1.2, true)` produces a **zero** change in
+  `get_bone_pose_rotation` — the mixer computes nothing at all.
+- The rest pose puts the arms at `(+0.50, -0.84, -0.21)`; the `idle` clip puts them at
+  `(-0.53, -0.64, -0.55)`. The render matches the rest pose, computed from the recipe JSON.
+
+So the mixer is accepting a play request and applying nothing. The next thing to check is
+whether `Animation` value tracks for `bone_pose/…` resolve at all in this engine build, by
+setting `Skeleton3D.bone_pose` from a plain script animation as a control, and by trying
+`AnimationMixer` with `ANIMATION_CALLBACK_MODE_MANUAL` and explicit `advance()`.
+
+Diagnostics that misled, and should not be trusted again: `is_playing()`, a nonzero
+`get_animation_list()`, `find_track()` returning a valid index, and a bone-name coverage
+check. All of them pass on a completely frozen character.

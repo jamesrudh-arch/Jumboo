@@ -432,14 +432,26 @@ func _build_skin() -> Skin:
 ## transform of a joint *is* its bone pose, so a track aimed at the joint node does
 ## nothing except fight the skeleton - the body stays in its bind pose forever. This
 ## map is what lets a track be retargeted to `Skeleton3D:bone_name` instead.
+## Maps a glTF *node* index to the skeleton bone name that node drives.
+##
+## `joints` and `bones` are two parallel arrays in two different orderings, and conflating
+## them is silent: `joints[slot]` is the node index for bone *slot*, while `bones[slot]` is
+## the name for that same slot. Indexing the names by the node index assigns a real bone
+## name to nearly every node - so every track path resolves and validates - while each
+## channel drives the wrong bone. The visible result was a character frozen in its bind
+## pose with all 23 clips "playing", which read as broken skinning for hours.
+##
+## `joints` is in skin-slot order and is not sorted, so the slot must come from enumerating
+## it, never from the node index itself.
 func _bone_map(skeletons: Array, node_defs: Array) -> Dictionary:
 	var out := {}
 	for sk in skeletons:
 		var names: Array = sk.get("bones", [])
-		for joint in sk.get("joints", []):
-			var j := int(joint)
-			if j >= 0 and j < names.size() and j < node_defs.size():
-				out[j] = String((names[j] as Dictionary).get("name", ""))
+		var joints: Array = sk.get("joints", [])
+		for slot in mini(names.size(), joints.size()):
+			var node_i := int(joints[slot])
+			if node_i >= 0 and node_i < node_defs.size():
+				out[node_i] = String((names[slot] as Dictionary).get("name", ""))
 	return out
 
 
