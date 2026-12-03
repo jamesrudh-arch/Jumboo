@@ -149,3 +149,44 @@ setting `Skeleton3D.bone_pose` from a plain script animation as a control, and b
 Diagnostics that misled, and should not be trusted again: `is_playing()`, a nonzero
 `get_animation_list()`, `find_track()` returning a valid index, and a bone-name coverage
 check. All of them pass on a completely frozen character.
+
+
+## The mission: why it is not photographed yet
+
+Measured, not guessed. The build renders one frame every **2.5-5.0 s** of wall clock, and
+`dt` per frame is therefore 2.5-5.0 s. Physics runs at 60 Hz inside that frame, capped at
+`Engine.max_physics_steps_per_frame`. Game time and wall clock advance together, which is the
+awkward part: **one rendered frame is one frame to photograph, and several seconds of game
+simulation.**
+
+The mission's first step is a 46 m walk. At 5.4 m/s that is 8.5 s of game time — the two
+frames that fit in a ten-second window. But a run is not ten seconds:
+
+| cost | wall clock |
+|---|---|
+| boot, city generation, camera settle | ~35 s |
+| each framebuffer readback | 8-12 s, and the engine stalls while it happens |
+| the walk itself | ~9 s of frames, plus the readbacks inside it |
+| the rest of the mission: fight spawn, three kills, a second call, escape | minutes |
+
+The harness window is 700-820 s. Boot and readback overhead consume most of it before the
+walk finishes.
+
+Three real bugs were found and fixed on the way, all of which had been making the walk fail
+for reasons unrelated to time:
+
+1. **The walk began in the wrong direction.** Keys were pressed on the stop's first frame,
+   before the camera had been aimed, so the first physics steps used whatever yaw the player
+   already had. A stop called `walk-north` walked 14 m south into a roadworks barrier.
+2. **The steering formula was inverted twice.** `W` feeds `move_vector.y = -1` and
+   `wish = Basis(UP, camera_yaw) * (x, 0, y)`, so the yaw that walks at a target is
+   `atan2(-d.x, -d.z)`. Two earlier versions walked directly away from the objective.
+3. **A line of ten roadworks cones spanned x -13..+13 at z -104**, straight across the mission
+   route between the spawn at (6, -120) and the objective at (6, -74). Cones 3 m apart are
+   passable on foot and impassable to anything following a line.
+
+With those fixed the player now walks north correctly and is at z -94 of -74 when the run's
+clock expires. What remains is budget, not correctness: the run needs to survive the fight.
+
+The thing that would actually fix it is rendering faster. The 640x360 clamp is a readback
+ceiling, not a preference — a larger surface reads back too slowly to land in a run at all.

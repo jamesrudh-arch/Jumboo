@@ -52,6 +52,11 @@ func _process(_delta: float) -> void:
 	if OS.get_cmdline_args().has("--tour"):
 		settle_ms = 30000
 		gap_ms = 2600
+		# A mission run needs minutes of wall clock, and each readback costs 8-12 s of it.
+		# Thinning the rate buys simulation time at the cost of frames - which is the right
+		# trade for a run that has to outlast a fight.
+		if OS.get_cmdline_args().has("--tour-mission"):
+			gap_ms = 6000
 		# The tour has sixteen stops; sixty frames ran out before the menu and the city views.
 		max_shots = 160
 	if next_at == 0:

@@ -69,9 +69,13 @@ const STOPS_MENU := [
 ## A separate set because the mission needs the player to cover fifty metres on foot and then
 ## win a fight, which does not fit in the same run as the driving and the menu.
 const STOPS_MISSION := [
-	{"label": "mission-start", "hold": 12.0},
-	{"label": "walk-north", "hold": 26.0, "keys": [KEY_W, KEY_SHIFT], "seek": "objective"},
-	{"label": "arrive", "hold": 10.0},
+	{"label": "mission-start", "hold": 4.0},
+	# No keys on the first frame of a seek stop: the camera has to be aimed before W is
+	# pressed, or the first physics step walks in whatever direction the player already
+	# faced - which is how a stop called "walk-north" began by walking 14 m south.
+	{"label": "walk-north", "hold": 26.0, "seek": "objective", "steer_first": true,
+		"keys": [KEY_W, KEY_SHIFT]},
+	{"label": "arrive", "hold": 6.0},
 	{"label": "fight", "hold": 22.0, "keys": [KEY_E]},
 	{"label": "fight-more", "hold": 22.0, "keys": [KEY_E]},
 	{"label": "fight-finish", "hold": 20.0, "keys": [KEY_E]},
@@ -87,6 +91,9 @@ var _air_cam: Camera3D = null
 var _index := 0
 var _elapsed := 0.0
 var _settle := 6.0
+var _pending_keys: Array = []
+var _game_at_start := -1.0
+var _game_target := 2.5
 var _started := false
 var _done := false
 
@@ -109,16 +116,22 @@ func begin(target_street: Node3D) -> void:
 		stops = STOPS_MENU
 	if OS.get_cmdline_args().has("--tour-mission"):
 		stops = STOPS_MISSION
-	# The street renders at roughly a quarter of a frame a second on the software
-	# rasteriser, and the engine caps physics at eight steps per frame. A key held for ten
-	# seconds of wall clock therefore lands in about two rendered frames - a third of a
-	# second of game time, which moves Marcus under a metre and never reaches the car.
+	# The engine caps physics at eight steps a frame by default, which on a renderer this slow
+	# means a key held for ten seconds of wall clock lands in about two rendered frames - a
+	# third of a second of game time, under a metre of movement.
 	#
-	# The cap is the thing to raise. At sixty steps a frame each rendered frame carries a
-	# full second of simulation, so a stop lasting eight game-seconds is five frames, and the
-	# whole tour fits in one capture run. The alternative - holding keys for a minute of wall
-	# clock each - is the same cost spread over so many stops that the run never finishes.
-	Engine.max_physics_steps_per_frame = 24
+	# 300, not 24.
+	#
+	# At 24 steps a rendered frame carries 0.4 s of game time, and this build renders one
+	# frame every ~3.6 s of wall clock. The mission's first step is a 46 m walk at 5.4 m/s:
+	# 21 frames, 77 s of wall clock, and its own timeout is 100 game-seconds which at 0.4 s a
+	# frame is 250 frames. That is why the mission never finished - not the navigation, the
+	# clock. At 300 steps a frame carries 5 s and the same walk is 2 frames.
+	#
+	# 300 is safe here because `player.gd` clamps its own timestep to 1/30 s, so a step moves
+	# at most 0.18 m against a 0.34 m capsule radius. Nothing tunnels; the physics just runs
+	# more of it per picture.
+	Engine.max_physics_steps_per_frame = 300
 	print("TOUR begin: physics cap raised to %d" % Engine.max_physics_steps_per_frame)
 	set_process(true)
 
@@ -140,6 +153,10 @@ func _process(dt: float) -> void:
 	# camera is not a simulation concern and sixty repeats of it per frame is waste.
 	if _started:
 		_steer(stops[_index])
+		if not _pending_keys.is_empty():
+			for k in _pending_keys:
+				_press(int(k))
+			_pending_keys = []
 		_advance(dt)
 		return
 	_settle -= dt
@@ -149,17 +166,27 @@ func _process(dt: float) -> void:
 	_begin_stop(0)
 
 
-## Stop timing, on the wall clock.
+## Stop timing, on the wall clock, with a game-time floor.
 ##
-## This was on the physics clock, to make a held key advance a predictable amount of game
-## time. It could not stay there: one stop opens the pause menu, and a paused tree has no
-## physics step at all, so the tour froze with the menu up and never issued the key that
-## closes it. Wall clock is also simpler to reason about against the capture interval, which
-## is what decides whether a stop is ever photographed.
+## Wall clock alone is what the capture interval is measured against, so it decides whether a
+## stop is ever photographed - but at 300 physics steps a frame a stop that lasts two seconds
+## of wall clock is one frame, and one frame is not a picture of anything moving. A stop must
+## therefore also have advanced a minimum amount of *game* time before it is done, and the
+## larger of the two conditions wins.
+##
+## This runs in `_process`, not a physics step, because one stop opens the pause menu and a
+## paused tree has no physics step at all - the tour used to freeze with the menu up and never
+## issue the key that closes it.
 func _advance(dt: float) -> void:
 	_elapsed += dt
+	# `Engine.get_physics_frames()` counts actual steps, and at this cap one rendered frame is
+	# many of them, so game time is the honest measure of how much simulation a stop has had.
+	var now_game := float(Engine.get_physics_frames()) / float(Engine.physics_ticks_per_second)
+	if _game_at_start < 0.0:
+		_game_at_start = now_game
+	var game_done := (now_game - _game_at_start) >= _game_target
 	var stop: Dictionary = stops[_index]
-	if _elapsed < float(stop.get("hold", 4.0)):
+	if _elapsed < float(stop.get("hold", 4.0)) or not game_done:
 		return
 	_release_all()
 	_index += 1
@@ -175,6 +202,9 @@ func _advance(dt: float) -> void:
 
 func _begin_stop(i: int) -> void:
 	_elapsed = 0.0
+	# Every stop must have had this much simulation, whatever the wall clock says.
+	_game_at_start = -1.0
+	_game_target = 2.5
 	var stop: Dictionary = stops[i]
 	print("TOUR %d/%d %s" % [i + 1, stops.size(), String(stop.get("label", "?"))])
 	match String(stop.get("action", "")):
@@ -192,8 +222,12 @@ func _begin_stop(i: int) -> void:
 			_air_view(2)
 		"air3":
 			_air_view(3)
-	for k in stop.get("keys", []):
-		_press(int(k))
+	if not bool(stop.get("steer_first", false)):
+		for k in stop.get("keys", []):
+			_press(int(k))
+	else:
+		# Pressed from `_advance` once `_steer` has run at least once for this stop.
+		_pending_keys = stop.get("keys", [])
 
 
 ## The stop being run, or an empty dictionary before the tour starts.
