@@ -114,3 +114,44 @@ in a headless browser nothing holds focus to deliver them. A real tap opens it: 
 own "tap to skip" is handled in `_input` for exactly the opposite reason.
 
 They were attempted for several runs each and are honest gaps, not passes.
+
+---
+
+## `menu/` — the pause menu, on a phone
+
+| Frame | What it shows |
+|---|---|
+| `00-unpaused-before.png` | The street with the game running |
+| `01-pause-menu-open.png` | PAUSED, with RESUME / MISSION / CONTROLS / QUIT, dimmed world behind |
+
+There was no way to open this on a phone. Escape is the only key that opens it and a phone
+has no Escape — so the game shipped with a pause menu a phone user could never reach. It now
+has a button, and the same button closes it.
+
+### Why it took so long to photograph
+
+Three separate faults, each of which alone made the menu look broken:
+
+1. **The capture node stopped when the game paused.** `viewport_capture.gd` ran on `_process`,
+   which a paused tree skips, so a paused run wrote no frames at all. Every "the menu never
+   appears" conclusion in this session was drawn from runs that had stopped taking pictures.
+   It is `PROCESS_MODE_ALWAYS` now.
+2. **The menu button could open but not close.** `open_menu` returned early if a menu already
+   existed, so on a phone the menu was a one-way door.
+3. **A synthesised touch never reached a button.** The touch layer's own `_input` claims a tap
+   on the look area before any button's rect is consulted, so a scripted tap on the menu icon
+   was consumed by the camera. A real finger goes through the GUI first; a synthesised event
+   does not. The tour now calls the same handler the tap would reach.
+
+---
+
+## `city/` — the city from outside the player's shoulder
+
+| Frame | What it shows |
+|---|---|
+| `01-above-the-street.png` | The block from above: rooflines, wires, birds, the red car on the road |
+| `02-across-the-roofs.png` | Along the avenue, roofs and chimneys receding |
+| `03-overview-camera.png` | The `--overview` diagnostic camera, whole play area |
+
+The third-person camera can never show the street the player is standing in, which is why
+every earlier frame was a shoulder view of a road. These are the layout views.

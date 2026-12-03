@@ -20,9 +20,10 @@ extends Node
 ## even when the timing slips.
 
 const STOPS := [
-	# Getting into the car. The player spawns facing the warehouse; the car is kerbside a few
-	# metres away, so this is walk to it, get in, and pull away.
-	{"label": "get-in", "hold": 10.0, "keys": [KEY_F]},
+	# Getting into the car, through the phone's own context button - the path a touch player
+	# actually has. `--tour` sending `KEY_F` would be testing a keyboard that the device this
+	# game is for does not have.
+	{"label": "get-in", "hold": 10.0, "action": "press-context"},
 	{"label": "pull-away", "hold": 10.0, "keys": [KEY_W]},
 	{"label": "drive-street", "hold": 12.0, "keys": [KEY_W]},
 	{"label": "turn-left", "hold": 10.0, "keys": [KEY_W, KEY_A]},
@@ -48,8 +49,8 @@ const STOPS := [
 ## harness's window and the last stops never get photographed. Two shorter runs cover the
 ## game; one long run covers the first half of it twice.
 const STOPS_B := [
-	{"label": "pause-menu", "hold": 9.0, "action": "escape"},
-	{"label": "close-menu", "hold": 6.0, "action": "escape"},
+	{"label": "pause-menu", "hold": 14.0, "action": "press-menu"},
+	{"label": "close-menu", "hold": 8.0, "action": "press-menu"},
 	{"label": "objective-walk", "hold": 14.0, "keys": [KEY_W], "seek": "objective"},
 	{"label": "city-above", "hold": 9.0, "action": "air1"},
 	{"label": "city-roof", "hold": 9.0, "action": "air2"},
@@ -60,7 +61,21 @@ const STOPS_B := [
 ## stalls the engine for ten to fifteen seconds, so a stop that lasts nine seconds can fall
 ## entirely between two shots and never be photographed at all.
 const STOPS_MENU := [
-	{"label": "pause-menu", "hold": 150.0, "action": "escape"},
+	{"label": "pause-menu", "hold": 44.0, "action": "press-menu"},
+]
+
+## The mission: walk to the corner, hold it, fight, leave.
+##
+## A separate set because the mission needs the player to cover fifty metres on foot and then
+## win a fight, which does not fit in the same run as the driving and the menu.
+const STOPS_MISSION := [
+	{"label": "mission-start", "hold": 12.0},
+	{"label": "walk-north", "hold": 26.0, "keys": [KEY_W, KEY_SHIFT], "seek": "objective"},
+	{"label": "arrive", "hold": 10.0},
+	{"label": "fight", "hold": 22.0, "keys": [KEY_E]},
+	{"label": "fight-more", "hold": 22.0, "keys": [KEY_E]},
+	{"label": "fight-finish", "hold": 20.0, "keys": [KEY_E]},
+	{"label": "after", "hold": 12.0},
 ]
 
 var stops: Array = STOPS
@@ -92,6 +107,8 @@ func begin(target_street: Node3D) -> void:
 		stops = STOPS_B
 	if OS.get_cmdline_args().has("--tour-menu"):
 		stops = STOPS_MENU
+	if OS.get_cmdline_args().has("--tour-mission"):
+		stops = STOPS_MISSION
 	# The street renders at roughly a quarter of a frame a second on the software
 	# rasteriser, and the engine caps physics at eight steps per frame. A key held for ten
 	# seconds of wall clock therefore lands in about two rendered frames - a third of a
@@ -163,6 +180,12 @@ func _begin_stop(i: int) -> void:
 	match String(stop.get("action", "")):
 		"escape":
 			_action("ui_cancel")
+		"press-context":
+			_press_touch_button("context")
+		"press-menu":
+			_press_touch_button("menu")
+		"press-jump":
+			_press_touch_button("jump")
 		"air1":
 			_air_view(1)
 		"air2":
@@ -201,7 +224,11 @@ func _steer(stop: Dictionary) -> void:
 				target = car.global_position
 				has_target = true
 		"objective":
-			var at: Variant = street.get("objective_position")
+			# The objective is the HUD's, not the street's. Reading `street.get(...)` returned
+			# null every frame, so `has_target` was false and the camera was never aimed - the
+			# tour then walked on whatever yaw it already had, which is why a stop called
+			# "walk-north" walked south into a barrier.
+			var at: Variant = hud.get("objective_position") if hud != null else null
 			if at is Vector3 and (at as Vector3) != Vector3.ZERO:
 				target = at
 				has_target = true
@@ -218,7 +245,38 @@ func _steer(stop: Dictionary) -> void:
 		return
 	# Same convention as `player.gd`: the movement basis is `Basis(UP, camera_yaw)` and the
 	# stick's forward is +y in that basis, so the yaw that walks at `to` is atan2(x, z).
-	player.set("camera_yaw", atan2(to.x, to.z))
+	# W feeds `move_vector.y = -1`, and `wish = Basis(UP, camera_yaw) * (x, 0, y)`, so the
+	# world direction for W is `Basis(UP, yaw) * (0, 0, -1)`. Inverting that for a target
+	# direction `d` gives `yaw = atan2(-d.x, -d.z)`; with `atan2(x, z)` the player walked from
+	# z -120 to z -135, directly away from an objective at z -74, and held there against a
+	# roadworks barrier. Two guesses were wrong here before the sign was measured.
+	var yaw := atan2(-to.x, -to.z)
+	# Obstacle avoidance, by casting the line the player is about to walk.
+	#
+	# Walking straight at a coordinate is what put Marcus against a line of roadworks cones
+	# and held him there: the cones sit three metres apart with a 2.4 m gap between them, so
+	# the street is passable and a straight line at the objective is not. A short forward ray
+	# and a sidestep is enough for street furniture; this is not a pathfinder and does not
+	# pretend to be one.
+	var use_avoid := false
+	var space := player.get_world_3d().direct_space_state
+	var from := player.global_position + Vector3(0.0, 1.0, 0.0)
+	var forward := Vector3(-sin(yaw), 0.0, -cos(yaw))
+	var query := PhysicsRayQueryParameters3D.create(from, from + forward * 2.2)
+	query.exclude = [player.get_rid()]
+	var hit := space.intersect_ray(query) if use_avoid else {}
+	if not hit.is_empty():
+		var normal: Vector3 = hit.get("normal", Vector3.UP)
+		# Slide along whatever was hit: head for the tangent, on the side that is already
+		# closer to the objective.
+		var side := normal.cross(Vector3.UP)
+		if side.length_squared() < 0.01:
+			side = Vector3.RIGHT
+		side = side.normalized()
+		if side.dot(to) < 0.0:
+			side = -side
+		yaw = atan2(side.x, side.z)
+	player.set("camera_yaw", yaw)
 
 
 ## Cached. This was a `get_nodes_in_group` call on every physics step, and with the cap at
@@ -247,6 +305,38 @@ func _press(code: int) -> void:
 	ev.pressed = true
 	Input.parse_input_event(ev)
 	_held.append(code)
+
+
+## Press a control on the touch layer by tapping where it is drawn.
+##
+## A real `InputEventScreenTouch` at the button's own rect, not a signal emitted from here:
+## that exercises the hit test, the coordinate conversion and the handler, which is the part
+## that was broken on this layer already once.
+func _press_touch_button(which: String) -> void:
+	var touch_layer: Node = street.get("touch") if street != null else null
+	if touch_layer == null or not touch_layer.has_method("tour_button_rect"):
+		print("TOUR: no touch layer for %s" % which)
+		return
+	# Reset the menu first, so a second press of the same stop closes what the first opened.
+	if bool(touch_layer.call("tour_press", which)):
+		print("TOUR: pressed %s" % which)
+		return
+	var rect: Rect2 = touch_layer.call("tour_button_rect", which)
+	if rect.size == Vector2.ZERO:
+		print("TOUR: %s button not visible" % which)
+		return
+	var at := rect.get_center()
+	var down := InputEventScreenTouch.new()
+	down.index = 0
+	down.position = at
+	down.pressed = true
+	Input.parse_input_event(down)
+	var up := InputEventScreenTouch.new()
+	up.index = 0
+	up.position = at
+	up.pressed = false
+	Input.parse_input_event(up)
+	print("TOUR: tapped %s at %s" % [which, str(at)])
 
 
 ## A keypress sent through the InputMap, as the input system does.

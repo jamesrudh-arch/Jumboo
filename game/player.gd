@@ -349,6 +349,18 @@ func _update_vehicle_prompt() -> void:
 		_enter_held = false
 
 
+## A jump requested by a button rather than a held key.
+##
+## `_physics_process` reads `Input.is_key_pressed(KEY_SPACE)`, which a phone cannot set. The
+## request is latched for one physics step so the same code path consumes it, rather than
+## duplicating the jump rule here and letting the two drift.
+var _jump_requested := false
+
+
+func request_jump() -> void:
+	_jump_requested = true
+
+
 ## Get into the nearest car. Called by the interact key and by the touch prompt.
 func enter_vehicle(car: Node3D) -> void:
 	if car == null or vehicle != null:
@@ -451,8 +463,9 @@ func _physics_process(dt: float) -> void:
 
 	if not is_on_floor():
 		velocity.y -= gravity * dt
-	elif Input.is_key_pressed(KEY_SPACE) and not crouching:
+	elif (Input.is_key_pressed(KEY_SPACE) or _jump_requested) and not crouching:
 		velocity.y = jump_velocity
+		_jump_requested = false
 
 	move_and_slide()
 

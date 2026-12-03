@@ -39,6 +39,7 @@ window.__READY__ = (async () => {
   if (q.get("tour") === "1") argv.push("--tour");
   if (q.get("tourb") === "1") argv.push("--tour-b");
   if (q.get("tourmenu") === "1") argv.push("--tour-menu");
+  if (q.get("tourmission") === "1") argv.push("--tour-mission");
   setTimeout(() => {
     try { log("entry", eng.callMain(argv)); } catch (e) { log("THREW", e?.message || e); }
   }, 50);

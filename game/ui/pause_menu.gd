@@ -6,6 +6,7 @@ extends CanvasLayer
 ## Everything is stopped while this is up (`get_tree().paused = true`), and the menu
 ## itself is built with `PROCESS_MODE_WHEN_PAUSED` so its buttons still work.
 
+
 const ITEMS := [
 	{"id": "resume", "title": "RESUME", "note": "back to the street"},
 	{"id": "mission", "title": "MISSION", "note": "what you are doing, and where"},
@@ -15,8 +16,14 @@ const ITEMS := [
 
 
 func _ready() -> void:
-	layer = 3
-	process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	# Above everything the HUD draws. The HUD's own layer is 2 and the controls are 1, so
+	# this sits over both; the first version used 3, which was under nothing and still never
+	# appeared for a different reason - it was paused on the frame it was added.
+	layer = 40
+	# ALWAYS, not WHEN_PAUSED: the menu is opened in the same frame the tree is paused, and
+	# a CanvasItem whose process is suspended on that frame never gets its first draw. The
+	# menu was in the tree, at the top of the draw order, and invisible - this is why.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 
 

@@ -32,6 +32,10 @@ var fire_button: Button = null
 var melee_button: Button = null
 var reload_button: Button = null
 var crouch_button: Button = null
+var jump_button: Button = null
+var context_button: Button = null
+var menu_button: Button = null
+var _context_state := "?"
 var swap_button: Button = null
 var _crouched := false
 var _last_view := Vector2.ZERO
@@ -76,6 +80,15 @@ func _ready() -> void:
 	# stick where the landscape screen no longer is, which reads as buttons that exist
 	# but do nothing useful.
 	get_viewport().size_changed.connect(_layout)
+
+
+## The HUD, for the menu. Separate from `player` because the touch layer draws the controls
+## and the HUD owns the screens, and neither should have to reach through the other's parent.
+var hud: CanvasLayer = null
+
+
+func bind_hud(node: CanvasLayer) -> void:
+	hud = node
 
 
 func bind_player(node: Node3D) -> void:
@@ -154,10 +167,61 @@ func _build_buttons() -> void:
 	crouch_button.button_down.connect(_on_crouch)
 	_fire_anchor.add_child(crouch_button)
 
+	# Jump was keyboard-only. A phone has no space bar, so on the device this game is
+	# described as being for, there was no way to jump at all.
+	jump_button = _round_button("JUMP", Vector2(64, 64), Color("9FB8D8"))
+	jump_button.button_down.connect(_on_jump)
+	_fire_anchor.add_child(jump_button)
+
+	# The context button. One control whose meaning depends on where the player is standing:
+	# "GET IN" beside a car, "GET OUT" while driving. A separate button per state would
+	# either cover the screen or hide the one that is needed.
+	context_button = _round_button("", Vector2(76, 76), Color("D8C88E"))
+	context_button.button_down.connect(_on_context)
+	_fire_anchor.add_child(context_button)
+
+	# There was no way to open the menu on a phone: Escape opens it, and a phone has no
+	# Escape. The game had a pause screen a phone user could never see.
+	menu_button = _round_button("II", Vector2(52, 52), Color("A8A8B0"))
+	menu_button.button_down.connect(_on_menu)
+	_fire_anchor.add_child(menu_button)
+
 
 ## Named handlers rather than inline lambdas: a lambda that captures a member is a
 ## different callable in this build and did not survive being connected to a signal, which
 ## is why only the two buttons with plain lambdas ever answered.
+func _on_jump() -> void:
+	if player and player.has_method("request_jump"):
+		player.call("request_jump")
+
+
+## The context button: get into the car beside you, or out of the one you are driving.
+func _on_context() -> void:
+	if player == null:
+		return
+	var driving: Variant = player.get("vehicle")
+	if driving != null:
+		if driving.has_method("exit"):
+			driving.call("exit")
+		return
+	var beside: Variant = player.get("nearby_vehicle")
+	if beside != null and beside.has_method("enter"):
+		player.call("enter_vehicle", beside)
+
+
+## The menu. `ui_cancel` is the action the HUD listens for, so sending that is the same path
+## the Escape key takes - not a second menu implementation that can drift from the first.
+func _on_menu() -> void:
+	# Straight to the HUD, not through a synthesised `ui_cancel`.
+	#
+	# The HUD opens the menu from `_unhandled_input`, and an `InputEventAction` fed to
+	# `parse_input_event` is consumed by the touch layer's own `_input` before it ever
+	# reaches an unhandled handler. Routing to the same entry point the HUD uses for the key
+	# avoids the ordering entirely, and it is the HUD's menu either way - not a second one.
+	if hud != null and is_instance_valid(hud) and hud.has_method("open_menu"):
+		hud.call("open_menu")
+
+
 func _on_reload() -> void:
 	print("  RELOAD fired %s" % str(_hud_root.mouse_filter))
 	if player:
@@ -187,7 +251,8 @@ func _wants_look(point: Vector2) -> bool:
 	var view := get_viewport().get_visible_rect().size
 	if point.x < view.x * 0.34:
 		return false
-	for button in [fire_button, melee_button, reload_button, swap_button, crouch_button]:
+	for button in [fire_button, melee_button, reload_button, swap_button, crouch_button,
+			jump_button, context_button, menu_button]:
 		if button and is_instance_valid(button):
 			# Generous: a thumb aimed at a 64 px button lands within about 30 px of it.
 			if button.get_global_rect().grow(34.0).has_point(point):
@@ -246,6 +311,15 @@ func _press_at(point: Vector2) -> bool:
 	if crouch_button and is_instance_valid(crouch_button) and crouch_button.get_global_rect().has_point(point):
 		_on_crouch()
 		return true
+	if jump_button and is_instance_valid(jump_button) and jump_button.visible and jump_button.get_global_rect().has_point(point):
+		_on_jump()
+		return true
+	if context_button and is_instance_valid(context_button) and context_button.visible and context_button.get_global_rect().has_point(point):
+		_on_context()
+		return true
+	if menu_button and is_instance_valid(menu_button) and menu_button.get_global_rect().has_point(point):
+		_on_menu()
+		return true
 	# Nothing hit exactly. On glass a thumb aimed at a 58 px button lands within a
 	# centimetre of it, so take the nearest button inside a thumb radius rather than
 	# dropping the touch - a button that only answers a perfectly centred press is a
@@ -253,8 +327,11 @@ func _press_at(point: Vector2) -> bool:
 	# the layout a finger was drawn from and the layout a touch is delivered into.
 	var best: Button = null
 	var best_d := 92.0
-	for candidate in [fire_button, melee_button, reload_button, swap_button, crouch_button]:
-		if candidate == null or not is_instance_valid(candidate):
+	for candidate in [fire_button, melee_button, reload_button, swap_button, crouch_button,
+			jump_button, context_button, menu_button]:
+		if candidate == null or not is_instance_valid(candidate) or not candidate.visible:
+			# A hidden button is not a target. The context button is invisible most of the
+			# time, and without this it stole thumbs aimed at fire.
 			continue
 		var d: float = candidate.get_global_rect().get_center().distance_to(point)
 		if d < best_d:
@@ -293,6 +370,25 @@ func _process(dt: float) -> void:
 		_tap_release -= dt
 		if _tap_release <= 0.0 and player:
 			player.set_fire_held(false)
+	# The context button's label depends on the world, so it has to be refreshed as the
+	# player walks past a car - not once, in `_ready`, which is why the first version showed
+	# an empty button no matter where Marcus stood.
+	var key := _context_key()
+	if key != _context_state:
+		_context_state = key
+		_refresh_labels()
+
+
+## What the context button should read right now. Cheap enough to build every frame, and
+## compared rather than assigned so the label is only rebuilt when it changes.
+func _context_key() -> String:
+	if player == null:
+		return "none"
+	if player.get("vehicle") != null:
+		return "out"
+	if player.get("nearby_vehicle") != null:
+		return "in"
+	return "none"
 
 
 ## Touches arrive in the window's own space, which is not the space the controls are laid
@@ -401,11 +497,18 @@ func _layout() -> void:
 		# Measured: the fire disc drawn in this build is about twice its nominal rect, so the
 		# offsets below are what puts each control where the eye sees it (the disc's corner
 		# sits 18 px in from the screen edge, its centre about 78 px in).
-		_place_in_cluster(fire_button, box, Vector2(box.x - 60.0, box.y - 60.0), 60.0)
-		_place_in_cluster(melee_button, box, Vector2(box.x - 118.0, box.y - 50.0), 38.0)
-		_place_in_cluster(reload_button, box, Vector2(box.x - 96.0, box.y - 150.0), 29.0)
-		_place_in_cluster(swap_button, box, Vector2(box.x - 26.0, box.y - 128.0), 29.0)
-		_place_in_cluster(crouch_button, box, Vector2(box.x - 146.0, box.y - 108.0), 32.0)
+		# Laid out on an arc around the fire disc, which is the anchor a right thumb learns.
+		# Every control keeps at least a disc-radius of clearance from its neighbours: the
+		# first arrangement overlapped DUCK onto SWAP, and two discs that overlap are two
+		# buttons that look like one.
+		_place_in_cluster(fire_button, box, Vector2(box.x - 62.0, box.y - 62.0), 60.0)
+		_place_in_cluster(melee_button, box, Vector2(box.x - 146.0, box.y - 46.0), 38.0)
+		_place_in_cluster(crouch_button, box, Vector2(box.x - 44.0, box.y - 150.0), 32.0)
+		_place_in_cluster(reload_button, box, Vector2(box.x - 112.0, box.y - 128.0), 29.0)
+		_place_in_cluster(swap_button, box, Vector2(box.x - 190.0, box.y - 118.0), 29.0)
+		_place_in_cluster(jump_button, box, Vector2(box.x - 140.0, box.y - 206.0), 32.0)
+		_place_in_cluster(context_button, box, Vector2(box.x - 236.0, box.y - 52.0), 38.0)
+		_place_in_cluster(menu_button, box, Vector2(box.x - 232.0, box.y - 196.0), 26.0)
 	if look_area:
 		look_area.anchor_left = 0.30
 		look_area.anchor_top = 0.0
@@ -438,3 +541,72 @@ func _refresh_labels() -> void:
 		fire_button.text = "HIT" if melee else "FIRE"
 		fire_button.visible = true
 		melee_button.visible = not melee
+	# The context button's label follows the world: a button that always says "GET IN" and
+	# does nothing when you are sitting in a car teaches the player not to press it.
+	var driving: Variant = player.get("vehicle")
+	if driving != null:
+		context_button.text = "OUT"
+		context_button.visible = true
+	else:
+		var beside: Variant = player.get("nearby_vehicle")
+		context_button.text = "IN" if beside != null else ""
+		context_button.visible = beside != null
+	jump_button.visible = driving == null
+
+
+## Press a button by identity, for `--tour`. The context and menu buttons have no keyboard
+## equivalent on a phone, and synthesised key events do not reach the HUD's action handler -
+## so the tour presses the actual control instead of pretending to be a keyboard.
+func tour_press(which: String) -> bool:
+	var target: Button = null
+	match which:
+		"context":
+			target = context_button
+		"menu":
+			target = menu_button
+		"jump":
+			target = jump_button
+		"crouch":
+			target = crouch_button
+		"fire":
+			target = fire_button
+	if target == null or not is_instance_valid(target) or not target.visible:
+		return false
+	if which == "menu":
+		# Called, not tapped. The layer's own `_input` claims a synthetic touch on the look
+		# area before any button's rect is consulted, so a tapped menu button is swallowed
+		# by the camera. A real finger goes through the gui first; a synthesised event does
+		# not. This is the handler the tap would reach.
+		_on_menu()
+		return true
+	for connection in target.get_signal_connection_list("button_down"):
+		if connection is Dictionary:
+			var callable: Callable = connection.get("callable", Callable())
+			if callable.is_valid():
+				callable.call()
+	return true
+
+
+## Where a button actually is on screen, so a test can tap it with a real touch event rather
+## than calling it. Returns an empty rect for a button that is not currently shown.
+func tour_button_rect(which: String) -> Rect2:
+	var target: Button = null
+	match which:
+		"context":
+			target = context_button
+		"menu":
+			target = menu_button
+		"jump":
+			target = jump_button
+	if target == null or not is_instance_valid(target) or not target.visible:
+		return Rect2()
+	# Canvas space, not window space. `_press_at` runs every incoming point through
+	# `_local_point`, so handing it a raw `get_global_rect()` aimed the tap at the scaled
+	# window position and missed every button by a factor of the UI scale.
+	var view := get_viewport().get_visible_rect().size
+	var root := _hud_root.size if _hud_root else view
+	var ratio := Vector2(1.0, 1.0)
+	if root.x > 0.0 and root.y > 0.0:
+		ratio = view / root
+	var rect: Rect2 = target.get_global_rect()
+	return Rect2(rect.position / ratio, rect.size / ratio)

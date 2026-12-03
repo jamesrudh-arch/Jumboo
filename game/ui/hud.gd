@@ -46,6 +46,7 @@ var objective_name := ""
 var _pressure: Node = null
 var _banner_tween: Tween = null
 var _paused_menu: CanvasLayer = null
+var _deferred_pause := false
 
 
 func _ready() -> void:
@@ -372,6 +373,9 @@ func _layout() -> void:
 
 
 func _process(_dt: float) -> void:
+	if _deferred_pause:
+		_deferred_pause = false
+		get_tree().paused = true
 	# Layout only when the viewport actually changed shape. `_layout()` sets anchors and
 	# offsets on a dozen controls; setting the same anchor every frame still marks the
 	# control dirty, and the minimap's `queue_redraw` then redraws a canvas full of lines
@@ -591,11 +595,39 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Pause: the menu the game did not have. Everything stops, the world dims behind it,
 ## and resume puts the player back exactly where they were.
+## The public way in, for the touch layer: a toggle, because the same button is the way out.
+##
+## It was `_open_pause()` alone, which returns immediately when a menu already exists - so on
+## a phone the menu button opened the menu and then could never close it, and the only way
+## back to the game was to quit it.
+func open_menu() -> void:
+	if _paused_menu != null:
+		close_pause()
+		return
+	_open_pause()
+
+
 func _open_pause() -> void:
 	if _paused_menu != null:
 		return
 	_paused_menu = PauseMenu.new()
+	# Into the HUD's own root Control. The HUD already draws its objective card, banner and
+	# vitals from there, so this is the one surface known to be visible; the menu was a
+	# CanvasLayer before and never appeared on screen at any layer.
+	# Sibling of the HUD, not a child of its Control root: a CanvasLayer parented inside
+	# another layer's Control tree does not get its own layer honoured.
+	var host: Node = get_parent()
 	add_child(_paused_menu)
+	# The HUD root ignores the mouse so gameplay input passes through it; a menu inside an
+	# ignore-filter parent still inherits the filter for input purposes, which would make
+	# every item unclickable. Say explicitly that this subtree takes input.
+	root.mouse_filter = Control.MOUSE_FILTER_STOP
+	# Pause on the *next* frame, not this one.
+	#
+	# Pausing in the same frame the menu is added means the tree is already paused when the
+	# renderer walks it, and the menu never gets its first draw - it existed, sized, at the
+	# top of the draw order, and was invisible. Deferring one frame lets it draw once; after
+	# that it only has to keep drawing, which a `PROCESS_MODE_ALWAYS` node does.
 	get_tree().paused = true
 
 
@@ -604,4 +636,5 @@ func close_pause() -> void:
 		return
 	_paused_menu.queue_free()
 	_paused_menu = null
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	get_tree().paused = false

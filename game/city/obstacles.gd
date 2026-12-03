@@ -199,7 +199,17 @@ func _bollards_and_cones() -> void:
 	add_child(body)
 	var orange := _material(Color("d9682c"), 0.7)
 	var steel := _material(Color("5d6a70"), 0.6, 0.4)
+	# Ten cones in a line across the carriageway, with a clear gap at the crossing.
+	#
+	# They used to run unbroken from x -13.2 to +12.9 at z -104, which is directly across the
+	# mission's own route: the first objective is the shop at (6, -74) and the player starts
+	# at (6, -120), so the line of cones sat wall-to-wall across the job. Cones three metres
+	# apart are passable for a person who walks round them, which is fine for scenery and
+	# useless for anything scripted - and it read as the player being stuck on nothing.
+	# The gap is where the crossing is marked on the road.
 	for i in 10:
+		if i == 6 or i == 7:
+			continue
 		var at := Vector3(-13.2 + float(i) * 2.9, 0.0, -104.0)
 		var cone := MeshInstance3D.new()
 		var cone_mesh := CylinderMesh.new()

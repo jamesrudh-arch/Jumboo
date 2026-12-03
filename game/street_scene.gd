@@ -1016,6 +1016,8 @@ func _build_ui() -> void:
 	add_child(hud)
 	hud.bind_player(player)
 	hud.bind_world(self)
+	# After the HUD exists: the touch layer's menu button routes to it.
+	touch.bind_hud(hud)
 	# The mission: a statement the player can read, an objective they can walk to, and a
 	# marker that says which way it is. Without these the street is a sandbox with a
 	# health bar, which is what it looked like.

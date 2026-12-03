@@ -39,6 +39,14 @@ var max_shots := 60
 
 
 
+func _ready() -> void:
+	# Keep capturing while the game is paused. The pause menu sets `get_tree().paused`, which
+	# stops `_process` on every node not marked otherwise - so a paused run produced no frames
+	# at all, and the menu looked like it never drew when in fact nothing was photographing
+	# the screen it was drawn on.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
 func _process(_delta: float) -> void:
 	calls += 1
 	if OS.get_cmdline_args().has("--tour"):
