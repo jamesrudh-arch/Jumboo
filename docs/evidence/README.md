@@ -192,3 +192,36 @@ whole time; none of them had ever been in a picture.
 
 4. **The capture started 30 s late.** The capture node's default settle is 30 seconds of wall
    clock, by which time the opening is over. `--opening` starts shooting at 1.5 s.
+
+---
+
+## `mission/` — Rent Day, and how far the run gets
+
+| Frame | What it shows |
+|---|---|
+| `01-call-at-the-desk.png` | Marcus at the desk in the warehouse, the call that starts the job |
+| `02-warehouse-floor.png` | The warehouse floor he walks out of |
+| `03-walking-to-the-objective.png` | On the street, heading for the marker at (6, −74) |
+
+**The mission is not photographed to its end, and this set is deliberately incomplete rather
+than dressed up to look finished.** The frames above are the opening of the job — the call, the
+warehouse, and the walk. There is no frame here of the fight, the second call, the escape, or a
+completion card, because no run has produced one.
+
+What blocks it is budget, not logic. Measured: one rendered frame carries 2.5–5.0 s of game
+time, each framebuffer readback stalls the engine 8–12 s, and a run's window is 700–820 s. Boot
+and readbacks consume most of that during a 46 m walk. On a real GPU the same mission is under
+two minutes of play.
+
+What was fixed on the way is real, and is in `game/tour.gd` and `game/city/obstacles.gd`:
+
+- keys were pressed on a stop's first frame, before the camera was aimed, so `walk-north`
+  walked 14 m **south** into a barrier
+- the steering yaw was inverted: `W` feeds `move_vector.y = -1`, so it is `atan2(-x,-z)`
+- ten roadworks cones spanned x −13..+13 at z −104, across the route
+
+With those fixed the player walks north correctly and reaches z −94 of −74 before the window
+closes. The next run that gets further should be committed here and this note removed.
+
+**Also true and worth stating:** a mission is currently about 60–90 seconds of play. That is
+shorter than the 7–10 minutes intended, and scaling it up is design work, not framing work.
