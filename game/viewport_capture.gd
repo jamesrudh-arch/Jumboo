@@ -49,6 +49,11 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	calls += 1
+	# A run of the opening needs pictures from the first frame - the studio mark and the title
+	# are over before a 30 s settle would take its first shot.
+	if OS.get_cmdline_args().has("--opening"):
+		settle_ms = 1500
+		gap_ms = 1200
 	if OS.get_cmdline_args().has("--tour"):
 		settle_ms = 30000
 		gap_ms = 2600

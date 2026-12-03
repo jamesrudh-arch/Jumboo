@@ -34,6 +34,9 @@ window.__READY__ = (async () => {
   argv.push("--capture-viewport");
   // `skip=1` jumps the opening, for isolating the street. Default is the real boot.
   if (q.get("skip") === "1") argv.push("--skip-opening");
+  // `opening=1` tells the capture node to start shooting immediately, so the studio mark and
+  // title land in frames instead of being missed by the normal 30 s settle.
+  if (q.get("opening") === "1") argv.push("--opening");
   if (q.get("overview") === "1") argv.push("--overview");
   // `tour=1` runs the scripted play-through: get in the car, drive, fight, open the menu.
   if (q.get("tour") === "1") argv.push("--tour");

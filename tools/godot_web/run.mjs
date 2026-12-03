@@ -18,6 +18,9 @@ const positional = args.filter((a) => !a.startsWith("--"));
 const wait = Number(positional[0] || 90000);
 const out = positional[1] || "/tmp/run";
 const skip = args.includes("--skip");
+// Capture the opening itself, from its first frame. Without this the normal capture settle
+// passes the studio mark and the title, and a run of the real boot shows only the warehouse.
+const opening = args.includes("--opening");
 // Readback budget. The engine's framebuffer readback has to finish inside the run before
 // anything is written, and on the software rasteriser that ceiling is around a 640x360
 // surface. Larger captures produce a clean log and zero frames, which reads exactly like a
@@ -80,7 +83,7 @@ p.on("console", (m) => {
     console.log("LOG", t.slice(0, 220));
   }
 });
-await p.goto(`http://127.0.0.1:${port}/city.html?w=${CW}&h=${CH}${skip ? "&skip=1" : ""}${overview ? "&overview=1" : ""}${tour ? "&tour=1" : ""}${tourB ? "&tourb=1" : ""}${tourMenu ? "&tourmenu=1" : ""}${tourMission ? "&tourmission=1" : ""}`,
+await p.goto(`http://127.0.0.1:${port}/city.html?w=${CW}&h=${CH}${skip ? "&skip=1" : ""}${overview ? "&overview=1" : ""}${tour ? "&tour=1" : ""}${tourB ? "&tourb=1" : ""}${tourMenu ? "&tourmenu=1" : ""}${tourMission ? "&tourmission=1" : ""}${opening ? "&opening=1" : ""}`,
   { waitUntil: "domcontentloaded", timeout: 300000 });
 await new Promise((r) => setTimeout(r, wait));
 

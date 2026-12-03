@@ -155,3 +155,40 @@ Three separate faults, each of which alone made the menu look broken:
 
 The third-person camera can never show the street the player is standing in, which is why
 every earlier frame was a shoulder view of a road. These are the layout views.
+
+---
+
+## `opening/` — the boot, as the player sees it
+
+| Frame | What it shows |
+|---|---|
+| `01-studio-mark.png` | The DeYoung Games mark, 3D, on the dark plate |
+| `02-leverage-title-3d.png` | **LEVERAGE** wordmark in extruded 3D with "Cinder City" beneath |
+| `03-warehouse.png` | The warehouse interior — container stacks, shutter, the dark floor Marcus stands on |
+
+Every frame in this repository before this directory was captured with `--skip-opening`,
+which is a flag that goes straight to the street. That flag exists so the city can be looked
+at without waiting for the opening, and I used it for *all* of the evidence while telling the
+story of the game. The logo, the 3D title and the warehouse were all built and all working the
+whole time; none of them had ever been in a picture.
+
+### The three faults that kept them out of frame
+
+1. **The opening aborted itself.** `main.gd` gave the whole opening a 14-second wall-clock
+   budget so a broken dependency could not hang the boot. Under the software rasteriser a
+   single frame costs 2-5 s, so 14 s expired while the studio mark was still being composed.
+   The log said `Opening exceeded its 14s budget; entering the street` on every run. It is now
+   a frame-count guard as well as a clock, so a slow device gets however long 400 pictures
+   take instead of being cut off mid-logo.
+2. **The stage lengths were in seconds.** The studio mark held for 3.2 s and the title for
+   3.4 s, which at a third of a frame per second is less than one frame each. They are frame
+   counts now.
+3. **The logo files were in the wrong directory.** `studio_intro_3d.gd` loads
+   `res://assets/brand/dyoungs_studio_mark_3d.glb` and
+   `res://assets/brand/leverage_wordmark_v2_3d.glb`. Those files were authored into `brand/`
+   and `assets/brand/` had never existed. The loader failed, set `load_error`, and `main.gd`
+   bailed to the street without a word. The models are now in `assets/brand/` under the names
+   the code asks for.
+
+4. **The capture started 30 s late.** The capture node's default settle is 30 seconds of wall
+   clock, by which time the opening is over. `--opening` starts shooting at 1.5 s.

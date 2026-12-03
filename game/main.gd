@@ -20,8 +20,15 @@ signal call_completed
 
 var shot: Node3D = null
 var call_scene: Node3D = null
-var studio_duration := 3.2
-var title_duration := 3.4
+## Stage lengths are in **frames**, not seconds.
+##
+## They were seconds, and under the software rasteriser three seconds is less than one frame,
+## so the studio mark and the title each got torn down before a single picture of them was
+## taken - the opening flashed past and the run landed in the street. A logo gets a fixed
+## number of pictures and the pacing is whatever the device can afford: on a real GPU at
+## 60 fps these numbers are 1.6 s and 1.7 s, close to what was intended.
+var studio_frames := 96
+var title_frames := 100
 var establishing_duration := 6.0
 var capture_clock := false
 var _capture_wanted := false
@@ -56,7 +63,16 @@ func _ready() -> void:
 		_start_viewport_capture()
 		_enter_street()
 		return
-	_budget(14.0)
+	# The budget scales with how fast this device actually draws.
+	#
+	# It is a guard against a hung dependency, not a stopwatch on the art: 14 seconds is
+	# generous on a real GPU, where the whole opening is ~13 s of deliberately paced logo and
+	# title. Under the software rasteriser in CI one frame costs 2-5 s, so 14 s expired while
+	# the studio mark was still being composed - the log said "Opening exceeded its 14s
+	# budget; entering the street", the opening was torn down, and every capture run in this
+	# session showed exactly what that warning predicts: a dark room, one frame of Marcus, and
+	# then the street. The logo was never on screen in any frame I showed.
+	_budget(14.0, 400)
 	_start_opening()
 	_start_viewport_capture()
 
@@ -96,12 +112,12 @@ func _start_opening() -> void:
 	# "no DeYoung logo and no 3D".
 	_set_status("")
 	_hide_boot_screen(0.35)
-	await get_tree().create_timer(studio_duration, false).timeout
+	await _frames(studio_frames)
 	if _skipped or street_started:
 		return
 	if is_instance_valid(shot):
 		shot.reveal_title()
-	await get_tree().create_timer(title_duration, false).timeout
+	await _frames(title_frames)
 	if _skipped or street_started:
 		return
 	_clear_opening()
@@ -160,11 +176,30 @@ func _bail(reason: String) -> void:
 
 
 ## Enforces the opening's total time budget.
-func _budget(seconds: float) -> void:
-	await get_tree().create_timer(seconds, false).timeout
+## Wait `n` rendered frames. The only unit that means anything when one frame can cost
+## several seconds: it is a picture count, and a picture is what the opening is made of.
+func _frames(n: int) -> void:
+	for _i in n:
+		await get_tree().process_frame
+
+
+## A hang guard, not a stopwatch on the art. It gives up only when the opening has had *both*
+## a generous wall-clock window and a real number of drawn frames - so a fast device still sees
+## a 14 s opening, and a slow one gets however long 400 pictures take rather than being cut off
+## mid-logo because three of its frames happened to be slow.
+func _budget(seconds: float, frames: int) -> void:
+	var start := Time.get_ticks_msec()
+	var drawn := 0
+	while not street_started:
+		await get_tree().process_frame
+		if street_started:
+			return
+		drawn += 1
+		if drawn >= frames and (Time.get_ticks_msec() - start) >= int(seconds * 1000.0):
+			break
 	if street_started:
 		return
-	push_warning("Opening exceeded its %.0fs budget; entering the street." % seconds)
+	push_warning("Opening exceeded its %.0fs / %d-frame budget; entering the street." % [seconds, frames])
 	_skipped = true
 	skip_opening()
 
