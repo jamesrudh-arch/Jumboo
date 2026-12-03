@@ -225,3 +225,48 @@ closes. The next run that gets further should be committed here and this note re
 
 **Also true and worth stating:** a mission is currently about 60–90 seconds of play. That is
 shorter than the 7–10 minutes intended, and scaling it up is design work, not framing work.
+
+---
+
+## `full-run/` — one session, logo to street
+
+These ten frames are from **a single run**, in order. Not assembled from different passes: the
+capture node was armed before the opening and kept shooting through it, so what you see is the
+game booting and then playing.
+
+| Frame | What it shows |
+|---|---|
+| `01-studio-mark-3d.png` | The DeYoung Games mark, cut in 3D, on the dark plate |
+| `02-leverage-title-3d.png` | **LEVERAGE** — extruded geometry, "Cinder City" beneath |
+| `03-title-card.png` | The 2D card that follows, with the studio credit line |
+| `04-warehouse-door.png` | The shutter and the wet yard outside |
+| `05-warehouse-interior.png` | Inside: container racks, sodium lamps, the dark floor |
+| `06-marcus-walks-in.png` | Marcus at the desk in the alcove |
+| `07-call-at-desk.png` | The call scene playing |
+| `08-call-progresses.png` | The same call, later |
+| `09-checkpoint-card.png` | **CHECKPOINT: HEARTLINE** — the mission card |
+| `10-street-and-hud.png` | The street, with HUD, health bar, minimap and touch buttons |
+
+### What this proves and what it does not
+
+It proves the opening is real and runs in sequence: brand, then title, then a warehouse
+interior, then a phone call, then a mission card, then the street. Every earlier set in this
+directory was shot with `--skip-opening`, which is why none of it had been seen.
+
+It does **not** prove the mission completes. This run's window expired during the walk to the
+objective at (6, −74) - the frame count goes from 51 to a stop, and `TOUR` never reports past
+stop 2 of 7. The fight, the second call, the escape and the completion card are still only
+described in `game/mission/mission.gd`, not photographed.
+
+The reason is unchanged and measured: one rendered frame carries 2.5–5.0 s of game time, each
+framebuffer readback stalls the engine 8–12 s, and the street build alone is ~200 s of the
+window. On a real GPU this whole arc is under four minutes.
+
+### The flag fix this needed
+
+`viewport_capture.gd` decided its settle and gap inside a chain of `if`s, so asking for
+`--opening` *and* `--tour` together set the opening's 1.2 s sampling and then the tour's 30 s
+settle over the top - or, after a first attempt at fixing it, nested the opening branch under
+the tour branch's early-out where it never ran at all. A run asking for both shot 60 frames in
+154 s, all of them before the street had finished building. The flags now select on the pair,
+not on which branch was evaluated last.

@@ -49,21 +49,31 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	calls += 1
-	# A run of the opening needs pictures from the first frame - the studio mark and the title
-	# are over before a 30 s settle would take its first shot.
-	if OS.get_cmdline_args().has("--opening"):
+	# The settle and gap are decided by which *pair* of flags is set, not by the last one to
+	# be considered. Setting them inside each `if` in sequence meant the `--opening` block was
+	# nested under `--tour`'s early-out and never ran, and a run asking for both shot 60
+	# frames at 1.2 s intervals - all of them before the street had finished building.
+	var opening := OS.get_cmdline_args().has("--opening")
+	var touring := OS.get_cmdline_args().has("--tour")
+	var mission := OS.get_cmdline_args().has("--tour-mission")
+	if opening:
+		# From the first frame: the studio mark is over within a second or two of wall clock.
 		settle_ms = 1500
 		gap_ms = 1200
-	if OS.get_cmdline_args().has("--tour"):
+		# The opening alone is minutes and the street build is another three or four; 60 ran
+		# out before the first mission stop ever fired.
+		max_shots = 400
+	elif touring:
 		settle_ms = 30000
 		gap_ms = 2600
-		# A mission run needs minutes of wall clock, and each readback costs 8-12 s of it.
-		# Thinning the rate buys simulation time at the cost of frames - which is the right
-		# trade for a run that has to outlast a fight.
-		if OS.get_cmdline_args().has("--tour-mission"):
-			gap_ms = 6000
-		# The tour has sixteen stops; sixty frames ran out before the menu and the city views.
 		max_shots = 160
+	if touring and mission and not opening:
+		# A mission run needs minutes of wall clock and each readback costs 8-12 s of it.
+		gap_ms = 6000
+	if opening and touring:
+		# One run carrying the logo, the title, the warehouse and then a played mission: keep
+		# the opening's fine sampling until the street is up, then thin out for the mission.
+		gap_ms = 2600
 	if next_at == 0:
 		next_at = Time.get_ticks_msec() + settle_ms
 		print("CAPTURE settle: first shot at %d ms" % next_at)
