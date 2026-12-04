@@ -31,7 +31,10 @@ window.__READY__ = (async () => {
   const argv = ["--main-pack", "/game.pck", "--path", "/", "--main-scene", "res://main.tscn"];
   // The engine reads its own framebuffer. The browser cannot screenshot a live 3D canvas,
   // and the wasm export has no movie writer, so this is the only route to a frame.
-  argv.push("--capture-viewport");
+  // `nocap=1` runs the game with the self-capture off. The readback stalls the engine for
+  // seconds at a time and on a long run it can stall it permanently; this isolates the game
+  // from the thing photographing it.
+  if (q.get("nocap") !== "1") argv.push("--capture-viewport");
   // `skip=1` jumps the opening, for isolating the street. Default is the real boot.
   if (q.get("skip") === "1") argv.push("--skip-opening");
   // `opening=1` tells the capture node to start shooting immediately, so the studio mark and

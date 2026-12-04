@@ -37,6 +37,10 @@ var step_elapsed := 0.0
 var definition: Dictionary = {}
 var _waves_cleared := 0
 var _hostiles := 0
+## True once a hostile has been alive during the current `clear` step.
+var _saw_hostiles := false
+var _prev_world := Vector3.ZERO
+var _has_prev := false
 
 
 ## Rent Day, from the canon's Act 1.
@@ -119,6 +123,7 @@ func _advance() -> void:
 		return
 	step_index += 1
 	step_elapsed = 0.0
+	_saw_hostiles = false
 	var steps: Array = definition.get("steps", [])
 	if step_index >= steps.size():
 		_finish()
@@ -130,7 +135,17 @@ func _advance() -> void:
 			float(step.get("seconds", 4.0)))
 
 
-func _process(dt: float) -> void:
+## The mission advances on the **physics** step, not on `_process`.
+##
+## It was on `_process`, and on this renderer `_process` does not reliably run: with a frame
+## every 2-5 s the mission sat on step 0 - the opening call - for the whole run, while
+## `_physics_process` on the same node counted hundreds of steps. The mission never advanced
+## because the code that advances it was never called.
+##
+## Physics is also the correct clock for step timeouts: they are in seconds of *simulation*,
+## and the physics step count is the only honest measure of that when a frame can carry five
+## seconds of it.
+func _physics_process(dt: float) -> void:
 	if not running:
 		return
 	elapsed += dt
@@ -156,10 +171,15 @@ func _step_satisfied(step: Dictionary) -> bool:
 	if kind == "call":
 		return step_elapsed >= float(step.get("seconds", 4.0))
 	if kind == "clear":
-		# The street has to be empty and the wave has to have been live. Checking only the
-		# count fires on frame one, before anything has spawned, and the step passes without
-		# a fight.
-		return _hostiles <= 0 and step_elapsed > 6.0
+		# The street has to be empty, and it has to have *been* occupied. Requiring only
+		# `_hostiles <= 0` and a few seconds passed the step before anything had spawned: the
+		# log showed `kind=clear host=0` on one tick and the next step on the next, so the
+		# fight that the mission is named for never happened and the run went straight to the
+		# escape. `_saw_hostiles` latches the first frame a hostile is actually alive, so the
+		# step cannot resolve until there was a fight to win.
+		if _hostiles > 0:
+			_saw_hostiles = true
+		return _saw_hostiles and _hostiles <= 0 and step_elapsed > 6.0
 	if kind == "waves":
 		return _waves_cleared >= int(step.get("count", 1)) and _hostiles <= 0
 	# Every remaining kind is resolved by `check_world`, which needs the player. Returning
@@ -183,7 +203,23 @@ func check_world(player_position: Vector3, interact_pressed: bool) -> void:
 		var at: Vector3 = step.get("at", Vector3.ZERO)
 		var radius := float(step.get("radius", 6.0))
 		var flat := Vector2(player_position.x - at.x, player_position.z - at.z)
-		if flat.length() > radius:
+		# Arriving means the path went through the marker, not that a sample landed near it.
+		#
+		# This is checked in the world rather than in `_physics_process` because the position
+		# only arrives here once a frame. At the capture time scale one frame can advance the
+		# player 100 m, so a 9 m radius is stepped clean over: the run showed the player going
+		# from z -120 to z -14 past a marker at z -74 without ever being inside the circle,
+		# and the step timed out while he stood two streets beyond it.
+		var reached := flat.length() <= radius
+		if not reached:
+			var prev := Vector2(_prev_world.x - at.x, _prev_world.z - at.z)
+			if _has_prev and prev.length() > 0.5:
+				var seg := flat - prev
+				var t := clampf((-prev).dot(seg) / maxf(seg.length_squared(), 0.0001), 0.0, 1.0)
+				reached = (prev + seg * t).length() <= radius
+		_prev_world = player_position
+		_has_prev = true
+		if not reached:
 			return
 		if kind == "reach" or interact_pressed:
 			_advance()

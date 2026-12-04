@@ -317,6 +317,13 @@ func heal(amount: float) -> void:
 ## animation never decides it.
 func aim_point() -> Vector3:
 	var origin := global_position + Vector3(0.0, camera_height, 0.0)
+	if camera == null or not is_instance_valid(camera):
+		return origin + Vector3.FORWARD * 60.0
+	# A `top_level` child that has been reparented or is mid-`queue_free` is still a valid
+	# object while it is out of the tree, and reading its transform raises
+	# "Condition !is_inside_tree() is true" - which aborts the frame the caller was running in.
+	if not camera.is_inside_tree():
+		return origin + Vector3.FORWARD * 60.0
 	return origin + -camera.global_transform.basis.z.normalized() * 60.0
 
 
