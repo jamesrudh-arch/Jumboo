@@ -1,0 +1,57 @@
+<!doctype html><html><body><canvas id="c" width="640" height="360"></canvas><pre id="o" style="font:11px monospace"></pre>
+<script type="module">
+window.__HARNESS_LOG__ = [];
+const log = (...a) => { const s=a.map(String).join(" "); window.__HARNESS_LOG__.push(s);
+  document.getElementById("o").textContent += s+"\n"; console.log("[engine]", s); };
+const canvas = document.getElementById("c");
+try {
+  const mod = await import("./godot.web.template_release.wasm32.nothreads.js");
+  const eng = await mod.default({ canvas, print:(t)=>log("OUT:",t), printErr:(t)=>log("ERR:",t),
+    locateFile:(p)=>"./"+p });
+  const pck = new Uint8Array(await (await fetch("/game.pck")).arrayBuffer());
+  eng.copyToFS("/game.pck", pck);
+  log("pack staged in MEMFS:", pck.length);
+  eng.initConfig({ canvas, canvasResizePolicy: 2, focusCanvas: false });
+  log("initConfig done");
+
+  const attempts = [
+    ["callMain(args)", () => eng.callMain(["--main-pack", "/game.pck"].concat(
+      new URLSearchParams(location.search).has("capture") ? ["--capture-viewport"] : [],
+      new URLSearchParams(location.search).has("skip") ? ["--skip-opening"] : []))],
+    ["_main()", () => eng._main(0, 0)],
+    ["godot_web_main", () => {
+      const args = ["godot", "--main-pack", "/game.pck"];
+      const argv = eng._malloc(args.length * 4);
+      args.forEach((s, i) => {
+        const p = eng._malloc(s.length + 1);
+        eng.HEAPU8.set(new TextEncoder().encode(s), p);
+        eng.HEAPU32[(argv >> 2) + i] = p;
+      });
+      return eng.__Z14godot_web_mainiPPc(args.length, argv);
+    }],
+    ["create_godot_instance", () => {
+      const args = ["godot", "--main-pack", "/game.pck"];
+      const argv = eng._malloc(args.length * 4);
+      args.forEach((s, i) => {
+        const p = eng._malloc(s.length + 1);
+        eng.HEAPU8.set(new TextEncoder().encode(s), p);
+        eng.HEAPU32[(argv >> 2) + i] = p;
+      });
+      return eng._libgodot_create_godot_instance(args.length, argv);
+    }],
+  ];
+  // The first attempt that produces engine output wins; the rest are only tried
+  // if the canvas stays blank, because each failed start can leave state behind.
+  const before = window.__HARNESS_LOG__.length;
+  for (const [name, fn] of attempts) {
+    try { log("TRY:", name); const r = fn(); log("returned:", r); }
+    catch (e) { log("THREW:", name, e?.message || e); }
+    await new Promise(r => setTimeout(r, 6000));
+    const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
+    const px = new Uint8Array(4);
+    if (gl) { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
+    log(`canvas after ${name}:`, Array.from(px).join(","), "logs:", window.__HARNESS_LOG__.length - before);
+    if (window.__HARNESS_LOG__.length > before + 3) break;
+  }
+} catch (e) { log("FATAL:", e?.message || e); }
+</script></body></html>

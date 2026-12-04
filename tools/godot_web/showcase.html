@@ -1,0 +1,30 @@
+<!doctype html><html><body style="margin:0"><canvas id="c" width="1280" height="720"></canvas>
+<script type="module">
+window.__HARNESS_LOG__ = [];
+const log = (...a) => { const s = a.map(String).join(" "); window.__HARNESS_LOG__.push(s); console.log("[engine]", s); };
+const canvas = document.getElementById("c");
+const q = new URLSearchParams(location.search);
+const raf = (cb) => setTimeout(() => cb(performance.now()), 16);
+window.__READY__ = (async () => {
+  const { default: createModule } = await import("./godot.web.template_release.wasm32.nothreads.js");
+  const eng = await createModule({
+    canvas, locateFile: (p) => "./" + p,
+    arguments: ["--main-pack", "/game.pck"],
+    requestAnimationFrame: (cb) => raf((t) => cb(t)),
+    print: (t) => log("OUT:", t), printErr: (t) => log("ERR:", t),
+    noExitRuntime: true,
+  });
+  window.__ENGINE__ = eng;
+  const pck = new Uint8Array(await (await fetch("/game.pck")).arrayBuffer());
+  eng.copyToFS("/game.pck", pck);
+  await eng.initFS([]);
+  eng.initConfig({ canvas, canvasResizePolicy: 2, focusCanvas: false });
+  const argv = ["--main-pack", "/game.pck", "--path", "/", "--main-scene",
+    "res://showcase.tscn", "--skip-opening", "--capture-viewport"];
+  for (const kv of q.entries()) if (kv[0] === "showcase") argv.push("--showcase=" + kv[1]);
+  setTimeout(() => {
+    try { log("entry", eng.callMain(argv)); } catch (e) { log("THREW", e?.message || e); }
+  }, 50);
+  return eng;
+})();
+</script></body></html>

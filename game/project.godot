@@ -1,0 +1,35 @@
+; LEVERAGE: Cinder City — approved identity presentation.
+config_version=5
+
+[application]
+config/name="LEVERAGE: Cinder City — Identity"
+; Pinned to the features this project actually uses, so an editor older than 4.7 can
+; still open it. Without this line a stock editor compares its version against the
+; project and can refuse to open it at all.
+config/features=PackedStringArray("4.7", "Mobile")
+run/main_scene="res://main.tscn"
+
+[display]
+; Landscape. The approved lockup is wide-and-shallow, and a third-person action game
+; needs the width: the touch stick, the fire cluster, the compass and the mission panel
+; cannot share a portrait column without sitting on top of the play area. Sensor
+; landscape (4) follows the device, so either way up works.
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/handheld/orientation=4
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/size/window_width_override=1280
+# The web host sets the canvas to its own size and the engine is told nothing, so it
+# boots at its default and then resizes - which on a phone-shaped default means the
+# interface is laid out for a 1920x3413 screen for the first frames. The layout uses
+# the live viewport, so this is only about not starting from the wrong aspect.
+window/size/window_height_override=720
+
+[audio]
+general/ios/session_category=3
+general/ios/mix_with_others=true
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"

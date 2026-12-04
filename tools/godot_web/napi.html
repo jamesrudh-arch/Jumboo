@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>LEVERAGE · napi host</title>
+<style>
+  html,body{margin:0;padding:0;background:#10171d;height:100%;overflow:hidden}
+  #canvas{display:block;outline:none}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<script type="module">
+// Boot the engine the way this build is meant to be booted.
+//
+// Findings that shaped this page:
+//  - The wasm build is compiled with `noInitialRun`; it does not start itself.
+//  - `--main-pack` is ignored by `godot_web_main` (a nonexistent pack behaves
+//    identically to a good one), so the pack route is out.
+//  - The build ships a Node-API shim (`emnapiInit`), and the adapter that wraps it
+//    runs the engine in its desktop configuration: `res://` is the working
+//    directory. There is no working directory in a browser, so the project is
+//    staged into MEMFS by hand and `res://` is pointed at it.
+import { getDefaultContext } from "./emnapi.mjs";
+
+const PARAMS = new URLSearchParams(location.search);
+const W = Number(PARAMS.get("w") || 720);
+const H = Number(PARAMS.get("h") || 1280);
+const ROOT = "/"; // on this build res:// is the MEMFS root, so the project is staged there
+
+window.__HARNESS_LOG__ = [];
+window.__FRAME_COUNT__ = 0;
+const log = (...a) => {
+  const s = a.map(String).join(" ");
+  window.__HARNESS_LOG__.push(s);
+  console.log("[engine]", s);
+};
+window.addEventListener("error", (e) => log("window error:", e.message));
+window.addEventListener("unhandledrejection", (e) => log("rejection:", e.reason?.message || e.reason));
+
+const raf = window.requestAnimationFrame.bind(window);
+window.requestAnimationFrame = (cb) => raf((t) => { window.__FRAME_COUNT__++; return cb(t); });
+
+const canvas = document.getElementById("canvas");
+canvas.width = W;
+canvas.height = H;
+canvas.style.width = W + "px";
+canvas.style.height = H + "px";
+
+window.__READY__ = (async () => {
+  const { default: createModule } = await import("./godot.web.template_release.wasm32.nothreads.js");
+  const eng = await createModule({
+    canvas,
+    locateFile: (p) => "./" + p,
+    // argv[0] is the program name and is consumed by main(); without it the first
+    // real flag is eaten and nothing is loaded (that is what kept the canvas blank).
+    // `?boot=` swaps a SceneTree smoke test in for the main scene (see below). The
+    // engine here ignores `--script` entirely, so tests cannot arrive as an argument.
+    arguments: ["godot", "--verbose", "++", "--capture-clock"],
+    requestAnimationFrame: (cb) => raf((t) => { window.__FRAME_COUNT__++; return cb(t); }),
+    print: (t) => log("OUT:", t),
+    printErr: (t) => log("ERR:", t),
+    onPrintError: (w, e) => log("printError", w, String(e)),
+    noExitRuntime: true,
+  });
+  window.__ENGINE__ = eng;
+  log("module instantiated");
+
+  // Stage the project as loose files: res:// is a real directory in MEMFS, so the
+  // engine reads project.godot and main.tscn exactly as it would from disk.
+  await eng.initFS([]);
+  const boot = PARAMS.get("boot");
+  if (boot) log("boot override: main_scene ->", boot);
+  const files = await (await fetch("/files.json")).json();
+  let staged = 0;
+  let bytes = 0;
+  // A failed write throws a bare ErrnoError with no filename, and the only symptom
+  // is a page that never boots. Name the file and the budget before the write so a
+  // failure points at the culprit instead of the symptom.
+  for (const rel of files) {
+    // copy_to_fs makes the parent directories itself.
+    // `?boot=tests/scenes/x.test.tscn` runs a smoke test: the project's *main scene*
+    // is repointed at it. main.tscn itself is left alone, because the opening tests
+    // load it by name — overwriting it made a test instantiate itself forever. This
+    // build ignores `--script` and will not load a .gd as a scene, so repointing is
+    // the only route. The rewrite happens while staging, so only the harness sees it.
+    const buf = new Uint8Array(await (await fetch("/game/" + rel)).arrayBuffer());
+    bytes += buf.length;
+    try {
+    if (boot && rel === "project.godot") {
+      const text = new TextDecoder().decode(buf).replace(
+        /^run\/main_scene="[^"]*"/m, 'run/main_scene="res://' + boot + '"');
+      eng.copyToFS(ROOT + "/" + rel, new TextEncoder().encode(text));
+    } else {
+      eng.copyToFS(ROOT + "/" + rel, buf);
+    }
+    } catch (err) {
+      log(`STAGE FAILED at ${rel} (${buf.length} bytes, ${bytes} staged so far):`, String(err));
+      throw err;
+    }
+    staged++;
+  }
+  log(`staged ${staged} project files (${(bytes / 1048576).toFixed(1)} MB) into ${ROOT}; res:// ready`);
+
+  // Marker file: the game prints its own clock only when asked, so the shipped build
+  // stays quiet and the capture build can pair frames with engine time.
+  // Marker: enables the game's own diagnostics (recipe tree, engine clock). Off in play.
+  eng.copyToFS("/.capture", new Uint8Array([1]));
+
+  eng.initConfig({ canvas, canvasResizePolicy: 2, focusCanvas: false });
+  log("initConfig ok");
+
+  // The Node-API layer: init it against the engine's exports, then the engine
+  // object is available for the host to pump.
+  const ctx = getDefaultContext();
+  let mod = null;
+  try {
+    mod = eng.emnapiInit({ context: ctx });
+    log("emnapiInit ok; keys:", mod ? Object.keys(mod).slice(0, 14).join(",") : "null");
+  } catch (e) {
+    log("emnapiInit threw:", e?.message || e);
+  }
+
+  // Do NOT call godot_web_main: `emnapiInit` has already created and started the
+  // instance ("Godot Instance initialization" / "GodotInstance::start()"). Calling
+  // main a second time is what produced the duplicate-singleton errors above.
+  //
+  // On this build the host pumps the engine: no rAF loop inside wasm drives
+  // frames, so the page does it, exactly as the adapter's runGodot() does.
+  const gi = mod && mod.getGodot ? mod.getGodot() : null;
+  log("GodotInstance:", gi ? "ok" : "MISSING");
+  if (gi) {
+    let n = 0;
+    const pump = () => {
+      try {
+        // GodotInstance.iteration() is _C(self, 8470) in the generated bindings;
+        // the JS wrapper classes are not registered here, so dispatch raw.
+        const done = mod._C(gi, 8470) ? true : false;
+        n++;
+        if (n % 60 === 0) log("frames pumped:", n);
+        if (!done) raf(pump);
+        else log("engine loop finished at frame", n);
+      } catch (e) {
+        log("iteration threw:", e?.message || e);
+      }
+    };
+    raf(pump);
+    log("pump started");
+  }
+  return eng;
+})();
+</script>
+</body>
+</html>
