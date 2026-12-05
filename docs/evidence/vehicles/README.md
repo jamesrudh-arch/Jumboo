@@ -97,3 +97,47 @@ The shells are untextured and the glazing is a single flat tint. Silhouette, sta
 proportions and arch cutouts are right; paint flake, clearcoat, real tyre sidewalls, badge and
 lamp internals are not there yet. The van's nose is still its weakest surface — the windscreen
 loft sits inside the body rather than being cut into it.
+
+---
+
+# Motorcycle and three-wheeler (`10`–`15`)
+
+Built by `tools/blender/vehicle_moto.py`, which is deliberately a *separate* builder from
+`vehicle_lib.py`. A car is a shell; a bike is mostly negative space — two wheels, a frame you
+can see through, a tank and a seat. Lofting a bike the way a car is lofted produces a blob, so
+these are assembled from placed parts and real structure.
+
+| | Motorcycle | Three-wheeler (keke) |
+|---|---|---|
+| Length | 2.10 m | 2.72 m |
+| Width | 0.42 m body, 0.78 m across the bars | 1.40 m |
+| Height | 1.12 m | 1.72 m |
+| Wheelbase | 1.42 m | 1.92 m |
+| Wheel Ø | 0.64 m | front 0.56 m, rear 0.58 m |
+| Seat height | 0.79 m | — (bench, floor at 0.36 m) |
+| Rear track | — | 1.35 m |
+
+**Motorcycle.** 18 laced spokes per wheel, alternating flange side, around a lathed hub and a
+rim ring — the middle of the wheel is *open*, which is the difference between a bike and a
+scooter. Engine is a crankcase, sump, barrel and head with nine cooling fins and a carburettor,
+not a box. Raked fork, triple clamp, handlebar and grips, teardrop tank squashed on X, stitched
+seat, exhaust header into a silencer, chain run, swingarm, pegs and a side stand.
+
+**Three-wheeler.** The silhouette is defined by the *gap* between the 1.21 m waistline and the
+canopy: a waist-high tub on four pillars, not a sealed crate. Arches are boolean-cut like the
+cars, and the nose dives over an exposed front wheel with its own fork and mudguard.
+
+**Sequence of what actually had to be fixed**, because none of it was right first time:
+
+1. Camera sat on the rear quarter — the vehicle was being reviewed from behind.
+2. The tub was lofted all the way to the roofline: a sealed yellow box with wheels buried in it.
+   The waistline had to come down to 1.21 m and the canopy go up on pillars.
+3. Body sill at axle height, so the wheels barely showed. Sill raised above the axles.
+4. Spokes were built in the wrong plane (the wheel's plane is YZ, not XZ), which put a starburst
+   of rods flat on the ground. They were also never added to the returned parts list, so they
+   stayed at the world origin while the wheels moved to the axles.
+5. Rear wheels sat inboard of the body. Track widened to 1.35 m.
+
+**Known limitations, stated.** No rider is modelled. The motorcycle has no visible radiator,
+brake discs or chain sprocket teeth. The keke's interior is a bench and a handlebar, with no
+passenger hand-holds and no meter. Both are untextured, like the cars.
