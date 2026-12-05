@@ -41,6 +41,8 @@ var sky_material: ProceduralSkyMaterial = null
 var wildlife: Node3D = null
 var crowd: Node3D = null
 var mission = null
+var _ambience := false
+var _bird_clock := 3.0
 var phone_speaker := ""
 var phone_text := ""
 var phone_until := 0.0
@@ -68,6 +70,7 @@ func _ready() -> void:
 	_build_crowd()
 	_start_pressure()
 	_start_mission()
+	_start_ambience()
 	_build_ui()
 	_checkpoint()
 	# `--overview` parks a camera above the play area and makes it current, so the city can
@@ -924,6 +927,31 @@ func _spawn_player() -> void:
 	player.loadout.raise_tier(0)
 
 
+## The sound of the block. Started with the street and left running.
+##
+## Two layers: a low traffic+wind bed that never stops, and birds scattered around the player
+## on a loose timer. The birds matter more than they cost - a city with a continuous hum and
+## nothing alive in it reads as a diorama, and three chirps every few seconds fixes that.
+func _start_ambience() -> void:
+	Sound.loop("amb_city", player.global_position if player != null else Vector3.ZERO, -12.0)
+	_ambience = true
+
+
+func _tick_ambience(dt: float) -> void:
+	if not _ambience or player == null or not is_instance_valid(player):
+		return
+	# Keep the bed on the listener so it does not fall away as the player walks.
+	var bed: AudioStreamPlayer3D = Sound.loop("amb_city", player.global_position, -12.0)
+	if bed != null:
+		bed.global_position = player.global_position
+	_bird_clock -= dt
+	if _bird_clock <= 0.0:
+		_bird_clock = randf_range(2.5, 7.5)
+		var at := player.global_position + Vector3(randf_range(-16.0, 16.0), randf_range(3.0, 7.0),
+			randf_range(-16.0, 16.0))
+		Sound.play("bird_chirp", at, -14.0, 0.18)
+
+
 func _start_pressure() -> void:
 	pressure = Pressure.new()
 	pressure.name = "StreetPressure"
@@ -1039,6 +1067,7 @@ func _physics_process(_dt: float) -> void:
 		return
 	mission.note_hostiles(pressure.live.size() if pressure != null else 0)
 	mission.check_world(player.global_position, false)
+	_tick_ambience(_dt)
 
 
 func _process(dt: float) -> void:

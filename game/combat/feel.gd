@@ -114,6 +114,11 @@ func on_use(weapon: Dictionary, hit: Dictionary = {}, scale: float = 1.0) -> voi
 	add(float(feel["trauma"]) * scale)
 	muzzle_lit = 0.055
 	muzzle_strength = float(feel["flash"])
+	# The rumble table has been here since this file was written and was never read - the value
+	# was computed and thrown away, so the game has never vibrated once. Every weapon now
+	# drives the device motor, scaled by the same trauma as the shake so the hand and the eye
+	# agree about how heavy a shot is.
+	_rumble(float(feel.get("rumble", 0.3)) * scale, float(feel.get("rumble_ms", 0.0)))
 	if not hit.is_empty():
 		trigger_hitstop(float(feel["hitstop"]))
 		if bool(hit.get("armoured", false)):
@@ -125,12 +130,41 @@ func on_use(weapon: Dictionary, hit: Dictionary = {}, scale: float = 1.0) -> voi
 		events.pop_front()
 
 
+## Device vibration.
+##
+## `Input.vibrate_handheld` is a no-op on desktop and in the browser, which is why this could
+## look like it worked while doing nothing. It is called unconditionally and the intensity is
+## derived from the same number as the screen shake, so on a phone the two agree.
+##
+## Duration matters as much as strength: a 40 ms buzz on every round of an automatic weapon
+## merges into one continuous vibration, which is exactly right for a machine gun and exactly
+## wrong for a pistol. Heavier weapons get longer motors.
+var _rumble_until := 0.0
+var _rumble_strength := 0.0
+
+func _rumble(strength: float, extra_ms: float = 0.0) -> void:
+	strength = clampf(strength, 0.0, 1.0)
+	if strength <= 0.02:
+		return
+	# A light weapon buzzes briefly; a shotgun or a launcher holds the motor for longer.
+	var ms := int(35.0 + 90.0 * strength + extra_ms)
+	Input.vibrate_handheld(ms, strength)
+	_rumble_until = maxf(_rumble_until, time + ms / 1000.0)
+	_rumble_strength = maxf(_rumble_strength, strength)
+
+
+## Vibration for things that are not a weapon: landing, being hit, a car backfiring.
+func buzz(strength: float, ms: int = 60) -> void:
+	Input.vibrate_handheld(ms, clampf(strength, 0.0, 1.0))
+
+
 ## An explosion somewhere else: shake without a muzzle flash.
 func on_blast(distance: float = 0.0) -> void:
 	var falloff := maxf(0.0, 1.0 - distance / 30.0)
 	if falloff <= 0.0:
 		return
 	add(0.9 * falloff)
+	_rumble(0.95 * falloff, 120.0)
 	add_decal({"kind": "scorch", "size": 1.2, "life": 40.0})
 
 

@@ -150,6 +150,21 @@ func fire(dt: float = 0.0) -> Dictionary:
 
 		if bool(hit["hit"]):
 			hits += 1
+			# The impact, at the target rather than at the player, so a shot across a street
+			# lands across a street. Mode decides the timbre: a blade opens flesh, a round
+			# hits whatever is behind the target.
+			var mode := String(weapon.get("mode", ""))
+			var impact_at: Vector3 = target.global_position if (target as Node).is_inside_tree() else player.global_position
+			if mode == "melee":
+				Sound.play("knife_hit" if String(weapon.get("damage", "")) == "blade" else "melee_hit",
+					impact_at, -4.0)
+			else:
+				Sound.play("impact_flesh", impact_at, -6.0)
+			# The shell landing, a beat later, on the ground under the shooter.
+			if mode != "melee":
+				var ground := player.global_position + Vector3(randf_range(-0.3, 0.3), 0.0,
+					randf_range(-0.3, 0.3))
+				Sound.play("shell_road", ground, -18.0, 0.2)
 			# Spread and splash: every body near the target takes a share, which is
 			# what makes a shotgun feel like a shotgun in a corridor.
 			var splash := float(weapon.get("splash", 1.4 if String(weapon["mode"]) == "spread" else 0.0))

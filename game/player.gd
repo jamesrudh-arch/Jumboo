@@ -19,6 +19,23 @@ signal weapon_changed(weapon: Dictionary)
 const Arsenal = preload("res://combat/arsenal.gd")
 const Loadout = preload("res://combat/loadout.gd")
 const Resolver = preload("res://combat/resolver.gd")
+
+## Weapon id to bank entry. A lookup, not a `match`: the arsenal already names every weapon,
+## and duplicating that list in a second `match` is how the two drift apart.
+const WEAPON_SFX := {
+	"fists": "melee_swing",
+	"knife": "knife_swing",
+	"pistol": "gun_pistol",
+	"pistolSilencer": "gun_silenced",
+	"uzi": "gun_uzi",
+	"shotgun": "gun_shotgun",
+	"sniper": "gun_sniper",
+	"machinegun": "gun_mg",
+	"flamethrower": "gun_mg",
+	"rocketlauncher": "gun_shotgun",
+	"blaster": "gun_uzi",
+	"grenade": "gun_pistol",
+}
 const Feel = preload("res://combat/feel.gd")
 const BodyFactory = preload("res://combat/body_factory.gd")
 
@@ -500,10 +517,16 @@ func _physics_process(dt: float) -> void:
 	if sim_dt > 0.0 and (_fire_held or Input.is_key_pressed(KEY_E)) and not down:
 		var result := resolver.fire(sim_dt)
 		if not result.is_empty() and not bool(result.get("dry", false)):
-			if String((result["weapon"] as Dictionary)["mode"]) == "melee":
+			var w: Dictionary = result["weapon"]
+			if String(w["mode"]) == "melee":
 				_play_state("punch")
+				# A melee swing is a whoosh; whether it *connects* is decided later by the
+				# resolver, so the impact is played there, not here.
+				Sound.play_flat("knife_swing" if String(w.get("id", "")) == "knife" else "melee_swing",
+					-6.0)
 			else:
 				_play_state("shoot")
+				Sound.play_flat(String(WEAPON_SFX.get(String(w.get("id", "")), "gun_pistol")), -3.0)
 		if not result.is_empty() and bool(result.get("dry", false)):
 			resolver.reload()
 
@@ -511,6 +534,33 @@ func _physics_process(dt: float) -> void:
 		resolver.reload()
 
 	_update_camera(dt)
+	_footsteps(dt)
+
+
+## Footsteps, driven by distance travelled rather than by time.
+##
+## A timer is the obvious implementation and the wrong one: it fires at the same rate whether
+## the player is creeping or sprinting, so the walk and the run sound identical. This
+## accumulates ground covered and takes a step every `_stride` metres, which is what a real
+## gait does - and it also stops dead when the player stops, with no timer left ringing.
+var _step_accum := 0.0
+var _stride := 0.78
+
+func _footsteps(dt: float) -> void:
+	if down or not is_on_floor():
+		return
+	var planar := Vector2(velocity.x, velocity.z).length()
+	if planar < 0.6:
+		_step_accum = 0.0
+		return
+	# A sprinting stride is longer, so fewer steps per metre - the cadence rises with speed
+	# but not linearly, which is what running actually sounds like.
+	_stride = 1.05 if sprinting else 0.78
+	_step_accum += planar * dt
+	if _step_accum >= _stride:
+		_step_accum = 0.0
+		Sound.play("step_concrete", global_position + Vector3(0.0, 0.1, 0.0),
+			-11.0 if sprinting else -15.0, 0.14)
 
 
 func _animate(_dt: float) -> void:

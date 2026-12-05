@@ -9,6 +9,12 @@ config/name="LEVERAGE: Cinder City — Identity"
 config/features=PackedStringArray("4.7", "Mobile")
 run/main_scene="res://main.tscn"
 
+[autoload]
+
+; The one sound bank for the whole game. An autoload, not a node under the street, because the
+; opening's sting and the interface both need it before the city exists.
+Sound="*res://audio/sound.gd"
+
 [display]
 ; Landscape. The approved lockup is wide-and-shallow, and a third-person action game
 ; needs the width: the touch stick, the fire cluster, the compass and the mission panel
