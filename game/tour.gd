@@ -77,7 +77,7 @@ const STOPS_MISSION := [
 	# No keys on the first frame of a seek stop: the camera has to be aimed before W is
 	# pressed, or the first physics step walks in whatever direction the player already
 	# faced - which is how a stop called "walk-north" began by walking 14 m south.
-	{"label": "walk-north", "hold": 60.0, "seek": "objective", "steer_first": true, "stop_within": 30.0,
+	{"label": "walk-north", "hold": 60.0, "seek": "marker", "steer_first": true, "stop_within": 6.0,
 		"keys": [KEY_W, KEY_SHIFT]},
 	{"label": "arrive", "hold": 8.0},
 	# Close the distance. Melee `reach` is 3.2 m and the collectors shoot from 14 m, so a fight
@@ -88,9 +88,9 @@ const STOPS_MISSION := [
 	# The fight. `clear` needs `_hostiles <= 0` and more than 6 s of the step elapsed; the
 	# hostiles have to be spawned by the street and killed by the player, so these holds have
 	# to outlast the whole encounter rather than just a swing.
-	{"label": "fight", "hold": 40.0, "keys": [KEY_E]},
-	{"label": "fight-more", "hold": 40.0, "keys": [KEY_E]},
-	{"label": "fight-finish", "hold": 40.0, "keys": [KEY_E]},
+	{"label": "fight", "hold": 40.0, "keys": [KEY_E], "repeat": true},
+	{"label": "fight-more", "hold": 40.0, "keys": [KEY_E], "repeat": true},
+	{"label": "fight-finish", "hold": 40.0, "keys": [KEY_E], "repeat": true},
 	{"label": "after", "hold": 20.0},
 ]
 
@@ -176,18 +176,9 @@ func _process(dt: float) -> void:
 	# advances the player up to 160 m of travel, so aiming once per frame steered a walk that
 	# had already gone past its target - 46 m of objective, 105 m of overshoot. It lives in
 	# `_physics_process` now, where it runs before each step.
-	if _started:
-		if not _pending_keys.is_empty():
-			for k in _pending_keys:
-				_press(int(k))
-			_pending_keys = []
-		_advance(dt)
-		return
-	_settle -= dt
-	if _settle > 0.0:
-		return
-	_started = true
-	_begin_stop(0)
+	# Nothing to do here. The settle gate and the stop clock both moved to
+	# `_physics_process`, because `_process` is not reliably called on this node: a stop's
+	# keys were never pressed and the walk stood still for the whole run.
 
 
 ## Stop timing, in **game** time only.
@@ -215,6 +206,7 @@ func _advance(dt: float) -> void:
 	if _game_spent < float(stop.get("hold", 4.0)):
 		return
 	_release_all()
+	_pending_keys = []
 	_index += 1
 	if _index >= stops.size():
 		_done = true
@@ -225,18 +217,45 @@ func _advance(dt: float) -> void:
 
 ## Runs before every physics step, so the player is aimed at the target and checked against
 ## it at full simulation rate rather than once per picture.
-func _physics_process(_dt: float) -> void:
-	if not _started or _done:
+func _physics_process(dt: float) -> void:
+	if _done:
 		return
+	# The settle gate lives here. It used to be in `_process`, which on this renderer is not
+	# reliably called - the tour would sit un-started forever and none of its keys were ever
+	# pressed, which is exactly what a "the player does not move" run looks like from outside.
+	if not _started:
+		_settle -= dt
+		if _settle > 0.0:
+			return
+		_started = true
+		_begin_stop(0)
+		# Fall through: the stop that was just begun must also start accumulating its hold in
+		# this same step, or a keyless first stop never expires and the tour sits on it forever.
 	if player == null or not is_instance_valid(player) or not player.is_inside_tree():
 		return
+	if _index >= stops.size():
+		return
 	var stop: Dictionary = stops[_index]
+	# The stop clock. It was dropped during a refactor and the tour sat on its first stop
+	# forever, which from outside looks exactly like the game being frozen.
+	_advance(dt)
+	if _done or _index >= stops.size():
+		return
+	stop = stops[_index]
+	# A swing is an event, not a held key: pressing once at stop start lands a single blow and
+	# then the collector shoots from 14 m while the player stands still. Re-issue the press.
+	if bool(stop.get("repeat", false)):
+		for k in stop.get("keys", []):
+			_press(int(k))
 	if not bool(stop.get("seek", "") == ""):
 		_steer(stop)
-		if not _pending_keys.is_empty():
-			for k in _pending_keys:
+		# Re-assert held keys every step. `player.gd` reads `Input.is_key_pressed`, which the
+		# engine updates from its event queue between frames, not from the press itself - a
+		# single synthetic press on the first physics step can find the key not yet "down" and
+		# the player then walks nowhere for the whole stop.
+		for k in stop.get("keys", []):
+			if not _held.has(int(k)):
 				_press(int(k))
-			_pending_keys = []
 		# Arrival, sampled every physics step. A seek stop ends when the player is actually
 		# there rather than when a timer expires - the timed version held W for 30 game
 		# seconds at 5.4 m/s, which is 160 m of travel for a 46 m walk, so the player sailed
@@ -265,6 +284,12 @@ func _physics_process(_dt: float) -> void:
 			_last_flat = flat_here
 			if reached:
 				_release_all()
+				# Zero the movement state too. Releasing the key stops new input, but the frame
+				# is already mid-flight and the remaining physics steps still carry whatever
+				# velocity the player had - which is how a walk that "arrived" ended up 59 m
+				# beyond the marker.
+				player.set("move_vector", Vector2.ZERO)
+				player.velocity = Vector3.ZERO
 				print("TOUR arrived at %s" % String(stop.get("label", "?")))
 				_index += 1
 				if _index >= stops.size():
@@ -321,39 +346,13 @@ func _steer(stop: Dictionary) -> void:
 	# frame the physics loop is running in. Every mission run died here at stop 2.
 	if stop.is_empty() or player == null or not is_instance_valid(player) or not player.is_inside_tree():
 		return
-	var target := Vector3.ZERO
-	var has_target := false
-	match String(stop.get("seek", "")):
-		"car":
-			# `street.get("player")` can hand back a node that has already left the tree -
-			# reading `.global_position` on it raises "Condition !is_inside_tree() is true" and
-			# takes the whole run down, which is what stopped every mission attempt at stop 2.
-			var seated: Variant = street.get("player") if street != null else null
-			var car: Node3D = null
-			if seated != null and is_instance_valid(seated) and (seated as Node).is_inside_tree():
-				var held: Variant = (seated as Node).get("nearby_vehicle")
-				if held != null and is_instance_valid(held) and (held as Node).is_inside_tree():
-					car = held as Node3D
-			if car == null:
-				car = _first_car()
-			if car != null and is_instance_valid(car) and car.is_inside_tree():
-				target = car.global_position
-				has_target = true
-		"objective":
-			# The objective is the HUD's, not the street's. Reading `street.get(...)` returned
-			# null every frame, so `has_target` was false and the camera was never aimed - the
-			# tour then walked on whatever yaw it already had, which is why a stop called
-			# "walk-north" walked south into a barrier.
-			var at: Variant = hud.get("objective_position") if hud != null else null
-			if at is Vector3 and (at as Vector3) != Vector3.ZERO:
-				target = at
-				has_target = true
-		"away-from-car":
-			var car: Node3D = _first_car()
-			if car != null and is_instance_valid(car) and car.is_inside_tree():
-				target = player.global_position * 2.0 - car.global_position
-				has_target = true
-	if not has_target:
+	# ONE resolver, shared with the arrival test. There used to be two: a `match` in `_steer`
+	# and a separate `_seek_target` used for arrival, and they drifted - `marker` was added to
+	# one and not the other, so a stop that was supposed to walk at the mission marker steered
+	# nowhere, kept whatever yaw it had, and walked the player 15 m the wrong way into a
+	# barrier while the arrival test measured against a target nobody was walking towards.
+	var target := _seek_target(stop)
+	if target == Vector3.INF:
 		return
 	var to := target - player.global_position
 	to.y = 0.0
@@ -417,12 +416,29 @@ func _seek_target(stop: Dictionary) -> Vector3:
 				return car.global_position
 		"hostile":
 			var h := _nearest_hostile()
-			if h != null:
+			if h != null and is_instance_valid(h) and h.is_inside_tree():
 				return h.global_position
 		"objective-if-far":
 			var o: Variant = hud.get("objective_position") if hud != null else null
 			if o is Vector3 and (o as Vector3) != Vector3.ZERO:
 				return o
+		"marker":
+			# The mission's next `at`, searching forward from the current step. Reading only
+			# the current step returns INF while the mission is still on the opening call,
+			# which has no place attached - and an INF target means no steering at all, so the
+			# walk stood still. Searching forward finds the corner the walk is actually for.
+			if street != null and is_instance_valid(street):
+				var mis: Variant = street.get("mission")
+				if mis != null and is_instance_valid(mis):
+					var idx: int = int((mis as Node).get("step_index"))
+					var def: Variant = (mis as Node).get("definition")
+					if def is Dictionary:
+						var arr: Array = (def as Dictionary).get("steps", [])
+						for k in range(maxi(idx, 0), arr.size()):
+							var at_v: Variant = (arr[k] as Dictionary).get("at", null)
+							if at_v is Vector3:
+								return at_v as Vector3
+				return Vector3.INF
 	return Vector3.INF
 
 

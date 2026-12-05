@@ -93,7 +93,7 @@ func find_target(weapon: Dictionary, require_aim: bool = false) -> Node3D:
 	var best_score := INF
 	var eye := player.global_position + Vector3(0.0, 1.1, 0.0)
 	for body in bodies:
-		if not is_instance_valid(body) or bool(body.dead):
+		if not _usable(body) or bool(body.dead):
 			continue
 		var centre: Vector3 = body.global_position + Vector3(0.0, float(body.height) * 0.5, 0.0)
 		var flat := Vector2(centre.x - player.global_position.x, centre.z - player.global_position.z)
@@ -139,7 +139,7 @@ func fire(dt: float = 0.0) -> Dictionary:
 	if String(weapon["mode"]) == "melee" and feel:
 		feel.add(0.06)
 
-	if target:
+	if target and (target as Node).is_inside_tree():
 		var dist := player.global_position.distance_to(target.global_position)
 		var prior := int(prior_hits.get(target, 0))
 		var hit := Arsenal.resolve_hit(weapon, float(target.stats.get("armour", 0.0)), dist, prior)
@@ -156,7 +156,7 @@ func fire(dt: float = 0.0) -> Dictionary:
 			var collateral := []
 			if splash > 0.0:
 				for other in bodies:
-					if other == target or not is_instance_valid(other) or bool(other.dead):
+					if other == target or not _usable(other) or bool(other.dead):
 						continue
 					var d := target.global_position.distance_to(other.global_position)
 					if d <= splash:
@@ -203,7 +203,7 @@ func fire(dt: float = 0.0) -> Dictionary:
 func _emit_noise(radius: float, sound: String) -> void:
 	var at := player.global_position
 	for body in bodies:
-		if is_instance_valid(body) and not bool(body.dead):
+		if _usable(body) and not bool(body.dead):
 			body.hear_noise(at, radius)
 	events.append({"type": "noise", "at": at, "radius": radius, "sound": sound})
 
@@ -233,3 +233,13 @@ func hud() -> Dictionary:
 	snap["aiming"] = aiming
 	snap["accuracy"] = float(hits) / float(hits + misses) if hits + misses > 0 else -1.0
 	return snap
+
+
+## Valid **and** still in the tree.
+##
+## `is_instance_valid` answers the wrong question: a node that has been killed this frame is
+## still a valid object while it is already out of the tree, and reading `.global_position` on
+## it raises "Condition !is_inside_tree() is true". That aborted the physics step and froze the
+## run at the exact moment a collector died mid-chase.
+static func _usable(n: Object) -> bool:
+	return n != null and is_instance_valid(n) and (n as Node).is_inside_tree()

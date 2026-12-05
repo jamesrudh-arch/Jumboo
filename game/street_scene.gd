@@ -1027,18 +1027,28 @@ func _build_ui() -> void:
 
 
 
+## Feeds the mission the two things it cannot get for itself: how many hostiles are alive and
+## where the player is. This is on the **physics** step to match the clock the mission advances
+## on. It used to be on `_process`, which on this renderer does not reliably run - so the
+## mission's `reach` step saw a position that never changed and its `clear` step always saw
+## zero hostiles, and every step of every run resolved by timing out rather than by playing.
+func _physics_process(_dt: float) -> void:
+	if mission == null or player == null:
+		return
+	if not is_instance_valid(player) or not player.is_inside_tree():
+		return
+	mission.note_hostiles(pressure.live.size() if pressure != null else 0)
+	mission.check_world(player.global_position, false)
+
+
 func _process(dt: float) -> void:
 	# The world runs in the shipped build, not only in captures. This used to sit behind
 	# the capture-clock flag, so in play nothing moved: no dawn, no stars turning, no
 	# minimap repaint. Only the diagnostics below are capture-only.
 	_clock += dt
 	_advance_clock(dt)
-	if mission != null:
-		mission.note_hostiles(pressure.live.size() if pressure != null else 0)
-		if player != null:
-			if capture_clock:
-				_autowalk()
-			mission.check_world(player.global_position, false)
+	if mission != null and player != null and capture_clock:
+		_autowalk()
 	_refresh_blips()
 	_turn_stars()
 	if capture_clock:

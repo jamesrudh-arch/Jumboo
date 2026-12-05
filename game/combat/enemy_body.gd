@@ -151,7 +151,7 @@ func _physics_process(dt: float) -> void:
 		STATE_ALERT:
 			# Turn toward the player, then commit. The pause is what makes an
 			# enemy readable instead of instantly hostile.
-			if target == null:
+			if not _usable(target):
 				state = STATE_IDLE
 			else:
 				_face(target.global_position, dt * 3.0)
@@ -171,8 +171,20 @@ func _physics_process(dt: float) -> void:
 	move_and_slide()
 
 
+## Valid AND still in the tree.
+##
+## `is_instance_valid` answers the wrong question here: a node that has been `queue_free`d is
+## still a valid object for the rest of the frame while it is already out of the tree, and
+## reading `.global_position` or `.global_transform` on it raises
+## "Condition !is_inside_tree() is true". That error aborts the caller's frame, and when the
+## caller is a physics step the simulation stops advancing - which is the crash that halted the
+## mission exactly when a collector was killed mid-chase.
+static func _usable(n: Object) -> bool:
+	return n != null and is_instance_valid(n) and (n as Node).is_inside_tree()
+
+
 func _chase(dt: float) -> Vector3:
-	if target == null or not is_instance_valid(target):
+	if not _usable(target):
 		state = STATE_IDLE
 		return Vector3.ZERO
 	var to := target.global_position - global_position
@@ -205,7 +217,7 @@ func _chase(dt: float) -> Vector3:
 
 
 func _attack(dt: float) -> void:
-	if target == null:
+	if not _usable(target):
 		state = STATE_CHASE
 		return
 	var attack: Dictionary = stats.get("attack", {})
