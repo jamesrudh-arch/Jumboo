@@ -429,7 +429,9 @@
       "images": [
         "img/chars-stylized-casual-vol1-01.jpg",
         "img/chars-stylized-casual-vol1-02.jpg"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "CH-02",
@@ -463,7 +465,9 @@
         "all"
       ],
       "note": "Best-fitting crowd pack found. Single shared atlas keeps draw calls phone-friendly. Mixamo-compatible.",
-      "images": []
+      "images": [],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "NONE"
     },
     {
       "id": "CH-03",
@@ -490,7 +494,9 @@
       "note": "Alternative urban crowd source; lower confidence than CH-02.",
       "images": [
         "img/chars-urban-human-models-01.webp"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "CH-04",
@@ -518,7 +524,9 @@
       "note": "UNRESOLVED: only the category page could be confirmed, not the product page. Do not acquire until the URL is resolved.",
       "images": [
         "img/chars-downtown-people-01.jpg"
-      ]
+      ],
+      "type": "UNRESOLVED",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "CH-05",
@@ -543,7 +551,9 @@
       ],
       "district": [],
       "note": "REJECTED for mobile hero cast: groom VRAM ~800 MB for 50 characters, strand hair impractical on phones, every shipped MetaHuman game is PC/console. Retained for offline promo renders only. Licences are otherwise favourable: free under $1M revenue, permitted in Godot, no Unreal royalty outside Unreal.",
-      "images": []
+      "images": [],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "NONE"
     },
     {
       "id": "CH-06",
@@ -573,7 +583,9 @@
         "all"
       ],
       "note": "Strongest licensing-clean route to a hero cast at mobile budget. LOD2 = 7K tris / 22 bones / 512px textures is explicitly a mobile target. Caveat: original design must be the buyer's own work.",
-      "images": []
+      "images": [],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "NONE"
     },
     {
       "id": "CH-07",
@@ -597,7 +609,9 @@
         "all"
       ],
       "note": "Licensing-clean humanoid bases. Everything added on top is the buyer's own work, which sidesteps the Reallusion content entanglement entirely.",
-      "images": []
+      "images": [],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "NONE"
     },
     {
       "id": "ARCH-01",
@@ -630,7 +644,9 @@
       "images": [
         "img/arch-citystreets-01.jpg",
         "img/arch-citystreets-02.jpg"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "ARCH-02",
@@ -658,7 +674,9 @@
         "hollows"
       ],
       "note": "Directly on-brief: modular walls, ground parts, fire escapes, trash, dumpsters, English neon signage. Fire escapes are Ashfield's defining silhouette and its vertical traversal route.",
-      "images": []
+      "images": [],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "NONE"
     },
     {
       "id": "ARCH-03",
@@ -682,7 +700,9 @@
         "hollows"
       ],
       "note": "Alternative older-building kit for worn tenements and decayed housing stock.",
-      "images": []
+      "images": [],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "NONE"
     },
     {
       "id": "ARCH-04",
@@ -711,7 +731,9 @@
         "img/harbor-container-port-01.jpg",
         "img/harbor-container-port-02.jpg",
         "img/harbor-container-port-03.jpg"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "ARCH-05",
@@ -738,7 +760,9 @@
       "images": [
         "img/neon-rainy-streets-01.jpg",
         "img/neon-rainy-streets-02.jpg"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "ARCH-06",
@@ -763,7 +787,9 @@
       "note": "TONE RISK: 'cyberpunk' kits overshoot into science fiction, which clashes with a grounded crime drama. Assess against ARCH-05 before buying.",
       "images": [
         "img/neon-cyberpunk-street-01.jpg"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "ARCH-07",
@@ -790,7 +816,9 @@
       "images": [
         "img/foundry-modular-factory-01.jpg",
         "img/foundry-modular-factory-03.jpg"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "ARCH-08",
@@ -815,7 +843,9 @@
       "note": "Second Foundry kit for variety across eight missions in one district.",
       "images": [
         "img/foundry-industrial-env-01.jpg"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "ARCH-09",
@@ -840,7 +870,9 @@
       "note": "Vane's residence and the setting for the finale.",
       "images": [
         "img/crown-penthouse-01.jpg"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "ARCH-10",
@@ -867,7 +899,9 @@
       "images": [
         "img/crown-office-interior-01.jpg",
         "img/crown-office-interior-02.jpg"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "VEH-01",
@@ -896,7 +930,9 @@
       "images": [
         "img/veh-quaternius-cars-01.png",
         "img/veh-quaternius-cars-02.jpg"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "VEH-02",
@@ -921,7 +957,9 @@
         "all"
       ],
       "note": "Broader fleet than VEH-01 for believable traffic density.",
-      "images": []
+      "images": [],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "NONE"
     },
     {
       "id": "VEH-03",
@@ -938,15 +976,17 @@
       "status": "SOURCED",
       "cat": "Vehicles",
       "req": [
-        "RQ-VEH-PLAYER"
+        "RQ-VEH-COMP"
       ],
       "district": [
         "all"
       ],
-      "note": "PARTIAL ANSWER ONLY. Establishes that game-ready steering wheels exist, but does not solve the actual gap: no complete drivable vehicle with a modelled interior was found. Flagged as RQ-VEH-PLAYER gap.",
+      "note": "SUPERSEDED BY VEH-04 for the drivable-interior requirement. Retained as a component asset: steering-wheel geometry for a first-person cockpit view. This was previously the only vehicle-adjacent asset and was flagged as not solving GAP-05; it no longer carries that claim.",
       "images": [
         "img/veh-interior-steering-01.jpg"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "ANIM-01",
@@ -977,7 +1017,9 @@
         "img/anim-crowd-mocap-01.jpg",
         "img/anim-actorcore-idle-sit-01.jpg",
         "img/anim-mocap-crowd-01.png"
-      ]
+      ],
+      "type": "ANIMATION_CLIP",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "ANIM-02",
@@ -1001,7 +1043,9 @@
         "all"
       ],
       "note": "UNVERIFIED: mixamo.com is a JavaScript application that returns only a loading screen to a text fetch. The library cannot be enumerated, so no clip names are listed. Naming clips would be invention.",
-      "images": []
+      "images": [],
+      "type": "ANIMATION_CLIP",
+      "motion": "NONE"
     },
     {
       "id": "ANIM-03",
@@ -1026,7 +1070,9 @@
         "all"
       ],
       "note": "Fallback/companion set. Stylised, so retargeting onto a realistic rig needs testing.",
-      "images": []
+      "images": [],
+      "type": "ANIMATION_CLIP",
+      "motion": "NONE"
     },
     {
       "id": "WILD-01",
@@ -1055,7 +1101,9 @@
       "images": [
         "img/wildlife-lowpoly-rat-01.jpg",
         "img/wildlife-rat-02.jpg"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "WILD-02",
@@ -1082,7 +1130,9 @@
         "all"
       ],
       "note": "Bee, Boar, Fugu, Goat, Marmot, Owl, Rat, Seal, Whale. GLB imports natively in Godot 4.7, so this is the lowest-friction wildlife route. Models face +Z, feet at Y=0, metres.",
-      "images": []
+      "images": [],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "NONE"
     },
     {
       "id": "WILD-03",
@@ -1115,7 +1165,9 @@
         "all"
       ],
       "note": "Cheapest complete wildlife coverage: Cat, Dog, Mouse, Bee, Ladybug, Butterfly, Bat, Owl, Chicken, Duck, Snake, Crab. Style is stud-blocky (voxel/toy) — a visible art-direction commitment.",
-      "images": []
+      "images": [],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "NONE"
     },
     {
       "id": "WILD-04",
@@ -1144,7 +1196,9 @@
       "images": [
         "img/wildlife-insects-01.jpg",
         "img/wildlife-insects-02.jpg"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "WILD-05",
@@ -1173,7 +1227,9 @@
       "note": "Stray dogs for street ambience.",
       "images": [
         "img/wildlife-animated-animals-01.gif"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "VEG-01",
@@ -1204,7 +1260,9 @@
       "note": "Small weed clusters with glossy green leaves and yellowing edges. Exactly the scrub that grows through broken paving — urban decay read through plant life.",
       "images": [
         "img/veg-weed-plant-02.webp"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "VEG-02",
@@ -1234,7 +1292,9 @@
       "note": "Dense medium grass tuft with wispy outer fronds, geometry-nodes scatter. Poly Haven's Nature category holds 101 models — trees, shrubs, rocks — all CC0.",
       "images": [
         "img/veg-grass-medium-01.webp"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "MAT-01",
@@ -1261,7 +1321,9 @@
         "all"
       ],
       "note": "2,943 assets. Confirmed IDs from the popular listing: Bricks105-113A, Asphalt033, PavingStones151-153, Concrete049, Metal063-064, CorrugatedSteel009, Wood095-099, Ground106-112, Grass005, Gravel043, Clay005-009, Tiles139-143, Fabric084-087, Rock064, plus HDRIs NightEnvironmentHDRI011 and EveningSkyHDRI049B. The surface language of every district.",
-      "images": []
+      "images": [],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "NONE"
     },
     {
       "id": "MAT-02",
@@ -1292,7 +1354,9 @@
       "note": "Inspected as an image, not just a listing: even tan brick, chiselled detail, clean mortar, matte. Maps: AO, AO/Rough/Metal, Diffuse, Displacement, Normal DX, Normal GL, Rough.",
       "images": [
         "img/mat-brick-wall-003.png"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "MAT-03",
@@ -1320,7 +1384,9 @@
         "hollows"
       ],
       "note": "005: rough uneven chipped red brick, concrete mortar, flaking, 1.4 m at 56.9 px/cm. 007: old coarse orange-brown, chipped edges, pitted, 1.7 m at 48.2 px/cm. 11: weathered brown, worn edges, dark mortar, grime. Variety stops terraces repeating.",
-      "images": []
+      "images": [],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "NONE"
     },
     {
       "id": "HDRI-01",
@@ -1351,7 +1417,9 @@
       "images": [
         "img/hdri-cobblestone-night-01.webp",
         "img/hdri-cobblestone-night-backplate.jpg"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "PROP-01",
@@ -1377,7 +1445,9 @@
       "note": "Streets without rubbish look like showrooms. Trash props are the cheapest possible credibility.",
       "images": [
         "img/props-street-trash-01.jpg"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "PROP-02",
@@ -1404,7 +1474,9 @@
       "note": "Kit-form variants so the same district does not repeat one bin down a street.",
       "images": [
         "img/props-street-bin-kit-01.jpg"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "PROP-03",
@@ -1429,7 +1501,9 @@
         "hollows"
       ],
       "note": "Volume form for alley set-dressing.",
-      "images": []
+      "images": [],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "NONE"
     },
     {
       "id": "PROP-04",
@@ -1454,7 +1528,9 @@
         "all"
       ],
       "note": "Utility boxes double as Junction-box street furniture for the electrical infrastructure requirement.",
-      "images": []
+      "images": [],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "NONE"
     },
     {
       "id": "PROP-05",
@@ -1481,7 +1557,9 @@
       "note": "Lived-in clutter is what separates a tenement flat from an empty room.",
       "images": [
         "img/props-household-01.jpg"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "PROP-06",
@@ -1509,7 +1587,9 @@
       "note": "Furniture sets spanning the social range from bedsit to penthouse.",
       "images": [
         "img/props-furniture-01.jpg"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "VFX-01",
@@ -1536,7 +1616,9 @@
       "note": "Texture and shader source only — Unity prefabs do not transfer to Godot, but the particle textures and timing curves do.",
       "images": [
         "img/vfx-stylized-smoke-01.jpg"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "VFX-02",
@@ -1561,7 +1643,9 @@
       "note": "Niagara systems do not port to Godot. Value is in textures and reference for re-implementation as Godot GPUParticles. Must not be presented as drop-in.",
       "images": [
         "img/vfx-fire-smoke-niagara-01.jpg"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "AUD-01",
@@ -1585,7 +1669,9 @@
         "all"
       ],
       "note": "GDC 2024: 9 parts, 23.5 GB. GDC 2021-2023: 14 parts, 38.7 GB. Plus the 2015 archive. 8 collections, straight from source, untampered. This single library can carry every district soundscape the brief demands.",
-      "images": []
+      "images": [],
+      "type": "UNRESOLVED",
+      "motion": "NONE"
     },
     {
       "id": "AUD-02",
@@ -1611,7 +1697,9 @@
         "all"
       ],
       "note": "Useful for gaps Sonniss cannot fill, but licence must be checked per sound: the FAQ states plainly that some sounds cannot be used commercially and many need credit. Not a blanket-safe source.",
-      "images": []
+      "images": [],
+      "type": "UNRESOLVED",
+      "motion": "NONE"
     },
     {
       "id": "UI-01",
@@ -1641,7 +1729,9 @@
       "images": [
         "img/ui-kenney-uipack-01.png",
         "img/ui-kenney-uipack-02.png"
-      ]
+      ],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "MOTION_STILL"
     },
     {
       "id": "UI-02",
@@ -1666,7 +1756,9 @@
         "all"
       ],
       "note": "Xbox, PlayStation, Switch, Deck, keyboard, mouse glyphs in flat/outline/pixel. Load-bearing for the unreliable HUD: after M38 the prompts themselves can become untrustworthy.",
-      "images": []
+      "images": [],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "NONE"
     },
     {
       "id": "UI-03",
@@ -1690,7 +1782,9 @@
         "all"
       ],
       "note": "MANDATORY for the target: iPhone 16 with 13 mini floor means every interaction needs a designed touch affordance, not an assumed controller.",
-      "images": []
+      "images": [],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "NONE"
     },
     {
       "id": "FONT-01",
@@ -1716,7 +1810,9 @@
         "all"
       ],
       "note": "54 styles, 3 widths, 9 weights, small caps. Condensed widths are ideal for dense HUD labels on a small screen. No RFN, so a subsetted build may keep the name.",
-      "images": []
+      "images": [],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "NONE"
     },
     {
       "id": "FONT-02",
@@ -1741,7 +1837,9 @@
         "all"
       ],
       "note": "Display face for mission titles, act cards and district signage. Archivo Black carries the LEVERAGE wordmark.",
-      "images": []
+      "images": [],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "NONE"
     },
     {
       "id": "FONT-03",
@@ -1765,7 +1863,9 @@
         "all"
       ],
       "note": "Alternative condensed display face.",
-      "images": []
+      "images": [],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "NONE"
     },
     {
       "id": "ICON-01",
@@ -1790,7 +1890,9 @@
         "all"
       ],
       "note": "CC0 icon base for HUD states: Heat, Exposure, Ledger entries, Leverage Strike charges.",
-      "images": []
+      "images": [],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "NONE"
     },
     {
       "id": "ICON-02",
@@ -1813,7 +1915,1928 @@
         "all"
       ],
       "note": "Expressive thematic icons beyond Kenney: handcuffs, scales, ledger, knife, eye. Attribution burden requires a maintained credits file. Only the Viscious Speed and Zeromancer folders are CC0.",
-      "images": []
+      "images": [],
+      "type": "DOWNLOADABLE_MODEL",
+      "motion": "NONE"
+    },
+    {
+      "id": "CH-08",
+      "name": "City People Mega-Pack — 123 rigged crowd characters",
+      "source": "Fab (Denys Almaral)",
+      "url": "https://fab.com/listings/dfa6e0e7-8fc3-435f-9f52-a459ddbda578",
+      "price": "$49.99 (free sample pack available)",
+      "licence": "Fab Standard / Personal (per-listing)",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "glTF",
+        "OBJ",
+        "MAX",
+        "unitypackage"
+      ],
+      "polycount": "~2,000 tris average per character",
+      "texture_res": "256x256 shared palette, 20+ variants",
+      "rigged": "3ds Max Biped + Skin; Unity Humanoid compatible",
+      "animated": "22 shared clips; free City People Common Moves pack",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Crowd",
+      "req": [
+        "RQ-CHR-CROWD",
+        "RQ-CHR-NPC",
+        "RQ-CHR-BODY"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Resolves the no-repeated-pedestrians requirement: 123 distinct characters with distinct faces, builds, skin tones and four age groups, one shared palette texture, and street-level run on mobile (SCHiM, Cashier 3D - 10M downloads). LODs: none included, so LOD authoring is still required.",
+      "images": [
+        "img/ch-08-01.jpg",
+        "img/ch-08-02.jpg",
+        "img/ch-08-03.jpg",
+        "img/ch-08-04.jpg",
+        "img/ch-08-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "CH-10",
+      "name": "Hair-card beard and moustache pack (10 styles)",
+      "source": "CGTrader",
+      "url": "https://www.cgtrader.com/3d-models/character/man/10-real-time-hair-card-beard-and-mustache-pack-03",
+      "price": "see listing",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "BLEND"
+      ],
+      "polycount": "card-based, low",
+      "texture_res": "alpha cards",
+      "rigged": "attaches to head",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Clothing",
+      "req": [
+        "RQ-CHR-BODY",
+        "RQ-CLO-WARD"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Hair cards are the mobile-legal alternative to groom strands (which is why MetaHuman is rejected). Ten beard/moustache styles give the ten named characters distinguishable facial hair without a grooming pipeline.",
+      "images": [
+        "img/ch-10-01.jpg",
+        "img/ch-10-02.jpg",
+        "img/ch-10-03.jpg",
+        "img/ch-10-04.jpg",
+        "img/ch-10-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "CH-11",
+      "name": "Universal Hairstyles — Reallusion content store",
+      "source": "Reallusion",
+      "url": "https://www.reallusion.com/contentstore/Character-Creator/Pack/Universal-Hairstyles/default.html",
+      "price": "varies per pack",
+      "licence": "Reallusion content EULA",
+      "licence_verified": "page",
+      "formats": [
+        "CC/iClone proprietary"
+      ],
+      "polycount": "varies",
+      "rigged": "CC-compatible",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Clothing",
+      "req": [
+        "RQ-CHR-BODY"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Usable only for finished characters under the standard EULA; the runtime customiser needs an Enterprise licence. Hairstyle variety for the ten leads.",
+      "images": [
+        "img/ch-11-01.jpg",
+        "img/ch-11-02.jpg",
+        "img/ch-11-03.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "RIG-01",
+      "name": "Human skeleton — rig reference",
+      "source": "CGTrader / RenderHub",
+      "url": "https://www.cgtrader.com/3d-models/character/anatomy/rigged-human-skeletons-and-individual-bones",
+      "price": "varies",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ"
+      ],
+      "polycount": "varies",
+      "rigged": "yes",
+      "mobile": "n/a",
+      "status": "SOURCED",
+      "cat": "Rigging",
+      "req": [
+        "RQ-CHR-RIG"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Bone-structure reference for the shared humanoid rig. Not a game asset - it is the anatomy the 22-30 bone mobile skeleton must approximate.",
+      "images": [
+        "img/rig-01-01.jpg",
+        "img/rig-01-02.webp",
+        "img/rig-01-03.jpg",
+        "img/rig-01-04.webp",
+        "img/rig-01-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "VISUAL_REFERENCE"
+    },
+    {
+      "id": "RIG-02",
+      "name": "52 ARKit blendshape facial rig service",
+      "source": "Fiverr / Polywink",
+      "url": "https://polywink.com/en/9-automatic-expressions-blendshapes-on-demand.html",
+      "price": "service, per-head",
+      "licence": "work-for-hire per provider",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "Blender",
+        "Maya"
+      ],
+      "mobiles_fit": true,
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Faces",
+      "req": [
+        "RQ-FAC-EXP"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "The facial path. ARKit's 52 blendshapes are the standard lip-sync/expression target and are cheap at runtime. Polywink and Fiverr riggers both generate them from a supplied head. This is a SERVICE, not a downloadable asset - it requires the head to exist first, which requires approved character designs.",
+      "images": [
+        "img/rig-02-01.jpg",
+        "img/rig-02-02.jpg",
+        "img/rig-02-03.jpg",
+        "img/rig-02-04.png"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION"
+    },
+    {
+      "id": "RIG-03",
+      "name": "FACS / blendshape expression reference sheet",
+      "source": "Polywink, Creative Bloq",
+      "url": "https://www.creativebloq.com/how-to/how-to-use-blend-shapes-to-animate-characters",
+      "price": "free reference",
+      "licence": "reference only",
+      "licence_verified": "page",
+      "formats": [
+        "image"
+      ],
+      "mobile": "n/a",
+      "status": "IDENTIFIED",
+      "cat": "Faces",
+      "req": [
+        "RQ-FAC-EXP"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Visual reference for the expression set the leads need: brow, eye, jaw, lip and cheek combinations. Not an asset - it is the spec the blendshapes must satisfy.",
+      "images": [
+        "img/rig-03-01.jpg",
+        "img/rig-03-02.jpg",
+        "img/rig-03-03.jpg",
+        "img/rig-03-04.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "VISUAL_REFERENCE"
+    },
+    {
+      "id": "ANI-05",
+      "name": "Walk cycle — frame-by-frame pose sequence",
+      "source": "Stock illustration reference",
+      "url": "https://stock.adobe.com/search?k=%22walk+cycle%22",
+      "price": "reference",
+      "licence": "reference only - not redistributable",
+      "licence_verified": "page",
+      "formats": [
+        "image"
+      ],
+      "mobile": "n/a",
+      "status": "IDENTIFIED",
+      "cat": "Animation",
+      "req": [
+        "RQ-ANI-LOCO"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "A genuine frame sequence showing the walk cycle broken into poses with front, side, back and three-quarter views. This is what an animation preview looks like as stills - it shows the movement, not just names the clip. It is a REFERENCE: the actual clips come from ActorCore.",
+      "images": [
+        "img/ani-05-01.jpg",
+        "img/ani-05-02.jpg",
+        "img/ani-05-03.jpg",
+        "img/ani-05-04.jpg",
+        "img/ani-05-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "VISUAL_REFERENCE"
+    },
+    {
+      "id": "VEH-04",
+      "name": "Generic Sedan with modelled interior — drivable vehicle",
+      "source": "ArtStation (3D Disco)",
+      "url": "https://www.artstation.com/marketplace/p/AL3e/generic-sedan-car-with-interior-lowpoly-3d-model",
+      "price": "see listing",
+      "licence": "Extended Commercial available",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "GLB",
+        "DAE",
+        "ABC",
+        "STL",
+        "x3d",
+        "BLEND"
+      ],
+      "polycount": "9,525 vertices",
+      "texture_res": "2K (color, metallic, roughness, normal, AO)",
+      "rigged": "wheels separate",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Vehicles",
+      "req": [
+        "RQ-VEH-PLAYER",
+        "RQ-VEH-COMP"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "RESOLVES THE DRIVABLE-INTERIOR BLOCKER (previously GAP-05). A car with a modelled cabin and 20 gallery views, GLB export, 2K PBR and a commercial licence. Caveat: the listing reports regional unavailability, so purchase routing must be confirmed. 5 colour textures give traffic variety from one mesh.",
+      "images": [
+        "img/veh-04-01.jpg",
+        "img/veh-04-02.jpg",
+        "img/veh-04-03.webp",
+        "img/veh-04-04.jpg",
+        "img/veh-04-05.jpg",
+        "img/veh-04-interior-01.jpg",
+        "img/veh-04-interior-02.png",
+        "img/veh-04-interior-03.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "VEH-05",
+      "name": "Car interior — dashboard and steering wheel detail",
+      "source": "3D model marketplace",
+      "url": "https://www.cgtrader.com/3d-models/interior/car-interior",
+      "price": "see listing",
+      "licence": "varies",
+      "licence_verified": "unread",
+      "formats": [
+        "FBX",
+        "OBJ"
+      ],
+      "polycount": "see listing",
+      "mobile": "conditional",
+      "status": "IDENTIFIED",
+      "cat": "Vehicles",
+      "req": [
+        "RQ-VEH-COMP"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Close-range cabin reference: gauge cluster, wheel, console. Needed because a first-person driving camera sees only this.",
+      "images": [
+        "img/veh-05-01.jpg",
+        "img/veh-05-02.png",
+        "img/veh-05-03.jpg",
+        "img/veh-05-04.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "VISUAL_REFERENCE"
+    },
+    {
+      "id": "VEH-06",
+      "name": "Police, taxi and bus fleet pack (Godot-ready)",
+      "source": "itch.io (Stars and Shells Studio)",
+      "url": "https://starsandshellsstudio.itch.io/low-poly-vehicles-pack-cars-buses-police-vehicles-unity-unreal-godot",
+      "price": "see listing",
+      "licence": "itch.io commercial (per seller)",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "GLB"
+      ],
+      "polycount": "low-poly",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Vehicles",
+      "req": [
+        "RQ-VEH-TRAFFIC",
+        "RQ-VEH-SPEC"
+      ],
+      "district": [
+        "hollows",
+        "ashfield",
+        "crown-square"
+      ],
+      "note": "Explicitly lists Godot support, which matters because the engine target is Godot 4.7. Covers the patrol cruisers Hollows runs on, cabs for Neon Mile and buses for the Hollows transit population.",
+      "images": [
+        "img/veh-06-01.png",
+        "img/veh-06-02.jpg",
+        "img/veh-06-03.jpg",
+        "img/veh-06-04.jpg",
+        "img/veh-06-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "VEH-07",
+      "name": "Tugboat — Harbour Edition",
+      "source": "CGTrader / RenderHub (Artpolka)",
+      "url": "https://www.cgtrader.com/3d-models/tugboat",
+      "price": "see listing",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "MAX"
+      ],
+      "polycount": "high-detail",
+      "texture_res": "4K",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Vehicles",
+      "req": [
+        "RQ-VEH-SPEC"
+      ],
+      "district": [
+        "harbor-row"
+      ],
+      "note": "Harbor Row's water traffic. High-detail source needs decimation for mobile but the silhouette and deck layout are exactly the working-vessel register the district needs.",
+      "images": [
+        "img/veh-07-01.jpg",
+        "img/veh-07-02.jpg",
+        "img/veh-07-03.webp",
+        "img/veh-07-04.jpg",
+        "img/veh-07-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "VEH-08",
+      "name": "Construction plant — excavator, forklift, site vehicles",
+      "source": "Marketplace survey (mixed)",
+      "url": "https://www.cgtrader.com/3d-models/vehicle",
+      "price": "varies",
+      "licence": "varies",
+      "licence_verified": "unread",
+      "formats": [
+        "FBX",
+        "OBJ"
+      ],
+      "polycount": "varies",
+      "mobile": "conditional",
+      "status": "IDENTIFIED",
+      "cat": "Vehicles",
+      "req": [
+        "RQ-VEH-SPEC"
+      ],
+      "district": [
+        "harbor-row",
+        "foundry",
+        "hollows"
+      ],
+      "note": "The search returned gameplay screenshots rather than clean product pages, so no single licensed source is confirmed. Needed for dock plant, Foundry works vehicles and Hollows demolition. Flagged as a sourcing gap with a route, not a solved asset.",
+      "images": [
+        "img/veh-08-01.jpg",
+        "img/veh-08-02.jpg",
+        "img/veh-08-03.webp",
+        "img/veh-08-04.webp",
+        "img/veh-08-05.webp"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "UNRESOLVED"
+    },
+    {
+      "id": "VEH-09",
+      "name": "Subway car and bus interiors — transit interiors",
+      "source": "CGTrader / RenderHub",
+      "url": "https://www.cgtrader.com/3d-models/vehicle/train/subway-car-interior",
+      "price": "see listing",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "MAX"
+      ],
+      "polycount": "varies",
+      "texture_res": "2K-4K",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Vehicles",
+      "req": [
+        "RQ-VEH-COMP",
+        "RQ-INT-RES"
+      ],
+      "district": [
+        "hollows",
+        "ashfield"
+      ],
+      "note": "Interiors where a transit scene happens, with seating, handrails, overhead straps. Also functions as a crowd-performance set piece: a full carriage is 30+ seated NPCs in one tight space.",
+      "images": [
+        "img/veh-09-01.jpg",
+        "img/veh-09-02.jpg",
+        "img/veh-09-03.jpg",
+        "img/veh-09-04.jpg",
+        "img/veh-09-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "ARCH-11",
+      "name": "Kitbash3D Aftermath — destroyed buildings and rubble kit",
+      "source": "KitBash3D",
+      "url": "https://kitbash3d.com/products/aftermath",
+      "price": "$195 list, $117 on sale",
+      "licence": "Individual / Small Business / Enterprise tiers",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "Blender",
+        "Unreal",
+        "C4D",
+        "Maya",
+        "Max",
+        "Houdini",
+        "USD",
+        "MaterialX"
+      ],
+      "polycount": "12.9M total across 56 models",
+      "texture_res": "PBR, 17 materials",
+      "rigged": "n/a",
+      "mobile": "no",
+      "status": "SOURCED",
+      "cat": "Architecture",
+      "req": [
+        "RQ-ARC-KIT",
+        "RQ-VFX-ELEM"
+      ],
+      "district": [
+        "hollows"
+      ],
+      "note": "STRONGEST FIX FOR THE HOLLOWS WEAKNESS. 56 destroyed buildings with exposed interiors and rubble, which is precisely the half-demolished estate language Hollows needs. 12.9M polys across the kit is far beyond mobile, so this is a decimation-and-kitbash source, not a drop-in. Surface and rubble detail also feeds the destruction VFX gap.",
+      "images": [
+        "img/arch-11-01.png",
+        "img/arch-11-02.png",
+        "img/arch-11-03.png",
+        "img/arch-11-04.png",
+        "img/arch-11-05.png"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "ARCH-12",
+      "name": "Kitbash3D Police Dept — precinct interiors and entrance",
+      "source": "KitBash3D",
+      "url": "https://kitbash3d.com/products/police-dept",
+      "price": "see listing",
+      "licence": "Individual / Small Business / Enterprise",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "Blender",
+        "Unreal",
+        "Maya",
+        "Max"
+      ],
+      "polycount": "high",
+      "mobile": "no",
+      "status": "SOURCED",
+      "cat": "Architecture",
+      "req": [
+        "RQ-INT-BIZ",
+        "RQ-ARC-KIT"
+      ],
+      "district": [
+        "hollows"
+      ],
+      "note": "Directly addresses Commissioner Corvin Hale's precinct - the political centre of the Hollows act. Interrogation room, station entrance and office dressing, all institution-specific rather than generic office. Same decimation caveat as Aftermath.",
+      "images": [
+        "img/arch-12-01.png",
+        "img/arch-12-02.webp",
+        "img/arch-12-03.webp",
+        "img/arch-12-04.png",
+        "img/arch-12-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "ARCH-13",
+      "name": "Modular road and sidewalk system — kit pack",
+      "source": "Fab / ArtStation",
+      "url": "https://fab.com/listings/182bb898-5a9f-4981-986f-3723fd7a1c26",
+      "price": "varies",
+      "licence": "Fab Standard",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "Unreal"
+      ],
+      "polycount": "low-mid",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Infrastructure",
+      "req": [
+        "RQ-INF-ROAD"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Snappable road, kerb, crossing, pavement and drainage modules. Modular snapping matters more on a small team than raw fidelity: a road set that tiles cleanly is the difference between six districts reading as places and reading as scattered props.",
+      "images": [
+        "img/arch-13-01.jpg",
+        "img/arch-13-02.webp",
+        "img/arch-13-03.jpg",
+        "img/arch-13-04.jpg",
+        "img/arch-13-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "ARCH-14",
+      "name": "Storefront and facade kit — shop exteriors",
+      "source": "KitBash3D / RenderHub / CGTrader",
+      "url": "https://www.cgtrader.com/3d-models/storefront",
+      "price": "varies",
+      "licence": "varies",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "MAX"
+      ],
+      "polycount": "varies",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Businesses",
+      "req": [
+        "RQ-BIZ-SHELL",
+        "RQ-ARC-COMP"
+      ],
+      "district": [
+        "ashfield",
+        "neon-mile"
+      ],
+      "note": "Shopfront shells: glazing, signage bands, awnings, roller shutters. Ashfield's commercial street is apartments-over-shops, so these sit under the architectural kits. Kitbash's Storefronts kit is the highest-quality route; the individual listings are the cheaper one.",
+      "images": [
+        "img/arch-14-01.jpg",
+        "img/arch-14-02.jpg",
+        "img/arch-14-03.jpg",
+        "img/arch-14-04.jpg",
+        "img/arch-14-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "ARCH-15",
+      "name": "Rooftop plant — HVAC units, water tanks, ducts",
+      "source": "RenderHub / TurboSquid / CGTrader",
+      "url": "https://www.renderhub.com/32cm/rooftop-ac-hvac-unit-2",
+      "price": "varies",
+      "licence": "varies",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "MAX"
+      ],
+      "polycount": "varies",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Architecture",
+      "req": [
+        "RQ-ARC-COMP",
+        "RQ-INF-ELEC"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Rooftop silhouette is a large part of what makes a city read as a city from above and across gaps. Ashfield's fire escapes and Hollows' estate roofs both need plant, tanks and ductwork breaking the skyline.",
+      "images": [
+        "img/arch-15-01.jpg",
+        "img/arch-15-02.jpg",
+        "img/arch-15-03.png",
+        "img/arch-15-04.jpg",
+        "img/arch-15-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "INT-01",
+      "name": "Convenience store and supermarket interior",
+      "source": "CGTrader / Sketchfab",
+      "url": "https://www.cgtrader.com/3d-models/supermarket-interior",
+      "price": "varies",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "BLEND"
+      ],
+      "polycount": "varies",
+      "texture_res": "2K-4K",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Interiors",
+      "req": [
+        "RQ-INT-BIZ",
+        "RQ-BIZ-SYS"
+      ],
+      "district": [
+        "ashfield",
+        "hollows"
+      ],
+      "note": "A shop that actually works as gameplay space: shelving, counter, till, stock, cold cases. Ashfield's cheque casher and corner shops are where the debt economy visibly happens, so this interior carries narrative weight, not just set dressing.",
+      "images": [
+        "img/int-01-01.jpg",
+        "img/int-01-02.jpg",
+        "img/int-01-03.jpg",
+        "img/int-01-04.jpg",
+        "img/int-01-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "INT-02",
+      "name": "Nightclub and bar interior — Neon Mile",
+      "source": "CGTrader",
+      "url": "https://www.cgtrader.com/3d-models/interior/other/nightclub-0076bd1d-fd1d-43bc-bea6-7e162d252258",
+      "price": "see listing",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "MAX"
+      ],
+      "polycount": "varies",
+      "texture_res": "2K-4K",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Interiors",
+      "req": [
+        "RQ-INT-BIZ",
+        "RQ-BIZ-SHELL"
+      ],
+      "district": [
+        "neon-mile"
+      ],
+      "note": "Madame Odessa Sable's territory. Neon, bar, lounge seating and a dark floor plan that supports social leverage as a mechanic. The lighting is the expensive part on mobile: emissive surfaces with no real light spill beat dozens of dynamic point lights.",
+      "images": [
+        "img/int-02-01.webp",
+        "img/int-02-02.jpg",
+        "img/int-02-03.webp",
+        "img/int-02-04.jpg",
+        "img/int-02-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "INT-03",
+      "name": "Apartment and residential interior — furniture set",
+      "source": "Free3D / CGTrader",
+      "url": "https://free3d.com/3d-models/living-room-furniture",
+      "price": "free and paid",
+      "licence": "varies per model - check each",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "BLEND",
+        "MAX"
+      ],
+      "polycount": "varies",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Interiors",
+      "req": [
+        "RQ-INT-RES",
+        "RQ-PROP-FURN"
+      ],
+      "district": [
+        "ashfield",
+        "hollows"
+      ],
+      "note": "Residential interiors: living rooms, bedrooms, kitchen dressing. Ashfield tenements and Hollows estates are lived-in spaces, and the difference between the two districts is largely in the state of this furniture - worn and crowded versus stripped and boarded.",
+      "images": [
+        "img/int-03-01.jpg",
+        "img/int-03-02.jpg",
+        "img/int-03-03.jpg",
+        "img/int-03-04.jpg",
+        "img/int-03-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "INT-04",
+      "name": "Factory and industrial hall interior — Foundry",
+      "source": "CGTrader / TurboSquid",
+      "url": "https://www.cgtrader.com/3d-models/abandoned-building",
+      "price": "varies",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "MAX"
+      ],
+      "polycount": "high",
+      "texture_res": "4K",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Interiors",
+      "req": [
+        "RQ-INT-IND",
+        "RQ-ARC-KIT"
+      ],
+      "district": [
+        "foundry"
+      ],
+      "note": "Machine halls, gantries, walkways and plant rooms for Dr Elias Brandt's works. This is the act where the HUD starts lying, so the environment needs strong readable landmarks - the player must be able to navigate a space whose interface is no longer trustworthy.",
+      "images": [
+        "img/int-04-01.jpg",
+        "img/int-04-02.jpg",
+        "img/int-04-03.jpg",
+        "img/int-04-04.jpg",
+        "img/int-04-05.webp"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "INT-05",
+      "name": "Laboratory and medical interior — Brandt's chemical works",
+      "source": "RenderHub / CGTrader",
+      "url": "https://www.cgtrader.com/3d-models/science/laboratory/hospital-laboratory-df763fe4-64a4-4d11-80e1-a3c87172824f",
+      "price": "varies",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "MAX"
+      ],
+      "polycount": "high",
+      "texture_res": "4K",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Interiors",
+      "req": [
+        "RQ-INT-IND",
+        "RQ-PROP-MISSION"
+      ],
+      "district": [
+        "foundry"
+      ],
+      "note": "Where the chemical work happens. Bench equipment, fume extraction, glassware - the props that make a lab read as operating rather than abandoned, which is the distinction between Brandt's plant and the rest of the district.",
+      "images": [
+        "img/int-05-01.jpg",
+        "img/int-05-02.jpg",
+        "img/int-05-03.webp",
+        "img/int-05-04.jpg",
+        "img/int-05-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "INT-06",
+      "name": "Executive and boardroom interior — Crown Square",
+      "source": "Planner5D / stock reference",
+      "url": "https://planner5d.com/gallery/floorplans/ZZJaGHZ",
+      "price": "reference",
+      "licence": "reference only",
+      "licence_verified": "page",
+      "formats": [
+        "image"
+      ],
+      "polycount": "n/a",
+      "mobile": "n/a",
+      "status": "IDENTIFIED",
+      "cat": "Interiors",
+      "req": [
+        "RQ-INT-BIZ",
+        "RQ-BIZ-SHELL"
+      ],
+      "district": [
+        "crown-square"
+      ],
+      "note": "Augustin Vane's world: marble, brass, controlled sightlines. These are architectural-visualisation references rather than licensed game assets, so they specify the look and leave sourcing open. Crown Square is the thinnest category after Hollows.",
+      "images": [
+        "img/int-06-01.webp",
+        "img/int-06-02.jpg",
+        "img/int-06-03.jpg",
+        "img/int-06-04.webp",
+        "img/int-06-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "VISUAL_REFERENCE"
+    },
+    {
+      "id": "INF-01",
+      "name": "Street light and utility pole set",
+      "source": "VR4D / CGTrader / TurboSquid",
+      "url": "https://www.cgtrader.com/3d-models/light-pole",
+      "price": "varies",
+      "licence": "varies per listing",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "MAX"
+      ],
+      "polycount": "low",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Infrastructure",
+      "req": [
+        "RQ-INF-ELEC"
+      ],
+      "district": [
+        "ashfield",
+        "hollows"
+      ],
+      "note": "Ashfield's sodium lamps that half work, and Hollows' deliberately unrepaired lighting. The pole set is also where overhead cabling hangs from - the tangle of cables is the single most defining skyline feature of the opening district.",
+      "images": [
+        "img/inf-01-01.jpg",
+        "img/inf-01-02.jpg",
+        "img/inf-01-03.jpg",
+        "img/inf-01-04.jpg",
+        "img/inf-01-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "PROP-10",
+      "name": "Street waste bins and rubbish containers",
+      "source": "CGTrader / Magnific",
+      "url": "https://www.cgtrader.com/3d-models/trash-bin",
+      "price": "varies",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ"
+      ],
+      "polycount": "low",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Props",
+      "req": [
+        "RQ-PROP-STREET"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Small detail that carries a district's hygiene story: full and overflowing in Ashfield, absent and swept in Crown Square. Cheap geometry, high narrative return.",
+      "images": [
+        "img/prop-10-01.png",
+        "img/prop-10-02.jpg",
+        "img/prop-10-03.png",
+        "img/prop-10-04.jpg",
+        "img/prop-10-05.webp"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "PROP-11",
+      "name": "Crates, barrels, pallets and cardboard — cargo props",
+      "source": "CGTrader",
+      "url": "https://www.cgtrader.com/3d-models/furniture/outdoor-furniture/barrel-crate-and-cardboard-boxes-low-poly",
+      "price": "varies",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "BLEND"
+      ],
+      "polycount": "low",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Props",
+      "req": [
+        "RQ-PROP-STREET",
+        "RQ-PROP-MISSION"
+      ],
+      "district": [
+        "harbor-row",
+        "ashfield"
+      ],
+      "note": "Harbor Row's cargo language and Ashfield's back-alley clutter. Stackable, so a single set dresses a dock, a warehouse and a stairwell. These are also natural interaction and cover objects for a leverage-based game.",
+      "images": [
+        "img/prop-11-01.webp",
+        "img/prop-11-02.jpg",
+        "img/prop-11-03.png",
+        "img/prop-11-04.webp",
+        "img/prop-11-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "PROP-12",
+      "name": "Weapon pack — first-person firearms",
+      "source": "CGTrader",
+      "url": "https://cgtrader.com/3d-model-collections/weapons-pack-5bab7b90-1c52-433c-bf43-aad2d8d0e0fa",
+      "price": "see listing",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "MAX"
+      ],
+      "polycount": "low-mid",
+      "texture_res": "2K",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Props",
+      "req": [
+        "RQ-PROP-TOOL"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "First-person weapon geometry with hands. Previously only 'identified'; now sourced. Note that a leverage-driven crime story uses weapons as threat and consequence more than as a shooting gallery, so the animation set matters more than the model count.",
+      "images": [
+        "img/prop-12-01.jpg",
+        "img/prop-12-02.jpg",
+        "img/prop-12-03.jpg",
+        "img/prop-12-04.jpg",
+        "img/prop-12-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "PROP-13",
+      "name": "Food and grocery prop pack",
+      "source": "Just Create 3D / CGTrader / It Happy Studios",
+      "url": "https://cgtrader.com/3d-models/food/miscellaneous/food-prop-pack",
+      "price": "varies",
+      "licence": "varies per listing",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "BLEND"
+      ],
+      "polycount": "low",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Props",
+      "req": [
+        "RQ-PROP-FOOD"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Consumables for shop shelves, kitchens and street food. Small, cheap, and the kind of object that makes an interior feel stocked rather than staged.",
+      "images": [
+        "img/prop-13-01.jpg",
+        "img/prop-13-02.jpg",
+        "img/prop-13-03.webp",
+        "img/prop-13-04.webp",
+        "img/prop-13-05.webp"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "INF-02",
+      "name": "Neon signage set — 14 to 60 sign assets",
+      "source": "CGTrader / ArtStation",
+      "url": "https://www.cgtrader.com/3d-models/exterior/street/neon-signs-p1-14-assets-game-ready",
+      "price": "see listing",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "BLEND"
+      ],
+      "polycount": "low",
+      "texture_res": "emissive",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Infrastructure",
+      "req": [
+        "RQ-INF-ELEC",
+        "RQ-BIZ-SHELL"
+      ],
+      "district": [
+        "neon-mile",
+        "ashfield"
+      ],
+      "note": "Neon Mile is defined by signage on signage. Multiple packs exist at different counts (14, pack-of, 60), which gives density without repetition. Emissive-only lighting keeps the mobile budget intact while delivering the district's whole identity.",
+      "images": [
+        "img/inf-02-01.png",
+        "img/inf-02-02.png",
+        "img/inf-02-03.jpg",
+        "img/inf-02-04.jpg",
+        "img/inf-02-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "MAT-04",
+      "name": "Graffiti, poster and sticker decal pack",
+      "source": "Superhive / Blender Market",
+      "url": "https://superhivemarket.com/products/graffiti-pack-decals-5-in-1",
+      "price": "see listing",
+      "licence": "Royalty free (verify per pack)",
+      "licence_verified": "secondary",
+      "formats": [
+        "PNG alpha decals"
+      ],
+      "texture_res": "varies",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Materials",
+      "req": [
+        "RQ-ARC-COMP"
+      ],
+      "district": [
+        "ashfield",
+        "hollows",
+        "neon-mile"
+      ],
+      "note": "Decals are the cheapest way to make six districts feel distinct and inhabited: tagging density tells you who controls a wall. Applied as decal nodes over shared architecture rather than unique geometry, which is a mobile-friendly approach.",
+      "images": [
+        "img/mat-04-01.jpg",
+        "img/mat-04-02.jpg",
+        "img/mat-04-03.jpg",
+        "img/mat-04-04.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "WILD-06",
+      "name": "Seagull — fully rigged, flight animation",
+      "source": "TurboSquid",
+      "url": "https://www.turbosquid.com/3d-models/3d-seagull-animation-fully-rigged/818775",
+      "price": "see listing",
+      "licence": "TurboSquid Standard",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "MAX",
+        "OBJ"
+      ],
+      "polycount": "mid",
+      "texture_res": "2K",
+      "rigged": "fully rigged",
+      "animated": "flight and idle animations included",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Wildlife",
+      "req": [
+        "RQ-WILD-BIRD"
+      ],
+      "district": [
+        "harbor-row",
+        "ashfield"
+      ],
+      "note": "CLOSES THE BIRD GAP (previously GAP-12). Harbor Row is a port: gulls circling over the container yard are its signature sound and silhouette. This is a genuinely rigged bird with flight animation, not a static prop. Two versions ship in the listing.",
+      "images": [
+        "img/wild-06-01.png",
+        "img/wild-06-02.jpg",
+        "img/wild-06-03.jpg",
+        "img/wild-06-04.png",
+        "img/wild-06-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "WILD-07",
+      "name": "Low-poly pigeon — rigged and animated (CC0 route)",
+      "source": "OpenGameArt",
+      "url": "https://opengameart.org/content/low-poly-3d-pigeon-model-rigged-animated-untextured",
+      "price": "free",
+      "licence": "CC0 / OpenGameArt licence - verify on page",
+      "licence_verified": "page",
+      "formats": [
+        "blend",
+        "FBX"
+      ],
+      "polycount": "very low",
+      "texture_res": "untextured",
+      "rigged": "yes",
+      "animated": "yes",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Wildlife",
+      "req": [
+        "RQ-WILD-BIRD"
+      ],
+      "district": [
+        "ashfield",
+        "hollows",
+        "crown-square"
+      ],
+      "note": "The licencing-cleanest bird available: free, rigged and animated, untextured so it needs material work. Street pigeons are exactly the population the brief asks for and they are the cheapest wildlife to instance in numbers.",
+      "images": [
+        "img/wild-07-01.png",
+        "img/wild-07-02.jpg",
+        "img/wild-07-03.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "WILD-08",
+      "name": "Rat and mouse — rigged animated rodent",
+      "source": "CGTrader",
+      "url": "https://cgtrader.com/3d-models/animal/mammal/mouse-rat-rodent-animated-rigged",
+      "price": "see listing",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ"
+      ],
+      "polycount": "low",
+      "texture_res": "1K-2K",
+      "rigged": "yes",
+      "animated": "walk, idle, death",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Wildlife",
+      "req": [
+        "RQ-WILD-RODENT"
+      ],
+      "district": [
+        "ashfield",
+        "hollows",
+        "harbor-row"
+      ],
+      "note": "Rats in an alley are a shorthand for neglect that costs almost nothing to render. Multiple colour variants exist in the same family of listings, which prevents the visible-repetition problem at swarm scale.",
+      "images": [
+        "img/wild-08-01.jpg",
+        "img/wild-08-02.webp",
+        "img/wild-08-03.jpg",
+        "img/wild-08-04.jpg",
+        "img/wild-08-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "WILD-09",
+      "name": "Insects — mosquito, fly and butterfly set",
+      "source": "ArtStation",
+      "url": "https://www.artstation.com/marketplace/p/3Yp9y/mosquito-fly-low-poly-3d-model",
+      "price": "see listing",
+      "licence": "ArtStation marketplace (per seller)",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "OBJ"
+      ],
+      "polycount": "very low",
+      "rigged": "wing motion",
+      "animated": "flight",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Wildlife",
+      "req": [
+        "RQ-WILD-INSECT"
+      ],
+      "district": [
+        "foundry",
+        "harbor-row",
+        "hollows"
+      ],
+      "note": "The brief names insects and mosquitoes explicitly. They matter atmospherically in the Foundry's standing water and the Harbor's damp, and they are near-free at runtime if done as particles with a few instanced meshes rather than individual rigs.",
+      "images": [
+        "img/wild-09-01.jpg",
+        "img/wild-09-02.jpg",
+        "img/wild-09-03.jpg",
+        "img/wild-09-04.jpg",
+        "img/wild-09-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "VEG-03",
+      "name": "Urban street tree and planter set",
+      "source": "TurboSquid / CGTrader",
+      "url": "https://www.turbosquid.com/3d-models/3d-street-tree-planter-model-1290815",
+      "price": "varies",
+      "licence": "TurboSquid Standard",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "MAX"
+      ],
+      "polycount": "mid-high",
+      "texture_res": "2K",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Vegetation",
+      "req": [
+        "RQ-VEG"
+      ],
+      "district": [
+        "crown-square",
+        "neon-mile"
+      ],
+      "note": "Street trees belong where a district is maintained: Crown Square and Neon Mile have planters, Ashfield and Hollows have weeds in cracked paving. Same species, opposite condition - the difference is authored, not bought.",
+      "images": [
+        "img/veg-03-01.jpg",
+        "img/veg-03-02.webp",
+        "img/veg-03-03.jpg",
+        "img/veg-03-04.jpg",
+        "img/veg-03-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "MAT-05",
+      "name": "PBR texture collection — brick, concrete, rust, metal",
+      "source": "CGTrader / Sketchup Texture Club",
+      "url": "https://www.cgtrader.com/3d-model-packs/55-brick-concrete-wall-seamless-pbr-texture-collection-01",
+      "price": "varies",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "secondary",
+      "formats": [
+        "PNG/TIFF PBR sets"
+      ],
+      "texture_res": "2K-4K",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Materials",
+      "req": [
+        "RQ-ARC-COMP",
+        "RQ-MAT"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Surfaces carry a district's age: soot brick for Ashfield, wet steel for Harbor Row, rust for Foundry, marble for Crown Square. 55-wall collections give variation, but every set must be downscaled to 1K for mobile - the single largest re-authoring cost.",
+      "images": [
+        "img/mat-05-01.jpg",
+        "img/mat-05-02.jpg",
+        "img/mat-05-03.jpg",
+        "img/mat-05-04.jpg",
+        "img/mat-05-05.webp"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "MAT-06",
+      "name": "Wet asphalt and night-road surface reference",
+      "source": "Pexels / StockCake reference",
+      "url": "https://www.pexels.com/photo/black-asphalt-road-with-puddle-during-night-time-12377230",
+      "price": "free reference",
+      "licence": "reference only (Pexels licence for the photo itself)",
+      "licence_verified": "page",
+      "formats": [
+        "image"
+      ],
+      "texture_res": "reference",
+      "mobile": "n/a",
+      "status": "IDENTIFIED",
+      "cat": "Materials",
+      "req": [
+        "RQ-VFX-WX",
+        "RQ-MAT"
+      ],
+      "district": [
+        "ashfield",
+        "harbor-row",
+        "neon-mile"
+      ],
+      "note": "Reference for the wet-night look that defines Cinder City: sodium reflections in puddles, dark asphalt, amber and cyan spill. The real material comes from ambientCG's CC0 sets; these images show the target appearance so the shading can be judged.",
+      "images": [
+        "img/mat-06-01.jpg",
+        "img/mat-06-02.jpg",
+        "img/mat-06-03.jpg",
+        "img/mat-06-04.jpg",
+        "img/mat-06-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "VISUAL_REFERENCE"
+    },
+    {
+      "id": "ENV-01",
+      "name": "Cinder City atmosphere — night skyline reference",
+      "source": "StockCake reference",
+      "url": "https://stockcake.com/s/dark-gothic-cityscape",
+      "price": "free reference",
+      "licence": "reference only",
+      "licence_verified": "page",
+      "formats": [
+        "image"
+      ],
+      "mobile": "n/a",
+      "status": "IDENTIFIED",
+      "cat": "Materials",
+      "req": [
+        "RQ-ARC-KIT"
+      ],
+      "district": [
+        "crown-square",
+        "neon-mile"
+      ],
+      "note": "Atmosphere reference for the game's overall look: fog, deep shadow, glowing windows, a city that reads as wet and lit from within. Explicitly a REFERENCE - not a skybox, not a purchasable environment. It exists so the lighting direction can be discussed visually.",
+      "images": [
+        "img/env-01-01.jpg",
+        "img/env-01-02.jpg",
+        "img/env-01-03.jpg",
+        "img/env-01-04.jpg",
+        "img/env-01-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "VISUAL_REFERENCE"
+    },
+    {
+      "id": "CHR-01",
+      "name": "Marcus — named character slot",
+      "source": "AWAITING APPROVED DESIGN",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "target: 15k–25k tris (hero) / 8k (crowd-plus)",
+      "texture_res": "target: 2K hero, 1K crowd",
+      "rigged": "shared humanoid rig, 22–101 bones + 52 ARKit blendshapes",
+      "animated": "shared ActorCore library, retargeted",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Characters",
+      "req": [
+        "RQ-CHR-HERO"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Playable protagonist. There is no approved appearance in any supplied document: no age, build, ethnicity, wardrobe, scars, silhouette or reference art. This slot exists so the absence is visible per character rather than hidden behind the word 'characters'. What is known: the rig, poly and texture budget it must live inside, and that its face must carry 52 blendshapes. Filling this slot requires a design decision that has not been made.",
+      "images": [],
+      "motion": "NONE",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": true
+    },
+    {
+      "id": "CHR-02",
+      "name": "Theo — named character slot",
+      "source": "AWAITING APPROVED DESIGN",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "target: 15k–25k tris (hero) / 8k (crowd-plus)",
+      "texture_res": "target: 2K hero, 1K crowd",
+      "rigged": "shared humanoid rig, 22–101 bones + 52 ARKit blendshapes",
+      "animated": "shared ActorCore library, retargeted",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Characters",
+      "req": [
+        "RQ-CHR-HERO"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Marcus's kidnapped younger brother. There is no approved appearance in any supplied document: no age, build, ethnicity, wardrobe, scars, silhouette or reference art. This slot exists so the absence is visible per character rather than hidden behind the word 'characters'. What is known: the rig, poly and texture budget it must live inside, and that its face must carry 52 blendshapes. Filling this slot requires a design decision that has not been made.",
+      "images": [],
+      "motion": "NONE",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": true
+    },
+    {
+      "id": "CHR-03",
+      "name": "Nina Okafor “Switch” — named character slot",
+      "source": "AWAITING APPROVED DESIGN",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "target: 15k–25k tris (hero) / 8k (crowd-plus)",
+      "texture_res": "target: 2K hero, 1K crowd",
+      "rigged": "shared humanoid rig, 22–101 bones + 52 ARKit blendshapes",
+      "animated": "shared ActorCore library, retargeted",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Characters",
+      "req": [
+        "RQ-CHR-HERO"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Betrays Marcus at M38. There is no approved appearance in any supplied document: no age, build, ethnicity, wardrobe, scars, silhouette or reference art. This slot exists so the absence is visible per character rather than hidden behind the word 'characters'. What is known: the rig, poly and texture budget it must live inside, and that its face must carry 52 blendshapes. Filling this slot requires a design decision that has not been made.",
+      "images": [],
+      "motion": "NONE",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": true
+    },
+    {
+      "id": "CHR-04",
+      "name": "Calloway — named character slot",
+      "source": "AWAITING APPROVED DESIGN",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "target: 15k–25k tris (hero) / 8k (crowd-plus)",
+      "texture_res": "target: 2K hero, 1K crowd",
+      "rigged": "shared humanoid rig, 22–101 bones + 52 ARKit blendshapes",
+      "animated": "shared ActorCore library, retargeted",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Characters",
+      "req": [
+        "RQ-CHR-HERO"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Named cast. There is no approved appearance in any supplied document: no age, build, ethnicity, wardrobe, scars, silhouette or reference art. This slot exists so the absence is visible per character rather than hidden behind the word 'characters'. What is known: the rig, poly and texture budget it must live inside, and that its face must carry 52 blendshapes. Filling this slot requires a design decision that has not been made.",
+      "images": [],
+      "motion": "NONE",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": true
+    },
+    {
+      "id": "CHR-05",
+      "name": "Hanlon — named character slot",
+      "source": "AWAITING APPROVED DESIGN",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "target: 15k–25k tris (hero) / 8k (crowd-plus)",
+      "texture_res": "target: 2K hero, 1K crowd",
+      "rigged": "shared humanoid rig, 22–101 bones + 52 ARKit blendshapes",
+      "animated": "shared ActorCore library, retargeted",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Characters",
+      "req": [
+        "RQ-CHR-HERO"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Named cast. There is no approved appearance in any supplied document: no age, build, ethnicity, wardrobe, scars, silhouette or reference art. This slot exists so the absence is visible per character rather than hidden behind the word 'characters'. What is known: the rig, poly and texture budget it must live inside, and that its face must carry 52 blendshapes. Filling this slot requires a design decision that has not been made.",
+      "images": [],
+      "motion": "NONE",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": true
+    },
+    {
+      "id": "CHR-06",
+      "name": "Maddox — named character slot",
+      "source": "AWAITING APPROVED DESIGN",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "target: 15k–25k tris (hero) / 8k (crowd-plus)",
+      "texture_res": "target: 2K hero, 1K crowd",
+      "rigged": "shared humanoid rig, 22–101 bones + 52 ARKit blendshapes",
+      "animated": "shared ActorCore library, retargeted",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Characters",
+      "req": [
+        "RQ-CHR-HERO"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Named cast. There is no approved appearance in any supplied document: no age, build, ethnicity, wardrobe, scars, silhouette or reference art. This slot exists so the absence is visible per character rather than hidden behind the word 'characters'. What is known: the rig, poly and texture budget it must live inside, and that its face must carry 52 blendshapes. Filling this slot requires a design decision that has not been made.",
+      "images": [],
+      "motion": "NONE",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": true
+    },
+    {
+      "id": "CHR-07",
+      "name": "Lila Voss — named character slot",
+      "source": "AWAITING APPROVED DESIGN",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "target: 15k–25k tris (hero) / 8k (crowd-plus)",
+      "texture_res": "target: 2K hero, 1K crowd",
+      "rigged": "shared humanoid rig, 22–101 bones + 52 ARKit blendshapes",
+      "animated": "shared ActorCore library, retargeted",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Characters",
+      "req": [
+        "RQ-CHR-HERO"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Named cast. There is no approved appearance in any supplied document: no age, build, ethnicity, wardrobe, scars, silhouette or reference art. This slot exists so the absence is visible per character rather than hidden behind the word 'characters'. What is known: the rig, poly and texture budget it must live inside, and that its face must carry 52 blendshapes. Filling this slot requires a design decision that has not been made.",
+      "images": [],
+      "motion": "NONE",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": true
+    },
+    {
+      "id": "CHR-08",
+      "name": "Mags — named character slot",
+      "source": "AWAITING APPROVED DESIGN",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "target: 15k–25k tris (hero) / 8k (crowd-plus)",
+      "texture_res": "target: 2K hero, 1K crowd",
+      "rigged": "shared humanoid rig, 22–101 bones + 52 ARKit blendshapes",
+      "animated": "shared ActorCore library, retargeted",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Characters",
+      "req": [
+        "RQ-CHR-HERO"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Named cast. There is no approved appearance in any supplied document: no age, build, ethnicity, wardrobe, scars, silhouette or reference art. This slot exists so the absence is visible per character rather than hidden behind the word 'characters'. What is known: the rig, poly and texture budget it must live inside, and that its face must carry 52 blendshapes. Filling this slot requires a design decision that has not been made.",
+      "images": [],
+      "motion": "NONE",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": true
+    },
+    {
+      "id": "CHR-09",
+      "name": "Ruiz — named character slot",
+      "source": "AWAITING APPROVED DESIGN",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "target: 15k–25k tris (hero) / 8k (crowd-plus)",
+      "texture_res": "target: 2K hero, 1K crowd",
+      "rigged": "shared humanoid rig, 22–101 bones + 52 ARKit blendshapes",
+      "animated": "shared ActorCore library, retargeted",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Characters",
+      "req": [
+        "RQ-CHR-HERO"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Named cast. There is no approved appearance in any supplied document: no age, build, ethnicity, wardrobe, scars, silhouette or reference art. This slot exists so the absence is visible per character rather than hidden behind the word 'characters'. What is known: the rig, poly and texture budget it must live inside, and that its face must carry 52 blendshapes. Filling this slot requires a design decision that has not been made.",
+      "images": [],
+      "motion": "NONE",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": true
+    },
+    {
+      "id": "CHR-10",
+      "name": "Augustin Vane — named character slot",
+      "source": "AWAITING APPROVED DESIGN",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "target: 15k–25k tris (hero) / 8k (crowd-plus)",
+      "texture_res": "target: 2K hero, 1K crowd",
+      "rigged": "shared humanoid rig, 22–101 bones + 52 ARKit blendshapes",
+      "animated": "shared ActorCore library, retargeted",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Characters",
+      "req": [
+        "RQ-CHR-HERO"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Crown Square power figure, finale antagonist. There is no approved appearance in any supplied document: no age, build, ethnicity, wardrobe, scars, silhouette or reference art. This slot exists so the absence is visible per character rather than hidden behind the word 'characters'. What is known: the rig, poly and texture budget it must live inside, and that its face must carry 52 blendshapes. Filling this slot requires a design decision that has not been made.",
+      "images": [],
+      "motion": "NONE",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": true
+    },
+    {
+      "id": "MISSION-38",
+      "name": "Nina's betrayal scene — interface corruption moment",
+      "source": "CANON UNRECOVERED",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "unknown",
+      "mobile": "unknown",
+      "status": "GAP",
+      "cat": "Props",
+      "req": [
+        "RQ-PROP-MISSION"
+      ],
+      "district": [
+        "foundry"
+      ],
+      "note": "The exact object, location and staging of the betrayal are unrecovered. What is known: it happens at M38 and the HUD is unreliable from that point on. Any prop specified here would be invented. Listed individually rather than folded into the general props category, because a mission-critical object is a different kind of requirement from street clutter.",
+      "images": [],
+      "motion": "NONE",
+      "type": "UNRESOLVED",
+      "slot": true
+    },
+    {
+      "id": "MISSION-46",
+      "name": "Theo truth — evidence that reveals what happened to Theo",
+      "source": "CANON UNRECOVERED",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "unknown",
+      "mobile": "unknown",
+      "status": "GAP",
+      "cat": "Props",
+      "req": [
+        "RQ-PROP-MISSION"
+      ],
+      "district": [
+        "crown-square"
+      ],
+      "note": "The reveal's mechanism is unrecovered. The object could be a document, a recording, a person or a place; canon does not say, so this category is empty rather than guessed. Listed individually rather than folded into the general props category, because a mission-critical object is a different kind of requirement from street clutter.",
+      "images": [],
+      "motion": "NONE",
+      "type": "UNRESOLVED",
+      "slot": true
+    },
+    {
+      "id": "MISSION-48",
+      "name": "Vane finale — the Theo choice resolution",
+      "source": "CANON UNRECOVERED",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "unknown",
+      "mobile": "unknown",
+      "status": "GAP",
+      "cat": "Props",
+      "req": [
+        "RQ-PROP-MISSION"
+      ],
+      "district": [
+        "crown-square"
+      ],
+      "note": "Four endings are named (Clean Hands, Iron Hand, Burn It Down, hidden Debt Paid) but no conditions or physical staging are recorded. The finale environment is Crown Square; its specific props are not specified. Listed individually rather than folded into the general props category, because a mission-critical object is a different kind of requirement from street clutter.",
+      "images": [],
+      "motion": "NONE",
+      "type": "UNRESOLVED",
+      "slot": true
+    },
+    {
+      "id": "AUD-03",
+      "name": "District ambience beds — per-district loops",
+      "source": "Sonniss GDC bundles (curation pending)",
+      "url": "https://sonniss.com/gameaudiogdc",
+      "price": "free",
+      "licence": "Royalty-free, commercial use, no attribution, AI/ML training prohibited",
+      "licence_verified": "page",
+      "formats": [
+        "WAV 96kHz/24bit source"
+      ],
+      "polycount": "n/a",
+      "mobile": "yes",
+      "status": "IDENTIFIED",
+      "cat": "Audio",
+      "req": [
+        "RQ-AUD-AMB",
+        "RQ-AUD-SFX"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "The library is verified and enormous (tens of GB across 2015 and 2021-2024 bundles), but curation into six district beds has not been done and cannot be done as a downloadable artefact here. Each district needs a distinct bed: Ashfield's voices-through-walls, Harbor Row's gulls and engines, Neon Mile's bass bleed, Hollows' wind and sirens, Foundry's plant roar, Crown Square's controlled hush.",
+      "images": [],
+      "motion": "NONE",
+      "type": "UNRESOLVED"
+    },
+    {
+      "id": "AUD-04",
+      "name": "Voice performance — ten named leads",
+      "source": "NOT SOURCED",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "mobile": "unknown",
+      "status": "GAP",
+      "cat": "Audio",
+      "req": [
+        "RQ-AUD-VOX"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Casting, recording and direction are all unstarted, and cannot begin before the characters have approved voices - which depends on approved character designs. No stock library substitutes for ten leads with a continuing relationship. This is a production cost, not a purchase.",
+      "images": [],
+      "motion": "NONE",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": true
+    },
+    {
+      "id": "AUD-05",
+      "name": "Music — district themes, tension and ending stings",
+      "source": "NOT SOURCED",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "mobile": "unknown",
+      "status": "GAP",
+      "cat": "Audio",
+      "req": [
+        "RQ-AUD-MUS"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "No score source selected. Twelve or more cues are implied by six districts plus tension, combat and four ending stings. Composition or licensing is a budget decision that has not been made; nothing here can be resolved by sourcing, only by commissioning or licensing.",
+      "images": [],
+      "motion": "NONE",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": true
+    },
+    {
+      "id": "AUD-06",
+      "name": "Footsteps, foley and combat impacts",
+      "source": "Sonniss GDC bundles",
+      "url": "https://sonniss.com/gameaudiogdc",
+      "price": "free",
+      "licence": "Royalty-free, commercial, no attribution",
+      "licence_verified": "page",
+      "formats": [
+        "WAV"
+      ],
+      "mobile": "yes",
+      "status": "IDENTIFIED",
+      "cat": "Audio",
+      "req": [
+        "RQ-AUD-SFX"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Present in the library and plausible to curate, but not curated. Footsteps need surface-aware sets per district (wet asphalt, gravel, marble, steel grating) and combat needs weight class separation. Listed as a distinct requirement because it is the single most-heard audio category in any game.",
+      "images": [],
+      "motion": "NONE",
+      "type": "UNRESOLVED"
+    },
+    {
+      "id": "AUD-07",
+      "name": "Wildlife and traffic sound layers",
+      "source": "Sonniss GDC bundles",
+      "url": "https://sonniss.com/gameaudiogdc",
+      "price": "free",
+      "licence": "Royalty-free, commercial, no attribution",
+      "licence_verified": "page",
+      "formats": [
+        "WAV"
+      ],
+      "mobile": "yes",
+      "status": "IDENTIFIED",
+      "cat": "Audio",
+      "req": [
+        "RQ-AUD-AMB"
+      ],
+      "district": [
+        "harbor-row",
+        "ashfield"
+      ],
+      "note": "Gulls, pigeons, rats and insects are named in the visual requirements, so they need audio too. Traffic needs distance layers: near lane, far street, and a distant city rumble bed. Present in the library; not yet selected.",
+      "images": [],
+      "motion": "NONE",
+      "type": "UNRESOLVED"
+    },
+    {
+      "id": "UI-05",
+      "name": "Title logo and act-card graphics",
+      "source": "NOT PRODUCED",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "mobile": "n/a",
+      "status": "GAP",
+      "cat": "UI",
+      "req": [
+        "RQ-UI-LOGO"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "The game's logo, title screen, six act cards and four ending cards do not exist and must not be generated, because branding is an owner decision. Explicitly listed so it is not mistaken for an unresearched category - it is a category that cannot be researched, only designed.",
+      "images": [],
+      "motion": "NONE",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": true
+    },
+    {
+      "id": "FONT-04",
+      "name": "Display typeface options — Oswald",
+      "source": "Google Fonts",
+      "url": "https://fonts.google.com/specimen/Oswald",
+      "price": "free",
+      "licence": "SIL Open Font License 1.1, no Reserved Font Name",
+      "licence_verified": "page",
+      "formats": [
+        "TTF",
+        "OTF",
+        "WOFF2"
+      ],
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "UI",
+      "req": [
+        "RQ-UI-FONT"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Condensed grotesque that reads as signage and civic notices - useful for a city built on paperwork and debt. OFL with no Reserved Font Name means it can be subset and embedded without renaming, which matters for a mobile build size.",
+      "images": [
+        "img/font-04-01.png",
+        "img/font-04-02.png"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
     }
   ],
   "gaps": [
@@ -1847,10 +3870,11 @@
     },
     {
       "id": "GAP-05",
-      "title": "No drivable vehicle with a modelled interior found",
-      "detail": "Traffic vehicles are well covered. A player-drivable vehicle with interior, dashboard, working mirrors and a first-person camera rig was searched for and not found in a mobile-appropriate, licence-clean form.",
-      "impact": "Any driving sequence in the game cannot be resourced from the current catalogue.",
-      "needs": "Targeted sourcing, or a decision that driving is third-person-exterior only."
+      "title": "[CLOSED] No drivable vehicle with a modelled interior",
+      "detail": "Originally: no drivable vehicle with a modelled interior could be found; only a racing steering wheel existed, which is a component not a vehicle. CLOSED BY RESEARCH: VEH-04, a generic sedan with a fully modelled cabin, 9,525 vertices, GLB export, 2K PBR maps and an available commercial licence, located this pass. Caveat recorded: the listing reports regional unavailability, so purchase routing must be confirmed before acquisition.",
+      "impact": "Was: blocked every first-person driving sequence. Now: unblocked at the asset level; still unvalidated because nothing has been downloaded or tested.",
+      "needs": "Confirm purchase availability in the project's region, then validate the cabin against the 250-draw-call and 1K-texture budgets at import time.",
+      "closed": true
     },
     {
       "id": "GAP-06",
@@ -1971,5 +3995,12 @@
       "why": "Mixed CC licences: some uploads are non-commercial only and many require attribution. It cannot be treated as licence-clean at the library level.",
       "action": "Usable only with per-sound licence checking; Sonniss is preferred for bulk."
     }
-  ]
+  ],
+  "_types": {
+    "DOWNLOADABLE_MODEL": "A real product page for a model you can buy or download. Can be acquired.",
+    "ANIMATION_CLIP": "A motion asset - mocap libraries and animation packs. Can be acquired.",
+    "VISUAL_REFERENCE": "An image that specifies a look. NOT purchasable and NOT the asset itself - it proves what the asset must resemble.",
+    "CUSTOM_PRODUCTION": "Something that does not exist anywhere and cannot be bought: character designs, VO, score, branding. Must be commissioned.",
+    "UNRESOLVED": "No suitable source found, or the requirement depends on unrecovered canon."
+  }
 }

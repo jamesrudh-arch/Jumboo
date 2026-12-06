@@ -51,7 +51,8 @@ def main():
 
     g = []
     for x in gaps:
-        g.append(f"### {x['id']} · {x['title']}\n\n"
+        mark = " — **CLOSED**" if x.get("closed") else ""
+        g.append(f"### {x['id']} · {x['title']}{mark}\n\n"
                  f"**Detail.** {x['detail']}\n\n"
                  f"**Impact.** {x['impact']}\n\n"
                  f"**What would close it.** {x['needs']}\n")
@@ -65,8 +66,9 @@ def main():
 
     assert n_src + n_part + n_gap + n_der == len(reqs), "coverage buckets do not sum to total"
     print(f"wrote {DOC}")
+    n_open = sum(1 for x in gaps if not x.get("closed"))
     print(f"  reqs={len(reqs)} sourced={n_src} partial={n_part} unresolved={n_gap} "
-          f"derived={n_der} gaps={len(gaps)}")
+          f"derived={n_der} gaps={len(gaps)} open={n_open}")
     print(f"  coverage buckets sum to {n_src + n_part + n_gap + n_der} (total {len(reqs)})")
 
 

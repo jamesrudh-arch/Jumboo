@@ -3,15 +3,16 @@
 
 Design constraints that shaped this:
 
-  * Single self-contained HTML. No server, no external CDN, opens from the filesystem.
-    That means CSS inlined, JS inlined, images relative under ./img.
-  * It must not overstate. Every card carries a status from a fixed vocabulary, and there is a
-    dedicated completeness-audit section because the whole point of the approval gate is that the
-    owner sees the holes before production, not after.
-  * Missions without canon get an honest placeholder that names what is missing, never invented
-    content. 45 of 48 missions are in that state.
-  * A liveness check proves every image decoded, so a broken path surfaces here rather than in
-    front of the owner. No loading="lazy", because deferred images make that check lie.
+  * Single self-contained HTML. No server, no CDN, opens from the filesystem.
+  * It must not overstate. Every card carries a TYPE (downloadable model / animation / visual
+    reference / custom production / unresolved) as well as a STATUS, because "we found a picture of
+    one" and "you can buy one" are different claims and conflating them is how a catalogue lies.
+  * Sparse content is shown as sparse. A character with no approved design gets a visible empty
+    slot, not omission — omission reads as completeness.
+  * Completeness is computed from the inventory, never asserted. Every percentage is traceable to
+    counts displayed beside it.
+  * 45 of 48 missions have no canon, so they get honest placeholders, never invented content.
+  * No loading="lazy": deferred images make the liveness check lie.
 """
 
 import json
@@ -24,7 +25,7 @@ CSS = """
 :root{
   --bg:#0a0b0d; --bg2:#111316; --bg3:#171a1f; --line:#23282f; --line2:#323942;
   --ink:#e9ebee; --ink2:#a4acb6; --ink3:#6b7582;
-  --amber:#e8963c; --teal:#4fb3a8; --red:#c4553f; --violet:#8b7bd8; --green:#79a844;
+  --amber:#e8963c; --teal:#4fb3a8; --red:#c4553f; --violet:#8b7bd8;
   --ok:#79a844; --warn:#e8963c; --bad:#c4553f; --unk:#6b7582;
 }
 *{box-sizing:border-box}
@@ -42,13 +43,13 @@ header{padding:34px 30px 26px;border-bottom:1px solid var(--line);
   letter-spacing:.14em;text-transform:uppercase}
 .brand h1 span{color:var(--amber)}
 .brand .sub{color:var(--ink3);font-size:12.5px;letter-spacing:.18em;text-transform:uppercase}
-.tagline{margin:13px 0 0;color:var(--ink2);max-width:88ch}
+.tagline{margin:13px 0 0;color:var(--ink2);max-width:92ch}
 .gate{margin:18px 0 0;padding:13px 17px;border-left:3px solid var(--amber);
-  background:#191a17;color:var(--ink2);font-size:14px;max-width:980px}
+  background:#191a17;color:var(--ink2);font-size:14px;max-width:1000px}
 .gate b{color:var(--amber)}
 
-.wrap{display:flex;align-items:flex-start;max-width:1920px;margin:0 auto}
-nav{position:sticky;top:0;flex:0 0 248px;max-height:100vh;overflow-y:auto;
+.wrap{display:flex;align-items:flex-start;max-width:1980px;margin:0 auto}
+nav{position:sticky;top:0;flex:0 0 250px;max-height:100vh;overflow-y:auto;
   padding:20px 12px 40px;border-right:1px solid var(--line);font-size:13px}
 nav h4{margin:16px 0 6px;color:var(--ink3);font-size:10px;letter-spacing:.16em;
   text-transform:uppercase}
@@ -59,7 +60,7 @@ nav a:hover{background:var(--bg3);color:var(--ink);text-decoration:none}
 nav a.on{background:var(--bg3);color:var(--amber);border-left-color:var(--amber)}
 main{flex:1 1 auto;min-width:0;padding:26px 30px 110px}
 
-section{margin:0 0 56px;scroll-margin-top:14px}
+section{margin:0 0 58px;scroll-margin-top:14px}
 section>h2{font:800 21px/1.2 "Futura","Helvetica Neue",Arial,sans-serif;
   letter-spacing:.09em;text-transform:uppercase;margin:0 0 7px;padding-bottom:9px;
   border-bottom:1px solid var(--line)}
@@ -68,7 +69,35 @@ h3.grp{font:700 15px/1.3 "Futura","Helvetica Neue",Arial,sans-serif;
   letter-spacing:.08em;text-transform:uppercase;margin:26px 0 12px;color:var(--ink)}
 .lede{color:var(--ink2);max-width:92ch;margin:0 0 18px}
 
-.kv{display:grid;grid-template-columns:118px 1fr;gap:4px 14px;font-size:13.5px}
+/* ---- completeness bar ---- */
+.cbar{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:12px}
+.cbar .track{position:relative;flex:1 1 auto;max-width:340px;height:9px;border-radius:5px;
+  background:#1b1f24;overflow:hidden}
+.cbar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.cbar .n{font:700 13px/1 ui-monospace,monospace;min-width:44px}
+.cbar .lbl{color:var(--ink3);font-size:11px}
+.f-hi{background:linear-gradient(90deg,#4f7a2c,#79a844)}
+.f-mid{background:linear-gradient(90deg,#8a6a22,#e8963c)}
+.f-lo{background:linear-gradient(90deg,#6b2f24,#c4553f)}
+.f-none{background:#3a2320}
+
+/* ---- type badges ---- */
+.tb{display:inline-block;font-size:9px;letter-spacing:.09em;text-transform:uppercase;
+  padding:2px 7px;border-radius:3px;font-weight:700;border:1px solid transparent}
+.t-model{background:#16302a;color:#5fc4ae;border-color:#265246}
+.t-anim{background:#2b2340;color:#a794f0;border-color:#413663}
+.t-ref{background:#1e2632;color:#7fa3cc;border-color:#33445c}
+.t-custom{background:#33251a;color:#e8a44c;border-color:#57402a}
+.t-unres{background:#2d1c18;color:#d0705a;border-color:#5a332a}
+
+.st{display:inline-block;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  padding:2.5px 8px;border-radius:3px;font-weight:700}
+.st.sourced{background:#2b2413;color:var(--warn)}
+.st.acquired{background:#213018;color:var(--ok)}
+.st.identified{background:#1b2028;color:var(--ink2)}
+.st.gap{background:#2d1c18;color:var(--bad)}
+
+.kv{display:grid;grid-template-columns:126px 1fr;gap:4px 14px;font-size:13.5px}
 .kv dt{color:var(--ink3);text-transform:uppercase;font-size:10.5px;letter-spacing:.1em;padding-top:3px}
 .kv dd{margin:0;color:var(--ink2)}
 
@@ -80,14 +109,16 @@ h3.grp{font:700 15px/1.3 "Futura","Helvetica Neue",Arial,sans-serif;
 .card .shot img{width:100%;height:100%;object-fit:cover;display:block}
 .thumbs{display:flex;gap:2px;padding:2px;background:#08090a}
 .thumbs .shot{flex:1 1 0;aspect-ratio:1/1;min-width:0}
-.card .shot .noimg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  color:var(--ink3);font-size:11.5px;text-align:center;padding:16px;line-height:1.5;
+.card .shot .noimg{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;
+  align-items:center;justify-content:center;color:var(--ink3);font-size:11.5px;text-align:center;
+  padding:16px;line-height:1.5;
   background:repeating-linear-gradient(45deg,#0d0f12,#0d0f12 9px,#121518 9px,#121518 18px)}
+.noimg .big{font-size:19px;color:var(--ink2);font-weight:700;letter-spacing:.04em}
 .card .body{padding:13px 15px 15px;flex:1;display:flex;flex-direction:column;gap:7px}
 .card .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .card h3{margin:0;font-size:14.5px;line-height:1.35;font-weight:650}
 .card .id{color:var(--ink3);font-size:10.5px;letter-spacing:.1em;white-space:nowrap}
-.card .src{font-size:12px;color:var(--ink3)}
+.card .src{font-size:12px;color:var(--ink3);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .card .src b{color:var(--ink2);font-weight:600}
 .card p{margin:0;font-size:12.5px;color:var(--ink2)}
 .card .meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;padding-top:5px}
@@ -95,19 +126,16 @@ h3.grp{font:700 15px/1.3 "Futura","Helvetica Neue",Arial,sans-serif;
   border-radius:20px;border:1px solid var(--line2);color:var(--ink2);white-space:nowrap}
 .chip.license{color:var(--teal);border-color:#264744}
 .chip.fmt{color:var(--violet);border-color:#373253}
-.m-ok{color:var(--green);border-color:#374726}
+.m-ok{color:var(--ok);border-color:#374726}
 .m-no{color:var(--bad);border-color:#472721}
 .m-cond{color:var(--warn);border-color:#47391d}
 .spec{font-size:11.5px;color:var(--ink3);border-top:1px solid var(--line);padding-top:7px}
 .spec b{color:var(--ink2);font-weight:600}
 
-.st{display:inline-block;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
-  padding:2.5px 8px;border-radius:3px;font-weight:700}
-.st.sourced{background:#2b2413;color:var(--warn)}
-.st.acquired{background:#213018;color:var(--ok)}
-.st.identified{background:#1b2028;color:var(--ink2)}
-.st.gap{background:#2d1c18;color:var(--bad)}
-.st.unread{background:#242028;color:var(--violet)}
+/* ---- character slot ---- */
+.slot{border:1px dashed #3a2f22;background:linear-gradient(180deg,#14120f,#0e0d0b)}
+.slot .shot{aspect-ratio:4/3;cursor:default}
+.slot .noimg{background:repeating-linear-gradient(45deg,#12100d,#12100d 9px,#17140f 9px,#17140f 18px)}
 
 table{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0 0}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -126,46 +154,59 @@ tr:hover td{background:#131619}
 .call ul{margin:6px 0 0;padding-left:19px}
 .call li{margin:4px 0}
 
-/* mission grid */
-.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:11px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:11px}
 .mcard{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:12px 13px}
 .mcard .n{font:800 11px/1 ui-monospace,monospace;color:var(--ink3);letter-spacing:.1em}
 .mcard h4{margin:5px 0 6px;font-size:13px;line-height:1.35}
 .mcard .miss{font-size:11.5px;color:var(--bad)}
-.mcard.locked{border-color:#4a3a1e}
+.mcard.locked{border-color:#4a3a1e;background:#14130e}
 .mcard.locked h4{color:var(--amber)}
 .mcard .lock{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--warn)}
 
-/* audit matrix */
 .audit td:first-child{font-family:ui-monospace,monospace;font-size:11px;color:var(--ink3)}
 .audit .cov-covered{color:var(--ok);font-weight:600}
 .audit .cov-partial{color:var(--warn);font-weight:600}
 .audit .cov-gap{color:var(--bad);font-weight:600}
 .audit .cov-derived{color:var(--teal);font-weight:600}
 
-/* district band */
 .dband{display:grid;grid-template-columns:repeat(4,1fr);gap:0;
-  border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:0 0 18px}
-.dband div{padding:11px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg2)}
+  border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:0 0 16px}
+.dband div{padding:11px 14px;border-right:1px solid var(--line);
+  border-bottom:1px solid var(--line);background:var(--bg2)}
 .dband div:nth-child(4n){border-right:0}
 .dband div:nth-child(n+5){border-bottom:0}
 .dband dt{color:var(--ink3);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
   margin-bottom:3px}
 .dband dd{margin:0;font-size:12.5px;color:var(--ink2)}
-.swatches{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 0}
-.sw{width:56px;text-align:center;font-size:9px;color:var(--ink3);letter-spacing:.04em}
+.swatches{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 18px}
+.sw{width:58px;text-align:center;font-size:9px;color:var(--ink3);letter-spacing:.04em}
 .sw i{display:block;height:40px;border-radius:3px;border:1px solid rgba(255,255,255,.09);
   margin-bottom:3px}
+
+/* dashboard tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px;margin:0 0 8px}
+.tile{background:var(--bg2);border:1px solid var(--line);border-radius:7px;padding:13px 14px}
+.tile .tk{color:var(--ink3);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+  margin-bottom:6px}
+.tile .tv{font:800 25px/1 ui-monospace,monospace;margin-bottom:7px}
+.tile .ts{font-size:11px;color:var(--ink3)}
+.tile .bar{height:5px;border-radius:3px;background:#1b1f24;overflow:hidden;margin:8px 0 6px}
+.tile .bar i{display:block;height:100%}
+.v-hi{color:var(--ok)} .v-mid{color:var(--warn)} .v-lo{color:var(--bad)}
 
 .lb{position:fixed;inset:0;background:#000e;display:none;align-items:center;
   justify-content:center;z-index:99;padding:26px;cursor:zoom-out}
 .lb.on{display:flex}
 .lb img{max-width:100%;max-height:86vh;border-radius:5px;box-shadow:0 18px 60px #000b}
 .lb .cap{position:absolute;bottom:16px;left:0;right:0;text-align:center;
-  color:var(--ink2);font-size:12.5px}
+  color:var(--ink2);font-size:12.5px;padding:0 20px}
 footer{border-top:1px solid var(--line);padding:22px 30px 64px;color:var(--ink3);
   font-size:12.5px;max-width:1040px}
-@media(max-width:1100px){.dband{grid-template-columns:repeat(2,1fr)}.dband div:nth-child(4n){border-right:1px solid var(--line)}.dband div:nth-child(2n){border-right:0}.dband div:nth-child(n+5){border-bottom:1px solid var(--line)}.dband div:nth-child(n+7){border-bottom:0}}
+@media(max-width:1100px){.dband{grid-template-columns:repeat(2,1fr)}
+  .dband div:nth-child(4n){border-right:1px solid var(--line)}
+  .dband div:nth-child(2n){border-right:0}
+  .dband div:nth-child(n+5){border-bottom:1px solid var(--line)}
+  .dband div:nth-child(n+7){border-bottom:0}}
 @media(max-width:960px){
   nav{display:none}
   main{padding:20px 16px 80px}
@@ -175,96 +216,100 @@ footer{border-top:1px solid var(--line);padding:22px 30px 64px;color:var(--ink3)
   table{display:block;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
   td,th{padding:7px 9px}
   td code{white-space:normal;word-break:break-all}
-  .kv{grid-template-columns:90px 1fr}
+  .kv{grid-template-columns:92px 1fr}
   footer{padding:18px 16px 50px}
 }
 """
 
 JS = """
 (function(){
-  var lb = document.createElement('div');
-  lb.className = 'lb';
-  lb.innerHTML = '<img alt=""><div class="cap"></div>';
-  document.body.appendChild(lb);
-  var im = lb.querySelector('img'), cap = lb.querySelector('.cap');
+  var lb=document.createElement('div'); lb.className='lb';
+  lb.innerHTML='<img alt=""><div class="cap"></div>'; document.body.appendChild(lb);
+  var im=lb.querySelector('img'), cap=lb.querySelector('.cap');
   document.addEventListener('click', function(e){
-    var shot = e.target.closest('.shot');
-    if (shot) {
-      var s = shot.querySelector('img');
-      if (!s) return;
-      im.src = s.src;
-      var c = shot.closest('.card');
-      cap.textContent = c ? (c.querySelector('h3')||{}).textContent + ' — ' +
-        (c.querySelector('.src')||{textContent:''}).textContent : '';
+    var shot=e.target.closest('.shot');
+    if(shot){
+      var s=shot.querySelector('img'); if(!s) return;
+      im.src=s.src;
+      var c=shot.closest('.card');
+      cap.textContent = c ? (c.querySelector('h3')||{}).textContent : '';
       lb.classList.add('on'); e.preventDefault(); return;
     }
-    if (e.target === lb || e.target === im) lb.classList.remove('on');
+    if(e.target===lb||e.target===im) lb.classList.remove('on');
   });
   document.addEventListener('keydown', function(e){ if(e.key==='Escape') lb.classList.remove('on'); });
 
-  // live search across asset name, source, id and district
-  var box = document.getElementById('q');
-  if (box) {
+  var box=document.getElementById('q');
+  if(box){
     box.addEventListener('input', function(){
-      var q = box.value.toLowerCase().trim();
-      var shown = 0;
+      var q=box.value.toLowerCase().trim(), shown=0;
       document.querySelectorAll('.card[data-search]').forEach(function(c){
-        var hit = !q || c.getAttribute('data-search').indexOf(q) !== -1;
-        c.style.display = hit ? '' : 'none';
-        if (hit) shown++;
+        var hit=!q || c.getAttribute('data-search').indexOf(q)!==-1;
+        c.style.display=hit?'':'none'; if(hit) shown++;
       });
-      var out = document.getElementById('qcount');
-      if (out) out.textContent = q ? shown + ' match' + (shown===1?'':'es') : '';
+      var out=document.getElementById('qcount');
+      if(out) out.textContent = q ? shown+' match'+(shown===1?'':'es') : '';
     });
   }
-
   document.querySelectorAll('[data-filter]').forEach(function(b){
     b.addEventListener('click', function(){
-      var want = b.getAttribute('data-filter'), sec = b.closest('section');
+      var want=b.getAttribute('data-filter'), sec=b.closest('section');
       sec.querySelectorAll('[data-filter]').forEach(function(x){
         x.style.borderColor=''; x.style.color='';});
       b.style.borderColor='var(--amber)'; b.style.color='var(--amber)';
-      sec.querySelectorAll('.card[data-status]').forEach(function(c){
-        var s = c.getAttribute('data-status');
-        c.style.display = (want==='all' || s===want) ? '' : 'none';
+      sec.querySelectorAll('.card[data-type]').forEach(function(c){
+        c.style.display=(want==='all'||c.getAttribute('data-type')===want)?'':'none';
       });
     });
   });
-
-  var links = [].slice.call(document.querySelectorAll('nav a[href^="#"]'));
-  var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  var links=[].slice.call(document.querySelectorAll('nav a[href^="#"]'));
+  var secs=links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
   function sync(){
-    var y = window.scrollY + 90, best = 0;
-    secs.forEach(function(s,i){ if (s && s.offsetTop <= y) best = i; });
+    var y=window.scrollY+90, best=0;
+    secs.forEach(function(s,i){ if(s && s.offsetTop<=y) best=i; });
     links.forEach(function(a,i){ a.classList.toggle('on', i===best); });
   }
   window.addEventListener('scroll', sync, {passive:true}); sync();
 
-  // Honest liveness: only counts images that actually decoded.
-  var bad = [];
+  var bad=[];
   document.querySelectorAll('.shot img').forEach(function(i){
     i.addEventListener('error', function(){
       bad.push(i.getAttribute('src'));
-      i.parentNode.innerHTML = '<div class="noimg">Preview did not load:<br>' +
-        i.getAttribute('src') + '</div>';
+      i.parentNode.innerHTML='<div class="noimg">Preview did not load:<br>'+
+        i.getAttribute('src')+'</div>';
     });
   });
   window.addEventListener('load', function(){
-    var el = document.getElementById('imgcheck'); if (!el) return;
-    var all = [].slice.call(document.querySelectorAll('.shot img'));
-    var ok = all.filter(function(i){ return i.naturalWidth > 0; }).length;
-    if (bad.length === 0 && ok === all.length) {
-      el.textContent = ok + ' of ' + all.length + ' catalogued preview images decoded successfully.';
-      el.className = 'call ok';
+    var el=document.getElementById('imgcheck'); if(!el) return;
+    var all=[].slice.call(document.querySelectorAll('.shot img'));
+    var ok=all.filter(function(i){ return i.naturalWidth>0; }).length;
+    if(bad.length===0 && ok===all.length){
+      el.textContent=ok+' of '+all.length+' catalogued images decoded successfully.';
+      el.className='call ok';
     } else {
-      el.textContent = (all.length - ok) + ' of ' + all.length +
-        ' preview images failed to decode' + (bad.length ? ': ' + bad.join(', ') : '') +
-        '. Those cards state what is missing rather than showing a substitute.';
-      el.className = 'call bad';
+      el.textContent=(all.length-ok)+' of '+all.length+' images failed to decode'+
+        (bad.length?': '+bad.join(', '):'')+'.';
+      el.className='call bad';
     }
   });
 })();
 """
+
+TYPE_LABEL = {
+    "DOWNLOADABLE_MODEL": ("t-model", "downloadable model"),
+    "ANIMATION_CLIP": ("t-anim", "animation"),
+    "VISUAL_REFERENCE": ("t-ref", "visual reference"),
+    "CUSTOM_PRODUCTION": ("t-custom", "custom production"),
+    "UNRESOLVED": ("t-unres", "unresolved"),
+}
+
+NOIMG_COPY = {
+    "CUSTOM_PRODUCTION": ("Does not exist yet", "No product page can exist for this.<br>It has to be commissioned or designed."),
+    "UNRESOLVED": ("No source found", "Requirement recorded.<br>No suitable licensed asset located."),
+    "VISUAL_REFERENCE": ("No reference image", "Specified in text only."),
+    "DOWNLOADABLE_MODEL": ("No preview acquired", "Listing verified, licence recorded,<br>image not retrievable through this route."),
+    "ANIMATION_CLIP": ("No preview acquired", "Library verified by category counts;<br>individual clip previews unavailable."),
+}
 
 
 def esc(s):
@@ -273,7 +318,7 @@ def esc(s):
 
 def st_class(status):
     return {"SOURCED": "sourced", "ACQUIRED": "acquired", "IDENTIFIED": "identified",
-            "GAP": "gap", "UNREAD": "unread"}.get(status, "identified")
+            "GAP": "gap"}.get(status, "identified")
 
 
 def mobile_chip(v):
@@ -292,24 +337,28 @@ def mobile_chip(v):
 
 
 def card(a):
-    """One asset card. The 'no preview' state is explicit and explains itself, because a blank
-    card would look like an oversight rather than a statement of fact."""
     imgs = a.get("images") or []
+    tcls, tlabel = TYPE_LABEL.get(a.get("type", "UNRESOLVED"), ("t-unres", "unresolved"))
+    slot = a.get("slot")
+
     if imgs:
-        shot = (f'<div class="shot"><img src="{esc(imgs[0])}" alt="{esc(a["name"])}"></div>')
+        shot = f'<div class="shot"><img src="{esc(imgs[0])}" alt="{esc(a["name"])}"></div>'
         if len(imgs) > 1:
-            th = "".join(f'<div class="shot"><img src="{esc(i)}" alt="{esc(a["name"])} view {n+2}"></div>'
-                         for n, i in enumerate(imgs[1:]))
+            th = "".join(
+                f'<div class="shot"><img src="{esc(i)}" alt="{esc(a["name"])} view {n+2}"></div>'
+                for n, i in enumerate(imgs[1:]))
             shot += f'<div class="thumbs">{th}</div>'
     else:
-        shot = ('<div class="shot"><div class="noimg">No preview acquired.<br>'
-                'Listing verified, licence recorded,<br>image not retrievable through this route.'
-                '</div></div>')
+        big, small = NOIMG_COPY.get(a.get("type", "UNRESOLVED"), NOIMG_COPY["UNRESOLVED"])
+        shot = (f'<div class="shot"><div class="noimg">'
+                f'<div class="big">{big}</div><div>{small}</div></div></div>')
 
-    lic = str(a.get("licence", "unknown"))
-    if len(lic) > 42:                      # cut on a word boundary, not mid-token
-        lic = lic[:42].rsplit(" ", 1)[0] + "…"
-    chips = [f'<span class="chip license">{esc(lic)}</span>']
+    chips = [f'<span class="tb {tcls}">{tlabel}</span>']
+    if a.get("licence") and a["licence"] not in ("—", ""):
+        lic = str(a["licence"])
+        if len(lic) > 40:
+            lic = lic[:40].rsplit(" ", 1)[0] + "…"
+        chips.append(f'<span class="chip license">{esc(lic)}</span>')
     for f in (a.get("formats") or [])[:2]:
         chips.append(f'<span class="chip fmt">{esc(f)}</span>')
     mc = mobile_chip(a.get("mobile"))
@@ -325,28 +374,76 @@ def card(a):
         specs.append(f'<b>Rig:</b> {esc(a["rigged"])}')
     if a.get("animated"):
         specs.append(f'<b>Anim:</b> {esc(a["animated"])}')
-    spec_html = (f'<div class="spec">{" · ".join(specs)}</div>') if specs else ""
+    spec_html = f'<div class="spec">{" · ".join(specs)}</div>' if specs else ""
+    price = f'<div class="spec"><b>Price:</b> {esc(a["price"])}</div>' if a.get("price") else ""
 
-    price = (f'<div class="spec"><b>Price:</b> {esc(a["price"])}</div>') if a.get("price") else ""
+    src = a.get("source", "")
+    link = ""
+    if a.get("url"):
+        link = (f'<a href="{esc(a["url"])}" target="_blank" rel="noopener noreferrer" '
+                f'style="font-size:11.5px;word-break:break-all">Source page &rarr;</a>')
+    elif a.get("type") == "CUSTOM_PRODUCTION":
+        link = ('<span style="font-size:11.5px;color:var(--ink3)">No source — '
+                'nothing to link to</span>')
 
     search = " ".join([a.get("name", ""), a.get("source", ""), a.get("id", ""),
-                       a.get("note", ""), " ".join(a.get("district") or [])]).lower()
+                       a.get("note", ""), a.get("cat", ""),
+                       " ".join(a.get("district") or [])]).lower()
 
-    return f"""<div class="card" data-status="{st_class(a.get('status'))}" data-search="{esc(search)}">
+    return f"""<div class="card{' slot' if slot else ''}" data-status="{st_class(a.get('status'))}" data-type="{a.get('type','UNRESOLVED')}" data-search="{esc(search)}">
   {shot}
   <div class="body">
     <div class="top"><h3>{esc(a['name'])}</h3><span class="id">{esc(a.get('id',''))}</span></div>
-    <div class="src"><b>{esc(a.get('source',''))}</b> ·
-      <span class="st {st_class(a.get('status'))}">{esc(a.get('status',''))}</span>
-      · verified: {esc(a.get('licence_verified','unread'))}</div>
+    <div class="src"><b>{esc(src)}</b>
+      <span class="st {st_class(a.get('status'))}">{esc(a.get('status',''))}</span></div>
     <p>{esc(a.get('note',''))}</p>
-    <a href="{esc(a.get('url','#'))}" target="_blank" rel="noopener noreferrer"
-       style="font-size:11.5px;word-break:break-all">Source page &rarr;</a>
+    {link}
     {price}
     {spec_html}
     <div class="meta">{''.join(chips)}</div>
   </div>
 </div>"""
+
+
+def cbar(s, label=None):
+    """Completeness bar. The percentage is never shown without the counts that produce it."""
+    pct = s["pct"]
+    cls = "f-hi" if pct >= 70 else "f-mid" if pct >= 35 else "f-lo" if pct > 0 else "f-none"
+    lbl = label or f"{s['imaged']} of {s['n']} entries carry visual evidence"
+    return (f'<div class="cbar"><div class="track"><div class="fill {cls}" '
+            f'style="width:{max(pct,1.5)}%"></div></div>'
+            f'<span class="n">{pct}%</span>'
+            f'<span class="lbl">{esc(lbl)}'
+            + (f' · {s["gap"]} gap' + ("s" if s["gap"] != 1 else "") if s["gap"] else "")
+            + '</span></div>')
+
+
+# How many entries each category plausibly needs before it can be called surveyed. These are
+# judgements, not canon - but without them a category with one sourced entry reads "100%" and implies
+# it is finished, which is the opposite of the truth. Reported as a second, separate measure.
+COVERAGE_TARGET = {
+    "Characters": 13, "Crowd": 12, "Clothing": 20, "Rigging": 8, "Faces": 6,
+    "Vehicles": 14, "Architecture": 20, "Interiors": 14, "Businesses": 8,
+    "Infrastructure": 12, "Props": 30, "Wildlife": 12, "Vegetation": 10,
+    "Materials": 12, "Animation": 10, "Audio": 12, "UI": 10,
+}
+
+
+def score(items):
+    n = len(items)
+    if n == 0:
+        return {"n": 0, "pct": 0, "imaged": 0, "downloadable": 0, "gap": 0, "missing": 0}
+    imaged = sum(1 for a in items if a.get("images"))
+    downloadable = sum(1 for a in items
+                       if a["type"] == "DOWNLOADABLE_MODEL" and a.get("images"))
+    gap = sum(1 for a in items if a["status"] == "GAP")
+    missing = sum(1 for a in items if not a.get("images"))
+    pts = 0.0
+    for a in items:
+        if a.get("images"):
+            pts += 1.0 if a["type"] in ("DOWNLOADABLE_MODEL", "ANIMATION_CLIP") else 0.5
+    return {"n": n, "pct": round(100 * pts / n), "imaged": imaged,
+            "downloadable": downloadable, "gap": gap, "missing": missing}
 
 
 # ---------------------------------------------------------------- canon data
@@ -416,11 +513,7 @@ DISTRICTS = [
      "Nobody loiters. Everyone has a reason to be exactly where they are"),
 ]
 
-# mission table: number, anchor title (only where canon locks it), status
-MISSIONS = {}
-for n in range(1, 49):
-    MISSIONS[n] = ("Exact approved title to be recovered", "gap")
-
+MISSIONS = {n: ("Exact approved title to be recovered", "gap") for n in range(1, 49)}
 MISSIONS[38] = ("Nina Okafor “Switch” Betrayal", "locked")
 MISSIONS[46] = ("The Truth About Theo", "locked")
 MISSIONS[48] = ("Augustin Vane Finale and the Theo Choice", "locked")
@@ -429,17 +522,68 @@ ACT_PILLARS = {1: "Pressure", 2: "Cost", 3: "Everyone is playing someone", 4: "E
                5: "— (no pillar named in canon)", 6: "— (no pillar named in canon)"}
 
 CAST = [
-    ("Marcus", "Playable protagonist", "Central objective is to recover Theo. Must embody all four pillars. Biography beyond that is unrecovered — the superseded Marcus Vale draft is excluded by canon."),
-    ("Theo", "Marcus's kidnapped younger brother", "Emotional centre of the story. The truth about him is revealed at M46. The revelation, evidence and meaning are unrecovered."),
-    ("Nina Okafor “Switch”", "Key character, betrays Marcus at M38", "The betrayal fundamentally changes the player's relationship with the story and interface; the HUD lies afterwards. Motive, history, actions and dialogue are unrecovered."),
-    ("Calloway", "Named cast", "Role, appearance, faction and function unrecovered."),
-    ("Hanlon", "Named cast", "Role, appearance, faction and function unrecovered."),
-    ("Maddox", "Named cast", "Role, appearance, faction and function unrecovered."),
-    ("Lila Voss", "Named cast", "Role, appearance, faction and function unrecovered."),
-    ("Mags", "Named cast", "Role, appearance, faction and function unrecovered."),
-    ("Ruiz", "Named cast", "Role, appearance, faction and function unrecovered."),
-    ("Augustin Vane", "Crown Square power figure, finale antagonist", "Crown Square controller; the final confrontation resolves into four endings. History, motive and methods unrecovered."),
+    ("Marcus", "CHR-01", "Playable protagonist",
+     "Central objective is to recover Theo. Must embody all four pillars."),
+    ("Theo", "CHR-02", "Marcus's kidnapped younger brother",
+     "Emotional centre of the story. Truth revealed at M46."),
+    ("Nina Okafor “Switch”", "CHR-03", "Key character, betrays Marcus at M38",
+     "The betrayal changes the interface itself; the HUD lies afterwards."),
+    ("Calloway", "CHR-04", "Named cast", "Role, faction and function unrecovered."),
+    ("Hanlon", "CHR-05", "Named cast", "Role, faction and function unrecovered."),
+    ("Maddox", "CHR-06", "Named cast", "Role, faction and function unrecovered."),
+    ("Lila Voss", "CHR-07", "Named cast", "Role, faction and function unrecovered."),
+    ("Mags", "CHR-08", "Named cast", "Role, faction and function unrecovered."),
+    ("Ruiz", "CHR-09", "Named cast", "Role, faction and function unrecovered."),
+    ("Augustin Vane", "CHR-10", "Crown Square power figure, finale antagonist",
+     "Final confrontation resolves into four endings."),
 ]
+
+CAT_BLURB = {
+ "Characters": "Ten named characters, one card each. Every one is an empty slot because no approved "
+   "appearance exists anywhere in the supplied canon. <b>0% visual completeness</b> — and that is the "
+   "honest number, not a rounding error.",
+ "Crowd": "The brief forbids repeated pedestrians. A 123-character pack with one shared palette "
+   "texture and street-level mobile provenance is the closest thing to a solved problem in the project.",
+ "Clothing": "Wardrobe and hair. Hair cards are the mobile-legal alternative to groom strands, which "
+   "is precisely why MetaHuman is rejected for the cast.",
+ "Rigging": "One shared skeleton for every humanoid. Per-character rigs multiply animation memory by "
+   "the cast size and are not viable on the floor device.",
+ "Faces": "52 ARKit blendshapes for heroes, none for crowds. The facial path is a service, not a download.",
+ "Vehicles": "Traffic must move, so wheels are separate. The drivable-interior blocker is now resolved.",
+ "Architecture": "Six districts that must read as six places. The Hollows weakness is now closed by "
+   "Kitbash3D's destruction and police kits — the largest single improvement this pass.",
+ "Interiors": "Interiors are gameplay space, not decoration. Each district's interiors carry its "
+   "social and economic story.",
+ "Businesses": "Businesses that function need staff, inventory and transactions — a systems "
+   "requirement that cannot be met until mission content exists.",
+ "Infrastructure": "Roads, poles, cables, lighting, signage. The tangle of overhead cable is the "
+   "single most defining skyline feature of the opening district.",
+ "Props": "Street props, cargo, weapons, food — plus three mission-critical slots that are empty "
+   "because their missions are unwritten.",
+ "Wildlife": "Rats, insects, pigeons, gulls. The bird gap is closed; wildlife <i>behaviour</i> is "
+   "still thin, since most packs ship idle/walk/dead only.",
+ "Vegetation": "For a crime drama the useful register is neglect — weeds through cracked paving — "
+   "not parkland.",
+ "Materials": "Surfaces carry a district's age. Every 4K and 8K source must be downscaled to 1K for "
+   "the floor device; this is the largest re-authoring task in the project.",
+ "Animation": "5,300 ActorCore clips plus a real frame-by-frame walk-cycle reference. Clip previews "
+   "are the remaining weakness.",
+ "Audio": "The Sonniss library is verified and enormous, but <b>nothing is curated and no sound has "
+   "been listened to here</b>. Zero visual completeness by definition: audio has no image.",
+ "UI": "The HUD must carry Heat, Exposure, Ledger and Leverage Strikes — then lie after M38. That is "
+   "a design problem before an asset problem.",
+}
+
+CAT_ORDER = ["Characters", "Crowd", "Clothing", "Rigging", "Faces", "Vehicles", "Architecture",
+             "Interiors", "Businesses", "Infrastructure", "Props", "Wildlife", "Vegetation",
+             "Materials", "Animation", "Audio", "UI"]
+
+CAT_ID = {"Characters": "characters", "Crowd": "crowd", "Clothing": "clothing",
+          "Rigging": "rigging", "Faces": "faces", "Vehicles": "vehicles",
+          "Architecture": "architecture", "Interiors": "interiors", "Businesses": "businesses",
+          "Infrastructure": "infrastructure", "Props": "props", "Wildlife": "wildlife",
+          "Vegetation": "vegetation", "Materials": "materials", "Animation": "animation",
+          "Audio": "audio", "UI": "ui"}
 
 
 def build():
@@ -449,95 +593,114 @@ def build():
     reqs = data["requirements"]
     gaps = data["gaps"]
     rejected = data.get("rejected") or []
+    n_open = sum(1 for g in gaps if not g.get("closed"))
+    n_closed = len(gaps) - n_open
     by_id = {a["id"]: a for a in assets}
 
-    def assets_for(did):
-        return [a for a in assets if did in (a.get("district") or [])]
+    n_acq = sum(1 for a in assets if a["status"] == "ACQUIRED")
+    n_src = sum(1 for a in assets if a["status"] == "SOURCED")
+    n_ident = sum(1 for a in assets if a["status"] == "IDENTIFIED")
+    n_gap = sum(1 for a in assets if a["status"] == "GAP")
+    n_imgs = sum(len(a.get("images") or []) for a in assets)
+    n_model = sum(1 for a in assets if a["type"] == "DOWNLOADABLE_MODEL")
+    n_anim = sum(1 for a in assets if a["type"] == "ANIMATION_CLIP")
+    n_ref = sum(1 for a in assets if a["type"] == "VISUAL_REFERENCE")
+    n_cust = sum(1 for a in assets if a["type"] == "CUSTOM_PRODUCTION")
+    n_unres = sum(1 for a in assets if a["type"] == "UNRESOLVED")
+    overall = score(assets)
+
+    def cat_items(c):
+        return [a for a in assets if a.get("cat") == c]
 
     # ---------------------------------------------------------------- nav
     nav = ['<h4>Start here</h4>',
            '<a href="#overview">Overview</a>',
            '<a href="#gate">Approval gate</a>',
+           '<a href="#dashboard">Visual completeness</a>',
            '<a href="#canon">Canon audit</a>',
+           '<h4>Cast</h4>',
            '<a href="#cast">Cast register</a>',
+           '<a href="#slots">Character slots</a>',
            '<h4>Districts</h4>']
     for did, name, *_ in DISTRICTS:
         nav.append(f'<a href="#d-{did}">{esc(name)}</a>')
     nav.append('<h4>Missions</h4><a href="#missions">All 48 + interludes</a>')
     nav.append('<h4>Asset categories</h4>')
-    cats = [("characters", "Characters"), ("crowd", "NPCs &amp; crowds"),
-            ("clothing", "Clothing &amp; wardrobe"), ("rigging", "Rigging &amp; animation"),
-            ("vehicles", "Vehicles"), ("architecture", "Architecture"),
-            ("interiors", "Interiors &amp; businesses"), ("infrastructure", "Streets &amp; infrastructure"),
-            ("props", "Props &amp; objects"), ("wildlife", "Wildlife"),
-            ("vegetation", "Vegetation"), ("vfx", "VFX &amp; weather"),
-            ("audio", "Audio"), ("ui", "UI, icons &amp; type"), ("materials", "Materials &amp; lighting")]
-    for cid, cname in cats:
-        nav.append(f'<a href="#c-{cid}">{cname}</a>')
+    for c in CAT_ORDER:
+        nav.append(f'<a href="#c-{CAT_ID[c]}">{esc(c)}</a>')
     nav.append('<h4>Technical</h4>')
+    nav.append('<a href="#techassets">Technical assets</a>')
     nav.append('<a href="#tech">Performance budgets</a>')
     nav.append('<a href="#rework">Re-authoring cost</a>')
+    nav.append('<h4>Audio</h4>')
+    nav.append('<a href="#audioplan">Audio encyclopedia</a>')
     nav.append('<h4>Audit</h4>')
     nav.append('<a href="#audit">Completeness audit</a>')
     nav.append('<a href="#gaps">Unresolved requirements</a>')
     nav.append('<a href="#rejected">Examined &amp; refused</a>')
     nav.append('<a href="#inventory">Full inventory</a>')
 
-    n_sourced = sum(1 for a in assets if a["status"] == "SOURCED")
-    n_acq = sum(1 for a in assets if a["status"] == "ACQUIRED")
-    n_gap = sum(1 for a in assets if a["status"] == "GAP")
-    n_ident = sum(1 for a in assets if a["status"] == "IDENTIFIED")
-    n_imgs = sum(len(a.get("images") or []) for a in assets)
-
     # ---------------------------------------------------------------- overview
     overview = f"""
 <section id="overview">
   <h2>Overview</h2>
-  <p class="lede">This encyclopedia exists so the whole game can be inspected
-  <em>before</em> anything is built. It maps every asset category LEVERAGE needs — ten named
-  characters, six districts, 48 missions, six interludes, crowds, wardrobe, rigs, vehicles,
-  architecture, interiors, businesses, wildlife, vegetation, infrastructure, props, VFX, audio,
-  interface, shaders and technical dependencies — to real, currently-published libraries, with the
-  source page, licence, format and mobile suitability recorded for each.</p>
+  <p class="lede">A visual and technical representation of the entire proposed game, assembled so it
+  can be inspected before anything is approved. Every entry is classified by <b>what it actually
+  is</b> — a downloadable model, an animation, a visual reference, something that must be
+  commissioned, or an unresolved requirement — because those are four different kinds of fact and
+  conflating them is how a catalogue quietly lies.</p>
 
-  <dl class="kv" style="max-width:760px">
+  <dl class="kv" style="max-width:820px">
     <dt>Game</dt><dd>LEVERAGE: CINDER CITY · D’YOUNGS GAMES</dd>
     <dt>Structure</dt><dd>48 missions, six acts of eight · six playable interludes · four pillars</dd>
-    <dt>Runtime target</dt><dd>≈110 min main · ≈128 min with interludes</dd>
+    <dt>Runtime</dt><dd>≈110 min main · ≈128 min with interludes</dd>
     <dt>Districts</dt><dd>6, each distinct in architecture, street life, economy, soundscape, lighting, security, transport and social behaviour</dd>
     <dt>Platform</dt><dd>iPhone 16 target · iPhone 13 mini floor · Godot 4.7 Mobile renderer · Metal</dd>
-    <dt>Assets registered</dt><dd>{len(assets)} entries · {n_sourced} sourced · {n_ident} identified · {n_acq} acquired · {n_gap} unresolved</dd>
-    <dt>Requirements tracked</dt><dd>{len(reqs)} requirement groups across 15 categories</dd>
-    <dt>Preview images</dt><dd>{n_imgs} real publisher images stored in this repository</dd>
-    <dt>Unresolved</dt><dd>{len(gaps)} open items, each with its cause and what would close it</dd>
+    <dt>Inventory</dt><dd>{len(assets)} entries · {n_model} models · {n_anim} animation sets · {n_ref} references · {n_cust} custom · {n_unres} unresolved</dd>
+    <dt>Visual evidence</dt><dd>{n_imgs} real preview images stored in this repository</dd>
+    <dt>Acquired</dt><dd><b style="color:var(--bad)">{n_acq}</b> — no asset, animation or sound has been downloaded</dd>
+    <dt>Overall visual completeness</dt><dd>{overall['pct']}% ({overall['imaged']} of {overall['n']} entries carry an image)</dd>
     <dt>Status</dt><dd><b style="color:var(--warn)">PRE-PRODUCTION · awaiting owner approval · nothing built</b></dd>
   </dl>
 
-  <div class="call warn" style="margin-top:20px">
-    <h4>The one number that matters most</h4>
-    <p style="margin:0"><b>{n_acq} assets have been acquired.</b> Every other entry is
-    <em>sourced</em>: the listing page was opened, the licence was read, and the publisher's preview
-    image was pulled into this repository so it could be inspected. That is a real and useful
-    distinction, and it is why this catalogue can be judged visually — but a source page is not a
-    download, and no technical claim in this document has been validated against an actual file.</p>
+  <h3 class="grp">What each entry type means</h3>
+  <table>
+    <tr><th>Type</th><th>Means exactly</th><th>Count</th></tr>
+    <tr><td><span class="tb t-model">downloadable model</span></td>
+        <td>A real product page for a model that can be bought or downloaded. Acquirable.</td><td>{n_model}</td></tr>
+    <tr><td><span class="tb t-anim">animation</span></td>
+        <td>A motion asset — mocap library or animation pack. Acquirable.</td><td>{n_anim}</td></tr>
+    <tr><td><span class="tb t-ref">visual reference</span></td>
+        <td>An image that specifies a look. <b>Not purchasable and not the asset itself</b> — it proves what the asset must resemble.</td><td>{n_ref}</td></tr>
+    <tr><td><span class="tb t-custom">custom production</span></td>
+        <td>Does not exist anywhere and cannot be bought: character designs, voice, score, branding. Must be commissioned.</td><td>{n_cust}</td></tr>
+    <tr><td><span class="tb t-unres">unresolved</span></td>
+        <td>No suitable source found, or the requirement depends on canon that has not been recovered.</td><td>{n_unres}</td></tr>
+  </table>
+
+  <div class="call bad" style="margin-top:18px">
+    <h4>The number that still matters most</h4>
+    <p style="margin:0"><b>{n_acq} acquired.</b> {n_src} entries have a verified source page and at
+    least one real publisher image so they can be judged visually. That is a genuine research result
+    and it is why this document can be browsed rather than read. It is not a download, and no
+    technical claim here has been tested against an actual file.</p>
   </div>
 </section>
 
 <section id="gate">
   <h2>Approval gate</h2>
-  <div class="gate"><b>This is a stopping point.</b> Nothing here has been built, imported, rigged,
-  retargeted, converted, optimised or integrated. When a direction is approved, the next stage
-  begins at acquisition and import — and the first honest thing that will happen is that some of
-  these assets will fail their mobile budget when measured.</div>
+  <div class="gate"><b>This is a stopping point.</b> Nothing has been built, imported, rigged,
+  retargeted, converted, optimised or integrated. No aesthetic direction has been chosen or asked
+  for. When a direction is approved the next stage begins at acquisition — and the first honest
+  thing that will happen is that some of these assets fail their mobile budget when measured.</div>
 
   <h3 class="grp">Status vocabulary</h3>
   <table>
     <tr><th>Status</th><th>Means exactly</th></tr>
-    <tr><td><span class="st acquired">ACQUIRED</span></td><td>A real file exists in this repository. Currently <b>{n_acq}</b> assets.</td></tr>
-    <tr><td><span class="st sourced">SOURCED</span></td><td>Product page opened, licence read, preview image retrieved. <b>{n_sourced}</b> assets.</td></tr>
-    <tr><td><span class="st identified">IDENTIFIED</span></td><td>Listing found but not fully read, or the library could not be enumerated. <b>{n_ident}</b> assets.</td></tr>
-    <tr><td><span class="st gap">GAP</span></td><td>No suitable asset found. <b>{n_gap}</b> assets.</td></tr>
-    <tr><td><span class="st unread">UNREAD</span></td><td>Licence not yet confirmed — must not be acquired until it is.</td></tr>
+    <tr><td><span class="st acquired">ACQUIRED</span></td><td>A real file exists in this repository. Currently <b>{n_acq}</b>.</td></tr>
+    <tr><td><span class="st sourced">SOURCED</span></td><td>Product page opened, licence read, preview image retrieved. <b>{n_src}</b>.</td></tr>
+    <tr><td><span class="st identified">IDENTIFIED</span></td><td>Route located but not fully read, or not curated. <b>{n_ident}</b>.</td></tr>
+    <tr><td><span class="st gap">GAP</span></td><td>No suitable asset found, or blocked on missing canon. <b>{n_gap}</b>.</td></tr>
   </table>
 
   <div class="call bad" style="margin-top:18px">
@@ -545,21 +708,91 @@ def build():
     <ul>
       <li>A still photograph is never presented as a downloadable 3D model.</li>
       <li>A model preview never proves an asset has been downloaded.</li>
-      <li>An animation name is never given where the animation library could not be enumerated.</li>
+      <li>A visual reference is never counted as an asset — it is counted as 0.5 in completeness, which is why no category reaches 100% on references alone.</li>
+      <li>An animation name is never given where the clip library could not be enumerated.</li>
       <li>Missing canon is never filled with invented missions, characters or factions.</li>
+      <li>Audio is never described as though it had been listened to.</li>
     </ul>
   </div>
 </section>
 """
 
-    # ---------------------------------------------------------------- canon audit
+    # ---------------------------------------------------------------- dashboard
+    tiles = []
+    for c in CAT_ORDER:
+        s = score(cat_items(c))
+        cls = "v-hi" if s["pct"] >= 70 else "v-mid" if s["pct"] >= 35 else "v-lo"
+        fcls = "f-hi" if s["pct"] >= 70 else "f-mid" if s["pct"] >= 35 else "f-lo" if s["pct"] else "f-none"
+        tgt = COVERAGE_TARGET.get(c, 10)
+        depth = min(100, round(100 * s["n"] / tgt)) if tgt else 0
+        dcls = "v-hi" if depth >= 70 else "v-mid" if depth >= 35 else "v-lo"
+        tiles.append(f"""<div class="tile"><div class="tk">{esc(c)}</div>
+          <div class="tv {cls}">{s['pct']}%</div>
+          <div class="bar"><i class="{fcls}" style="width:{max(s['pct'],1.5)}%"></i></div>
+          <div class="ts">{s['n']} entries · {s['imaged']} with images
+          {f"· {s['gap']} gaps" if s['gap'] else ""}</div>
+          <div class="ts" style="margin-top:5px">survey depth
+            <b class="{dcls}">{depth}%</b> of {tgt}</div></div>""")
+
+    dtiles = []
+    for did, name, *_ in DISTRICTS:
+        s = score([a for a in assets if did in (a.get("district") or [])])
+        cls = "v-hi" if s["pct"] >= 70 else "v-mid" if s["pct"] >= 35 else "v-lo"
+        fcls = "f-hi" if s["pct"] >= 70 else "f-mid" if s["pct"] >= 35 else "f-lo" if s["pct"] else "f-none"
+        dtiles.append(f"""<div class="tile"><div class="tk">{esc(name)}</div>
+          <div class="tv {cls}">{s['pct']}%</div>
+          <div class="bar"><i class="{fcls}" style="width:{max(s['pct'],1.5)}%"></i></div>
+          <div class="ts">{s['n']} entries · {s['imaged']} with images</div></div>""")
+
+    dashboard = f"""
+<section id="dashboard">
+  <h2>Visual completeness</h2>
+  <p class="lede">A single honest number per category, district and mission, computed from the
+  inventory rather than asserted. A downloadable model with an image scores 1; a visual reference
+  scores 0.5, because it shows a look but proves no asset; anything with no image scores 0. The
+  counts that produce each number are printed beside it so the figure can always be audited.</p>
+
+  <p class="lede">Each tile shows <b>two separate measures</b>, because one alone misleads. The large
+  number is <b>visual completeness</b>: of the entries found, how many can actually be seen. The small
+  number is <b>survey depth</b>: how many entries were found against how many the category plausibly
+  needs. A category can be 100% visual but shallow — one sourced shopfront does not mean businesses
+  are covered — and the second number is there to stop that reading as finished.</p>
+
+  <div class="call warn">
+    <h4>How to read this</h4>
+    <p style="margin:0">100% does not mean the game is ready — it means every entry in that category
+    has been found and can be seen. Two categories sit at <b>0%</b>. Characters is 0% because no
+    approved character appearance exists in canon, and no amount of sourcing changes that. Audio is
+    0% because <b>sound has no image</b> — the library is verified but not curated and nothing has
+    been listened to. Neither number is a failure of research; both are the truth about the project.</p>
+  </div>
+
+  <h3 class="grp">By category</h3>
+  <div class="tiles">{''.join(tiles)}</div>
+
+  <h3 class="grp">By district</h3>
+  <div class="tiles">{''.join(dtiles)}</div>
+
+  <h3 class="grp">By mission</h3>
+  <div class="call bad">
+    <h4>0% — and structurally so</h4>
+    <p style="margin:0">No mission has any visual evidence beyond the three locked anchors, and even
+    those have no art. Mission-specific visual completeness is not low because research was
+    insufficient; it is zero because <b>45 of 48 missions have no content to illustrate</b>. Nine
+    mission-detail fields per mission (location, props, vehicles, animation, sound, cinematic,
+    NPCs, environment, key object) are all empty for the same reason. See
+    <a href="#missions">Missions</a>.</p>
+  </div>
+</section>
+"""
+
+    # ---------------------------------------------------------------- canon
     locked = [n for n, (_, s) in MISSIONS.items() if s == "locked"]
     canon = f"""
 <section id="canon">
   <h2>Canon audit</h2>
-  <p class="lede">Every project document was read and cross-referenced: the production directive,
-  the narrative canon, and four reference screenshots. This is what is authoritative, what
-  contradicts, and what is missing.</p>
+  <p class="lede">Every project document read and cross-referenced: the production directive, the
+  narrative canon, and four reference screenshots.</p>
 
   <h3 class="grp">Documents inspected</h3>
   <table>
@@ -570,13 +803,13 @@ def build():
         <td>Governs story and continuity</td><td style="color:var(--ok)">read in full</td></tr>
     <tr><td><code>LEVERAGE_FULL_CANON_STORY_AND_LEVEL_PIPELINE.html</code></td>
         <td>Superseded 14-level story</td><td style="color:var(--bad)">excluded by canon</td></tr>
-    <tr><td><code>LEVERAGE_ARENA_ULTIMATE_PRODUCTION_CONSTITUTION.html</code></td><td>Earlier constitution</td>
-        <td style="color:var(--warn)">superseded</td></tr>
-    <tr><td>4 reference screenshots (IMG_9419, 9426, 9427, 9430, 9431)</td><td>Visual reference</td>
+    <tr><td><code>LEVERAGE_ARENA_ULTIMATE_PRODUCTION_CONSTITUTION.html</code></td>
+        <td>Earlier constitution</td><td style="color:var(--warn)">superseded</td></tr>
+    <tr><td>4 reference screenshots</td><td>Visual reference</td>
         <td style="color:var(--warn)">inspection pending</td></tr>
   </table>
 
-  <h3 class="grp">What canon actually confirms</h3>
+  <h3 class="grp">Confirmed by canon</h3>
   <div class="call ok">
     <ul>
       <li>Title, studio and protagonist: LEVERAGE: CINDER CITY, D’YOUNGS GAMES, Marcus.</li>
@@ -584,10 +817,8 @@ def build():
       <li>48 main missions, six acts of eight. Six playable interludes. ≈110 / ≈128 min.</li>
       <li>Four pillars: Pressure; Cost; Everyone is playing someone; Earned power.</li>
       <li>Six districts in fixed order with six named power figures.</li>
-      <li>Late-game spine: M38 Nina betrayal and unreliable HUD onward; M46 Theo truth; M48 Vane finale with four endings including hidden Debt Paid.</li>
-      <li>Ten named characters: Marcus, Theo, Nina, Calloway, Hanlon, Maddox, Lila Voss, Mags, Ruiz, Vane.</li>
-      <li>Six signature systems: Leverage Strikes, Ledger, Exposure/Heat, Cornered Fury, Open Line, permanent boss consequences.</li>
-      <li>§09 dossier schema: 20 required fields per mission.</li>
+      <li>M38 Nina betrayal and unreliable HUD onward; M46 Theo truth; M48 Vane finale with four endings including hidden Debt Paid.</li>
+      <li>Ten named characters. Six signature systems. §09 dossier schema of 20 fields per mission.</li>
     </ul>
   </div>
 
@@ -595,63 +826,65 @@ def build():
   <table>
     <tr><th>Item</th><th>Ruling</th></tr>
     <tr><td>The 14-level Marcus Vale / Danny Vale / Ray “Sully” story</td>
-        <td><b>Superseded.</b> Canon states explicitly: do not import its plot, cast, factions, districts, dialogue or ending material. Excluded from this encyclopedia entirely.</td></tr>
+        <td><b>Superseded.</b> Canon forbids importing its plot, cast, factions, districts, dialogue or endings. Excluded entirely.</td></tr>
     <tr><td>Act pillars for acts V and VI</td>
-        <td>Only four pillars are named and canon does not map them to all six acts. Acts V and VI are recorded as “no pillar named in canon” rather than invented.</td></tr>
-    <tr><td>Mission 38 attribution</td>
-        <td>Consistent across §02, §03, §04 and §13: Nina betrays Marcus at M38 and the HUD becomes unreliable thereafter. No contradiction found.</td></tr>
-    <tr><td>MetaHuman viability</td>
-        <td>Not a canon contradiction but a technical one: canon does not constrain character tech, yet the iPhone 13 mini floor rules MetaHuman out for the mobile cast. Recorded as a derived decision, not a canon claim.</td></tr>
+        <td>Only four pillars are named and canon does not map them to all six acts. Recorded as “none named” rather than invented.</td></tr>
+    <tr><td>MetaHuman for the mobile cast</td>
+        <td>Not a canon contradiction but a technical one: canon does not constrain character tech, but the iPhone 13 mini floor rules MetaHuman out. Recorded as derived.</td></tr>
   </table>
 
   <div class="call bad">
     <h4>The document's own admission</h4>
-    <p style="margin:0 0 8px">The canon states, in §04, in its own words:</p>
     <p style="margin:0 0 8px;padding-left:14px;border-left:2px solid var(--line2);
     color:var(--ink3);font-style:italic">“the available approved context confirms the 48-slot
     structure and several major story anchors, but it does not contain the full exact text of every
-    mission or the six interludes. The entries marked ‘SOURCE RECOVERY REQUIRED’ are deliberately
-    not fabricated. Arena must recover and transcribe the complete approved mission-by-mission canon
-    from the latest source before authoring implementation scripts.”</p>
-    <p style="margin:0"><b>45 of 48 missions carry that marker.</b> Only missions {', '.join(str(n) for n in sorted(locked))}
-    have locked anchors — and even those are one-line descriptions, not full dossiers. Sections
-    §05 (interludes), §06 (character bible beyond roles), §07 (factions) and §10 (ending conditions)
-    are all written as recovery instructions rather than content.</p>
+    mission or the six interludes… Arena must recover and transcribe the complete approved
+    mission-by-mission canon from the latest source before authoring implementation scripts.”</p>
+    <p style="margin:0"><b>45 of 48 missions carry the SOURCE RECOVERY REQUIRED marker.</b> Only
+    {', '.join(str(n) for n in sorted(locked))} have locked anchors, and those are one-line
+    descriptions rather than dossiers.</p>
   </div>
 </section>
 
 <section id="cast">
   <h2>Cast register</h2>
-  <p class="lede">Ten named characters, with exactly as much as canon gives and no more. The
-  appearance column is deliberately empty where it is empty in canon — inventing faces here would
-  lock in ten characters the owner never approved.</p>
+  <p class="lede">Ten named characters with exactly as much as canon gives. Each links to its
+  individual visual slot below.</p>
   <table>
-    <tr><th>Character</th><th>Role</th><th>What canon establishes</th><th>Appearance</th></tr>
-    {''.join(f'<tr><td><b>{esc(n)}</b></td><td>{esc(r)}</td><td>{esc(w)}</td>'
-             f'<td style="color:var(--bad)">UNRECOVERED</td></tr>' for n, r, w in CAST)}
+    <tr><th>Character</th><th>Slot</th><th>Role</th><th>What canon establishes</th><th>Appearance</th></tr>
+    {''.join(f'<tr><td><b>{esc(n)}</b></td><td><a href="#c-characters"><code>{esc(cid)}</code></a></td>'
+             f'<td>{esc(r)}</td><td>{esc(w)}</td>'
+             f'<td style="color:var(--bad)">UNRECOVERED</td></tr>' for n, cid, r, w in CAST)}
   </table>
-  <div class="call warn">
-    <h4>Why no character designs appear in this encyclopedia</h4>
-    <p style="margin:0">A previous instruction asked for “archetype boards” so characters could be
-    judged. That was declined and remains the right call: a fixer, a cop, a hacker and a don drawn
-    from narrative roles would be ten invented faces presented as a starting point, and once an
-    owner sees faces they tend to approve them. What is offered instead is the
-    <b>sourcing route</b> — Reallusion base meshes plus original wardrobe for a mobile-legal hero
-    cast, or MetaHuman for offline promo renders only — with the licence and performance
-    consequences of each.</p>
+</section>
+
+<section id="slots">
+  <h2>Character slots</h2>
+  <p class="lede">Ten individual slots, one per named character. All ten are empty. They are shown
+  individually rather than as a category because “characters: unresolved” hides ten distinct
+  production problems behind one label — and because the owner needs to see <em>how much</em> is
+  missing, not just that something is.</p>
+  <div class="call bad">
+    <h4>Why there are no faces here</h4>
+    <p style="margin:0">A fixer, a cop, a hacker and a don drawn from narrative roles would be ten
+    invented faces presented as a starting point — and once an owner sees faces they tend to approve
+    them. No aesthetic direction has been requested or assumed. What is known about each character is
+    shown: their narrative role, the poly and texture budget they must live inside, and the fact that
+    their face must carry 52 ARKit blendshapes.</p>
   </div>
+  <div class="grid">{''.join(card(by_id[f'CHR-{i:02d}']) for i in range(1, 11) if f'CHR-{i:02d}' in by_id)}</div>
 </section>
 """
 
     # ---------------------------------------------------------------- districts
     dhtml = []
     for (did, name, missions, boss, desc, sw, swnames, arch, snd, sec, trans, beh) in DISTRICTS:
-        alist = assets_for(did)
+        alist = [a for a in assets if did in (a.get("district") or [])]
+        s = score(alist)
         cards = "".join(card(a) for a in alist)
         if not alist:
             cards = ('<div class="call bad" style="grid-column:1/-1"><h4>No district-specific asset</h4>'
-                     '<p style="margin:0">Nothing in the current research matches this district '
-                     'closely enough to recommend. It needs targeted sourcing.</p></div>')
+                     '<p style="margin:0">Nothing matches this district closely enough to recommend.</p></div>')
         sws = "".join(f'<div class="sw"><i style="background:{c}"></i>{esc(n)}</div>'
                       for c, n in zip(sw, swnames))
         dhtml.append(f"""
@@ -661,7 +894,8 @@ def build():
   <div class="dband">
     <div><dt>Missions</dt><dd>{esc(missions)}</dd></div>
     <div><dt>Power</dt><dd>{esc(boss)}</dd></div>
-    <div><dt>Assets</dt><dd>{len(alist)} sourced</dd></div>
+    <div><dt>Assets</dt><dd>{len(alist)} entries</dd></div>
+    <div><dt>Visual completeness</dt><dd>{s['pct']}%</dd></div>
     <div><dt>Architecture</dt><dd>{esc(arch)}</dd></div>
     <div><dt>Soundscape</dt><dd>{esc(snd)}</dd></div>
     <div><dt>Security</dt><dd>{esc(sec)}</dd></div>
@@ -669,6 +903,7 @@ def build():
     <div><dt>Social behaviour</dt><dd>{esc(beh)}</dd></div>
   </div>
   <div class="swatches">{sws}</div>
+  {cbar(s)}
   <h3 class="grp">Assets associated with this district</h3>
   <div class="grid">{cards}</div>
 </section>""")
@@ -681,12 +916,12 @@ def build():
             return (f'<div class="mcard locked"><div class="n">M{n:02d} · ACT {act}</div>'
                     f'<h4>{esc(title)}</h4><div class="lock">Locked canon anchor</div>'
                     f'<div style="font-size:11px;color:var(--ink3);margin-top:5px">'
-                    f'Full dossier, beats, dialogue and objectives still unrecovered.</div></div>')
+                    f'Dossier, beats, dialogue, objectives and art still unrecovered.</div></div>')
         return (f'<div class="mcard"><div class="n">M{n:02d} · ACT {act}</div>'
                 f'<h4>{esc(title)}</h4><div class="miss">SOURCE RECOVERY REQUIRED</div>'
                 f'<div style="font-size:11px;color:var(--ink3);margin-top:5px">'
-                f'No title, synopsis, beats, characters, location, objectives, encounters, choices '
-                f'or cinematics available.</div></div>')
+                f'No title, synopsis, beats, characters, location, objectives, encounters, '
+                f'choices or cinematics available.</div></div>')
 
     mission_rows = []
     for act in range(1, 7):
@@ -694,158 +929,83 @@ def build():
         nums = [(act - 1) * 8 + i for i in range(1, 9)]
         cells = "".join(mission_cell(n) for n in nums)
         mission_rows.append(f"""
-<h3 class="grp">Act {act} · {esc(did[1].title())} · Missions {nums[0]:02d}–{nums[-1]:02d} · pillar: {esc(ACT_PILLARS[act])}</h3>
+<h3 class="grp">Act {act} · {esc(did[1])} · Missions {nums[0]:02d}–{nums[-1]:02d} · pillar: {esc(ACT_PILLARS[act])}</h3>
 <p class="lede" style="margin-bottom:12px">{esc(did[4])}</p>
 <div class="mgrid">{cells}</div>""")
+
+    mission_objs = [a for a in assets if a["id"].startswith("MISSION-")]
 
     missions_html = f"""
 <section id="missions">
   <h2>Missions &amp; interludes</h2>
-  <p class="lede">All 48 mission slots and all six interludes, present and accounted for. Three
-  slots carry a locked canon anchor; 45 carry the canon's own <b>SOURCE RECOVERY REQUIRED</b> marker.
-  Each of the 45 is shown with the exact fields that are missing, because a mission-specific asset
-  checklist cannot be written against a mission that does not exist yet.</p>
+  <p class="lede">All 48 mission slots and all six interlude slots, present and accounted for. Three
+  carry a locked canon anchor; 45 carry the canon's own <b>SOURCE RECOVERY REQUIRED</b> marker.</p>
 
   <div class="call bad">
-    <h4>What this means for the asset inventory</h4>
-    <p style="margin:0">The encyclopedia can tell you what the game needs
-    <b>per district</b> with confidence, because districts are canon. It cannot tell you what any
-    individual mission needs — the key prop, the location interior, the cinematic, the vehicle,
-    the boss encounter, the permanent consequence — because those depend on mission content that is
-    not in any supplied document. Inventing 45 mission briefs to fill this page would have produced
-    a far more impressive-looking catalogue and a worthless one.</p>
+    <h4>What a per-mission visual breakdown would require</h4>
+    <p style="margin:0 0 8px">Each mission needs nine visual fields: environment, key prop, vehicles,
+    characters present, NPC population, animation set, sound design, cinematic requirements and
+    mission-specific objects. All nine are empty for 45 missions because they depend on content that
+    is in no supplied document.</p>
+    <p style="margin:0">Inventing 45 mission briefs to fill these pages would have produced a far
+    more impressive-looking encyclopedia and a worthless one — and would have seeded invented canon
+    into a project whose whole discipline is not doing that.</p>
   </div>
 
   {''.join(mission_rows)}
+
+  <h3 class="grp">Mission-critical objects — shown individually</h3>
+  <p class="lede">The three anchored missions get their own entries rather than being folded into
+  general props, because a mission-critical object is a different kind of requirement from street
+  clutter.</p>
+  <div class="grid">{''.join(card(a) for a in mission_objs)}</div>
 
   <h3 class="grp">Six playable interludes</h3>
   <div class="call bad">
     <h4>Entirely unrecovered</h4>
     <p style="margin:0">Canon confirms six interludes exist and must be genuine playable sequences
-    rather than cutscenes, and that main plus interludes ≈128 minutes. It gives no titles, no
-    placement, no playable characters, no locations and no mechanics. Six additional asset sets
-    therefore cannot be quantified at all. This is the single largest unknown in the inventory.</p>
+    rather than cutscenes, and that main plus interludes ≈128 minutes. It gives no titles, placement,
+    playable characters, locations or mechanics. Six additional asset sets therefore cannot be
+    quantified at all — no environment, no cast, no props, no audio, no animation. This is the single
+    largest unknown in the inventory.</p>
   </div>
 </section>
 """
 
     # ---------------------------------------------------------------- categories
-    def sect(cid, cname, ids, blurb, filt=True):
-        cards = "".join(card(by_id[i]) for i in ids if i in by_id)
-        fbar = ""
-        if filt and len(ids) > 2:
-            fbar = ('<div class="call" style="border-left-color:var(--line2)">'
-                    '<span style="font-size:11.5px;color:var(--ink3)">Filter: '
+    cats_html = []
+    for c in CAT_ORDER:
+        items = cat_items(c)
+        s = score(items)
+        filt = ""
+        if len(items) > 2:
+            filt = ('<div class="call" style="border-left-color:var(--line2)">'
+                    '<span style="font-size:11.5px;color:var(--ink3)">Filter by type: '
                     + "".join(f'<button data-filter="{k}" style="background:none;border:1px solid '
                               f'var(--line2);color:var(--ink2);border-radius:20px;padding:2px 10px;'
                               f'font-size:10.5px;cursor:pointer;margin-right:5px">{lab}</button>'
-                              for k, lab in [("all", "all"), ("sourced", "sourced"),
-                                             ("gap", "unresolved"), ("identified", "unverified")])
+                              for k, lab in [("all", "all"), ("DOWNLOADABLE_MODEL", "models"),
+                                             ("ANIMATION_CLIP", "animation"),
+                                             ("VISUAL_REFERENCE", "references"),
+                                             ("CUSTOM_PRODUCTION", "custom"),
+                                             ("UNRESOLVED", "unresolved")])
                     + '</span></div>')
-        return f"""
-<section id="c-{cid}">
-  <h2>{cname}</h2>
-  <p class="lede">{blurb}</p>
-  {fbar}
-  <div class="grid">{cards}</div>
-</section>"""
+        cats_html.append(f"""
+<section id="c-{CAT_ID[c]}">
+  <h2>{esc(c)}</h2>
+  <p class="lede">{CAT_BLURB.get(c, '')}</p>
+  {cbar(s)}
+  {filt}
+  <div class="grid">{''.join(card(a) for a in items)}</div>
+</section>""")
 
-    cats_html = f"""
-{sect("characters", "Characters", ["CH-05", "CH-06", "CH-07", "CH-01", "CH-03", "CH-04",
-      "ARCH-01"],
- "<b>The hardest category and the least resolved.</b> Ten named characters need consistent, approved "
- "appearances, and those appearances live in the missing canon (GAP-03). What exists commercially is "
- "either photoreal and too heavy for an iPhone 13 mini, or stylised low-poly that will not carry a "
- "grounded crime drama unaltered. The realistic route is a licensing-clean humanoid base at mobile "
- "topology plus original wardrobe and hair.")}
+    # ---------------------------------------------------------------- technical
+    ta_rows = "".join(
+        f"<tr><td><b>{esc(t['k'])}</b></td><td><code>{esc(t['v'])}</code></td>"
+        f"<td>{esc(t['detail'])}</td>"
+        f"<td style='color:var(--teal)'>{esc(t['status'])}</td></tr>"
+        for t in tech["technical_assets"])
 
-{sect("crowd", "NPCs &amp; crowds", ["CH-02", "CH-01", "CH-03", "CH-04", "CH-06"],
- "The brief forbids repeated pedestrians. That means a crowd built from varied modular characters "
- "with per-instance variation in body, clothing, colour and animation phase — not one mesh cloned "
- "down a street. CH-02 is the current best base: 14 varied urban characters on a single shared 2K "
- "atlas with a humanoid rig, which keeps draw calls inside the mobile budget.")}
-
-{sect("clothing", "Clothing &amp; wardrobe", ["CH-06", "CH-07", "CH-02", "CH-01"],
- "Wardrobe is under-sourced. The named characters need 30–50 costume variants across six acts to "
- "express cost and status progression (RQ-CHR-VAR), and the only clothing content available sits "
- "inside Reallusion's licence — usable for finished characters, but not for any in-game customiser "
- "without an Enterprise licence. Independent clothing packs need a dedicated sourcing pass.")}
-
-{sect("rigging", "Rigging &amp; animation", ["ANIM-01", "ANIM-03", "ANIM-02", "CH-06", "CH-02"],
- "5,300 ActorCore mocap clips cover locomotion, combat, occupational loops, crowd idle and talk, "
- "climbing for fire escapes and container stacks, and stunts for set-pieces — verified category "
- "counts are in the card. The unresolved parts are facial performance for ten leads (GAP-13) and "
- "vehicle animation, which is procedural rather than sourced.")}
-
-{sect("vehicles", "Vehicles", ["VEH-01", "VEH-02", "VEH-03", "ARCH-04"],
- "The brief forbids static cars, so traffic must move and needs separate wheels. Two game-ready "
- "fleets are sourced. The honest problem is aesthetic: the cheap licence-clean fleets are visibly "
- "low-poly beside scanned architecture. And <b>no drivable vehicle with a modelled interior was "
- "found</b> at all (GAP-05), which blocks any first-person driving sequence.")}
-
-{sect("architecture", "Architecture", ["ARCH-01", "ARCH-02", "ARCH-03", "ARCH-04", "ARCH-05",
-      "ARCH-06", "ARCH-07", "ARCH-08", "ARCH-09", "ARCH-10"],
- "Six districts that must read as six different places. Five have strong Fab matches. Hollows — "
- "half-demolished estates, boarded housing, a compromised precinct — has only generic old-building "
- "kits and is the weakest-served district in the entire inventory (GAP-11).")}
-
-{sect("interiors", "Interiors &amp; businesses", ["ARCH-01", "ARCH-10", "ARCH-09", "ARCH-02",
-      "PROP-05", "PROP-06"],
- "The brief requires businesses that actually function — staff, services, inventory, transactions, "
- "faction ties. Interiors are therefore gameplay space, not decoration. City Streets includes "
- "interior modular pieces for shops and apartments, which is why it leads. But the <b>function</b> "
- "cannot be designed without the missions, so the systems requirement (RQ-BIZ-SYS) remains a gap.")}
-
-{sect("infrastructure", "Streets &amp; infrastructure", ["ARCH-02", "ARCH-04", "PROP-04", "MAT-01"],
- "Roads, kerbs, pavements, drainage, gutters, crossings, poles, cables, transformers, streetlights "
- "and junction boxes. Partially covered by environment kits and ambientCG road/kerb materials. "
- "Electrical infrastructure — the pole-and-cable skyline that defines Ashfield — needs explicit "
- "modelling or geometry-node generation.")}
-
-{sect("props", "Props &amp; objects", ["PROP-01", "PROP-02", "PROP-03", "PROP-04", "PROP-05",
-      "PROP-06"],
- "Street props, household objects and furniture are covered. Tools and weapons are only identified, "
- "not read. Mission-specific key objects are impossible to specify without mission canon "
- "(RQ-PROP-MISSION). Food and consumables are partially covered by Poly Haven's 35 food models.")}
-
-{sect("wildlife", "Wildlife", ["WILD-02", "WILD-03", "WILD-01", "WILD-04", "WILD-05"],
- "Rats, insects and dogs are well covered, including CC0 GLB packs that Godot 4.7 imports natively. "
- "<b>Birds are the weak point</b> (GAP-12): pigeons, gulls and crows are required for a port city, "
- "and no source offers credible rigged flight sets. Wildlife behaviour beyond idle/walk/dead is "
- "also thin.")}
-
-{sect("vegetation", "Vegetation", ["VEG-01", "VEG-02", "ARCH-01"],
- "Poly Haven's Nature category holds 101 CC0 models — trees, shrubs, weeds, rocks. For an urban "
- "crime drama the useful register is scrub, weeds through broken paving and sparse planters rather "
- "than lush planting: vegetation should read as neglect, not parkland.")}
-
-{sect("vfx", "VFX &amp; weather", ["VFX-01", "VFX-02", "HDRI-01", "MAT-01"],
- "<b>None of these are drop-in.</b> Unity prefabs and Unreal Niagara systems do not exist in Godot; "
- "what transfers is textures, timing curves and reference. Every effect must be re-implemented as "
- "Godot GPUParticles. Destruction effects were not sourced at all. Weather is best solved through "
- "wet-surface materials — proven to work in this environment.")}
-
-{sect("audio", "Audio", ["AUD-01", "AUD-02"],
- "Sonniss's GDC bundles are the strongest find in the entire research: tens of gigabytes of "
- "professional SFX, straight from source, royalty-free, commercially usable, no attribution, "
- "unlimited projects for life. It can carry every district soundscape. It does <b>not</b> cover "
- "music (GAP-09) or voice (GAP-10).")}
-
-{sect("ui", "UI, icons &amp; type", ["UI-01", "UI-02", "UI-03", "ICON-01", "ICON-02", "FONT-01",
-      "FONT-02", "FONT-03"],
- "The HUD has to carry Heat, Exposure, Ledger and Leverage Strikes — and after M38 it has to become "
- "<em>unreliable</em>, which is a design problem before an asset problem (GAP-06). Kenney's CC0 "
- "kits cover construction; Barlow and Archivo (OFL, no Reserved Font Name) cover type and are safe "
- "to subset and embed. Mobile Controls is mandatory at this target.")}
-
-{sect("materials", "Materials &amp; lighting", ["MAT-01", "MAT-02", "MAT-03", "HDRI-01"],
- "ambientCG's 2,943 CC0 materials plus Poly Haven's CC0 brick and 53 night HDRIs cover the surface "
- "and lighting language of all six districts. Poly Haven's cobblestone_street_night is the closest "
- "published reference to Ashfield's intended look — warm lamp pools, deep shadow, wet reflection — "
- "and was inspected as an image, not just a listing.")}
-"""
-
-    # ---------------------------------------------------------------- tech
     def basis_col(b):
         col = "var(--teal)" if b["basis"] == "DERIVED" else "var(--bad)"
         return f"<td style='color:{col}'>{esc(b['basis'])}</td>"
@@ -856,14 +1016,22 @@ def build():
                      f"<td>{esc(r['work'])}</td></tr>" for r in tech["reauthoring"])
 
     tech_html = f"""
+<section id="techassets">
+  <h2>Technical assets &amp; requirements</h2>
+  <p class="lede">Skeletons, rigs, UVs, textures, materials, shaders, collision, LODs, physics,
+  navmesh and optimisation. All figures marked <b style="color:var(--teal)">DERIVED</b>: the
+  directive names the hardware but sets no numbers, and nothing here has been validated against a
+  real asset on a real device.</p>
+  <table>
+    <tr><th>Requirement</th><th>Target</th><th>Why it matters</th><th>Basis</th></tr>
+    {ta_rows}
+  </table>
+</section>
+
 <section id="tech">
   <h2>Performance budgets</h2>
-  <p class="lede">The production directive names the hardware — iPhone 16 target, iPhone 13 mini
-  floor, Godot 4.7 Mobile renderer, Metal — but sets <b>no numeric budgets</b>. Every figure below is
-  therefore <span style="color:var(--teal);font-weight:600">DERIVED</span> by this project from the
-  hardware class and the Mobile renderer's constraints. They are a proposal for approval, not a
-  recovered canon fact, and they are unvalidated: there is no device, no Godot runtime and no
-  acquired asset in this environment to test them against.</p>
+  <p class="lede">27 budgets, every one derived from the iPhone 13 mini floor and the Godot 4.7
+  Mobile renderer's constraints.</p>
   <table>
     <tr><th>Budget</th><th>Proposed value</th><th>Reasoning</th><th>Basis</th></tr>
     {bh}
@@ -871,16 +1039,16 @@ def build():
   <div class="call bad">
     <h4>The floor device is the whole problem</h4>
     <p style="margin:0">The iPhone 13 mini runs an A15 with a 4-core GPU. Every budget above is set
-    by that device, not by the iPhone 16. A15 also thermally throttles within minutes under
-    sustained load, so these numbers assume sustained rather than peak performance — which is
-    exactly the condition under which a beautiful desktop-tuned asset fails.</p>
+    by that device, not the iPhone 16. A15 also thermally throttles within minutes under sustained
+    load, so these numbers assume sustained rather than peak performance — exactly the condition
+    under which a beautiful desktop-tuned asset fails.</p>
   </div>
 </section>
 
 <section id="rework">
   <h2>Re-authoring cost</h2>
-  <p class="lede">The most under-estimated line in mobile game production: almost nothing sourced
-  for Unreal or Unity arrives usable in Godot on a phone. This table is the honest bill.</p>
+  <p class="lede">The most under-estimated line in mobile production: almost nothing sourced for
+  Unreal or Unity arrives usable in Godot on a phone.</p>
   <table>
     <tr><th>Asset class</th><th>Problem</th><th>Required work</th></tr>
     {rework}
@@ -888,11 +1056,54 @@ def build():
 </section>
 """
 
+    # ---------------------------------------------------------------- audio
+    ab = "".join(f"<tr><td><b>{esc(b['k'])}</b></td><td><code>{esc(b['v'])}</code></td>"
+                 f"<td style='color:var(--teal)'>{esc(b['basis'])}</td></tr>"
+                 for b in tech["audio_budget"])
+    al = "".join(f"<tr><td><b>{esc(x['layer'])}</b></td><td>{esc(x['spec'])}</td>"
+                 f"<td>{esc(x['detail'])}</td>"
+                 f"<td style='color:{'var(--warn)' if 'NOT SOURCED' in x['source'] else 'var(--ink3)'}'>"
+                 f"{esc(x['source'])}</td></tr>" for x in tech["audio_plan"])
+
+    audio_html = f"""
+<section id="audioplan">
+  <h2>Audio encyclopedia</h2>
+  <div class="call bad">
+    <h4>Audio is the category with zero visual completeness — by nature</h4>
+    <p style="margin:0">Sound has no image, so no preview can prove it. Everything below is a
+    <b>plan</b>: layers, sources and budgets. <b>No sound has been downloaded, curated or listened
+    to in this environment.</b> Presenting a spec sheet as though it were a listened-to library would
+    be exactly the kind of false claim this document exists to prevent.</p>
+  </div>
+
+  <div class="grid" style="margin-bottom:20px">
+    {''.join(card(a) for a in cat_items("Audio"))}
+  </div>
+
+  <h3 class="grp">Layer plan</h3>
+  <table>
+    <tr><th>Layer</th><th>Spec</th><th>What it covers</th><th>Source state</th></tr>
+    {al}
+  </table>
+
+  <h3 class="grp">Audio budgets</h3>
+  <table>
+    <tr><th>Budget</th><th>Proposed value</th><th>Basis</th></tr>
+    {ab}
+  </table>
+
+  <div class="call warn">
+    <h4>The strongest audio finding</h4>
+    <p style="margin:0">Sonniss's GDC bundles are tens of gigabytes of professional SFX released
+    free for commercial use with no attribution and no project limit — verified from the source page.
+    They can carry every district soundscape. They do <b>not</b> cover voice or music, which are
+    commissioning decisions, and the library explicitly prohibits AI/ML training use.</p>
+  </div>
+</section>
+"""
+
     # ---------------------------------------------------------------- audit
     def cov_head(r):
-        """The vocabulary in the JSON is SOURCED / PARTIAL / GAP / DERIVED. Counting on a word
-        ('COVERED') that never appears in the data silently reported zero covered groups, which
-        made the audit understate its own coverage - the same class of error as overstating it."""
         return r["coverage"].split(" \u2014")[0].split(" - ")[0].strip().upper()
 
     def cov_class(h):
@@ -915,21 +1126,21 @@ def build():
     n_partial = sum(1 for h in heads if h.startswith("PARTIAL"))
     n_req_gap = sum(1 for h in heads if not h.startswith(("SOURCED", "PARTIAL", "DERIVED")))
     n_derived = sum(1 for h in heads if h.startswith("DERIVED"))
+    assert n_cov + n_partial + n_req_gap + n_derived == len(reqs)
 
     audit = f"""
 <section id="audit">
   <h2>Completeness audit</h2>
-  <p class="lede">Every canon requirement cross-referenced against the inventory, with the result
-  stated plainly. This is the section that decides whether the encyclopedia is finished, and it says
-  it is not.</p>
+  <p class="lede">Every canon requirement cross-referenced against the inventory. This is the section
+  that decides whether the encyclopedia is finished, and it says it is not.</p>
 
   <div class="call warn">
     <h4>Headline</h4>
     <p style="margin:0">Of <b>{len(reqs)}</b> requirement groups: <b>{n_cov}</b> sourced,
-    <b>{n_partial}</b> partially covered, <b>{n_req_gap}</b> unresolved,
-    <b>{n_derived}</b> derived. The catalogue is
-    <b>not complete</b>, and cannot be, because 45 of 48 missions and all six interludes have no
-    content to inventory against.</p>
+    <b>{n_partial}</b> partially covered, <b>{n_req_gap}</b> unresolved, <b>{n_derived}</b> derived.
+    Overall visual completeness is <b>{overall['pct']}%</b>. The encyclopedia is <b>not complete</b>,
+    and cannot be, because 45 of 48 missions and all six interludes have no content to inventory
+    against.</p>
   </div>
 
   <table class="audit">
@@ -940,18 +1151,18 @@ def build():
   <h3 class="grp">Cross-reference: canon entities → inventory</h3>
   <table>
     <tr><th>Canon entity</th><th>Count</th><th>In inventory</th><th>Result</th></tr>
-    <tr><td>Main missions</td><td>48</td><td>48 slots present; 3 with locked anchors</td>
+    <tr><td>Main missions</td><td>48</td><td>48 slots; 3 with locked anchors</td>
         <td style="color:var(--bad)">45 unresolvable</td></tr>
     <tr><td>Interludes</td><td>6</td><td>0</td><td style="color:var(--bad)">unresolvable</td></tr>
-    <tr><td>Districts</td><td>6</td><td>6, each with full environmental direction</td>
+    <tr><td>Districts</td><td>6</td><td>6 with full environmental direction</td>
         <td style="color:var(--ok)">covered</td></tr>
-    <tr><td>Named characters</td><td>10</td><td>10 in cast register, 0 with appearance</td>
+    <tr><td>Named characters</td><td>10</td><td>10 individual slots, 0 with appearance</td>
         <td style="color:var(--bad)">appearance unresolvable</td></tr>
     <tr><td>District power figures</td><td>6</td><td>6</td><td style="color:var(--ok)">covered</td></tr>
     <tr><td>Factions</td><td>unknown</td><td>0</td><td style="color:var(--bad)">unresolvable</td></tr>
-    <tr><td>Signature systems</td><td>6</td><td>6 identified; 1 (unreliable HUD) undefined</td>
+    <tr><td>Signature systems</td><td>6</td><td>6 identified; unreliable HUD undefined</td>
         <td style="color:var(--warn)">partial</td></tr>
-    <tr><td>Pillars</td><td>4</td><td>4 named; mapping to 6 acts incomplete</td>
+    <tr><td>Pillars</td><td>4</td><td>4 named; not mapped to all 6 acts</td>
         <td style="color:var(--warn)">partial</td></tr>
     <tr><td>Endings</td><td>4</td><td>4 named; 0 conditions known</td>
         <td style="color:var(--bad)">unresolvable</td></tr>
@@ -962,12 +1173,22 @@ def build():
 """
 
     ghtml = "".join(f"""
-<div class="call bad">
+<div class="call {'ok' if g.get('closed') else 'bad'}">
   <h4>{esc(g['id'])} · {esc(g['title'])}</h4>
   <p style="margin:0 0 7px">{esc(g['detail'])}</p>
   <p style="margin:0 0 7px"><b>Impact:</b> {esc(g['impact'])}</p>
   <p style="margin:0;color:var(--ink3)"><b>What would close it:</b> {esc(g['needs'])}</p>
 </div>""" for g in gaps)
+
+    gaps_html = f"""
+<section id="gaps">
+  <h2>Unresolved requirements</h2>
+  <p class="lede">{n_open} open and {n_closed} closed. Closed items are kept in the record rather than
+  deleted, so the trail of what was blocked and what unblocked it survives. None is described as in
+  progress and none is quietly dropped.</p>
+  {ghtml}
+</section>
+"""
 
     rej_rows = "".join(
         f"<tr><td><b>{esc(r['item'])}</b></td><td>{esc(r['kind'])}</td>"
@@ -976,9 +1197,8 @@ def build():
     rejected_html = f"""
 <section id="rejected">
   <h2>Examined &amp; refused</h2>
-  <p class="lede">{len(rejected)} candidates were checked and deliberately not used. Recording them
-  matters as much as recording the keepers: a catalogue that only shows its wins gives no way to
-  tell whether a gap is real or simply unlooked-for.</p>
+  <p class="lede">{len(rejected)} candidates checked and deliberately not used. A catalogue that
+  only shows its wins gives no way to tell whether a gap is real or simply unlooked-for.</p>
   <table>
     <tr><th>Item</th><th>Kind</th><th>Why refused</th><th>Action</th></tr>
     {rej_rows}
@@ -986,31 +1206,22 @@ def build():
 </section>
 """
 
-    gaps_html = f"""
-<section id="gaps">
-  <h2>Unresolved requirements</h2>
-  <p class="lede">{len(gaps)} open items. Each one states what is missing, what it blocks, and what
-  would close it. None is described as in progress, and none is quietly dropped.</p>
-  {ghtml}
-</section>
-"""
-
-    # ---------------------------------------------------------------- inventory
     inv = []
     for a in sorted(assets, key=lambda x: x["id"]):
+        tcls, tlabel = TYPE_LABEL.get(a["type"], ("t-unres", "unresolved"))
         inv.append(f"<tr><td><code>{esc(a['id'])}</code></td><td>{esc(a['name'])}</td>"
-                   f"<td>{esc(a.get('source',''))}</td><td>{esc(a.get('licence',''))}</td>"
-                   f"<td>{esc(a.get('licence_verified',''))}</td>"
+                   f"<td><span class='tb {tcls}'>{tlabel}</span></td>"
+                   f"<td>{esc(a.get('source',''))}</td>"
+                   f"<td>{esc(a.get('licence',''))}</td>"
                    f"<td>{esc(a.get('price','—'))}</td>"
-                   f"<td>{esc(', '.join((a.get('formats') or [])[:3]) or '—')}</td>"
-                   f"<td>{esc(a.get('polycount','—'))}</td>"
+                   f"<td>{len(a.get('images') or [])}</td>"
                    f"<td><span class='st {st_class(a['status'])}'>{esc(a['status'])}</span></td></tr>")
 
     inv_html = f"""
 <section id="inventory">
   <h2>Full inventory</h2>
-  <p class="lede">Every registered asset in one table. Search filters this list live by name, source,
-  ID, district or note.</p>
+  <p class="lede">Every registered entry in one table. Search filters live by name, source, ID,
+  category, district or note.</p>
   <div style="margin:0 0 14px">
     <input id="q" placeholder="Search assets, sources, districts…" style="width:100%;max-width:460px;
       background:var(--bg3);border:1px solid var(--line2);border-radius:6px;color:var(--ink);
@@ -1018,17 +1229,18 @@ def build():
     <span id="qcount" style="margin-left:11px;color:var(--ink3);font-size:12px"></span>
   </div>
   <table>
-    <tr><th>ID</th><th>Asset</th><th>Source</th><th>Licence</th><th>Verified</th><th>Price</th>
-        <th>Formats</th><th>Polys</th><th>Status</th></tr>
+    <tr><th>ID</th><th>Entry</th><th>Type</th><th>Source</th><th>Licence</th><th>Price</th>
+        <th>Imgs</th><th>Status</th></tr>
     {''.join(inv)}
   </table>
+
   <div class="call bad" style="margin-top:22px">
     <h4>Acquisition status: {n_acq}</h4>
-    <p style="margin:0">No asset has been downloaded, imported, rigged, converted, retargeted or
-    tested. Archive downloads are blocked from this environment (see
-    <code>docs/OPEN_BLOCKERS.md</code> B-05) and acquisition is in any case the stage that follows
-    approval. The only files retrieved are the publisher preview images used throughout this
-    document, which exist so the proposal can be seen rather than imagined.</p>
+    <p style="margin:0">No asset, animation, texture or sound has been downloaded, imported, rigged,
+    converted, retargeted or tested. Archive downloads are blocked from this environment
+    (<code>docs/OPEN_BLOCKERS.md</code> B-05) and acquisition follows approval anyway. The only files
+    retrieved are the publisher preview images used throughout this document, which exist so the
+    proposal can be seen rather than imagined.</p>
   </div>
 
   <h3 class="grp">Searchable asset cards</h3>
@@ -1050,23 +1262,26 @@ def build():
     <h1>LEVERAGE<span>:</span> Cinder City</h1>
     <span class="sub">Production encyclopedia · pre-production</span>
   </div>
-  <p class="tagline">Game-wide visual and technical reference for all six districts, 48 missions,
-  six interludes, ten named characters, crowds, wardrobe, rigs, vehicles, architecture, interiors,
-  businesses, wildlife, vegetation, infrastructure, props, VFX, audio, interface, shaders and
-  mobile performance — sourced with licences, formats and mobile suitability recorded.</p>
-  <div class="gate"><b>Status: pre-production.</b> Nothing built. Nothing acquired.
-  {n_sourced} sources verified, {len(gaps)} open items, and the incompleteness is stated rather than
-  papered over.</div>
+  <p class="tagline">A visual and technical representation of the entire proposed game: six
+  districts, 48 missions, six interludes, ten named characters, crowds, wardrobe, rigs, vehicles,
+  architecture, interiors, businesses, wildlife, vegetation, infrastructure, props, VFX, audio,
+  interface, shaders and mobile performance — with every entry classified as a downloadable model,
+  an animation, a visual reference, a commission or an unresolved requirement.</p>
+  <div class="gate"><b>Status: pre-production.</b> Nothing built. Nothing acquired. Nothing approved.
+  {len(assets)} entries catalogued, {n_imgs} real images, {overall['pct']}% visual completeness,
+  {n_open} open items — and the incompleteness is stated rather than papered over.</div>
 </header>
 <div class="wrap">
 <nav>{''.join(nav)}</nav>
 <main>
 {overview}
+{dashboard}
 {canon}
 {''.join(dhtml)}
 {missions_html}
-{cats_html}
+{''.join(cats_html)}
 {tech_html}
+{audio_html}
 {audit}
 {gaps_html}
 {rejected_html}
@@ -1088,7 +1303,10 @@ def build():
     with open(OUT, "w") as f:
         f.write(html)
     print(f"wrote {OUT} ({len(html):,} bytes)")
-    print(f"  assets={len(assets)} reqs={len(reqs)} gaps={len(gaps)} images={n_imgs}")
+    print(f"  assets={len(assets)} models={n_model} anim={n_anim} refs={n_ref} "
+          f"custom={n_cust} unresolved={n_unres}")
+    print(f"  images={n_imgs} completeness={overall['pct']}% reqs={len(reqs)} gaps={len(gaps)}")
+    print(f"  coverage: sourced={n_cov} partial={n_partial} unresolved={n_req_gap} derived={n_derived}")
 
 
 if __name__ == "__main__":

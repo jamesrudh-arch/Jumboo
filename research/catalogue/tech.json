@@ -5,7 +5,6 @@
     "They are therefore a proposal for approval, not a recovered canon fact, and they are unvalidated: no device, no Godot runtime and no acquired asset is available in this environment to test them.",
     "Anything marked 'device test' must be verified on hardware before it is treated as real."
   ],
-
   "hardware": {
     "target": "iPhone 16",
     "floor": "iPhone 13 mini",
@@ -15,45 +14,385 @@
     "floor_gpu_note": "iPhone 13 mini uses the A15 Bionic with a 4-core GPU. It is the binding constraint for every budget here.",
     "thermal_note": "Sustained performance on A15 degrades within minutes under load. Budgets must assume sustained, not peak."
   },
-
   "budgets": [
-    {"k":"Frame rate target","v":"60 fps target, 30 fps floor","basis":"DERIVED","note":"60 on iPhone 16, must not drop below 30 on 13 mini sustained. 30 fps is the acceptable fallback, not the goal."},
-    {"k":"Frame budget @ 60 fps","v":"16.6 ms total","basis":"DERIVED","note":"Split proposal: 6 ms GPU, 6 ms CPU, 4.6 ms headroom for thermal and OS interruption."},
-    {"k":"Render resolution","v":"Dynamic 0.75-1.0 scale on floor device","basis":"DERIVED","note":"Native on iPhone 16; scale down to protect the floor device before dropping frame rate."},
-    {"k":"Triangles per frame","v":"150k-300k visible","basis":"DERIVED","note":"Mobile tiled GPUs are fill-rate and bandwidth limited more than triangle limited, but 300k is a safe ceiling."},
-    {"k":"Hero character","v":"15k-25k tris, LOD0","basis":"DERIVED","note":"LOD1 8k, LOD2 3k, impostor beyond 40 m. Matches Reallusion's LOD2 mobile tier."},
-    {"k":"Crowd character","v":"4k-8k tris","basis":"DERIVED","note":"Reallusion ActorBUILD/LOD2 territory. Uses shared skeleton so animation data stays one copy."},
-    {"k":"Named character count on screen","v":"2 maximum","basis":"DERIVED","note":"Beyond two heroes, drop to crowd tier. Determines which missions can hold a crowd scene."},
-    {"k":"Crowd instances on screen","v":"30-40 animated","basis":"DERIVED","note":"With shared skeleton + GPU skinning on a small number of bones. Beyond that, switch to billboard impostors."},
-    {"k":"Bones per crowd character","v":"22-30","basis":"DERIVED","note":"22 is Reallusion's crowd tier; 30 allows fingers to be dropped entirely."},
-    {"k":"Texture memory","v":"1.0-1.5 GB total","basis":"DERIVED","note":"iPhone 13 mini has 4 GB unified memory shared with the OS. 1.5 GB is a working ceiling."},
-    {"k":"Texture resolution","v":"1K default, 2K hero only, 512 crowd","basis":"DERIVED","note":"Every sourced 4K/8K set must be downscaled. This is the single largest re-authoring task in the project."},
-    {"k":"Material count per district","v":"25-40 shared","basis":"DERIVED","note":"Fewer, larger materials beat many small ones. Shared atlases are the difference between 60 fps and 30."},
-    {"k":"Draw calls per frame","v":"150-250","basis":"DERIVED","note":"Mobile drivers punish draw calls hard. This forces mesh merging and atlasing everywhere."},
-    {"k":"Materials per mesh","v":"1-3","basis":"DERIVED","note":"More than three means the asset needs re-authoring or a merged atlas."},
-    {"k":"LODs required","v":"3 tiers + impostor","basis":"DERIVED","note":"LOD0 hero, LOD1 mid, LOD2 distant, billboard impostor for buildings beyond 60 m."},
-    {"k":"Occlusion","v":"Occluder meshes on large buildings","basis":"DERIVED","note":"Dense districts like Ashfield and Crown Square need real occlusion, not just frustum culling."},
-    {"k":"Shadow strategy","v":"One directional shadow map 1024-2048, local lights baked or unshadowed","basis":"DERIVED","note":"Six districts of dynamic point lights would kill the floor device. Static bake plus a small number of dynamic lights."},
-    {"k":"Collision","v":"Simplified hulls, 1 per object, <200 tris","basis":"DERIVED","note":"Never use render mesh as collision in a dense city."},
-    {"k":"Navigation mesh","v":"Pre-baked per district section","basis":"DERIVED","note":"Runtime navmesh generation on device is too costly; bake in editor and stream."},
-    {"k":"Audio memory","v":"32-48 MB","basis":"DERIVED","note":"Ogg Vorbis, mono for positional, compressed ambience beds. Re-encode all Sonniss WAV to Ogg."},
-    {"k":"Simultaneous voices","v":"24-32","basis":"DERIVED","note":"Beyond that, cull by distance and priority."},
-    {"k":"Animation clips resident","v":"One shared humanoid set","basis":"DERIVED","note":"All humanoids share one skeleton and one clip library, retargeted. Per-character clips are additive only."},
-    {"k":"Streaming","v":"Per-district scene streaming","basis":"DERIVED","note":"One district resident at a time. Interiors loaded on entry, not held open."},
-    {"k":"Install size target","v":"< 2 GB","basis":"DERIVED","note":"Six districts plus interiors. Forces aggressive texture compression and shared materials."},
-    {"k":"Loading time","v":"< 8 s cold start on floor device","basis":"DERIVED","note":"Loading budget matters more on mobile than on console because users abandon."},
-    {"k":"Shader count","v":"< 20 variants","basis":"DERIVED","note":"Godot Mobile benefits from few shader permutations. Each variant costs compile time and memory."},
-    {"k":"Device testing","v":"REQUIRED, IMPOSSIBLE HERE","basis":"GAP","note":"No iPhone, no macOS and no Godot runtime in this environment. Every figure above is unvalidated until tested on hardware."}
+    {
+      "k": "Frame rate target",
+      "v": "60 fps target, 30 fps floor",
+      "basis": "DERIVED",
+      "note": "60 on iPhone 16, must not drop below 30 on 13 mini sustained. 30 fps is the acceptable fallback, not the goal."
+    },
+    {
+      "k": "Frame budget @ 60 fps",
+      "v": "16.6 ms total",
+      "basis": "DERIVED",
+      "note": "Split proposal: 6 ms GPU, 6 ms CPU, 4.6 ms headroom for thermal and OS interruption."
+    },
+    {
+      "k": "Render resolution",
+      "v": "Dynamic 0.75-1.0 scale on floor device",
+      "basis": "DERIVED",
+      "note": "Native on iPhone 16; scale down to protect the floor device before dropping frame rate."
+    },
+    {
+      "k": "Triangles per frame",
+      "v": "150k-300k visible",
+      "basis": "DERIVED",
+      "note": "Mobile tiled GPUs are fill-rate and bandwidth limited more than triangle limited, but 300k is a safe ceiling."
+    },
+    {
+      "k": "Hero character",
+      "v": "15k-25k tris, LOD0",
+      "basis": "DERIVED",
+      "note": "LOD1 8k, LOD2 3k, impostor beyond 40 m. Matches Reallusion's LOD2 mobile tier."
+    },
+    {
+      "k": "Crowd character",
+      "v": "4k-8k tris",
+      "basis": "DERIVED",
+      "note": "Reallusion ActorBUILD/LOD2 territory. Uses shared skeleton so animation data stays one copy."
+    },
+    {
+      "k": "Named character count on screen",
+      "v": "2 maximum",
+      "basis": "DERIVED",
+      "note": "Beyond two heroes, drop to crowd tier. Determines which missions can hold a crowd scene."
+    },
+    {
+      "k": "Crowd instances on screen",
+      "v": "30-40 animated",
+      "basis": "DERIVED",
+      "note": "With shared skeleton + GPU skinning on a small number of bones. Beyond that, switch to billboard impostors."
+    },
+    {
+      "k": "Bones per crowd character",
+      "v": "22-30",
+      "basis": "DERIVED",
+      "note": "22 is Reallusion's crowd tier; 30 allows fingers to be dropped entirely."
+    },
+    {
+      "k": "Texture memory",
+      "v": "1.0-1.5 GB total",
+      "basis": "DERIVED",
+      "note": "iPhone 13 mini has 4 GB unified memory shared with the OS. 1.5 GB is a working ceiling."
+    },
+    {
+      "k": "Texture resolution",
+      "v": "1K default, 2K hero only, 512 crowd",
+      "basis": "DERIVED",
+      "note": "Every sourced 4K/8K set must be downscaled. This is the single largest re-authoring task in the project."
+    },
+    {
+      "k": "Material count per district",
+      "v": "25-40 shared",
+      "basis": "DERIVED",
+      "note": "Fewer, larger materials beat many small ones. Shared atlases are the difference between 60 fps and 30."
+    },
+    {
+      "k": "Draw calls per frame",
+      "v": "150-250",
+      "basis": "DERIVED",
+      "note": "Mobile drivers punish draw calls hard. This forces mesh merging and atlasing everywhere."
+    },
+    {
+      "k": "Materials per mesh",
+      "v": "1-3",
+      "basis": "DERIVED",
+      "note": "More than three means the asset needs re-authoring or a merged atlas."
+    },
+    {
+      "k": "LODs required",
+      "v": "3 tiers + impostor",
+      "basis": "DERIVED",
+      "note": "LOD0 hero, LOD1 mid, LOD2 distant, billboard impostor for buildings beyond 60 m."
+    },
+    {
+      "k": "Occlusion",
+      "v": "Occluder meshes on large buildings",
+      "basis": "DERIVED",
+      "note": "Dense districts like Ashfield and Crown Square need real occlusion, not just frustum culling."
+    },
+    {
+      "k": "Shadow strategy",
+      "v": "One directional shadow map 1024-2048, local lights baked or unshadowed",
+      "basis": "DERIVED",
+      "note": "Six districts of dynamic point lights would kill the floor device. Static bake plus a small number of dynamic lights."
+    },
+    {
+      "k": "Collision",
+      "v": "Simplified hulls, 1 per object, <200 tris",
+      "basis": "DERIVED",
+      "note": "Never use render mesh as collision in a dense city."
+    },
+    {
+      "k": "Navigation mesh",
+      "v": "Pre-baked per district section",
+      "basis": "DERIVED",
+      "note": "Runtime navmesh generation on device is too costly; bake in editor and stream."
+    },
+    {
+      "k": "Audio memory",
+      "v": "32-48 MB",
+      "basis": "DERIVED",
+      "note": "Ogg Vorbis, mono for positional, compressed ambience beds. Re-encode all Sonniss WAV to Ogg."
+    },
+    {
+      "k": "Simultaneous voices",
+      "v": "24-32",
+      "basis": "DERIVED",
+      "note": "Beyond that, cull by distance and priority."
+    },
+    {
+      "k": "Animation clips resident",
+      "v": "One shared humanoid set",
+      "basis": "DERIVED",
+      "note": "All humanoids share one skeleton and one clip library, retargeted. Per-character clips are additive only."
+    },
+    {
+      "k": "Streaming",
+      "v": "Per-district scene streaming",
+      "basis": "DERIVED",
+      "note": "One district resident at a time. Interiors loaded on entry, not held open."
+    },
+    {
+      "k": "Install size target",
+      "v": "< 2 GB",
+      "basis": "DERIVED",
+      "note": "Six districts plus interiors. Forces aggressive texture compression and shared materials."
+    },
+    {
+      "k": "Loading time",
+      "v": "< 8 s cold start on floor device",
+      "basis": "DERIVED",
+      "note": "Loading budget matters more on mobile than on console because users abandon."
+    },
+    {
+      "k": "Shader count",
+      "v": "< 20 variants",
+      "basis": "DERIVED",
+      "note": "Godot Mobile benefits from few shader permutations. Each variant costs compile time and memory."
+    },
+    {
+      "k": "Device testing",
+      "v": "REQUIRED, IMPOSSIBLE HERE",
+      "basis": "GAP",
+      "note": "No iPhone, no macOS and no Godot runtime in this environment. Every figure above is unvalidated until tested on hardware."
+    }
   ],
-
   "reauthoring": [
-    {"asset":"Fab / Unreal environment packs","problem":"Nanite/Lumen workflow, 4K textures, up to 1,039 meshes","work":"Export to glTF, decimate, retopologise, rebuild materials in Godot, author LODs, atlas textures, rebake lighting. This is the largest single cost in the project."},
-    {"asset":"MetaHuman","problem":"24K-60K head tris, 700-800 joints, groom VRAM","work":"None — rejected for mobile. Promo renders only."},
-    {"asset":"Unity particle packs","problem":"Prefabs and shaders are Unity-specific","work":"Re-implement as Godot GPUParticles. Only textures and timing curves transfer."},
-    {"asset":"Unreal Niagara VFX","problem":"Niagara systems do not exist in Godot","work":"Full re-implementation in Godot's particle system. Cannot be presented as drop-in."},
-    {"asset":"Quaternius / Kenney low-poly","problem":"Visibly stylised next to scanned architecture","work":"None technically; the cost is aesthetic coherence and requires an art-direction decision."},
-    {"asset":"Sonniss WAV","problem":"Uncompressed WAV is too large for a phone","work":"Batch re-encode to Ogg Vorbis, normalise loudness, build the audio bus routing."},
-    {"asset":"ActorCore mocap","problem":"Source rigs differ from the game skeleton","work":"Retarget to the shared 22-101 bone humanoid rig; test each clip for foot sliding and hand placement."},
-    {"asset":"Sketchfab assets","problem":"Mixed licences per model, often no LODs","work":"Licence audit per model, then decimation and LOD authoring."}
+    {
+      "asset": "Fab / Unreal environment packs",
+      "problem": "Nanite/Lumen workflow, 4K textures, up to 1,039 meshes",
+      "work": "Export to glTF, decimate, retopologise, rebuild materials in Godot, author LODs, atlas textures, rebake lighting. This is the largest single cost in the project."
+    },
+    {
+      "asset": "MetaHuman",
+      "problem": "24K-60K head tris, 700-800 joints, groom VRAM",
+      "work": "None — rejected for mobile. Promo renders only."
+    },
+    {
+      "asset": "Unity particle packs",
+      "problem": "Prefabs and shaders are Unity-specific",
+      "work": "Re-implement as Godot GPUParticles. Only textures and timing curves transfer."
+    },
+    {
+      "asset": "Unreal Niagara VFX",
+      "problem": "Niagara systems do not exist in Godot",
+      "work": "Full re-implementation in Godot's particle system. Cannot be presented as drop-in."
+    },
+    {
+      "asset": "Quaternius / Kenney low-poly",
+      "problem": "Visibly stylised next to scanned architecture",
+      "work": "None technically; the cost is aesthetic coherence and requires an art-direction decision."
+    },
+    {
+      "asset": "Sonniss WAV",
+      "problem": "Uncompressed WAV is too large for a phone",
+      "work": "Batch re-encode to Ogg Vorbis, normalise loudness, build the audio bus routing."
+    },
+    {
+      "asset": "ActorCore mocap",
+      "problem": "Source rigs differ from the game skeleton",
+      "work": "Retarget to the shared 22-101 bone humanoid rig; test each clip for foot sliding and hand placement."
+    },
+    {
+      "asset": "Sketchfab assets",
+      "problem": "Mixed licences per model, often no LODs",
+      "work": "Licence audit per model, then decimation and LOD authoring."
+    }
+  ],
+  "technical_assets": [
+    {
+      "k": "Skeleton — shared humanoid",
+      "v": "1 rig, 22–101 bones",
+      "detail": "One skeleton for every humanoid in the game: 22 bones at crowd tier (fingers dropped), 54 at mid, 101 for the hero cast. All animation retargets to it. Per-character skeletons would multiply animation memory by the cast size and are not viable on mobile.",
+      "status": "DERIVED"
+    },
+    {
+      "k": "Skeleton — facial",
+      "v": "52 ARKit blendshapes",
+      "detail": "Heroes carry 52 blendshapes for lip-sync and expression. Crowd tier has none — facial detail is unreadable at crowd distance and costs blend memory. This is why RIG-02 exists as a service rather than an asset.",
+      "status": "DERIVED"
+    },
+    {
+      "k": "Skinning",
+      "v": "4 influences max per vertex",
+      "detail": "Mobile GPUs commonly cap at 4 bone influences. Any sourced character rigged with more must be re-skinned or the extra influences silently clamp, producing deformed joints.",
+      "status": "DERIVED"
+    },
+    {
+      "k": "UV layout",
+      "v": "1 UV set, 0–1 space, atlas-packed",
+      "detail": "Mobile needs shared atlases, not per-object UVs. Sourced assets usually ship 0–1 with textures at 4K; the work is re-packing many objects into one 1K–2K atlas per district material family.",
+      "status": "DERIVED"
+    },
+    {
+      "k": "Textures",
+      "v": "1K default / 2K hero / 512 crowd",
+      "detail": "Every 4K and 8K source set must be downscaled. This is the largest single re-authoring task. Compression: ETC2/ASTC on mobile, which is lossy and will visibly damage fine normal detail — normal maps need more resolution than albedo, not less.",
+      "status": "DERIVED"
+    },
+    {
+      "k": "Materials",
+      "v": "25–40 shared per district",
+      "detail": "Fewer, larger materials beat many small ones. Each unique material is a draw call and a shader permutation.",
+      "status": "DERIVED"
+    },
+    {
+      "k": "Shaders",
+      "v": "< 20 variants",
+      "detail": "Godot Mobile renderer compiles shader variants at load. Twenty variants is a working ceiling; each one adds startup cost and memory. No custom shader may be added without removing one.",
+      "status": "DERIVED"
+    },
+    {
+      "k": "Collision meshes",
+      "v": "1 simplified hull per object, <200 tris",
+      "detail": "Never use a render mesh as collision in a dense city. Buildings need box/ramp proxies; props need convex hulls. Collision geometry is invisible, so it is the cheapest place to save budget.",
+      "status": "DERIVED"
+    },
+    {
+      "k": "Physics",
+      "v": "Rigid bodies only where gameplay needs them",
+      "detail": "Dozens of simulated barrels in a dock is a CPU and battery cost with no gameplay return. Prefer baked, pre-fractured debris with animation over full rigid-body simulation.",
+      "status": "DERIVED"
+    },
+    {
+      "k": "LODs",
+      "v": "3 tiers + impostor",
+      "detail": "LOD0 hero, LOD1 mid, LOD2 distant, billboard impostor beyond 60 m for buildings. City People ships no LODs; Kitbash ships high-poly only. LOD authoring is therefore mandatory work, not optional polish.",
+      "status": "DERIVED"
+    },
+    {
+      "k": "Occlusion",
+      "v": "Occluder meshes on large buildings",
+      "detail": "Ashfield's tight tenement street and Crown Square's towers both need real occlusion, not just frustum culling. Godot's occluder instances must be authored by hand per district.",
+      "status": "DERIVED"
+    },
+    {
+      "k": "Navmesh",
+      "v": "Pre-baked, per district section",
+      "detail": "Runtime generation is too costly on device. Bake in editor, stream with the district. Crowds need separate agent radii per district — a Crown Square crowd and a Harbor Row crowd do not move the same way.",
+      "status": "DERIVED"
+    },
+    {
+      "k": "Draw calls",
+      "v": "150–250 per frame",
+      "detail": "Mobile drivers punish draw calls harder than triangles. This forces mesh merging and atlasing everywhere, and is the reason a 1,039-mesh environment kit cannot be imported as-is.",
+      "status": "DERIVED"
+    },
+    {
+      "k": "Impostors",
+      "v": "Billboard LOD for buildings and crowds",
+      "detail": "Beyond 40–60 m, geometry is not worth rendering. Impostor baking per building is a real production step with a real cost.",
+      "status": "DERIVED"
+    },
+    {
+      "k": "Streaming",
+      "v": "Per-district scene streaming",
+      "detail": "One district resident at a time; interiors load on entry. Crown Square's interiors must not stay in memory while the player is in Ashfield.",
+      "status": "DERIVED"
+    },
+    {
+      "k": "LOD/optimisation tooling",
+      "v": "Blender decimate + manual retopo",
+      "detail": "No automated pipeline exists in this environment. Every Kitbash and Fab source needs manual decimation with UV preservation, then LOD hand-off. This is skilled work measured in weeks, not a batch script.",
+      "status": "DERIVED"
+    }
+  ],
+  "audio_plan": [
+    {
+      "layer": "District ambience",
+      "spec": "6 beds, one per district",
+      "detail": "Ashfield: voices through walls, dripping, distant traffic. Harbor Row: gulls, engines, chains, water on pilings. Neon Mile: bass bleed, rain, laughter that stops. Hollows: wind in empty windows, sirens, dogs, unnerving quiet. Foundry: constant low roar, steam release, ignored alarms. Crown Square: controlled hush, distant HVAC.",
+      "source": "Sonniss GDC (verified library, uncurated)"
+    },
+    {
+      "layer": "Footsteps",
+      "spec": "Surface-aware sets per district",
+      "detail": "Wet asphalt, gravel, marble, steel grating, concrete stairwell, wooden fire escape. The most-heard audio in the game; needs weight-class separation (Marcus vs crowd vs heavy).",
+      "source": "Sonniss GDC (uncurated)"
+    },
+    {
+      "layer": "Combat and impact",
+      "spec": "Strikes, grapples, knockdowns, doors, glass",
+      "detail": "Leverage Strikes are the signature system, so their audio is the game's most important sound design problem after voice.",
+      "source": "Sonniss GDC (uncurated)"
+    },
+    {
+      "layer": "Wildlife",
+      "spec": "Gulls, pigeons, rats, insects",
+      "detail": "Required because the visual requirements name these creatures. A visible rat with no sound is a broken illusion.",
+      "source": "Sonniss GDC (uncurated)"
+    },
+    {
+      "layer": "Traffic",
+      "spec": "Near lane, far street, distant rumble",
+      "detail": "Distance layers, not single loops. Harbour Row adds crane and vessel horns; Hollows adds the absence of traffic as a deliberate negative space.",
+      "source": "Sonniss GDC (uncurated)"
+    },
+    {
+      "layer": "Voice — ten leads",
+      "spec": "Full performance",
+      "detail": "No library substitutes. Blocked on approved character designs.",
+      "source": "NOT SOURCED — commission"
+    },
+    {
+      "layer": "Voice — crowd walla",
+      "spec": "Per-district crowd beds",
+      "detail": "Different regions and registers per district. Ashfield's walla and Crown Square's hush are opposites.",
+      "source": "NOT SOURCED"
+    },
+    {
+      "layer": "Music",
+      "spec": "12+ cues",
+      "detail": "Six district themes, tension, combat, four ending stings. No source selected; this is a commissioning or licensing decision.",
+      "source": "NOT SOURCED — commission or license"
+    }
+  ],
+  "audio_budget": [
+    {
+      "k": "Memory",
+      "v": "32–48 MB",
+      "basis": "DERIVED"
+    },
+    {
+      "k": "Format",
+      "v": "Ogg Vorbis; mono for positional",
+      "basis": "DERIVED"
+    },
+    {
+      "k": "Simultaneous voices",
+      "v": "24–32",
+      "basis": "DERIVED"
+    },
+    {
+      "k": "Bus structure",
+      "v": "Master / Music / SFX / Ambience / Voice / UI",
+      "basis": "DERIVED"
+    },
+    {
+      "k": "Loudness",
+      "v": "−16 LUFS integrated for mobile",
+      "basis": "DERIVED"
+    }
   ]
 }
