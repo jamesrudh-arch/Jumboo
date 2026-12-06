@@ -1316,22 +1316,44 @@ def build():
     <tr><td>Mission text present</td><td><b>Complete</b> — all 14 written</td><td><b>3 locked anchors only</b>; 45 marked SOURCE RECOVERY REQUIRED</td></tr>
   </table>
 
+  <div class="call bad">
+    <h4>Correction: an earlier version of this page made a false claim</h4>
+    <p style="margin:0 0 8px">This page previously said the master story was <b>"dated in the
+    future"</b> and therefore <b>"cannot exist yet"</b>. That was wrong. It came from assuming a date
+    instead of reading the clock. The date is <b>6 December 2026</b>; 30 November is six days in the
+    <i>past</i>. The document was never impossible, and the claim quietly stopped the search — which is
+    the worse error of the two.</p>
+    <p style="margin:0 0 8px">The search has now been done properly, and it reached further than
+    anything before it. The pre-purge bundle at
+    <code>LEVERAGE_VAULT/manifest/pre-purge-history.bundle</code> was previously written off as corrupt;
+    it is not. A plain fetch into an empty repository lands <b>5,857 objects</b> and all three advertised
+    refs walk correctly. That recovered <b>166 commits (159 distinct), 6,707 total paths across every
+    commit of both repositories, and 126 .md/.txt files</b> — including the complete 19-file
+    <code>docs/canon/</code> tree that was believed lost.</p>
+    <p style="margin:0">All <b>4,673 blobs</b> (2.1 GB) were then concatenated and grepped for the four
+    unique 48-mission anchors. <b>Zero hits</b> for <code>Nina Okafor</code>,
+    <code>Augustin Vane</code>, <code>Mission 38</code> and <code>six playable interludes</code> — while
+    controls on the same corpus hit normally (<code>Ashfield</code> 1, <code>48 mission</code> 2,
+    <code>Rent Day</code> 29). The master story is genuinely not here. The authoritative document says so
+    itself: <b>43 of 48 missions</b> are marked <code>SOURCE RECOVERY REQUIRED</code>.</p>
+  </div>
+
   <div class="call warn">
-    <h4>The master story is dated in the future, and that is the finding</h4>
-    <p style="margin:0 0 8px">The canon defines exactly what is missing: the <b>"latest Cinder City
-    master story dated 30 November 2026"</b>. Today is 27 November 2026. The document the canon points
-    to is dated <b>three days from now</b>, which means it cannot exist yet — this is not a lost file to
-    be hunted for.</p>
-    <p style="margin:0">Searched and confirmed absent: the working tree, all seven commits on every
-    branch, the reflog, every dangling blob reachable by <code>git fsck</code>, the pre-wipe inventory
-    manifest, and <code>docs/evidence/wipe/</code>. Nothing resembling a mission register, interlude
-    script or 30 November document exists anywhere in this repository's history.</p>
+    <h4>What the recovered documents are — and are not</h4>
+    <p style="margin:0 0 8px">The 126 recovered files are <b>not canon</b>. They are a 25 November
+    eleven-mission design that describes a <i>different game</i>, and they say so in their own words:
+    <i>"These names are not the missing historical roster"</i>; <i>"must not be presented as recovered
+    originals."</i> Their cast and districts collide with the authoritative canon on every axis.</p>
+    <p style="margin:0">They are preserved at <code>research/canon_recovered/</code> as
+    <b>proposal / superseded</b>, with authority recorded per file in
+    <code>canon.json</code>. None of it is imported. Full reconciliation:
+    <code>docs/CANON_RECOVERY.md</code>.</p>
   </div>
 
   <h3 class="grp">Missing documents and their impact</h3>
   <table>
     <tr><th>Missing</th><th>Status</th><th>Impact on this catalogue</th></tr>
-    <tr><td><b>Cinder City master story, 30 Nov 2026</b></td><td class="bad">Absent, dated in the future</td>
+    <tr><td><b>Cinder City master story, 30 Nov 2026</b></td><td class="bad">Absent — searched exhaustively</td>
         <td>Blocks 45 of 48 mission dossiers and all six interludes. The single largest gap in the project.</td></tr>
     <tr><td><code>story/STORY_VAULT/MISSIONS.md</code></td><td class="bad">Destroyed by the wipe</td>
         <td>Was present before the wipe (listed in the pre-wipe manifest) and is not recoverable from git.
@@ -1342,7 +1364,7 @@ def build():
     <tr><td><code>story/STORY_VAULT/README.md</code></td><td class="bad">Destroyed by the wipe</td>
         <td>Vault instructions and document index. Minor, but explains why provenance was undocumented.</td></tr>
     <tr><td>Character dossiers (appearance, voice, history)</td><td class="bad">Absent</td>
-        <td>Ten named characters remain at <b>0% appearance</b>. No amount of asset research fixes this.</td></tr>
+        <td>Ten named characters remain <b>canon-locked</b>: no approved appearance exists, so none may be built.</td></tr>
     <tr><td>Interlude scripts (six)</td><td class="bad">Absent</td>
         <td>No placements, no playable characters, no content. Nothing to illustrate.</td></tr>
     <tr><td>Faction structure, lieutenants, territories</td><td class="warn">Names only</td>
@@ -1360,8 +1382,31 @@ def build():
       Line, and permanent boss consequences.</li>
       <li><b>The four endings named</b>, and the three locked anchors (M38 betrayal, M46 Theo truth,
       M48 Vane finale).</li>
-      <li><b>The reason 45 missions are empty</b> — not research failure, a document that does not yet exist.</li>
+      <li><b>The reason 45 missions are empty</b> — not research failure. The document has not been supplied.</li>
     </ul>
+  </div>
+
+  <h3 class="grp">Every canon vs proposal conflict, reconciled</h3>
+  <p class="subnote">Sixteen proposed identities with surnames that collide with canon are the reason this
+  table exists. Reading the recovered drafts as "recovered canon" would import a cast the authoritative
+  document explicitly does not contain.</p>
+  <table>
+    <tr><th>Element</th><th>Authoritative canon (48-mission)</th><th>Recovered 25 Nov drafts (proposal)</th><th>Verdict</th></tr>
+    <tr><td>Brother</td><td><b>Theo</b></td><td>Eli Vale</td><td class="bad">conflict — canon wins</td></tr>
+    <tr><td>Betrayer</td><td><b>Nina Okafor "Switch"</b>, M38</td><td>Sade Okoro, plus a separate "Nia Vale"</td><td class="bad">conflict — canon wins</td></tr>
+    <tr><td>Antagonist</td><td><b>Augustin Vane</b></td><td>Celia Ardent / Victor Rusk / Pavel Ilyin / Keira Moss</td><td class="bad">conflict — canon wins</td></tr>
+    <tr><td>Districts</td><td><b>Ashfield · Harbor Row · Neon Mile · Hollows · Foundry · Crown Square</b></td><td>Hearthline / Glassward / Violet Mile / Foundry Reach / Low Cross / Breakwater</td><td class="bad">conflict — canon wins</td></tr>
+    <tr><td>Structure</td><td><b>48 missions, six interludes, four endings</b></td><td>six-act spine, 11 missions, 16 characters, 2 Chapter-One outcomes</td><td class="bad">conflict — canon wins</td></tr>
+    <tr><td>Systems</td><td>Leverage Strikes, Ledger, Exposure/Heat, Cornered Fury, Open Line</td><td>Blue Ledger, a "knowledge rule", Meridian / Cross Crew / Exchange</td><td class="bad">conflict — canon wins</td></tr>
+  </table>
+
+  <div class="call warn">
+    <h4>The recovered drafts disqualify themselves</h4>
+    <p style="margin:0">Quoted from <code>LEVERAGE_production_bible_draft.md</code>, draft 0.1, 25 Nov 2026:
+    <i>"Proposed design; not owner-approved."</i> · <i>"These names are not the missing historical
+    roster."</i> · <i>"the brief does not specify the brother's name, the full sixteen identities, named
+    factions or exact historic Ledger outcome details. Names and branches below are new proposals; they
+    must not be presented as recovered originals."</i></p>
   </div>
 
   <h3 class="grp">Build evidence salvaged from the wiped prototype</h3>

@@ -68,7 +68,7 @@
   "narrative_source_of_truth": "story/STORY_VAULT/canon/CANON_SOURCE.html",
   "superseded": "story/STORY_VAULT/inputs/LEVERAGE_FULL_CANON_STORY_AND_LEVEL_PIPELINE.html",
   "supersede_rationale": [
-   "Canon protection: the older 14-level Marcus Vale / Danny Vale / Ray “Sully” story is superseded. Do not import its plot, cast, factions, districts, dialogue or ending material into Cinder City.",
+   "Canon protection: the older 14-level Marcus Vale / Danny Vale / Ray \u201cSully\u201d story is superseded. Do not import its plot, cast, factions, districts, dialogue or ending material into Cinder City.",
    "The playable protagonist. His central objective is to recover Theo. His journey must embody Pressure, Cost, Everyone is playing someone and Earned power. Use the current approved biography, not the superseded Marcus Vale draft.",
    "If a detail conflicts across documents, the latest explicitly approved Cinder City canon wins. The obsolete 14-level story is excluded. If the exact approved source cannot be found, mark the detail unresolved and ask for the missing source rather than inventing it. Once recovered, replace every recovery marker in this document with the exact approved content and retain a traceable source reference.",
    "No superseded 14-level story material is imported."
@@ -84,13 +84,462 @@
   ],
   "present": false,
   "searched": [
-   "working tree",
-   "git history (7 commits, all branches)",
-   "git reflog",
-   "dangling blobs via git fsck",
-   "pre-wipe inventory manifest",
-   "docs/evidence/wipe"
+   "working tree at main ad93443 and branch arena/ebb627c6-jumboo",
+   "live git history, all reachable commits (574 paths)",
+   "pre-purge-history.bundle, 932 MB, 166 commits (159 distinct) recovered from LEVERAGE_VAULT/manifest",
+   "union of every path in every commit of repo + bundle: 6707 paths",
+   "all 126 .md/.txt files ever committed, every version",
+   "all 4673 blobs in the recovered bundle concatenated (2.1 GB) grepped for 'Nina Okafor', 'Augustin Vane', 'Mission 38', 'six playable interludes'",
+   "PRE-DELETION-INVENTORY.txt, 1733 pre-wipe paths",
+   "LEVERAGE_VAULT/inputs and /restricted",
+   "rest of filesystem: /home/user/docs, /tmp, godot dirs, caches (find sweep)",
+   "GitHub via gh api: repo has exactly one branch, main"
   ],
-  "result": "Not present anywhere in the repository or its git history."
+  "result": "Not present in any accessible source. The bundle is readable after all (5857 objects) and was searched exhaustively; blob greps for the four unique 48-mission anchors return zero hits while controls (Ashfield=1, '48 mission'=2, 'Rent Day'=29) hit on the same corpus. The authoritative canon document itself declares 43 of 48 missions and all six interludes as SOURCE RECOVERY REQUIRED.",
+  "recovery_reach": {
+   "bundle_objects_recovered": 5857,
+   "bundle_commits_total": 166,
+   "bundle_commits_distinct": 159,
+   "paths_union_every_commit": 6707,
+   "md_txt_files_recovered": 126,
+   "blobs_grepped": 4673,
+   "blob_bytes_grepped": 2147483648
+  },
+  "confirmed_mission_anchors": {
+   "38": "Nina Okafor 'Switch' betrayal; unreliable HUD begins",
+   "46": "the truth about Theo is revealed",
+   "48": "Augustin Vane finale; Theo choice; four endings (Clean Hands, Iron Hand, Burn It Down, Debt Paid)"
+  },
+  "missing": {
+   "missions_with_no_content": "43 of 48 (01-37, 39-45, 47) \u2014 district assignment only",
+   "interludes": "6 of 6 \u2014 no title, placement, character, location or mechanic recorded anywhere",
+   "anchor_dossier_fields": "M38/M46/M48 have the event confirmed and the content missing",
+   "character_appearances": "0 of 10 named characters have an approved appearance",
+   "faction_detail": "lieutenants, membership, territories, alliances, chain of command all marked for recovery",
+   "system_specs": "triggers/thresholds/decay/counterplay for all six systems marked for recovery"
+  }
+ },
+ "recovered_documentation": {
+  "_readme": "126 pre-wipe .md/.txt files recovered from pre-purge-history.bundle on 6 Dec 2026. These are NOT canon. The docs/canon tree is a 25 November eleven-mission design that conflicts with the authoritative 48-mission canon and must not be imported. Authority: superseded/proposal.",
+  "source": "LEVERAGE_VAULT/manifest/pre-purge-history.bundle (outside repo)",
+  "authority": "proposal / superseded \u2014 do not import as canon",
+  "count_canon_tree": 19,
+  "count_docs_root": 62,
+  "confirmed_conflicts": {
+   "brother": "Eli Vale (recovered docs) vs Theo (authoritative canon)",
+   "betrayer": "Sade Okoro / no equivalent (recovered docs) vs Nina Okafor 'Switch' (authoritative canon)",
+   "antagonist": "Celia Ardent / Victor Rusk / Pavel Ilyin (recovered docs) vs Augustin Vane (authoritative canon)",
+   "districts": "Hearthline/Glassward/Violet Mile/Foundry Reach/Low Cross/Breakwater vs Ashfield/Harbor Row/Neon Mile/Hollows/Foundry/Crown Square",
+   "structure": "six acts, eleven missions, sixteen characters vs six districts, 48 missions, six interludes"
+  },
+  "canon_tree": [
+   {
+    "file": "ASSETS_INVENTORY.md",
+    "bytes": 9286,
+    "sha256": "deee0d89c677a2f956df060a31bd3fc9166dbbdfa84cf61e822b6bfbf39fdd78"
+   },
+   {
+    "file": "AUDIT.md",
+    "bytes": 6609,
+    "sha256": "2846c048ee4195f6c392dfab9250c8a7ee0547304ef67b03e6ebf921b190cdfa"
+   },
+   {
+    "file": "LEVERAGE_advanced_systems_research.md",
+    "bytes": 25068,
+    "sha256": "df18740395f4dd33535297ec46b4e645fea83c956e1faa175ac30240c04380aa"
+   },
+   {
+    "file": "LEVERAGE_asset_reality.md",
+    "bytes": 8864,
+    "sha256": "5140137086d1baa18e10eac855b98c938caf5f61a5338069eef45fad8f58e823"
+   },
+   {
+    "file": "LEVERAGE_campaign_and_build_spec.md",
+    "bytes": 24389,
+    "sha256": "af663f9dfcc5a7cd2d71973131e22e10207786ff1a8600f772d971432f1a007a"
+   },
+   {
+    "file": "LEVERAGE_cast_dialogue_continuity.md",
+    "bytes": 22367,
+    "sha256": "995f41bb2c9ed6f8278e584fb10f44db3e1487dd35a407a89f4338a437bded07"
+   },
+   {
+    "file": "LEVERAGE_combat_and_game_feel.md",
+    "bytes": 23226,
+    "sha256": "80624ab602cc0936338e2273618fb6860e1b4b3de17f720db6927de2a339d960"
+   },
+   {
+    "file": "LEVERAGE_marcus_character_technical_audit.md",
+    "bytes": 12787,
+    "sha256": "1ed632a7330f8b7be838bac2a9f61cb117287119a1da2f5dfd7047fb090bc071"
+   },
+   {
+    "file": "LEVERAGE_narrative_slice_and_state_design.md",
+    "bytes": 19317,
+    "sha256": "7605fccbe08dea425e3083b3de78c091df33979ee3f68de9cca80a6eaeea7878"
+   },
+   {
+    "file": "LEVERAGE_product_audit.md",
+    "bytes": 13961,
+    "sha256": "0df48dc67d4b0a80c0c480cf7b309b51083d6ff8cde59f41c65a69fbfdbdc88c"
+   },
+   {
+    "file": "LEVERAGE_production_bible_draft.md",
+    "bytes": 22755,
+    "sha256": "216e88f4064b7e05c2b9ab1179829b2e26e5196dc76ff5baea024d7cf365d723"
+   },
+   {
+    "file": "LEVERAGE_production_register.md",
+    "bytes": 7428,
+    "sha256": "43a589d2524fcbc0bfb72f20cbd64fc6869513743eba1c342c9477d00475f2f9"
+   },
+   {
+    "file": "LEVERAGE_reference_game_audit.md",
+    "bytes": 22142,
+    "sha256": "9b18ada053bc07d3333c645cd39b63a728baf6ce3e04fb66cab21cc233df5bbc"
+   },
+   {
+    "file": "LEVERAGE_research_pipeline_review.md",
+    "bytes": 18730,
+    "sha256": "e4f6c629145950efdc00d8fd92f5536ccca80e51cb1e5cda4784d70beb96e998"
+   },
+   {
+    "file": "LEVERAGE_road_to_finished_game.md",
+    "bytes": 13231,
+    "sha256": "b5996a68e5af223fbab63083cf1b123bf6d6df4449f578f432b1f6011a25e1a6"
+   },
+   {
+    "file": "LEVERAGE_worldwide_creative_research.md",
+    "bytes": 26839,
+    "sha256": "a9fc36518b8eccca72bb614cc7fb829f195f3a4dee093065a546c5a5d71be780"
+   },
+   {
+    "file": "LIVE_CITY.md",
+    "bytes": 16191,
+    "sha256": "128f81cc0cb0c6916e314f8a231419368d45a25a219990722b5f6d89c3387203"
+   },
+   {
+    "file": "README.md",
+    "bytes": 2014,
+    "sha256": "3a05e8f978beb4d8401c309c538f25816ba1cc8754627dcc6518e32035fa1c11"
+   },
+   {
+    "file": "WHOLE_GAME_AUDIT.md",
+    "bytes": 23273,
+    "sha256": "ebfe5491f734cbfd65f783c73ce9dfbf76e340802b51875d444203b5b38eee6e"
+   }
+  ],
+  "docs_root": [
+   {
+    "file": "ASSET_PROVENANCE.md",
+    "bytes": 26546,
+    "sha256": "38826da8b4ae4f4111da7841ed79463e0a5222bcd068975c5ebb08a63e26aeec"
+   },
+   {
+    "file": "AUDIT.md",
+    "bytes": 6609,
+    "sha256": "2846c048ee4195f6c392dfab9250c8a7ee0547304ef67b03e6ebf921b190cdfa"
+   },
+   {
+    "file": "BLENDER_IN_THE_SANDBOX.md",
+    "bytes": 3056,
+    "sha256": "135801e5c4d30548e3d94db1a1228d708ad0ab5912bb87b602ba1b44cd201575"
+   },
+   {
+    "file": "BLENDER_PIPELINE.md",
+    "bytes": 5271,
+    "sha256": "ddf30d4ac22d450d3b38e9bdc5d59f60958506abf9297d56d77cb21284fe2a61"
+   },
+   {
+    "file": "CANON_REVIEW.md",
+    "bytes": 8103,
+    "sha256": "51f5134282869f34537c26f6bb539e8bcf00f2506272682a0938d6c284747f5b"
+   },
+   {
+    "file": "CONNECTION_REPORT.md",
+    "bytes": 7023,
+    "sha256": "a5aadeacb2d3f33eb4945f44108c9a41a9b4ff3b1b1904ef62afed4abac1ffba"
+   },
+   {
+    "file": "DECISIONS.md",
+    "bytes": 7198,
+    "sha256": "44a4df531057148312cb232a17d539d2a8313dd46abd9cbcdc9b014499cd8ca8"
+   },
+   {
+    "file": "LEVERAGE_ICON_AND_LOCKUPS.md",
+    "bytes": 3709,
+    "sha256": "5d67bc4ff643d4a4747204cc70cac73d3ae6ac76d63a3d7e3b859180d555d638"
+   },
+   {
+    "file": "LEVERAGE_SHAPE_SYSTEM.md",
+    "bytes": 3090,
+    "sha256": "2d16b973dea7fecbdca9391cea66bcc3531bd7c9ba167e8762629fbac7b8f907"
+   },
+   {
+    "file": "LEVERAGE_WORDMARK_PASS_ONE.md",
+    "bytes": 5334,
+    "sha256": "6241ccd59299fc2a4afd8f3586051e8fa07daacc7ba3d145d678eb886f174510"
+   },
+   {
+    "file": "LEVERAGE_advanced_systems_research.md",
+    "bytes": 25068,
+    "sha256": "df18740395f4dd33535297ec46b4e645fea83c956e1faa175ac30240c04380aa"
+   },
+   {
+    "file": "LEVERAGE_asset_reality.md",
+    "bytes": 8864,
+    "sha256": "5140137086d1baa18e10eac855b98c938caf5f61a5338069eef45fad8f58e823"
+   },
+   {
+    "file": "LEVERAGE_brand_production_01.md",
+    "bytes": 489,
+    "sha256": "eb44ccbecb8cc2d93b849f270d98ac59907e7b26b96d93dd2d10b1f193ab0248"
+   },
+   {
+    "file": "LEVERAGE_campaign_and_build_spec.md",
+    "bytes": 24389,
+    "sha256": "af663f9dfcc5a7cd2d71973131e22e10207786ff1a8600f772d971432f1a007a"
+   },
+   {
+    "file": "LEVERAGE_cast_dialogue_continuity.md",
+    "bytes": 22367,
+    "sha256": "995f41bb2c9ed6f8278e584fb10f44db3e1487dd35a407a89f4338a437bded07"
+   },
+   {
+    "file": "LEVERAGE_combat_and_game_feel.md",
+    "bytes": 23226,
+    "sha256": "80624ab602cc0936338e2273618fb6860e1b4b3de17f720db6927de2a339d960"
+   },
+   {
+    "file": "LEVERAGE_marcus_character_technical_audit.md",
+    "bytes": 12787,
+    "sha256": "1ed632a7330f8b7be838bac2a9f61cb117287119a1da2f5dfd7047fb090bc071"
+   },
+   {
+    "file": "LEVERAGE_narrative_slice_and_state_design.md",
+    "bytes": 19317,
+    "sha256": "7605fccbe08dea425e3083b3de78c091df33979ee3f68de9cca80a6eaeea7878"
+   },
+   {
+    "file": "LEVERAGE_playable_template_screening.md",
+    "bytes": 6450,
+    "sha256": "b4b622f0e3eada2417a917d444b276d2e80cbcf01a611a9429ebedfdcbbdb59e"
+   },
+   {
+    "file": "LEVERAGE_product_audit.md",
+    "bytes": 13961,
+    "sha256": "0df48dc67d4b0a80c0c480cf7b309b51083d6ff8cde59f41c65a69fbfdbdc88c"
+   },
+   {
+    "file": "LEVERAGE_production_bible_draft.md",
+    "bytes": 22755,
+    "sha256": "216e88f4064b7e05c2b9ab1179829b2e26e5196dc76ff5baea024d7cf365d723"
+   },
+   {
+    "file": "LEVERAGE_production_register.md",
+    "bytes": 7428,
+    "sha256": "43a589d2524fcbc0bfb72f20cbd64fc6869513743eba1c342c9477d00475f2f9"
+   },
+   {
+    "file": "LEVERAGE_recommendations.md",
+    "bytes": 10574,
+    "sha256": "f2a75c5f432f6cdcf0b571f6530449f0e2a3e937701e0ef990a47a584539f313"
+   },
+   {
+    "file": "LEVERAGE_reference_game_audit.md",
+    "bytes": 22142,
+    "sha256": "9b18ada053bc07d3333c645cd39b63a728baf6ce3e04fb66cab21cc233df5bbc"
+   },
+   {
+    "file": "LEVERAGE_research_pipeline_review.md",
+    "bytes": 18730,
+    "sha256": "e4f6c629145950efdc00d8fd92f5536ccca80e51cb1e5cda4784d70beb96e998"
+   },
+   {
+    "file": "LEVERAGE_road_to_finished_game.md",
+    "bytes": 13231,
+    "sha256": "b5996a68e5af223fbab63083cf1b123bf6d6df4449f578f432b1f6011a25e1a6"
+   },
+   {
+    "file": "LEVERAGE_this_pass.md",
+    "bytes": 8103,
+    "sha256": "7f9fe3c934368a7ee37ad5cd7881b9e8df931d7a3fa00e968f940527a3a4e37d"
+   },
+   {
+    "file": "LEVERAGE_worldwide_creative_research.md",
+    "bytes": 26839,
+    "sha256": "a9fc36518b8eccca72bb614cc7fb829f195f3a4dee093065a546c5a5d71be780"
+   },
+   {
+    "file": "MARCUS_FACE.md",
+    "bytes": 4626,
+    "sha256": "6474c607267ba79e3a10ecdeb631f00f12e275a0c4f1a189e813a0e50f28c87f"
+   },
+   {
+    "file": "MARCUS_HANDS.md",
+    "bytes": 3761,
+    "sha256": "41a8ca2953a92abe07593ee8fa2127319125fc6bdf24e4bbfe4b2a68b4ee2ec1"
+   },
+   {
+    "file": "MARCUS_PASS_ONE.md",
+    "bytes": 5862,
+    "sha256": "666ebd362afc3d39e729823c7e56a25cc7b15d22ebd972f163804cf8633507a7"
+   },
+   {
+    "file": "MARCUS_PASS_THREE.md",
+    "bytes": 6827,
+    "sha256": "6a25cb35bd68216a6ed67c8847eb21fb1c4ce1d28a4164c2c96f45bde4bce5ae"
+   },
+   {
+    "file": "MARCUS_PASS_TWO.md",
+    "bytes": 5849,
+    "sha256": "dbb9b97620ace51335ac3aef5e0d4b0d15fd8d8ced512dc57629ae3093e5c44d"
+   },
+   {
+    "file": "PLACEMENT_BIBLE.md",
+    "bytes": 15746,
+    "sha256": "c73e133776a227816284bf6568019dfbc90d7db27b0fdcfaef776cea8fae9688"
+   },
+   {
+    "file": "REFERENCE_TECHNICAL_BREAKDOWN.md",
+    "bytes": 14835,
+    "sha256": "111358e8349e70293d42190ca09edd0575e0a815b8f4ffd5959847e268233898"
+   },
+   {
+    "file": "REPLACE_THE_LOWPOLY.md",
+    "bytes": 12096,
+    "sha256": "f0610a6180b5387261ad190d8b179f273950766e6fe3a7a1058d1c99553f67cd"
+   },
+   {
+    "file": "RESEARCH_THE_REAL_WORLD.md",
+    "bytes": 16134,
+    "sha256": "4242762b6427c2412d6c91d600991da46d2aa0ca2939a22e3d74513f9ab48a4b"
+   },
+   {
+    "file": "RUN_IT.md",
+    "bytes": 3416,
+    "sha256": "4947b02c013dd1fc60aa091d3bd675cfe7ef96184a75f21f962a9bdcd3959cb7"
+   },
+   {
+    "file": "THE_100_PERCENT_PASS.md",
+    "bytes": 13988,
+    "sha256": "73ae3b23c07cb32cd725fbef390cab118823c514deab28e3506973e671b4f732"
+   },
+   {
+    "file": "THE_CALL_MODELS.md",
+    "bytes": 4425,
+    "sha256": "defad113c73f426a968d2a7606df4973ce7a6786fa1c908b9a855bc4349f4bb0"
+   },
+   {
+    "file": "THE_CAST_AS_IT_EXISTS.md",
+    "bytes": 7747,
+    "sha256": "863f523436e1f33c8e26cbb047fddc13f5f264d7cd36962e555e20c514628ca3"
+   },
+   {
+    "file": "THE_DETAIL_STANDARD.md",
+    "bytes": 11064,
+    "sha256": "7ba137dea95fb9c78f521c67bb0305af6bc40de177053d9a8f09b44c41ae0759"
+   },
+   {
+    "file": "THE_INTRO_24_5_SECONDS.md",
+    "bytes": 5644,
+    "sha256": "2b4b4e0724f715bd37d668276866205972ad83da054cd4411e40bf31760f18d4"
+   },
+   {
+    "file": "THE_INTRO_THE_TRUTH.md",
+    "bytes": 7655,
+    "sha256": "f16481a6cc1a76cbe549b8b696edbc1716f4c98dde7c3560ee4280a97f533e0c"
+   },
+   {
+    "file": "THE_OPENING_IDENTS.md",
+    "bytes": 3652,
+    "sha256": "1ba7ef168999a3e765b30f8c1d7b569ddfb087f489f6661c076ff279921bdb15"
+   },
+   {
+    "file": "THE_PIPELINE.md",
+    "bytes": 11116,
+    "sha256": "2578bb999e713184c8c9d6763d8d58ba50eb29bda9fdd586679fb5c0a5c279cb"
+   },
+   {
+    "file": "THE_REALISTIC_BODIES.md",
+    "bytes": 5669,
+    "sha256": "4d3e3d5ab11e36d5b1432e118719ff71e8e2a02113fd89b252ffac0e44ef8fbe"
+   },
+   {
+    "file": "THE_STORY_STATE.md",
+    "bytes": 5944,
+    "sha256": "fb3d6cfe7416b464b0b2db8864fcc8e8789492352e2b79334893b551be9d915c"
+   },
+   {
+    "file": "THE_STREET_AND_THE_FIFTEEN_CATEGORIES.md",
+    "bytes": 7775,
+    "sha256": "42d2a4358432ea7f38a4c6a834f7f34d8079dca361a55b5fbdab3ff33364ac4e"
+   },
+   {
+    "file": "THE_UNSEEN_PARTY.md",
+    "bytes": 4182,
+    "sha256": "d7b8840cd9204423338a45cecc7b0a88b2ce5d65c34ed61b53da82a3087e7427"
+   },
+   {
+    "file": "THE_WHOLE_GAME_REALISM_PASS.md",
+    "bytes": 16389,
+    "sha256": "f9d834a3c2aae3ac96f8e4af29048f8d0864dbe7f952954a123fc6b5dc6d5d45"
+   },
+   {
+    "file": "WHOLE_GAME_AUDIT.md",
+    "bytes": 23273,
+    "sha256": "ebfe5491f734cbfd65f783c73ce9dfbf76e340802b51875d444203b5b38eee6e"
+   },
+   {
+    "file": "evidence__README.md",
+    "bytes": 14624,
+    "sha256": "dc3033ac32fe2cc49a03c098806766b7231e1cc35f9e83c61021bcd3fef8e779"
+   },
+   {
+    "file": "evidence__audio__README.md",
+    "bytes": 5030,
+    "sha256": "c755990b9a33e7f6a36b4763e62fd1962307fd9731ad0426ed8bb8ebd4697bde"
+   },
+   {
+    "file": "evidence__vehicles__README.md",
+    "bytes": 7614,
+    "sha256": "1281ac1ab33e970fa0691a4c9e0175f21f993fe0b13f0b7daafc06236e0bbeaa"
+   },
+   {
+    "file": "previews__README.md",
+    "bytes": 416,
+    "sha256": "ea0fbf336f328ef660ad92087d20054b90c69b8530515c67f3dfce39c09f926a"
+   },
+   {
+    "file": "research__README.md",
+    "bytes": 1433,
+    "sha256": "912508d2538b4471ec1e7152acdf7b148dbd8377cb54d7d2593b4a9c702339c9"
+   },
+   {
+    "file": "research__assets.md",
+    "bytes": 9286,
+    "sha256": "deee0d89c677a2f956df060a31bd3fc9166dbbdfa84cf61e822b6bfbf39fdd78"
+   },
+   {
+    "file": "research__live-city.md",
+    "bytes": 16191,
+    "sha256": "128f81cc0cb0c6916e314f8a231419368d45a25a219990722b5f6d89c3387203"
+   },
+   {
+    "file": "research__whole-game-audit.md",
+    "bytes": 23273,
+    "sha256": "ebfe5491f734cbfd65f783c73ce9dfbf76e340802b51875d444203b5b38eee6e"
+   },
+   {
+    "file": "shots__stage7-intro__README.md",
+    "bytes": 850,
+    "sha256": "309a72ddcd51271ea0815729446851677927e46009dbbdd76a6a6a79e7f9288c"
+   },
+   {
+    "file": "shots__stage8-godot__README.md",
+    "bytes": 1001,
+    "sha256": "52e69c8e4cf6c5f1d7c238b8c7715412fa8faf16ffe24dc6882cb69805692764"
+   }
+  ]
  }
 }
