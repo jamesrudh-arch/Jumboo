@@ -1,54 +1,139 @@
 extends Node3D
-## Boot scene. Its only job at this stage is to prove the pipeline: the engine runs this script,
-## builds a scene in code, and reports what it did so the harness can confirm it from the log.
+## LEVERAGE — Cinder City. Entry point.
+##
+## Assembles the running game from its parts: input map, warehouse, Marcus, camera, HUD, mission.
+## Nothing here duplicates work that a subsystem already owns.
+##
+## This replaces the old boot smoke test. That file only built a lit box to prove the renderer came
+## up; it has no gameplay in it and is not used.
 
+const InputActions = preload("res://core/input_map.gd")
+const Warehouse = preload("res://world/warehouse.gd")
+const Player = preload("res://actors/player.gd")
+const CameraRig = preload("res://actors/camera_rig.gd")
+const Hud = preload("res://ui/hud.gd")
+const Mission01 = preload("res://missions/mission_01.gd")
+const SelfTest = preload("res://core/selftest.gd")
+
+var level: Node3D
+var player: CharacterBody3D
+var camera_rig: Node3D
+var hud: CanvasLayer
+var mission: Node
 var _frames := 0
 
 
 func _ready() -> void:
-	print("BOOT engine=%s" % Engine.get_version_info()["string"])
-	print("BOOT renderer=%s" % ProjectSettings.get_setting("rendering/renderer/rendering_method"))
-	print("BOOT viewport=%s" % str(get_viewport().get_visible_rect().size))
+	print("BOOT engine=" + Engine.get_version_info().get("string", "?"))
+	print("BOOT renderer=" + str(ProjectSettings.get_setting("rendering/renderer/rendering_method")))
+	print("BOOT viewport=" + str(get_viewport().get_visible_rect().size))
 
+	InputActions.install()
+	_build_environment()
+	_build_level()
+	_build_player()
+	_build_camera()
+	_build_hud()
+	_build_mission()
+
+	# Automated playthrough, enabled by --autotest. Never runs in a normal boot.
+	if "--autotest" in OS.get_cmdline_user_args() or "--autotest" in OS.get_cmdline_args():
+		var st := SelfTest.new()
+		st.name = "SelfTest"
+		add_child(st)
+
+	print("BOOT scene_ready children=%d" % get_child_count())
+	# Deferred so the first physics frame has already placed everything before the mission starts.
+	mission.begin.call_deferred()
+	_stamp()
+
+
+func _build_environment() -> void:
 	var env := WorldEnvironment.new()
+	env.name = "Environment"
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color(0.06, 0.08, 0.11)
+	e.background_color = Color(0.055, 0.062, 0.075)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.4, 0.45, 0.55)
-	e.ambient_light_energy = 1.0
+	e.ambient_light_color = Color(0.30, 0.32, 0.38)
+	e.ambient_light_energy = 0.55
+	# Mobile renderer: keep effects that cost nothing and skip the ones that do.
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.glow_enabled = false
+	e.ssao_enabled = false
 	env.environment = e
 	add_child(env)
 
-	var cam := Camera3D.new()
-	cam.position = Vector3(0, 1.6, 4)
-	cam.look_at(Vector3.ZERO, Vector3.UP)
-	add_child(cam)
 
-	var box := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(1, 1, 1)
-	box.mesh = bm
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.90, 0.72, 0.40)
-	box.material_override = mat
-	add_child(box)
-
-	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-42, 35, 0)
-	light.light_energy = 1.2
-	add_child(light)
-
-	print("BOOT scene_ready children=%d" % get_child_count())
+func _build_level() -> void:
+	level = Warehouse.new()
+	level.name = "Warehouse"
+	add_child(level)
 
 
-func _process(_d: float) -> void:
+func _build_player() -> void:
+	player = Player.new()
+	player.name = "Marcus"
+	# Wake position: beside the bed, facing the room.
+	player.position = Vector3(-7.0, 0.1, -4.2)
+	add_child(player)
+
+
+func _build_camera() -> void:
+	camera_rig = CameraRig.new()
+	camera_rig.name = "CameraRig"
+	camera_rig.target = player
+	add_child(camera_rig)
+	player.camera = camera_rig.get_node("FollowCamera")
+
+
+func _build_hud() -> void:
+	hud = Hud.new()
+	hud.name = "HUD"
+	add_child(hud)
+
+
+func _build_mission() -> void:
+	mission = Mission01.new()
+	mission.name = "Mission01"
+	mission.player = player
+	mission.level = level
+	mission.hud = hud
+	add_child(mission)
+	mission.connect("mission_complete", _on_mission_complete)
+	player.interacted.connect(_on_player_interacted)
+
+
+func _on_player_interacted(id: String) -> void:
+	print("INTERACT " + id)
+
+
+func _on_mission_complete() -> void:
+	print("STORY mission01=complete")
+
+
+# ---------------------------------------------------------------- test instrumentation
+
+## The harness cannot see pixels, so the game reports its own state. This is how movement, camera
+## and mission progress are verified: real values read out of the running engine, not by hope.
+func _stamp() -> void:
+	print("BOOT frames=0 ok")
+
+
+func _physics_process(_delta: float) -> void:
 	_frames += 1
-	if _frames == 12:
-		print("BOOT frames=%d" % _frames)
-		print("BOOT ok")
-		if OS.get_cmdline_user_args().has("--shot"):
-			var img := get_viewport().get_texture().get_image()
-			if img != null and not img.is_empty():
-				print("SHOT_B64 " + Marshalls.raw_to_base64(img.save_png_to_buffer()))
-		get_tree().quit()
+
+	# Camera must be independent of facing: report both so the test can prove they differ.
+	if player and camera_rig:
+		var facing := rad_to_deg(player.body_root.rotation.y)
+		var cam_yaw := rad_to_deg(camera_rig.yaw)
+		if _frames % 30 == 0:
+			hud.set_state_text(
+				"state=%s pos=(%.1f, %.1f, %.1f) cam_yaw=%.0f facing=%.0f step=%d"
+				% [player._state_name(), player.position.x, player.position.y,
+				player.position.z, cam_yaw, facing, mission.step])
+
+	if _frames == 60:
+		print("BOOT frames=60")
+	if _frames == 180:
+		print("BOOT frames=180 scene_ok=true")

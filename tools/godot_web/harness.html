@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LEVERAGE — engine harness</title>
+<style>
+  html,body{margin:0;height:100%;background:#05070a;overflow:hidden}
+  canvas{display:block;width:100%;height:100%;object-fit:contain}
+</style>
+</head>
+<body>
+<canvas id="c" width="1280" height="720"></canvas>
+<script type="module">
+/*
+ * LEVERAGE engine harness.
+ *
+ * Runs the real Godot 4.x web runtime against the project in game/.
+ *
+ * Two environment facts drive the shape of this file, both established by measurement rather than
+ * assumption (see docs/ENGINE_STATUS.md):
+ *
+ *   1. The available runtime is a WebGPU-only build, and this sandbox exposes no WebGPU adapter
+ *      (navigator.gpu.requestAdapter() returns null under every flag combination tried). So the
+ *      engine can only run with --headless. That still executes the full engine: scene tree, GDScript,
+ *      physics, signals, timers, input actions. It cannot produce a rendered frame.
+ *
+ *   2. There is no editor binary, so no .pck can be exported, and a hand-written pack container is
+ *      not accepted by this build. Instead every project file is placed directly into the engine's
+ *      virtual filesystem before boot. That is a supported Emscripten seam and it works.
+ *
+ * Therefore: this harness proves logic, not pixels. Anything that requires seeing the screen must be
+ * verified another way, and is never claimed from here.
+ */
+
+const params = new URLSearchParams(location.search);
+const FRAMES = Number(params.get('frames') || 240);
+const SECONDS = Number(params.get('seconds') || 30);
+const SCENE = params.get('scene') || '';
+const BEACON = params.get('beacon') || '/beacon';
+
+const log = [];
+function B(msg) {
+  const s = String(msg).slice(0, 400);
+  log.push(s);
+  try { fetch(BEACON, { method: 'POST', body: s }); } catch (e) { /* beacon is optional */ }
+}
+window.__log = log;
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function main() {
+  B('harness-start');
+  const canvas = document.getElementById('c');
+
+  const { default: GodotFactory } = await import(
+    location.origin + '/vendor/godot.web.template_release.wasm32.nothreads.js'
+  );
+  B('factory-imported');
+
+  const Module = await GodotFactory({
+    canvas,
+    locateFile: (f) => location.origin + '/vendor/' + f,
+    print: (t) => B('P ' + t),
+    printErr: (t) => B('E ' + t),
+  });
+  B('factory-resolved');
+
+  Module.initConfig({ canvas, canvasResizePolicy: 2 });
+
+  // ---- place the project into the engine's virtual filesystem ----
+  const manifest = await (await fetch(location.origin + '/files.json')).json();
+  let count = 0;
+  for (const path of manifest.files) {
+    const res = await fetch(location.origin + '/gf/' + path);
+    if (!res.ok) { B('MISSING-FILE ' + path); continue; }
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    const dst = '/' + path;
+    const dir = dst.substring(0, dst.lastIndexOf('/'));
+    if (dir) { try { Module.FS.mkdirTree(dir); } catch (e) {} }
+    Module.copyToFS(dst, bytes);
+    count++;
+  }
+  B('vfs-files ' + count);
+
+  // ---- capture the engine's frame callback so frames can be pumped deliberately ----
+  let frameFn = null;
+  const origGet = WebAssembly.Table.prototype.get;
+  WebAssembly.Table.prototype.get = function (i) {
+    const fn = origGet.call(this, i);
+    if (typeof fn === 'function' && !frameFn) frameFn = fn;
+    return fn;
+  };
+
+  const args = ['--path', '/', '--headless'];
+  if (SCENE) args.push('--main-scene', SCENE);
+  const extra = params.get('args');
+  if (extra) extra.split(' ').filter(Boolean).forEach((a) => args.push(a));
+
+  Module.callMain(args);
+  WebAssembly.Table.prototype.get = origGet;
+  B('callMain-returned frameFn=' + (frameFn ? 'yes' : 'no'));
+
+  // ---- pump frames ----
+  // Godot advances physics on wall-clock time, so frames must be pumped over real elapsed time:
+  // spamming frameFn() in a tight loop would give thousands of frames and almost no physics steps.
+  // Each pump yields ~1ms, which tracks real time closely enough for deterministic tests.
+  let pumped = 0;
+  const deadline = Date.now() + SECONDS * 1000;
+  if (frameFn) {
+    while (pumped < FRAMES && Date.now() < deadline) {
+      try { frameFn(); } catch (e) { B('FRAMEERR ' + e.message); break; }
+      pumped++;
+      await sleep(1);
+    }
+  }
+  B('pumped-' + pumped);
+  B('harness-done');
+  window.__done = true;
+  document.title = 'DONE ' + pumped;
+}
+
+main().catch((err) => {
+  B('HARNESS-FAIL ' + (err && err.message ? err.message : err));
+  window.__done = true;
+  window.__fail = String(err);
+});
+</script>
+</body>
+</html>
