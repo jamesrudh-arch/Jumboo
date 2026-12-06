@@ -3837,6 +3837,2026 @@
       ],
       "motion": "MOTION_STILL",
       "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "POP-A01",
+      "name": "Office worker — commuting, suit or business casual",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "crown-square"
+      ],
+      "note": "Basis: canon: Crown Square is corporate power. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Crown Square can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A02",
+      "name": "Corporate executive — senior, tailored",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "crown-square"
+      ],
+      "note": "Basis: canon: Vane's world. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Crown Square can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A03",
+      "name": "Private security officer — suited, earpiece",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "crown-square"
+      ],
+      "note": "Basis: canon: total private security. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Crown Square can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A04",
+      "name": "Receptionist / lobby staff",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "crown-square"
+      ],
+      "note": "Basis: canon: controlled entrance space. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Crown Square can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A05",
+      "name": "Valet / driver — black car",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "crown-square"
+      ],
+      "note": "Basis: canon: black cars, no public transport. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Crown Square can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A06",
+      "name": "Dockworker — hi-vis, hard hat",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "harbor-row"
+      ],
+      "note": "Basis: canon: dockers, union hall. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Harbor Row can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A07",
+      "name": "Crane operator",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "harbor-row"
+      ],
+      "note": "Basis: canon: crane gantries. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Harbor Row can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A08",
+      "name": "Truck driver / hauler",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "harbor-row"
+      ],
+      "note": "Basis: canon: trucks, cargo movement. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Harbor Row can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A09",
+      "name": "Customs or manifest clerk",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "harbor-row"
+      ],
+      "note": "Basis: canon: manifest control. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Harbor Row can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A10",
+      "name": "Fisher — wet weather gear",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "harbor-row"
+      ],
+      "note": "Basis: canon: working water. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Harbor Row can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A11",
+      "name": "Club host / door staff",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "neon-mile"
+      ],
+      "note": "Basis: canon: bouncers on every door. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Neon Mile can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A12",
+      "name": "Bargirl / waiter",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "neon-mile"
+      ],
+      "note": "Basis: canon: clubs and casinos. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Neon Mile can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A13",
+      "name": "Casino dealer",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "neon-mile"
+      ],
+      "note": "Basis: canon: Sable's casinos. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Neon Mile can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A14",
+      "name": "Patron — dressed up, night out",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "neon-mile"
+      ],
+      "note": "Basis: canon: everyone performs. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Neon Mile can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A15",
+      "name": "Street hawker / tout",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "neon-mile"
+      ],
+      "note": "Basis: canon: foot traffic. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Neon Mile can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A16",
+      "name": "Taxi driver",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "neon-mile"
+      ],
+      "note": "Basis: canon: cabs, valet. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Neon Mile can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A17",
+      "name": "Patrol officer — uniform",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "hollows"
+      ],
+      "note": "Basis: canon: heavy patrols, curfew. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Hollows can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A18",
+      "name": "Plainclothes detective",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "hollows"
+      ],
+      "note": "Basis: canon: precinct answers to Hale. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Hollows can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A19",
+      "name": "Tenant — worn coat, carrying bags",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "hollows"
+      ],
+      "note": "Basis: canon: boarded housing. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Hollows can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A20",
+      "name": "Bus driver",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "hollows"
+      ],
+      "note": "Basis: canon: buses, almost no private cars. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Hollows can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A21",
+      "name": "Social worker / outreach",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "hollows"
+      ],
+      "note": "Basis: canon: estates, half-demolished. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Hollows can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A22",
+      "name": "Youth — hanging around",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "hollows"
+      ],
+      "note": "Basis: canon: people avoid eye contact. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Hollows can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A23",
+      "name": "Factory line worker",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "foundry"
+      ],
+      "note": "Basis: canon: workers move with the plant. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Foundry can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A24",
+      "name": "Plant supervisor",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "foundry"
+      ],
+      "note": "Basis: canon: ID gates, turnstiles. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Foundry can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A25",
+      "name": "Lab technician — coat, goggles",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "foundry"
+      ],
+      "note": "Basis: canon: chemical works. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Foundry can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A26",
+      "name": "Welder — mask, apron",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "foundry"
+      ],
+      "note": "Basis: canon: machine halls. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Foundry can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A27",
+      "name": "Cleaner — night shift",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "foundry"
+      ],
+      "note": "Basis: canon: alarms nobody reacts to. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Foundry can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A28",
+      "name": "Shopkeeper behind a counter",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "ashfield"
+      ],
+      "note": "Basis: canon: cheque casher, shops. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Ashfield can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A29",
+      "name": "Delivery rider",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "ashfield"
+      ],
+      "note": "Basis: canon: delivery vans, bikes. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Ashfield can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A30",
+      "name": "Stallholder",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "ashfield"
+      ],
+      "note": "Basis: canon: narrow commercial street. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Ashfield can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A31",
+      "name": "Resident on a stoop",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "ashfield"
+      ],
+      "note": "Basis: canon: people sit on stoops and watch. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Ashfield can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A32",
+      "name": "Barber",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "ashfield"
+      ],
+      "note": "Basis: canon: street-level commerce. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Ashfield can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A33",
+      "name": "Child with an adult",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "ashfield"
+      ],
+      "note": "Basis: canon: residential street life. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Ashfield can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A34",
+      "name": "Elder — slow walk, stick",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "ashfield"
+      ],
+      "note": "Basis: canon: long-term residents. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of Ashfield can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A35",
+      "name": "Courier with a package",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Basis: generic urban logistics. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of every district can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A36",
+      "name": "Homeless person with bedding",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Basis: generic street population. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of every district can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A37",
+      "name": "Street sweeper",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Basis: generic municipal. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of every district can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A38",
+      "name": "Photographer / tourist",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Basis: generic foot traffic. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of every district can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A39",
+      "name": "Runner in sportswear",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Basis: generic foot traffic. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of every district can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A40",
+      "name": "Nurse in scrubs",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Basis: generic essential worker. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of every district can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A41",
+      "name": "Construction worker — tool belt",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Basis: generic. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of every district can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A42",
+      "name": "Mother with pram",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Basis: generic residential. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of every district can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-A43",
+      "name": "Two-person conversation pair (talker + listener)",
+      "group": "Population",
+      "source": "GENERIC PRODUCTION REQUIREMENT",
+      "url": "",
+      "price": "—",
+      "licence": "—",
+      "licence_verified": "n/a",
+      "formats": [],
+      "polycount": "crowd tier: 4k–8k tris",
+      "texture_res": "1K (512 crowd)",
+      "rigged": "shared humanoid rig, 22–30 bones, no facial rig",
+      "animated": "shared ActorCore + NPC behaviour library",
+      "mobile": "yes",
+      "status": "GAP",
+      "cat": "Population",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Basis: generic — pairs drive crowd believability. This is a GENERIC population archetype — a production requirement, not a canon character. No name, history or story role is implied. It exists so the street population of every district can be staffed without repeating one body. Supply route: City People Mega-Pack (CH-08, 123 characters) or Reallusion bases plus original wardrobe.",
+      "images": [],
+      "motion": "MOTION_STILL",
+      "type": "CUSTOM_PRODUCTION",
+      "slot": false,
+      "population": true
+    },
+    {
+      "id": "POP-04",
+      "name": "City People Mega-Pack — population library master",
+      "source": "Fab (Denys Almaral)",
+      "url": "https://fab.com/listings/dfa6e0e7-8fc3-435f-9f52-a459ddbda578",
+      "price": "$49.99 (free samples)",
+      "licence": "Fab Standard",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "glTF",
+        "OBJ",
+        "MAX"
+      ],
+      "polycount": "~2,000 tris average",
+      "texture_res": "256px shared palette, 20+ variants",
+      "rigged": "3ds Max Biped + Skin, Unity Humanoid compatible",
+      "animated": "22 clips",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Crowd",
+      "req": [
+        "RQ-CHR-NPC",
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Verified on-page: 123 characters across four age groups, 22 texture variants, 22 animations, ~2,000 triangles each, FBX + glTF, one switchable palette texture. Explicitly built for mobile/WebGL and shipped in commercial games. This is the supply route for the whole POP-A series. No LODs included.",
+      "images": [
+        "sheets/POP-01.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "POP-05",
+      "name": "Base meshes — body type variations (muscular, fat, standard)",
+      "source": "CGTrader / Sketchfab",
+      "url": "https://cgtrader.com/3d-models/character/man/male-body-fat-base-mesh-animated-and-rigged-3d-model-20k-poly",
+      "price": "varies",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "BLEND",
+        "DAE"
+      ],
+      "polycount": "20k poly (fat base mesh), varies",
+      "texture_res": "4K source",
+      "rigged": "rigged and animated variants available",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Characters",
+      "req": [
+        "RQ-CHR-BODY"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Body-shape variation is what stops a crowd reading as one person recoloured. Muscular, standard and heavy base meshes exist as separate rigged products. 20k is above the crowd budget and must be decimated, but these are authoring bases rather than final crowd assets.",
+      "images": [
+        "sheets/POP-02.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "POP-06",
+      "name": "Pedestrian crowd density — street composition reference",
+      "source": "Unsplash / Getty (reference)",
+      "url": "https://unsplash.com/photos/crowd-of-people-walking-on-a-busy-city-street-AiyMZ6x5EFs",
+      "price": "reference",
+      "licence": "stock photography - reference only, not redistributable",
+      "licence_verified": "page",
+      "formats": [
+        "image"
+      ],
+      "mobile": "n/a",
+      "status": "IDENTIFIED",
+      "cat": "Crowd",
+      "req": [
+        "RQ-CHR-CROWD"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "What crowd density should look and feel like on a real street: overlapping silhouettes, gaps that form and close, people at different walk speeds. Use as a target when tuning the 30–40 animated instance budget. Not an asset and not licensable for in-game use.",
+      "images": [
+        "sheets/POP-03.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "VISUAL_REFERENCE"
+    },
+    {
+      "id": "CLO-02",
+      "name": "3D Scan Store male clothing pack — 13 garment scans",
+      "source": "3D Scan Store",
+      "url": "https://www.3dscanstore.com/3d-clothing-models-1/clothing-models/clothing-pack-male-game-ready-clothing",
+      "price": "£45.19 (from £112.97, -60%)",
+      "licence": "Personal Single User; Business R&D +£279.98; Commercial Single Project +£1,034.98",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "ZTL",
+        "PBR TGA",
+        "Substance"
+      ],
+      "polycount": "game-ready retopo + ZBrush source",
+      "texture_res": "PBR, 16K body scan included",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Clothing",
+      "req": [
+        "RQ-CLO-WARD",
+        "RQ-CHR-BODY"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Verified on-page: 13 scanned garments (winter coats, gilet, leather, hoodie, jumper, t-shirt, shirt, combat trousers, jeans) plus a 16K body scan and polygon hair. Includes wireframe lineups, so topology can be judged before purchase. THE LICENCE IS THE CATCH: commercial use needs the Business Commercial tier at +£1,034.98, not the £45 personal tier. 13.6 GB download.",
+      "images": [
+        "sheets/CLO-01.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "FURN-02",
+      "name": "Interior furniture collection — chairs, tables, sofas, storage",
+      "source": "It Happy Studios / ArtStation",
+      "url": "https://artstation.com/marketplace/p/m79D8/low-poly-interior-furniture-pack-collection",
+      "price": "varies",
+      "licence": "marketplace standard (per seller)",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "BLEND"
+      ],
+      "polycount": "low-poly",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Interiors",
+      "req": [
+        "RQ-PROP-FURN",
+        "RQ-INT-RES"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Individual room-scale furniture rather than one big interior scene, which is what a district needs: the same chair appears in an Ashfield flat and a Crown Square office, reupholstered. The It Happy table collection is explicitly laid out as a turntable-style grid of individual pieces, which is the format the brief asks for.",
+      "images": [
+        "sheets/FURN-01.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "ANI-08",
+      "name": "MoCap Online — Bar Drinking, 112+ animations",
+      "source": "MoCap Online",
+      "url": "https://mocaponline.com/products/bar",
+      "price": "$44.95 (30% sale)",
+      "licence": "MoCap Online standard licence included",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "Unreal",
+        "Unity",
+        "Blender",
+        "iClone",
+        "BIP"
+      ],
+      "polycount": "n/a",
+      "rigged": "retarget required",
+      "animated": "112 clips: 48 sitting at bar, 48 at table, 16 standing; male and female versions; right- and left-handed variants",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Animation",
+      "req": [
+        "RQ-ANI-NPC"
+      ],
+      "district": [
+        "neon-mile",
+        "all"
+      ],
+      "note": "Verified on-page. The single best-fit animation pack found for Neon Mile: drinking, talking, gesturing, rowdy vs quiet, with finger-level detail and consistent glassware interaction. Female variants place knees and feet together, so gendered idle behaviour is real. 112 clips from one pack is exactly the depth the animation library needs.",
+      "images": [
+        "sheets/ANI-06.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "ANIMATION_CLIP"
+    },
+    {
+      "id": "ANI-09",
+      "name": "MoCap Online — Punch combat pack, keyframed previews",
+      "source": "MoCap Online",
+      "url": "https://mocaponline.com/products/punch",
+      "price": "see listing",
+      "licence": "MoCap Online standard",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "Unity",
+        "Unreal",
+        "Blender",
+        "iClone"
+      ],
+      "rigged": "retarget required",
+      "animated": "strikes, guard idle, uppercut, hook, cross, block-and-counter, knockdowns",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Animation",
+      "req": [
+        "RQ-ANI-COMBAT"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "A genuine animation preview set: the publisher labels individual frames with what the pose is doing (guard-up bobbing, cross wind-up, uppercut release at full extension, hook follow-through, block-and-counter). That is the standard the brief asks for — poses shown, not just clip names. Feeds Leverage Strikes.",
+      "images": [
+        "sheets/ANI-07.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "ANIMATION_CLIP"
+    },
+    {
+      "id": "ARCH-17",
+      "name": "Modular building facade kit — walls, windows, balconies",
+      "source": "Fab / Poly Haven",
+      "url": "https://polyhaven.com/models/architecture/facades-modules",
+      "price": "Free (Poly Haven CC0) / varies",
+      "licence": "CC0 (Poly Haven) or Fab Standard",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "glTF",
+        "BLEND"
+      ],
+      "polycount": "modular mid-poly",
+      "texture_res": "2K-4K",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Architecture",
+      "req": [
+        "RQ-ARC-KIT",
+        "RQ-ARC-COMP"
+      ],
+      "district": [
+        "ashfield",
+        "hollows",
+        "crown-square"
+      ],
+      "note": "Modular facade pieces — window bays, balconies, shutters, wall modules — that snap together into a street. Ashfield's tenements with laundry across the gaps are built from exactly this grammar. Poly Haven's contribution is CC0, which removes the licence question for the base kit entirely.",
+      "images": [
+        "sheets/ARCH-16.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "VEH-12",
+      "name": "Delivery scooter and motorcycle set",
+      "source": "CGTrader",
+      "url": "https://www.cgtrader.com/3d-models/vehicle/motorcycle/delivery-scooter-motorcycle",
+      "price": "varies",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "MAX"
+      ],
+      "polycount": "low-poly",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Vehicles",
+      "req": [
+        "RQ-VEH-TRAFFIC",
+        "RQ-VEH-SPEC"
+      ],
+      "district": [
+        "ashfield",
+        "neon-mile",
+        "harbor-row"
+      ],
+      "note": "Canon puts Marcus on foot and by bike in Ashfield, and delivery riders are the most characteristic moving object on a dense commercial street. Scooters and motorcycles also animate cheaply — two wheels and a lean, no cabin.",
+      "images": [
+        "sheets/VEH-10.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "VEH-13",
+      "name": "Damaged and wrecked vehicle states",
+      "source": "CGTrader / TurboSquid / Free3D",
+      "url": "https://www.cgtrader.com/3d-models/wrecked-car",
+      "price": "varies",
+      "licence": "varies per listing",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "MAX"
+      ],
+      "polycount": "varies",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Vehicles",
+      "req": [
+        "RQ-VEH-COMP"
+      ],
+      "district": [
+        "hollows",
+        "harbor-row",
+        "foundry"
+      ],
+      "note": "Vehicle damage states as separate meshes rather than a destruction simulation. Baked wrecks cost nothing at runtime, whereas simulating deformation is unaffordable on the floor device. Burned-out shells also do narrative work in Hollows without a single line of dialogue.",
+      "images": [
+        "sheets/VEH-11.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "WILD-13",
+      "name": "Dog and cat — rigged animated companions",
+      "source": "CGTrader / Fab",
+      "url": "https://www.cgtrader.com/animated-3d-models/cat",
+      "price": "varies",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "BLEND"
+      ],
+      "polycount": "low-poly",
+      "rigged": "yes",
+      "animated": "yes",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Wildlife",
+      "req": [
+        "RQ-WILD-DOG",
+        "RQ-WILD-CAT"
+      ],
+      "district": [
+        "ashfield",
+        "hollows",
+        "crown-square"
+      ],
+      "note": "Strays are the most legible sign of a neighbourhood's condition. Multiple colour and breed variants exist across listings, which matters because a repeated identical dog destroys the illusion faster than a repeated pedestrian. Canon mentions dogs barking in the Hollows soundscape.",
+      "images": [
+        "sheets/WILD-10.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "WILD-14",
+      "name": "Lizard and gecko — rigged animated reptile",
+      "source": "CGTrader / RenderHub",
+      "url": "https://www.cgtrader.com/3d-models/gecko",
+      "price": "varies",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "BLEND"
+      ],
+      "polycount": "low",
+      "rigged": "yes",
+      "animated": "yes",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Wildlife",
+      "req": [
+        "RQ-WILD-INSECT"
+      ],
+      "district": [
+        "harbor-row",
+        "foundry",
+        "hollows"
+      ],
+      "note": "Small wildlife for warm, damp industrial edges — walls, dock pilings, Foundry plant rooms. Cheap to instance and adds the kind of incidental life that makes a static environment feel observed.",
+      "images": [
+        "sheets/WILD-11.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "WILD-15",
+      "name": "Chicken and duck — animated birds",
+      "source": "CGTrader / TurboSquid",
+      "url": "https://www.cgtrader.com/3d-models/animals/bird/chicken-game-ready-animated-model",
+      "price": "varies",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "BLEND"
+      ],
+      "polycount": "low",
+      "rigged": "yes",
+      "animated": "eating, idle, walk",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Wildlife",
+      "req": [
+        "RQ-WILD-BIRD"
+      ],
+      "district": [
+        "ashfield",
+        "harbor-row"
+      ],
+      "note": "Named explicitly in the brief. Poultry in an alley or a dock shed is a specific kind of urban texture the other bird assets do not cover — gulls and pigeons are wild, these are kept.",
+      "images": [
+        "sheets/WILD-12.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "INF-04",
+      "name": "Road sign pack — traffic signage",
+      "source": "The Pixel Lab (free) / CGTrader",
+      "url": "https://www.thepixellab.net/free-3d-models-pack-street-traffic-road-signs-volume-2",
+      "price": "Free (Pixel Lab) / varies",
+      "licence": "free pack licence per site + CGTrader RF",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "UNITY"
+      ],
+      "polycount": "low",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Infrastructure",
+      "req": [
+        "RQ-INF-ROAD",
+        "RQ-INF-ELEC"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "American and UK sign packs both exist, which matters because the sign convention silently dates a city. Street furniture reads as municipal authority: what is signposted, and what has been torn down or defaced, tells the player who runs the street.",
+      "images": [
+        "sheets/INF-03.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "PROP-16",
+      "name": "Vending machines, ATM and cash machines",
+      "source": "CGTrader / TurboSquid / Creazilla",
+      "url": "https://cgtrader.com/3d-models/exterior/street-exterior/kiosks",
+      "price": "varies",
+      "licence": "varies per listing",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "MAX"
+      ],
+      "polycount": "low-mid",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Props",
+      "req": [
+        "RQ-PROP-STREET",
+        "RQ-BIZ-SYS"
+      ],
+      "district": [
+        "ashfield",
+        "neon-mile",
+        "crown-square"
+      ],
+      "note": "An ATM is the most narratively loaded object in a game about debt. Ashfield's cheque casher and the cash machines around Crown Square are where money visibly changes hands. Also a natural interaction point for the Ledger system.",
+      "images": [
+        "sheets/PROP-14.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "PROP-17",
+      "name": "Street food stalls and vendor kiosks",
+      "source": "CGTrader / 3dModels.org",
+      "url": "https://www.cgtrader.com/3d-models/food-stall",
+      "price": "varies",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "secondary",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "MAX"
+      ],
+      "polycount": "low-mid",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Props",
+      "req": [
+        "RQ-PROP-STREET",
+        "RQ-BIZ-SHELL"
+      ],
+      "district": [
+        "ashfield",
+        "neon-mile",
+        "harbor-row"
+      ],
+      "note": "A street-food cart with an umbrella, counter and pots does more for a street's believability than a dozen parked cars, because it implies a person standing still and a queue forming — which is also crowd-behaviour content. Multiple kiosk types exist for variety.",
+      "images": [
+        "sheets/PROP-15.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "VFX-06",
+      "name": "Water splash and rain impact — frame sequences",
+      "source": "Freepik / Dreamstime (reference)",
+      "url": "https://www.freepik.com/premium-vector/cartoon-water-splash-with-drops-fx-animation-frames-sprite-sheet_3805855.htm",
+      "price": "reference",
+      "licence": "stock vector - reference only",
+      "licence_verified": "page",
+      "formats": [
+        "image sprite sheets"
+      ],
+      "mobile": "n/a",
+      "status": "IDENTIFIED",
+      "cat": "VFX",
+      "req": [
+        "RQ-VFX-WX",
+        "RQ-VFX-ELEM"
+      ],
+      "district": [
+        "neon-mile",
+        "ashfield",
+        "harbor-row"
+      ],
+      "note": "Genuine frame-by-frame splash sequences rather than a single still. Rain impact on wet ground is the defining VFX of Cinder City's exterior scenes, and these show the timing and shape an effect must hit. Reference only — the actual effect is re-implemented in Godot GPUParticles.",
+      "images": [
+        "sheets/VFX-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "VISUAL_REFERENCE"
+    },
+    {
+      "id": "UI-07",
+      "name": "HUD and interface design references",
+      "source": "RocketBrush / Unity / industry blogs",
+      "url": "https://unity.com/blog/video-game-ui-ux-basics",
+      "price": "reference",
+      "licence": "reference only",
+      "licence_verified": "page",
+      "formats": [
+        "image"
+      ],
+      "mobile": "n/a",
+      "status": "IDENTIFIED",
+      "cat": "UI",
+      "req": [
+        "RQ-UI-ELEM",
+        "RQ-UI-IQ"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "What a HUD is made of and how information is progressively disclosed — relevant because Leverage's HUD must carry Heat, Exposure, Ledger and Leverage Strikes, then deliberately misreport them after M38. Progressive disclosure is the actual design problem: the HUD must be readable when honest so its dishonesty can be felt.",
+      "images": [
+        "sheets/UI-06.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "VISUAL_REFERENCE"
+    },
+    {
+      "id": "VEH-14",
+      "name": "Urban transit and emergency fleet — bus, truck, van, ambulance, fire",
+      "source": "Stars and Shells Studio / RenderHub / Fab",
+      "url": "https://starsandshellsstudio.itch.io/low-poly-vehicles-pack-cars-buses-police-vehicles-unity-unreal-godot",
+      "price": "see listing (free tier available)",
+      "licence": "itch.io commercial + Fab Standard",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "glTF",
+        "Godot scene"
+      ],
+      "polycount": "low-poly, mobile-first",
+      "texture_res": "palette",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Vehicles",
+      "req": [
+        "RQ-VEH-TRAFFIC",
+        "RQ-VEH-SPEC"
+      ],
+      "district": [
+        "hollows",
+        "ashfield",
+        "harbor-row",
+        "crown-square"
+      ],
+      "note": "Closes the bus/truck/van/emergency gap in one pack. Canon is specific about Hollows transport — buses and patrol cars and almost no private cars — so a bus is not decoration there, it is the street's main moving object. Explicit Godot support removes the format risk. Ambulance and fire units also give Crown Square's 'private everything' a visible contrast: what public service still visibly reaches which district.",
+      "images": [
+        "sheets/VEH-14.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "ARCH-18",
+      "name": "Modular architectural components — stairs, balconies, railings, window units",
+      "source": "Fab / RenderHub / Unity Asset Store",
+      "url": "https://renderhub.com/jackbronswijk/modular-wooden-staircase-kit-low-poly-game-ready-assetpack",
+      "price": "varies",
+      "licence": "marketplace standard",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "BLEND"
+      ],
+      "polycount": "low-poly modular",
+      "texture_res": "1K-2K",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Architecture",
+      "req": [
+        "RQ-ARC-COMP",
+        "RQ-ARC-KIT"
+      ],
+      "district": [
+        "ashfield",
+        "hollows",
+        "crown-square",
+        "harbor-row"
+      ],
+      "note": "The component layer beneath a modular kit: a staircase built from individual treads, stringers and spindles, railings, balcony decks, window and door units. This matters because the brief asks for structural components as objects in their own right, and because an exterior fire escape is Ashfield's vertical traversal route — it has to be geometry a character can actually climb, not texture on a wall. The staircase kit shows every part separated, which is how a kit is proven modular rather than merely modular-looking.",
+      "images": [
+        "sheets/ARCH-18.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "INT-07",
+      "name": "Room compositions — bathroom, bedroom, kitchen, dining, study",
+      "source": "It Happy Studios",
+      "url": "https://ithappystudios.com/interiors/interior/",
+      "price": "varies",
+      "licence": "marketplace standard",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "BLEND"
+      ],
+      "polycount": "low-poly",
+      "texture_res": "1K-2K",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Interiors",
+      "req": [
+        "RQ-INT-RES",
+        "RQ-PROP-FURN"
+      ],
+      "district": [
+        "ashfield",
+        "hollows",
+        "crown-square"
+      ],
+      "note": "Finished room compositions rather than loose furniture — a whole bathroom with fixtures, tiling, towels and a washer; a bedroom with bed, wardrobe, desk, monitor and shelving. The brief asks for individual furniture AND room compositions; this is the composition half. Each room is a dressing recipe that survives a district change: the same bathroom module becomes squalid in Hollows and immaculate in Crown Square purely through condition and clutter, which is the cheapest way to express the power gradient the canon is built on.",
+      "images": [
+        "sheets/INT-07.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
     }
   ],
   "gaps": [
@@ -4002,5 +6022,9 @@
     "VISUAL_REFERENCE": "An image that specifies a look. NOT purchasable and NOT the asset itself - it proves what the asset must resemble.",
     "CUSTOM_PRODUCTION": "Something that does not exist anywhere and cannot be bought: character designs, VO, score, branding. Must be commissioned.",
     "UNRESOLVED": "No suitable source found, or the requirement depends on unrecovered canon."
+  },
+  "_distinction": {
+    "canon_character": "A named figure in the approved story (Marcus, Theo, Nina...). Appearance is locked by canon and canon supplies none, so these are unresolvable - CHR-01..10.",
+    "generic_population": "An unnamed street archetype required by a district's described life. NOT a character, NOT canon, and not blocked by missing story - POP-A01..43. These can be staffed today."
   }
 }

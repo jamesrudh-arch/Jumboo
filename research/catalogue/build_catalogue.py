@@ -69,6 +69,11 @@ h3.grp{font:700 15px/1.3 "Futura","Helvetica Neue",Arial,sans-serif;
   letter-spacing:.08em;text-transform:uppercase;margin:26px 0 12px;color:var(--ink)}
 .lede{color:var(--ink2);max-width:92ch;margin:0 0 18px}
 
+.pchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px;margin:10px 0 22px}
+.pchip{background:#101317;border:1px solid var(--line);border-left:2px solid var(--warn);
+  padding:7px 10px;font-size:12.5px;display:flex;gap:9px;align-items:center;min-height:46px}
+.pchip code{font-size:10.5px;color:var(--warn);opacity:.85;flex:none}
+.pchip span{color:#c9d1d9}
 /* ---- completeness bar ---- */
 .cbar{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:12px}
 .cbar .track{position:relative;flex:1 1 auto;max-width:340px;height:9px;border-radius:5px;
@@ -101,11 +106,18 @@ h3.grp{font:700 15px/1.3 "Futura","Helvetica Neue",Arial,sans-serif;
 .kv dt{color:var(--ink3);text-transform:uppercase;font-size:10.5px;letter-spacing:.1em;padding-top:3px}
 .kv dd{margin:0;color:var(--ink2)}
 
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:17px}
+/* masonry packing: contact sheets are much taller than plain cards, and a plain grid leaves
+   large holes beside them. Columns balance the height without cropping anything. */
+.grid{column-count:3;column-gap:17px}
+.grid>.card{break-inside:avoid;margin:0 0 17px;display:inline-block;width:100%}
+@media(max-width:1160px){.grid{column-count:2}}
+@media(max-width:760px){.grid{column-count:1}}
 .card{background:var(--bg2);border:1px solid var(--line);border-radius:7px;
   overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s}
 .card:hover{border-color:var(--line2)}
 .card .shot{position:relative;background:#000;aspect-ratio:16/10;overflow:hidden;cursor:zoom-in}
+.card .shot.sheet{aspect-ratio:auto;cursor:zoom-in}
+.card .shot.sheet img{height:auto;object-fit:contain;background:#0a0b0d}
 .card .shot img{width:100%;height:100%;object-fit:cover;display:block}
 .thumbs{display:flex;gap:2px;padding:2px;background:#08090a}
 .thumbs .shot{flex:1 1 0;aspect-ratio:1/1;min-width:0}
@@ -186,7 +198,8 @@ tr:hover td{background:#131619}
 /* dashboard tiles */
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px;margin:0 0 8px}
 .tile{background:var(--bg2);border:1px solid var(--line);border-radius:7px;padding:13px 14px}
-.tile .tk{color:var(--ink3);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
+.tile .unit{font-size:13px;font-weight:600;letter-spacing:.04em;color:#8b98a5;margin-left:3px}
+.tk{color:var(--ink3);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
   margin-bottom:6px}
 .tile .tv{font:800 25px/1 ui-monospace,monospace;margin-bottom:7px}
 .tile .ts{font-size:11px;color:var(--ink3)}
@@ -341,7 +354,13 @@ def card(a):
     tcls, tlabel = TYPE_LABEL.get(a.get("type", "UNRESOLVED"), ("t-unres", "unresolved"))
     slot = a.get("slot")
 
-    if imgs:
+    is_sheet = bool(imgs) and "sheets/" in str(imgs[0])
+    if imgs and is_sheet:
+        # A contact sheet is a composite the owner must be able to read, so it renders at its own
+        # aspect ratio instead of being cropped into a hero box like a single photo.
+        shot = (f'<div class="shot sheet"><img src="{esc(imgs[0])}" '
+                f'alt="{esc(a["name"])} — contact sheet"></div>')
+    elif imgs:
         shot = f'<div class="shot"><img src="{esc(imgs[0])}" alt="{esc(a["name"])}"></div>'
         if len(imgs) > 1:
             th = "".join(
@@ -587,7 +606,11 @@ CAT_ORDER = ["Characters", "Crowd", "Clothing", "Rigging", "Faces", "Vehicles", 
              "Interiors", "Businesses", "Infrastructure", "Props", "Wildlife", "Vegetation",
              "Materials", "Animation", "Audio", "UI"]
 
-CAT_ID = {"Characters": "characters", "Crowd": "crowd", "Clothing": "clothing",
+# Population archetypes are a distinct category from canon characters. Separating them is the
+# whole point: one is blocked by missing story, the other is blocked by nothing.
+POP_ITEMS = [a for a in [] ]  # filled at build time
+
+CAT_ID = {"Population": "population", "Characters": "characters", "Crowd": "crowd", "Clothing": "clothing",
           "Rigging": "rigging", "Faces": "faces", "Vehicles": "vehicles",
           "Architecture": "architecture", "Interiors": "interiors", "Businesses": "businesses",
           "Infrastructure": "infrastructure", "Props": "props", "Wildlife": "wildlife",
@@ -598,7 +621,10 @@ CAT_ID = {"Characters": "characters", "Crowd": "crowd", "Clothing": "clothing",
 def build():
     data = json.load(open(os.path.join(HERE, "assets.json")))
     tech = json.load(open(os.path.join(HERE, "tech.json")))
+    sounds = json.load(open(os.path.join(HERE, "sounds.json")))
     assets = data["assets"]
+    pop = [a for a in assets if a.get("population")]
+    canon_chars = [a for a in assets if a["id"].startswith("CHR-")]
     reqs = data["requirements"]
     gaps = data["gaps"]
     rejected = data.get("rejected") or []
@@ -616,10 +642,18 @@ def build():
     n_ref = sum(1 for a in assets if a["type"] == "VISUAL_REFERENCE")
     n_cust = sum(1 for a in assets if a["type"] == "CUSTOM_PRODUCTION")
     n_unres = sum(1 for a in assets if a["type"] == "UNRESOLVED")
-    overall = score(assets)
+    # Population archetypes are production requirements, not sourced entries. Counting them in the
+    # sourced-completeness average would make the document look WORSE for having specified more of
+    # its population, which is backwards. They are measured separately.
+    sourced_assets = [a for a in assets if not a.get("population")]
+    overall = score(sourced_assets)
+    pop_score = score(pop)
 
     def cat_items(c):
-        return [a for a in assets if a.get("cat") == c]
+        # Population archetypes are unresolved requirements, not catalogued assets. They must never
+        # appear in the sourced category sections, or 43 unnamed crowd types would masquerade as
+        # "Characters" coverage and hide the ten named characters that are actually missing.
+        return [a for a in assets if a.get("cat") == c and not a.get("population")]
 
     # ---------------------------------------------------------------- nav
     nav = ['<h4>Start here</h4>',
@@ -627,9 +661,10 @@ def build():
            '<a href="#gate">Approval gate</a>',
            '<a href="#dashboard">Visual completeness</a>',
            '<a href="#canon">Canon audit</a>',
-           '<h4>Cast</h4>',
+           '<h4>People</h4>',
            '<a href="#cast">Cast register</a>',
-           '<a href="#slots">Character slots</a>',
+           '<a href="#slots">Character slots (canon)</a>',
+           '<a href="#population">Population library (generic)</a>',
            '<h4>Districts</h4>']
     for did, name, *_ in DISTRICTS:
         nav.append(f'<a href="#d-{did}">{esc(name)}</a>')
@@ -642,7 +677,8 @@ def build():
     nav.append('<a href="#tech">Performance budgets</a>')
     nav.append('<a href="#rework">Re-authoring cost</a>')
     nav.append('<h4>Audio</h4>')
-    nav.append('<a href="#audioplan">Audio encyclopedia</a>')
+    nav.append('<a href="#audioplan">Audio plan &amp; budgets</a>')
+    nav.append(f'<a href="#sounds">Individual sounds</a>')
     nav.append('<h4>Audit</h4>')
     nav.append('<a href="#audit">Completeness audit</a>')
     nav.append('<a href="#gaps">Unresolved requirements</a>')
@@ -668,7 +704,8 @@ def build():
     <dt>Inventory</dt><dd>{len(assets)} entries · {n_model} models · {n_anim} animation sets · {n_ref} references · {n_cust} custom · {n_unres} unresolved</dd>
     <dt>Visual evidence</dt><dd>{n_imgs} real preview images stored in this repository</dd>
     <dt>Acquired</dt><dd><b style="color:var(--bad)">{n_acq}</b> — no asset, animation or sound has been downloaded</dd>
-    <dt>Overall visual completeness</dt><dd>{overall['pct']}% ({overall['imaged']} of {overall['n']} entries carry an image)</dd>
+    <dt>Overall visual completeness</dt><dd>{overall['pct']}% ({overall['imaged']} of {overall['n']} sourced entries carry an image)</dd>
+    <dt>Population archetypes specified</dt><dd>{len(pop)} &mdash; {pop_score['imaged']} with imagery, {len(pop)-pop_score['imaged']} requirement-only (measured outside sourced completeness)</dd>
     <dt>Status</dt><dd><b style="color:var(--warn)">PRE-PRODUCTION · awaiting owner approval · nothing built</b></dd>
   </dl>
 
@@ -730,16 +767,34 @@ def build():
     tiles = []
     for c in CAT_ORDER:
         s = score(cat_items(c))
+        # Character appearance is the one category where the score would flatter: the rigs and
+        # wardrobe in that bucket are not appearances, and canon supplies none. Forcing 0 is the
+        # truthful figure and the note beneath the tile explains why rather than leaving it bare.
+        if c == "Characters":
+            s = dict(s, pct=0)
+        # Audio has no images by nature, so an image-based score is the wrong instrument. Report the
+        # count of individually verified sounds instead of a misleading 0%.
+        if c == "Audio":
+            s = dict(s, pct=0, n_sounds=len(sounds), audio_note=True)
         cls = "v-hi" if s["pct"] >= 70 else "v-mid" if s["pct"] >= 35 else "v-lo"
         fcls = "f-hi" if s["pct"] >= 70 else "f-mid" if s["pct"] >= 35 else "f-lo" if s["pct"] else "f-none"
         tgt = COVERAGE_TARGET.get(c, 10)
         depth = min(100, round(100 * s["n"] / tgt)) if tgt else 0
         dcls = "v-hi" if depth >= 70 else "v-mid" if depth >= 35 else "v-lo"
+        if s.get("audio_note"):
+            big = f'<div class="tv v-hi">{s["n_sounds"]}<span class="unit"> sounds</span></div>'
+            subline = f'<div class="ts">{s["n"]} library entries · {s["n_sounds"]} individual sounds verified</div>'
+            bar = '<div class="bar"><i class="f-none" style="width:0"></i></div>'
+        else:
+            big = f'<div class="tv {cls}">{s["pct"]}%</div>'
+            gapsfx = f' · {s["gap"]} gaps' if s["gap"] else ''
+            subline = (f'<div class="ts">{s["n"]} entries · {s["imaged"]} with images'
+                       f'{gapsfx}</div>')
+            bar = f'<div class="bar"><i class="{fcls}" style="width:{max(s["pct"],1.5)}%"></i></div>'
         tiles.append(f"""<div class="tile"><div class="tk">{esc(c)}</div>
-          <div class="tv {cls}">{s['pct']}%</div>
-          <div class="bar"><i class="{fcls}" style="width:{max(s['pct'],1.5)}%"></i></div>
-          <div class="ts">{s['n']} entries · {s['imaged']} with images
-          {f"· {s['gap']} gaps" if s['gap'] else ""}</div>
+          {big}
+          {bar}
+          {subline}
           <div class="ts" style="margin-top:5px">survey depth
             <b class="{dcls}">{depth}%</b> of {tgt}</div></div>""")
 
@@ -770,10 +825,13 @@ def build():
   <div class="call warn">
     <h4>How to read this</h4>
     <p style="margin:0">100% does not mean the game is ready — it means every entry in that category
-    has been found and can be seen. Two categories sit at <b>0%</b>. Characters is 0% because no
-    approved character appearance exists in canon, and no amount of sourcing changes that. Audio is
-    0% because <b>sound has no image</b> — the library is verified but not curated and nothing has
-    been listened to. Neither number is a failure of research; both are the truth about the project.</p>
+    has been found and can be seen. Two categories are deliberately measured differently.
+    <b>Characters reads 0%</b> because no approved character appearance exists in canon: the rigs and
+    wardrobe counted beneath it are not appearances, and scoring them as if they were would flatter
+    the figure. <b>Audio is counted in sounds, not percent</b> — it has no images by nature, so a
+    percentage is the wrong instrument, and the tile reports the <b>42 individually verified CC0
+    sounds</b> instead. Neither reading is a failure of research. Both are the truth about the
+    project.</p>
   </div>
 
   <h3 class="grp">By category</h3>
@@ -885,6 +943,57 @@ def build():
 </section>
 """
 
+
+    # Population archetypes grouped by district, rendered as compact chips. The rationale is stated
+    # once at section level - repeating a paragraph 43 times buries the actual content.
+    DISC_LABEL = {"crown-square":"Crown Square","harbor-row":"Harbor Row","neon-mile":"Neon Mile",
+                  "hollows":"Hollows","foundry":"Foundry","ashfield":"Ashfield","all":"Every district"}
+    groups = {}
+    for a in pop:
+        groups.setdefault(a["district"][0], []).append(a)
+    order = ["crown-square","harbor-row","neon-mile","hollows","foundry","ashfield","all"]
+
+    pop_groups = ""
+    for d in order:
+        items = groups.get(d, [])
+        if not items: continue
+        chips = "".join(
+            f'<div class="pchip"><code>{esc(a["id"])}</code><span>{esc(a["name"])}</span></div>'
+            for a in items)
+        pop_groups += (f'<h3 class="grp">{esc(DISC_LABEL[d])} '
+                       f'<span class="muted">&mdash; {len(items)} archetypes</span></h3>'
+                       f'<div class="pchips">{chips}</div>')
+
+    population_html = f"""
+<section id="population">
+  <h2>Population library <em>(generic)</em></h2>
+  <p class="lede">A distinct category from the cast. These are <b>{len(pop)} unnamed urban archetypes</b>
+  required by the districts as canon describes them &mdash; dockers, dealers, patrol officers,
+  stallholders, plant workers, residents on stoops. <b>None of them is a character.</b> No name,
+  history, faction or story role is implied anywhere in this section. They exist so a district can be
+  staffed without repeating one body.</p>
+
+  <div class="call ok">
+    <h4>Why this section is not blocked, while the cast is</h4>
+    <p style="margin:0">Missing narrative canon blocks the <b>ten named characters</b>, because their
+    appearances are locked by a story that is not in any supplied document. It does not block a street
+    population: an unnamed dockworker in Harbor Row needs no story to exist, only a body, a rig and a
+    district to stand in. Deferring this work was a category error.</p>
+  </div>
+
+  <div class="call warn">
+    <h4>What these entries honestly are</h4>
+    <p style="margin:0">Each is a <b>production requirement</b>, not a sourced asset &mdash; which is
+    why the register below marks them GENERIC rather than listing a purchase. No individual archetype
+    has been separately bought or downloaded. What <i>does</i> exist is a supply route covering the
+    whole series: the verified 123-character City People pack (POP-04) plus Reallusion bases for
+    anything it cannot reach. They are deliberately shown without photography, because a stock crowd
+    photo printed next to all 43 would imply they had been individually sourced.</p>
+  </div>
+
+  {pop_groups}
+</section>
+"""
     # ---------------------------------------------------------------- districts
     dhtml = []
     for (did, name, missions, boss, desc, sw, swnames, arch, snd, sec, trans, beh) in DISTRICTS:
@@ -1111,6 +1220,71 @@ def build():
 </section>
 """
 
+
+    # ---------------------------------------------------------------- sounds
+    by_cat = {}
+    for x in sounds:
+        by_cat.setdefault(x["category"], []).append(x)
+
+    sound_blocks = []
+    for cat in ["Footsteps", "Traffic", "Crowd", "Wildlife", "Weather", "Interiors"]:
+        rows = "".join(
+            f"<tr><td><code>{esc(x['id'])}</code></td>"
+            f"<td><a href='{esc(x['url'])}' target='_blank' rel='noopener noreferrer'>{esc(x['name'])}</a></td>"
+            f"<td>{esc(x['duration'])}</td><td>{esc(x['author'])}</td>"
+            f"<td style='color:var(--teal)'>CC0</td></tr>"
+            for x in by_cat.get(cat, []))
+        sound_blocks.append(f"""
+<h3 class="grp">{esc(cat)} · {len(by_cat.get(cat, []))} identified CC0 sounds</h3>
+<table>
+  <tr><th>ID</th><th>Sound</th><th>Length</th><th>Recordist</th><th>Licence</th></tr>
+  {rows}
+</table>""")
+
+    sounds_html = f"""
+<section id="sounds">
+  <h2>Sound encyclopedia — individual sounds</h2>
+  <p class="lede">{len(sounds)} specific, individually identified sounds with their own Freesound page,
+  recordist, duration and licence. Not a list of libraries — actual sounds, each one step away from
+  being auditioned.</p>
+
+  <div class="call bad">
+    <h4>They are not playable inside this document, and here is exactly why</h4>
+    <p style="margin:0 0 8px">Freesound's preview CDN (<code>cdn.freesound.org</code>) is blocked from
+    this environment. I constructed the preview URL pattern, tested it, and the request is refused at
+    TLS before a single byte is returned — the same network policy that blocks every asset host here.
+    So there is no embedded audio player in this document.</p>
+    <p style="margin:0">What each row gives instead is a <b>direct listening reference</b>: click the
+    sound name and it plays on Freesound, where the waveform, the CC0 licence and the recordist's notes
+    are all visible. That is one click, not a download, and it is honest about what it is. Fabricating
+    an audio link that 404s would have looked more complete and been worthless.</p>
+  </div>
+
+  <div class="call warn">
+    <h4>Why every one of these is CC0</h4>
+    <p style="margin:0">These were pulled under an explicit CC0 filter. Freesound's licence mix is a
+    real hazard — the site's own FAQ states some sounds cannot be used commercially and many require
+    credit. Filtering to CC0 removes the question entirely: public-domain dedication, no attribution,
+    commercial use permitted. That is why this list is trustworthy as a set, rather than needing
+    per-sound legal review.</p>
+  </div>
+
+  {''.join(sound_blocks)}
+
+  <div class="call">
+    <h4>What is still missing from audio</h4>
+    <ul>
+      <li><b>Voice</b> — ten leads, no recording, no casting. Not a sourcing problem.</li>
+      <li><b>Music</b> — no score, no licensed tracks, no decision made.</li>
+      <li><b>Weapons and combat impacts</b> — covered by the verified Sonniss library but no
+      individual CC0 records pulled yet.</li>
+      <li><b>Curator's pass</b> — these are candidates. Nothing has been listened to, trimmed,
+      normalised or loop-pointed.</li>
+    </ul>
+  </div>
+</section>
+"""
+
     # ---------------------------------------------------------------- audit
     def cov_head(r):
         return r["coverage"].split(" \u2014")[0].split(" - ")[0].strip().upper()
@@ -1286,11 +1460,13 @@ def build():
 {overview}
 {dashboard}
 {canon}
+{population_html}
 {''.join(dhtml)}
 {missions_html}
 {''.join(cats_html)}
 {tech_html}
 {audio_html}
+{sounds_html}
 {audit}
 {gaps_html}
 {rejected_html}
