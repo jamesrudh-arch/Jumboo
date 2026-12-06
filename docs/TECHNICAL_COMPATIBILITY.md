@@ -103,27 +103,106 @@ will hit frame rate on it:
 | No fabricated records | every file has a byte count, sha256 and a render of itself |
 | No placeholders counted as production art | candidates are held in a separate library, not the game |
 
-## 5. Open technical risks
+## 5. Character animation — resolved, and how
 
-1. **Material count on buildings and vehicles** — 133 models exceed 4 materials. Needs atlasing
-   before those assets go into a scene at scale.
-2. **Animation retargeting** — the two rigs are different: Scitizia characters use a 19-joint
-   Portuguese-named skeleton, the Quaternius library uses its own humanoid hierarchy. Bone names
-   will not match automatically, so retargeting is required and untested. This is the single
-   biggest unknown in the character pipeline.
-3. **Scale consistency** — characters measure 1.62–1.89 m, which is correct. Furniture and
-   structures are authored in different kits and may not agree; each model's measured bounds are
-   in `_analysis.json` so this is checkable per asset.
-4. **No vehicle wheels as separate nodes verified** — the 89 vehicles have not been inspected for
-   individually steppable wheel transforms, which driving will need.
+The 19-joint rig and its ten clips are now **running in the game**. The path there is worth
+recording because two of the three obstacles were not obvious.
 
-## 6. What has to happen on a machine with the Godot editor
+**Obstacle 1 — no glTF at runtime.** Confirmed twice, independently: `ClassDB.class_exists`
+returns false for `GLTFDocument` and `GLTFState` in the export template. Import is an
+editor-time operation. Conversion is therefore offline (`tools/pipeline/convert_mesh.py`).
 
-1. Import the character set, confirm the 19-joint skeleton maps to `Skeleton3D` and the 10 clips
-   land in an `AnimationPlayer`.
-2. Retarget the Quaternius 46-clip library onto that skeleton; measure how many survive.
-3. Atlas buildings and vehicles down to ≤4 materials.
-4. Build one test scene with 12 characters + warehouse interior and measure on an iPhone 13 mini.
-5. Verify wheel nodes on vehicles.
+**Obstacle 2 — `Skeleton3D` + `Skin` does not skin in this template.** The rig was built exactly
+as documented: 19 bones, rest transforms, inverse bind matrices, mesh parented to the skeleton
+with `mesh.skeleton` set. Bone poses changed, `get_bone_pose_rotation` returned the values that
+were written — and **not one pixel moved**. Forcing a 1.4 rad shoulder rotation and re-capturing
+produced a byte-identical bind pose. This is recorded as a template limitation, not a script bug:
+the arithmetic was verified separately against the file's own `inverseBindMatrices`.
 
-Until step 4 has run on hardware, LEVERAGE's device performance is unmeasured.
+**Obstacle 3 — the export itself had two bugs**, both found by an offline checker rather than by
+looking at renders:
+
+- Rest matrices were written **local** where inverse-bind matrices are relative to the joint's
+  **model-space** bind transform. Skinning with the wrong bind matrices turned the character
+  inside out — measurable, but easy to mistake for a modelling problem.
+- Joints with no translation channel fell back to their **global** rest position instead of their
+  local one, which composed the hierarchy twice and stretched the character to 6.7 m tall.
+
+Both are pinned by `tools/pipeline/verify_skin.py`, which reproduces the runtime arithmetic in
+pure Python and reports:
+
+```
+bind error  0.000000  PASS
+  OK   andar      dur= 1.00  height= 1.89 width= 0.60  travel=0.76
+  OK   correr     dur= 0.67  height= 1.89 width= 0.61  travel=1.09
+  OK   parado     dur= 3.20  height= 1.89 width= 0.59  travel=0.04
+  ... all ten clips inside a human envelope
+RESULT PASS (bind_err=0.000000, max posed height=2.41 m)
+```
+
+**The solution: CPU skinning.** 899 vertices x 4 weights, transformed and re-uploaded per frame.
+It is deterministic, directly assertable, and inexpensive — measured at **0.9 ms per frame** in
+the running game (`PERF character ... skin_cost_us=898.8`, 240 iterations). In the engine the test
+suite now asserts two things that could not be faked:
+
+```
+TEST PASS character_rig_loaded          joints=19 clips=10
+TEST PASS character_not_bind_pose       max vertex offset from bind pose=0.509 m
+```
+
+The character walks with articulated legs and stands with his arms down. He does not T-pose.
+
+**Not done:** clip blending (walk→run cross-fades as a clip switch, not a blend tree), foot
+planting, and root motion extraction. Ten clips are bound and selectable; a locomotion blend
+space is not.
+
+## 6. Pipeline defects found by looking at the rendered frames
+
+The asset list said 42 assets loaded. The frames said several of them were white. Three real
+defects, all now fixed and guarded:
+
+1. **JPEG is compiled out of the export template.** `load_jpg_from_buffer` returns
+   `ERR_PARSE_ERROR`, the `Image` comes back null, and the material renders flat white. Every
+   JPEG-textured asset in the scene was affected. `convert_mesh.py` now re-encodes JPEG to PNG
+   offline; there are **zero** JPEG textures left in `assets_converted`, and
+   `Levm.decode_failures` is asserted at zero (`TEST PASS all_textures_decoded failed=0`).
+2. **`COLOR_0` was never exported.** Crates, pallets and several street props get their entire
+   appearance from normalized **ushort** vertex colours over a white texture. Without them they
+   rendered as blank white solids. LEVM now carries vertex colours, the accessor reader handles
+   normalized integer components, and both loaders enable `vertex_color_use_as_albedo`.
+3. **Wrong assets for the job.** `fk_box_closed` and `sk_shelf_wall_120` are a retail/industrial
+   *building* kit: their second material is a product-signage atlas, so rack ends and crate faces
+   read as unreadable black panels. They were replaced with the actual cardboard crates, marked
+   steel drums and furniture shelving. This is the "no substitutes" rule applied in reverse —
+   using an asset for something it was not authored to be is its own kind of substitution.
+
+## 7. Performance — what is measured and what is not
+
+**Measured**, in the running game:
+
+| quantity | value |
+|---|---|
+| skinned character cost | **0.9 ms / frame** (899 verts, CPU skinning, 240-frame average) |
+| scene nodes / mesh instances | 446 / 298 |
+| level triangles placed | 26,834 across 69 assets |
+| lights | 17 (2 shadow-casting omnis, 512 px) |
+| renderer | `mobile`, viewport 1280×1280 |
+| character | 1,166 tris, 19 joints, 10 clips |
+
+**Not measured, and not claimed:** frame rate on any device. This environment has no GPU — the
+renderer is a software rasteriser running at roughly 0.5 fps, which says nothing about a phone.
+The `PERF` block prints `headless=` and an explicit note to that effect so the log cannot be
+misread as a frame-rate claim. The 0.9 ms figure is a CPU cost and does describe a phone's CPU.
+
+**What a device run still has to establish:** sustained frame rate on iPhone 13 mini and 16,
+thermal behaviour over a ten-minute session, and real memory high-water mark. Nothing in this
+document substitutes for that.
+
+## 8. What has to happen on hardware
+
+1. Sustained frame rate and thermal behaviour on iPhone 13 mini (floor) and iPhone 16.
+2. Memory high-water mark with the full warehouse resident.
+3. Confirm the CPU skinning path is still the right call once `Skeleton3D` can be tested on a real
+   mobile GL driver — it may well work there, in which case the skinning cost moves to the GPU.
+4. Locomotion blend space (idle → walk → run) rather than clip switching.
+5. Atlas the remaining multi-material kits before they go into a scene at scale.

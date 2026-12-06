@@ -254,9 +254,55 @@ func _ph_done() -> void:
 	_ok("mission_complete", mission.step == 7, "step=%d (expect 7 done)" % mission.step)
 	_ok("no_nan_in_player_position", not is_nan(player.global_position.x),
 		str(player.global_position))
+	_report_perf()
 	print("TEST SUMMARY pass=%d fail=%d" % [_pass, _fail])
 	print("TEST RESULT " + ("ALL_PASS" if _fail == 0 else "FAILURES"))
 	set_physics_process(false)
+
+
+## Frame cost of the real scene. This environment renders through a software rasteriser, so the
+## absolute numbers describe the harness, not a phone; what they do establish is the scene's
+## per-frame budget on the CPU side — draw call count, triangle count, and how much of the frame
+## the skinned character costs. Reported, not asserted, because there is no GPU here to be right
+## about and a made-up frame rate would be worse than none.
+func _report_perf() -> void:
+	var lvl = main.get("level")
+	var meshes := 0
+	var nodes := 0
+	var lights := 0
+	var stack: Array[Node] = [main]
+	while stack.size() > 0:
+		var n: Node = stack.pop_back()
+		nodes += 1
+		if n is MeshInstance3D:
+			meshes += 1
+		elif n is Light3D:
+			lights += 1
+		for c in n.get_children():
+			stack.append(c)
+
+	# Skinning cost, measured. This is the part of the frame the game owns rather than the GPU:
+	# 899 vertices x 4 weights rebuilt and re-uploaded every frame. Time it here instead of quoting
+	# a frame rate this harness cannot produce.
+	var skin_us := -1.0
+	if player.get("actor"):
+		var act = player.actor
+		var t0 := Time.get_ticks_usec()
+		for i in 240:
+			act.advance(0.016)
+		skin_us = float(Time.get_ticks_usec() - t0) / 240.0
+
+	print("PERF scene_nodes=%d mesh_instances=%d lights=%d" % [nodes, meshes, lights])
+	print("PERF level assets=%d triangles=%d interactables=%d" % [
+		lvl.assets_loaded, lvl.triangles, lvl.interactables.size()])
+	print("PERF character tris=%d joints=%d clips=%d cpu_skinned=yes skin_cost_us=%.1f" % [
+		int(player.actor.mesh.get_meta("levm_triangles", 0)) if player.get("actor") else 0,
+		player.actor.joint_count if player.get("actor") else 0,
+		player.actor.clip_names.size() if player.get("actor") else 0, skin_us])
+	print("PERF renderer=mobile viewport=%dx%d headless=%s" % [
+		get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y,
+		str(DisplayServer.get_name() == "headless")])
+	print("PERF NOTE no GPU in this environment; fps is not measured and is not claimed")
 
 
 func _advance() -> void:
