@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LEVERAGE: CINDER CITY — Pre-Production Visual Catalogue</title>
+<style>
+:root{
+  --bg:#0b0c0e; --bg2:#121417; --bg3:#181b20; --line:#262b32; --line2:#333a44;
+  --ink:#e8eaed; --ink2:#a8b0ba; --ink3:#6e7885;
+  --amber:#e8963c; --amber-dim:#8a5a22;
+  --teal:#4fb3a8; --red:#c4553f; --violet:#8b7bd8; --green:#79a844;
+  --ok:#79a844; --warn:#e8963c; --bad:#c4553f; --unk:#6e7885;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--amber);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ---------- header ---------- */
+header{padding:32px 28px 24px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,#15181c 0%,var(--bg) 100%)}
+.brand{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.brand h1{margin:0;font:800 30px/1 "Futura","Helvetica Neue",Arial,sans-serif;
+  letter-spacing:.14em;text-transform:uppercase}
+.brand h1 span{color:var(--amber)}
+.brand .sub{color:var(--ink3);font-size:13px;letter-spacing:.18em;text-transform:uppercase}
+.tagline{margin:12px 0 0;color:var(--ink2);max-width:74ch}
+.gate{margin:18px 0 0;padding:12px 16px;border-left:3px solid var(--amber);
+  background:#1a1a17;color:var(--ink2);font-size:14px;max-width:900px}
+.gate b{color:var(--amber)}
+
+/* ---------- layout ---------- */
+.wrap{display:flex;align-items:flex-start;max-width:1800px;margin:0 auto}
+nav{position:sticky;top:0;flex:0 0 232px;max-height:100vh;overflow-y:auto;
+  padding:22px 14px;border-right:1px solid var(--line);font-size:13.5px}
+nav h4{margin:18px 0 7px;color:var(--ink3);font-size:10.5px;letter-spacing:.16em;
+  text-transform:uppercase}
+nav h4:first-child{margin-top:0}
+nav a{display:block;padding:3px 9px;border-radius:4px;color:var(--ink2);border-left:2px solid transparent}
+nav a:hover{background:var(--bg3);color:var(--ink);text-decoration:none}
+nav a.on{background:var(--bg3);color:var(--amber);border-left-color:var(--amber)}
+main{flex:1 1 auto;min-width:0;padding:26px 30px 100px}
+
+/* ---------- sections ---------- */
+section{margin:0 0 54px;scroll-margin-top:16px}
+section>h2{font:800 21px/1.2 "Futura","Helvetica Neue",Arial,sans-serif;
+  letter-spacing:.09em;text-transform:uppercase;margin:0 0 6px;padding-bottom:9px;
+  border-bottom:1px solid var(--line)}
+section>h2 em{font-style:normal;color:var(--amber)}
+.lede{color:var(--ink2);max-width:88ch;margin:0 0 20px}
+.district-head{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;margin:0 0 20px}
+.district-head .txt{flex:1 1 380px;min-width:280px}
+.swatches{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.sw{width:54px;text-align:center;font-size:9.5px;color:var(--ink3);letter-spacing:.04em}
+.sw i{display:block;height:38px;border-radius:3px;border:1px solid rgba(255,255,255,.09);
+  margin-bottom:3px}
+.kv{display:grid;grid-template-columns:104px 1fr;gap:3px 12px;font-size:13px;
+  flex:1 1 300px;min-width:260px}
+.kv dt{color:var(--ink3);text-transform:uppercase;font-size:10.5px;letter-spacing:.1em;padding-top:2px}
+.kv dd{margin:0;color:var(--ink2)}
+
+/* ---------- cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:7px;
+  overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s}
+.card:hover{border-color:var(--line2)}
+.card .shot{position:relative;background:#000;aspect-ratio:16/10;overflow:hidden;cursor:zoom-in}
+.card .shot img{width:100%;height:100%;object-fit:cover;display:block}
+.thumbs{display:flex;gap:2px;padding:2px;background:#0a0b0d}
+.thumbs .shot{flex:1 1 0;aspect-ratio:1/1;min-width:0}
+.thumbs .shot img{object-fit:cover}
+.card .shot .noimg{position:absolute;inset:0;display:flex;align-items:center;
+  justify-content:center;color:var(--ink3);font-size:12px;text-align:center;padding:16px;
+  background:repeating-linear-gradient(45deg,#0e1013,#0e1013 9px,#131619 9px,#131619 18px)}
+.card .body{padding:13px 15px 15px;flex:1;display:flex;flex-direction:column;gap:8px}
+.card .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card h3{margin:0;font-size:15px;line-height:1.35;font-weight:650}
+.card .id{color:var(--ink3);font-size:10.5px;letter-spacing:.1em;white-space:nowrap}
+.card .src{font-size:12px;color:var(--ink3)}
+.card .src b{color:var(--ink2);font-weight:600}
+.card p{margin:0;font-size:13px;color:var(--ink2)}
+.card .meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto;padding-top:4px}
+.chip{font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:2.5px 7px;
+  border-radius:20px;border:1px solid var(--line2);color:var(--ink2);white-space:nowrap}
+.chip.license{color:var(--teal);border-color:#2a4c48}
+.chip.fmt{color:var(--violet);border-color:#3a3552}
+.chip.mobile-ok{color:var(--green);border-color:#3a4a26}
+.chip.mobile-no{color:var(--bad);border-color:#4a2a24}
+.chip.mobile-cond{color:var(--warn);border-color:#4a3a1e}
+.flag{font-size:11.5px;color:var(--ink3);border-top:1px solid var(--line);
+  padding-top:8px;margin-top:2px}
+.flag b{color:var(--ink2)}
+
+/* status */
+.st{display:inline-block;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
+  padding:2.5px 8px;border-radius:3px;font-weight:700}
+.st.ok{background:#22301a;color:var(--ok)}
+.st.rec{background:#2c2413;color:var(--warn)}
+.st.alt{background:#1c2129;color:var(--ink2)}
+.st.no{background:#2e1c18;color:var(--bad)}
+.st.unk{background:#20242a;color:var(--unk)}
+
+/* ---------- tables ---------- */
+table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink3);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  font-weight:600;background:var(--bg2);position:sticky;top:0}
+td code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--amber)}
+tr:hover td{background:#14171b}
+
+/* ---------- callouts ---------- */
+.call{border:1px solid var(--line);border-left:3px solid var(--unk);background:var(--bg2);
+  border-radius:5px;padding:13px 16px;margin:14px 0;font-size:13.5px;color:var(--ink2)}
+.call.bad{border-left-color:var(--bad)}
+.call.warn{border-left-color:var(--warn)}
+.call.ok{border-left-color:var(--ok)}
+.call h4{margin:0 0 6px;color:var(--ink);font-size:13px;letter-spacing:.06em;
+  text-transform:uppercase}
+.call ul{margin:6px 0 0;padding-left:19px}
+.call li{margin:4px 0}
+
+/* ---------- lightbox ---------- */
+.lb{position:fixed;inset:0;background:#000e;display:none;align-items:center;
+  justify-content:center;z-index:99;padding:28px;cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:88vh;border-radius:5px;
+  box-shadow:0 18px 60px #000b}
+.lb .cap{position:absolute;bottom:18px;left:0;right:0;text-align:center;
+  color:var(--ink2);font-size:12.5px}
+
+footer{border-top:1px solid var(--line);padding:22px 30px 60px;color:var(--ink3);
+  font-size:12.5px;max-width:1000px}
+
+@media(max-width:900px){
+  nav{display:none}
+  main{padding:20px 16px 80px}
+  .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>LEVERAGE<span>:</span> Cinder City</h1>
+    <span class="sub">Pre-production visual catalogue</span>
+  </div>
+  <p class="tagline">A complete visual review of every asset the game requires — six districts,
+  48 missions, ten named characters, crowds, vehicles, interiors, wildlife, animation, audio and
+  interface — sourced from real, currently-published libraries with licences and formats recorded.</p>
+  <div class="gate"><b>Status: pre-production.</b> Nothing here has been built, imported or
+  integrated. This document stops at the approval gate and waits for the owner.</div>
+</header>
+<div class="wrap">
+<nav><h4>Catalogue</h4><a href="#overview">Overview</a><a href="#gate">Approval gate</a><a href="#method">How this was built</a><a href="#gaps">What is still unanswered</a><h4>Districts</h4><a href="#d-ashfield">01 Ashfield</a><a href="#d-harbor-row">02 Harbor Row</a><a href="#d-neon-mile">03 Neon Mile</a><a href="#d-hollows">04 Hollows</a><a href="#d-foundry">05 Foundry</a><a href="#d-crown-square">06 Crown Square</a><h4>Asset categories</h4><a href="#c-characters">Characters &amp; cast</a><a href="#c-crowd">NPCs &amp; crowds</a><a href="#c-architecture">Architecture</a><a href="#c-interiors">Interiors &amp; businesses</a><a href="#c-vehicles">Vehicles</a><a href="#c-animation">Animation</a><a href="#c-wildlife">Wildlife</a><a href="#c-materials">Materials &amp; lighting</a><a href="#c-audio">Audio</a><a href="#c-ui">UI, icons &amp; type</a><h4>Reference</h4><a href="#registers">Licence &amp; source table</a></nav>
+<main>
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p class="lede">This catalogue exists so the complete game can be judged <em>before</em> anything
+  is built. It maps every asset category LEVERAGE needs across all six districts and 48 missions to
+  real, currently-published assets, with the actual source page, licence and format recorded for
+  each one. Where an asset does not exist that suits the brief, it says so instead of substituting
+  something.</p>
+  <div class="kv" style="max-width:660px">
+    <dt>Districts</dt><dd>6, each requiring distinct architecture, street life, economy, soundscape, lighting, security and transport</dd>
+    <dt>Missions</dt><dd>48 across six acts of eight, plus 6 playable interludes</dd>
+    <dt>Target</dt><dd>iPhone 16, minimum iPhone 13 mini · Godot 4.7 Mobile renderer · Metal</dd>
+    <dt>Assets catalogued</dt><dd>39 entries across 10 categories</dd>
+    <dt>Preview images</dt><dd>31 real images pulled into this repository</dd>
+    <dt>Status</dt><dd><b style="color:var(--warn)">PRE-PRODUCTION — awaiting owner approval. No implementation has begun.</b></dd>
+  </div>
+</section>
+
+<section id="gate">
+  <h2>Approval gate</h2>
+  <div class="gate">
+    <b>This is a stopping point, not a milestone to pass through.</b>
+    Nothing in this document has been built, imported, rigged, integrated or optimised. Finding a
+    source page is not acquiring an asset; listing an asset is not implementing it. When the owner
+    approves a direction, the next stage begins at acquisition and import.
+  </div>
+  <div class="call warn">
+    <h4>What "real asset" means here</h4>
+    <p style="margin:0">Every card below links to a page that exists and was opened during
+    research. The preview images are the publisher's own images, retrieved and stored in
+    <code>research/catalogue/img/</code>, so nothing on this page is a mock-up or an illustration
+    of an idea. Entries with no preview are marked plainly, because that means the source page did
+    not yield a downloadable image through this route.</p>
+  </div>
+</section>
+
+<section id="method">
+  <h2>How this was built</h2>
+  <p class="lede">The honest version, including the parts that did not work, because the difference
+  between "researched" and "acquired" matters for every decision that follows.</p>
+  <table>
+    <tr><th>Capability</th><th>Result</th><th>Consequence</th></tr>
+    <tr><td>Open marketplace pages, read listings and licences</td><td style="color:var(--ok)">Works</td>
+        <td>Metadata below is quoted from source, not remembered.</td></tr>
+    <tr><td>Download publisher preview images into the repo</td><td style="color:var(--ok)">Works</td>
+        <td>Every preview here is a real file in <code>research/catalogue/img/</code>.</td></tr>
+    <tr><td>Download actual .blend / .fbx / .glb / ZIP archives</td>
+        <td style="color:var(--bad)">Blocked</td>
+        <td>Asset hosts refuse direct connections from this environment. Nothing is claimed as
+        acquired, and acquisition remains the first task after approval.</td></tr>
+    <tr><td>Enumerate the Mixamo clip library</td><td style="color:var(--bad)">Blocked</td>
+        <td>mixamo.com is a JavaScript application that returns only a loading screen. Specific
+        clip names are therefore not listed for Mixamo — naming them would be invention.</td></tr>
+    <tr><td>Read exact poly counts and texture sizes</td><td style="color:var(--warn)">Partial</td>
+        <td>Available where the publisher publishes them; marked "unknown" otherwise.</td></tr>
+  </table>
+</section>
+
+
+<section id="acts">
+  <h2>Structure</h2>
+  <p class="lede">Six acts of eight. Pillars confirmed by canon: Pressure; Cost; Everyone is playing
+  someone; Earned power. Four of six act-level pillars are named in the canon; acts V and VI carry no
+  named pillar, which is recorded as a gap rather than filled in.</p>
+  <table>
+    <tr><th>Act</th><th>Pillar</th><th>Missions</th><th>District</th><th>Movement</th></tr>
+    <tr><td><b>ACT I</b></td><td>Pressure</td><td>01–08</td><td>Ashfield</td><td style='color:var(--ink2)'>Marcus is in debt to Knuckles and the only way out is deeper in.</td></tr><tr><td><b>ACT II</b></td><td>Cost</td><td>09–16</td><td>Harbor Row</td><td style='color:var(--ink2)'>Kessler's docks show how much of the city moves without asking.</td></tr><tr><td><b>ACT III</b></td><td>Everyone is playing someone</td><td>17–24</td><td>Neon Mile</td><td style='color:var(--ink2)'>Sable's world proves that nobody in Cinder City is only one person.</td></tr><tr><td><b>ACT IV</b></td><td>Earned power</td><td>25–32</td><td>Hollows</td><td style='color:var(--ink2)'>Hale's precinct turns Marcus's own record against him.</td></tr><tr><td><b>ACT V</b></td><td>—</td><td>33–40</td><td>Foundry</td><td style='color:var(--ink2)'>Brandt's works explains what all of it has been for.</td></tr><tr><td><b>ACT VI</b></td><td>—</td><td>41–48</td><td>Crown Square</td><td style='color:var(--ink2)'>Vane, and the four ways it can end.</td></tr>
+  </table>
+</section>
+
+
+<section id="gaps">
+  <h2>What is still unanswered</h2>
+  <p class="lede">A catalogue that hides its holes is worse than useless at an approval gate. These
+  are the open items, stated plainly.</p>
+  <div class="call bad">
+    <h4>1 · Mission-level asset mapping is impossible without the base canon</h4>
+    <p style="margin:0 0 8px">The canon confirmed: six districts and their order, six power figures,
+    the named cast, 48 missions in six acts of eight, six playable interludes, the four pillars, the
+    M38 Nina betrayal and unreliable HUD, the M46 Theo revelation, the M48 Vane finale with four
+    endings, and the five signature systems.</p>
+    <p style="margin:0 0 8px">It did <em>not</em> contain the mission-by-mission text. The canon
+    document says so itself and marks those entries <b>SOURCE RECOVERY REQUIRED</b>, requiring
+    recovery of the master story dated 30 November 2026.</p>
+    <p style="margin:0">So assets are mapped to <b>districts and confirmed anchors</b>. Per-mission
+    asset lists for the other 47 missions are deliberately blank. Filling them in would mean
+    inventing missions, which the brief forbids.</p>
+  </div>
+  <div class="call warn">
+    <h4>2 · No hero cast appearance exists yet</h4>
+    <p style="margin:0">Marcus, Theo, Nina, Calloway, Hanlon, Maddox, Lila Voss, Mags, Ruiz and
+    Vane have no approved visual description, because those descriptions live in the missing canon.
+    What this catalogue offers instead is the <b>sourcing routes</b> — MetaHuman (rejected for
+    mobile), Character Creator ActorBUILD, and Reallusion's free base meshes — with the licence and
+    performance consequences of each. Inventing faces now would lock in ten characters the owner
+    never approved.</p>
+  </div>
+  <div class="call warn">
+    <h4>3 · Asset formats do not match the engine, and that is a planned conversion cost</h4>
+    <p style="margin:0">The strongest environmental art is on Fab and built for Unreal
+    (Nanite/Lumen, 4K textures). The strongest cheap character and animal packs are stylised low-poly.
+    Godot 4.7 Mobile on an iPhone 13 mini needs neither of those things as-shipped. Every chosen pack
+    carries a re-authoring cost — retopology or LOD generation, texture downscale to 1K/2K,
+    material rebuild in Godot, GLB conversion. That cost is real and is not hidden in a footnote.</p>
+  </div>
+  <div class="call warn">
+    <h4>4 · Visual direction is unresolved and it is the owner's decision</h4>
+    <p style="margin:0">The sources pull in two directions: photoreal-scanned city art (fine detail,
+    far too heavy for mobile) and stylised low-poly (mobile-perfect, visibly toy-like). Cinder City's
+    tone — grounded crime drama, corruption, consequence — argues for a middle path. Picking it is
+    an art-direction decision, not a technical one, and it changes which packs get bought.</p>
+  </div>
+</section>
+
+<section id="districts"><h2>Districts</h2><p class="lede">Six districts that must not share a look. Each carries its own architecture, palette, street life and sound. The palette swatches are a first proposal for approval, not a decision made.</p></section>
+<section id="d-ashfield">
+  <h2>01 · <em>ASHFIELD</em></h2>
+  <div class="district-head">
+    <div class="txt">
+      <p class="lede" style="margin-bottom:0">The bottom of the city. Five-storey walk-up tenements packed tight either side of a narrow commercial street, laundry strung across the gaps, sodium lamps that only half work. Where Marcus starts, and where Knuckles runs the local protection racket out of a boxing gym.</p>
+      <div class="swatches"><div class="sw"><i style="background:#2b1a12"></i>soot brick</div><div class="sw"><i style="background:#e8963c"></i>sodium</div><div class="sw"><i style="background:#1a2228"></i>wet asphalt</div><div class="sw"><i style="background:#5c3a24"></i>iron</div></div>
+    </div>
+    <dl class="kv">
+      <dt>Missions</dt><dd>Missions 01–08</dd>
+      <dt>Power</dt><dd>Knuckles Dunne</dd>
+      <dt>Assets</dt><dd>9 catalogued</dd>
+    </dl>
+  </div>
+  <div class="grid"><div class="card" data-status="alt">
+  <div class="shot"><img src="img/chars-stylized-casual-vol1-01.jpg" alt="Stylized Lowpoly People Casual Pack Volume 1" ></div><div class="thumbs"><div class="shot thumb"><img src="img/chars-stylized-casual-vol1-02.jpg" alt="Stylized Lowpoly People Casual Pack Volume 1 view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Stylized Lowpoly People Casual Pack Volume 1</h3><span class="id">CH-01</span></div>
+    <div class="src"><b>CGTrader</b> · <span class="st alt">SHORTLISTED</span></div>
+    <p>Crowd and incidental population for Ashfield and Harbor Row. Distinctive hand-painted look; would need a deliberate art-direction decision to sit beside a realistic city.</p>
+    <a href="https://www.cgtrader.com/3d-models/character/other/stylized-lowpoly-people-casual-pack-volume-1" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    <div class="flag"><b>Poly:</b> unknown</div>
+    <div class="meta"><span class="chip license">CGTrader Royalty Free (paid)</span><span class="chip fmt">MAX</span><span class="chip fmt">OBJ</span><span class="chip fmt">FBX</span><span class="chip mobile-cond">mobile: conditional</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/arch-citystreets-01.jpg" alt="City Streets — Modular Pack" ></div><div class="thumbs"><div class="shot thumb"><img src="img/arch-citystreets-02.jpg" alt="City Streets — Modular Pack view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>City Streets — Modular Pack</h3><span class="id">ARCH-01</span></div>
+    <div class="src"><b>Fab (PropHaus)</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Primary architecture candidate for Ashfield and Harbor Row: American city, apartments over shops, interiors supported. Matches the brief's 'businesses must function' requirement because interiors are included.</p>
+    <a href="https://www.fab.com/listings/8b29843a-a98d-4f86-9c3f-8ec9b511347a" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence — permits use in any engi</span><span class="chip fmt">Unreal Engine assets</span><span class="chip mobile-cond">mobile: conditional</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/mat-brick-wall-003.png" alt="Poly Haven brick_wall_003 texture" ></div>
+  <div class="body">
+    <div class="top"><h3>Poly Haven brick_wall_003 texture</h3><span class="id">MAT-02</span></div>
+    <div class="src"><b>Poly Haven</b> · <span class="st ok">VERIFIED BY INSPECTION</span></div>
+    <p>Reference-grade tiling brick. Verified by downloading the actual preview and viewing it.</p>
+    <a href="https://polyhaven.com/a/brick_wall_003" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">CC0</span><span class="chip fmt">Blend</span><span class="chip fmt">glTF</span><span class="chip fmt">MaterialX</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/hdri-cobblestone-night-01.webp" alt="Poly Haven night HDRI collection (53 HDRIs)" ></div><div class="thumbs"><div class="shot thumb"><img src="img/hdri-cobblestone-night-backplate.jpg" alt="Poly Haven night HDRI collection (53 HDRIs) view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Poly Haven night HDRI collection (53 HDRIs)</h3><span class="id">HDRI-01</span></div>
+    <div class="src"><b>Poly Haven</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Lighting and reflection realism per district. cobblestone_street_night is the single closest published reference to Ashfield's night-street look — lamp pools, deep shadow, wet reflection.</p>
+    <a href="https://polyhaven.com/hdris?time_of_day=night" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">CC0</span><span class="chip fmt">HDR</span><span class="chip fmt">EXR</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/wildlife-lowpoly-rat-01.jpg" alt="Low Poly Rat" ></div><div class="thumbs"><div class="shot thumb"><img src="img/wildlife-rat-02.jpg" alt="Low Poly Rat view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Low Poly Rat</h3><span class="id">WILD-01</span></div>
+    <div class="src"><b>Fab</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Rats are the defining small wildlife of a tenement district. Ashfield alleys, Harbor Row docks, Hollows sewers, Foundry floors.</p>
+    <a href="https://fab.com/listings/4f5e299e-a85d-4448-81e6-104c639e5366" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence</span><span class="chip fmt">Unreal Engine</span></div>
+  </div>
+</div><div class="card" data-status="alt">
+  <div class="shot"><img src="img/wildlife-animated-animals-01.gif" alt="Low Poly Animated Animals (dogs)" ></div>
+  <div class="body">
+    <div class="top"><h3>Low Poly Animated Animals (dogs)</h3><span class="id">WILD-04</span></div>
+    <div class="src"><b>PolyPerfect</b> · <span class="st alt">ALTERNATIVE</span></div>
+    <p>Stray dogs. Ashfield and Hollows ambience.</p>
+    <a href="https://www.polyperfect.com/low-poly-animated-animals" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">PolyPerfect commercial licence</span><span class="chip fmt">FBX</span><span class="chip fmt">Unity</span></div>
+  </div>
+</div></div>
+</section>
+<section id="d-harbor-row">
+  <h2>02 · <em>HARBOR ROW</em></h2>
+  <div class="district-head">
+    <div class="txt">
+      <p class="lede" style="margin-bottom:0">Working docks. Container stacks, crane gantries, cold fog off the water, and a union hall that decides who works and who does not. Kessler controls the cranes and therefore the city's imports — which makes him the most quietly powerful man in Cinder City.</p>
+      <div class="swatches"><div class="sw"><i style="background:#14202a"></i>wet steel</div><div class="sw"><i style="background:#3e6b7a"></i>fog</div><div class="sw"><i style="background:#0e161c"></i>container red</div><div class="sw"><i style="background:#7d5a3a"></i>diesel</div></div>
+    </div>
+    <dl class="kv">
+      <dt>Missions</dt><dd>Missions 09–16</dd>
+      <dt>Power</dt><dd>Tom “Anchor” Kessler</dd>
+      <dt>Assets</dt><dd>5 catalogued</dd>
+    </dl>
+  </div>
+  <div class="grid"><div class="card" data-status="alt">
+  <div class="shot"><img src="img/chars-stylized-casual-vol1-01.jpg" alt="Stylized Lowpoly People Casual Pack Volume 1" ></div><div class="thumbs"><div class="shot thumb"><img src="img/chars-stylized-casual-vol1-02.jpg" alt="Stylized Lowpoly People Casual Pack Volume 1 view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Stylized Lowpoly People Casual Pack Volume 1</h3><span class="id">CH-01</span></div>
+    <div class="src"><b>CGTrader</b> · <span class="st alt">SHORTLISTED</span></div>
+    <p>Crowd and incidental population for Ashfield and Harbor Row. Distinctive hand-painted look; would need a deliberate art-direction decision to sit beside a realistic city.</p>
+    <a href="https://www.cgtrader.com/3d-models/character/other/stylized-lowpoly-people-casual-pack-volume-1" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    <div class="flag"><b>Poly:</b> unknown</div>
+    <div class="meta"><span class="chip license">CGTrader Royalty Free (paid)</span><span class="chip fmt">MAX</span><span class="chip fmt">OBJ</span><span class="chip fmt">FBX</span><span class="chip mobile-cond">mobile: conditional</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/arch-citystreets-01.jpg" alt="City Streets — Modular Pack" ></div><div class="thumbs"><div class="shot thumb"><img src="img/arch-citystreets-02.jpg" alt="City Streets — Modular Pack view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>City Streets — Modular Pack</h3><span class="id">ARCH-01</span></div>
+    <div class="src"><b>Fab (PropHaus)</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Primary architecture candidate for Ashfield and Harbor Row: American city, apartments over shops, interiors supported. Matches the brief's 'businesses must function' requirement because interiors are included.</p>
+    <a href="https://www.fab.com/listings/8b29843a-a98d-4f86-9c3f-8ec9b511347a" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence — permits use in any engi</span><span class="chip fmt">Unreal Engine assets</span><span class="chip mobile-cond">mobile: conditional</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/harbor-container-port-01.jpg" alt="Container Port Environment (Shipping Port, Cargo Ship, Harbor, Dock)" ></div><div class="thumbs"><div class="shot thumb"><img src="img/harbor-container-port-02.jpg" alt="Container Port Environment (Shipping Port, Cargo Ship, Harbor, Dock) view 2" ></div><div class="shot thumb"><img src="img/harbor-container-port-03.jpg" alt="Container Port Environment (Shipping Port, Cargo Ship, Harbor, Dock) view 3" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Container Port Environment (Shipping Port, Cargo Ship, Harbor, Dock)</h3><span class="id">ARCH-04</span></div>
+    <div class="src"><b>Fab</b> · <span class="st ok">RECOMMENDED for Harbor Row</span></div>
+    <p>Harbor Row (missions 09-16, Tom 'Anchor' Kessler) — container stacks as traversal and cover, crane gantries as vertical set-pieces.</p>
+    <a href="https://www.fab.com/listings/f1c7c996-298b-429f-a34c-aea5e932480f" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence</span><span class="chip fmt">Unreal Engine</span><span class="chip">mobile: unknown</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/hdri-cobblestone-night-01.webp" alt="Poly Haven night HDRI collection (53 HDRIs)" ></div><div class="thumbs"><div class="shot thumb"><img src="img/hdri-cobblestone-night-backplate.jpg" alt="Poly Haven night HDRI collection (53 HDRIs) view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Poly Haven night HDRI collection (53 HDRIs)</h3><span class="id">HDRI-01</span></div>
+    <div class="src"><b>Poly Haven</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Lighting and reflection realism per district. cobblestone_street_night is the single closest published reference to Ashfield's night-street look — lamp pools, deep shadow, wet reflection.</p>
+    <a href="https://polyhaven.com/hdris?time_of_day=night" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">CC0</span><span class="chip fmt">HDR</span><span class="chip fmt">EXR</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/wildlife-lowpoly-rat-01.jpg" alt="Low Poly Rat" ></div><div class="thumbs"><div class="shot thumb"><img src="img/wildlife-rat-02.jpg" alt="Low Poly Rat view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Low Poly Rat</h3><span class="id">WILD-01</span></div>
+    <div class="src"><b>Fab</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Rats are the defining small wildlife of a tenement district. Ashfield alleys, Harbor Row docks, Hollows sewers, Foundry floors.</p>
+    <a href="https://fab.com/listings/4f5e299e-a85d-4448-81e6-104c639e5366" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence</span><span class="chip fmt">Unreal Engine</span></div>
+  </div>
+</div></div>
+</section>
+<section id="d-neon-mile">
+  <h2>03 · <em>NEON MILE</em></h2>
+  <div class="district-head">
+    <div class="txt">
+      <p class="lede" style="margin-bottom:0">The entertainment strip. Signage on signage, rain on every surface, money moving through clubs and casinos that all quietly belong to Sable. Nothing here is what it says it is.</p>
+      <div class="swatches"><div class="sw"><i style="background:#12071a"></i>neon magenta</div><div class="sw"><i style="background:#c94fd8"></i>rain</div><div class="sw"><i style="background:#1b0a24"></i>black lacquer</div><div class="sw"><i style="background:#f0b23c"></i>gold</div></div>
+    </div>
+    <dl class="kv">
+      <dt>Missions</dt><dd>Missions 17–24</dd>
+      <dt>Power</dt><dd>Madame Odessa Sable</dd>
+      <dt>Assets</dt><dd>4 catalogued</dd>
+    </dl>
+  </div>
+  <div class="grid"><div class="card" data-status="no">
+  <div class="shot"><img src="img/chars-downtown-people-01.jpg" alt="Downtown People — Low Poly Rigged Characters Pack" ></div>
+  <div class="body">
+    <div class="top"><h3>Downtown People — Low Poly Rigged Characters Pack</h3><span class="id">CH-04</span></div>
+    <div class="src"><b>CGTrader</b> · <span class="st no">UNRESOLVED URL</span></div>
+    <p>Third crowd option. Note: the exact listing URL could not be confirmed — only the category page. Must be re-resolved before acquisition.</p>
+    <a href="https://www.cgtrader.com/low-poly-3d-models/pack" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    <div class="flag"><b>Note:</b> Third crowd option. Note: the exact listing URL could not be confirmed — only the category page. Must be re-resolved before acquisition.</div>
+    <div class="meta"><span class="chip license">CGTrader Royalty Free</span><span class="chip fmt">unknown</span><span class="chip mobile-cond">mobile: conditional</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/arch-citystreets-01.jpg" alt="City Streets — Modular Pack" ></div><div class="thumbs"><div class="shot thumb"><img src="img/arch-citystreets-02.jpg" alt="City Streets — Modular Pack view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>City Streets — Modular Pack</h3><span class="id">ARCH-01</span></div>
+    <div class="src"><b>Fab (PropHaus)</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Primary architecture candidate for Ashfield and Harbor Row: American city, apartments over shops, interiors supported. Matches the brief's 'businesses must function' requirement because interiors are included.</p>
+    <a href="https://www.fab.com/listings/8b29843a-a98d-4f86-9c3f-8ec9b511347a" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence — permits use in any engi</span><span class="chip fmt">Unreal Engine assets</span><span class="chip mobile-cond">mobile: conditional</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/neon-rainy-streets-01.jpg" alt="Rainy Neon Streets" ></div><div class="thumbs"><div class="shot thumb"><img src="img/neon-rainy-streets-02.jpg" alt="Rainy Neon Streets view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Rainy Neon Streets</h3><span class="id">ARCH-05</span></div>
+    <div class="src"><b>Fab</b> · <span class="st ok">RECOMMENDED for Neon Mile</span></div>
+    <p>Neon Mile (missions 17-24, Madame Odessa Sable) — the district whose whole identity is signage, rain and reflected light.</p>
+    <a href="https://fab.com/listings/ae0936f3-cd6d-41e1-bb8c-e4e12e3bc924" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence</span><span class="chip fmt">Unreal Engine</span></div>
+  </div>
+</div><div class="card" data-status="alt">
+  <div class="shot"><img src="img/neon-cyberpunk-street-01.jpg" alt="CYBERPUNK STREET" ></div>
+  <div class="body">
+    <div class="top"><h3>CYBERPUNK STREET</h3><span class="id">ARCH-06</span></div>
+    <div class="src"><b>Fab</b> · <span class="st alt">ALTERNATIVE</span></div>
+    <p>Alternative Neon Mile kit. Warning: 'cyberpunk' kits often overshoot into science fiction, which would clash with Cinder City's grounded crime-drama tone. Assess against ARCH-05.</p>
+    <a href="https://fab.com/listings/2f48a5ba-0aea-40c5-8968-b26012e460d5" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence</span><span class="chip fmt">Unreal Engine</span></div>
+  </div>
+</div></div>
+</section>
+<section id="d-hollows">
+  <h2>04 · <em>HOLLOWS</em></h2>
+  <div class="district-head">
+    <div class="txt">
+      <p class="lede" style="margin-bottom:0">The civic quarter gone to seed. Half-demolished estates, a police precinct that answers to Hale, boarded housing and street lighting that has been deliberately left unrepaired so the streets stay easy to police.</p>
+      <div class="swatches"><div class="sw"><i style="background:#191c1a"></i>concrete</div><div class="sw"><i style="background:#6b7a72"></i>moss</div><div class="sw"><i style="background:#252a27"></i>sodium</div><div class="sw"><i style="background:#8a8f86"></i>grey light</div></div>
+    </div>
+    <dl class="kv">
+      <dt>Missions</dt><dd>Missions 25–32</dd>
+      <dt>Power</dt><dd>Commissioner Corvin Hale</dd>
+      <dt>Assets</dt><dd>7 catalogued</dd>
+    </dl>
+  </div>
+  <div class="grid"><div class="card" data-status="ok">
+  <div class="shot"><img src="img/mat-brick-wall-003.png" alt="Poly Haven brick_wall_003 texture" ></div>
+  <div class="body">
+    <div class="top"><h3>Poly Haven brick_wall_003 texture</h3><span class="id">MAT-02</span></div>
+    <div class="src"><b>Poly Haven</b> · <span class="st ok">VERIFIED BY INSPECTION</span></div>
+    <p>Reference-grade tiling brick. Verified by downloading the actual preview and viewing it.</p>
+    <a href="https://polyhaven.com/a/brick_wall_003" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">CC0</span><span class="chip fmt">Blend</span><span class="chip fmt">glTF</span><span class="chip fmt">MaterialX</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/hdri-cobblestone-night-01.webp" alt="Poly Haven night HDRI collection (53 HDRIs)" ></div><div class="thumbs"><div class="shot thumb"><img src="img/hdri-cobblestone-night-backplate.jpg" alt="Poly Haven night HDRI collection (53 HDRIs) view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Poly Haven night HDRI collection (53 HDRIs)</h3><span class="id">HDRI-01</span></div>
+    <div class="src"><b>Poly Haven</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Lighting and reflection realism per district. cobblestone_street_night is the single closest published reference to Ashfield's night-street look — lamp pools, deep shadow, wet reflection.</p>
+    <a href="https://polyhaven.com/hdris?time_of_day=night" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">CC0</span><span class="chip fmt">HDR</span><span class="chip fmt">EXR</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/wildlife-lowpoly-rat-01.jpg" alt="Low Poly Rat" ></div><div class="thumbs"><div class="shot thumb"><img src="img/wildlife-rat-02.jpg" alt="Low Poly Rat view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Low Poly Rat</h3><span class="id">WILD-01</span></div>
+    <div class="src"><b>Fab</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Rats are the defining small wildlife of a tenement district. Ashfield alleys, Harbor Row docks, Hollows sewers, Foundry floors.</p>
+    <a href="https://fab.com/listings/4f5e299e-a85d-4448-81e6-104c639e5366" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence</span><span class="chip fmt">Unreal Engine</span></div>
+  </div>
+</div><div class="card" data-status="alt">
+  <div class="shot"><img src="img/wildlife-animated-animals-01.gif" alt="Low Poly Animated Animals (dogs)" ></div>
+  <div class="body">
+    <div class="top"><h3>Low Poly Animated Animals (dogs)</h3><span class="id">WILD-04</span></div>
+    <div class="src"><b>PolyPerfect</b> · <span class="st alt">ALTERNATIVE</span></div>
+    <p>Stray dogs. Ashfield and Hollows ambience.</p>
+    <a href="https://www.polyperfect.com/low-poly-animated-animals" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">PolyPerfect commercial licence</span><span class="chip fmt">FBX</span><span class="chip fmt">Unity</span></div>
+  </div>
+</div></div>
+</section>
+<section id="d-foundry">
+  <h2>05 · <em>FOUNDRY</em></h2>
+  <div class="district-head">
+    <div class="txt">
+      <p class="lede" style="margin-bottom:0">The industrial belt. Machine halls, plant rooms, extraction ducts and the chemical works Brandt runs. Heat, haze and the constant low roar of plant that has not been switched off in decades.</p>
+      <div class="swatches"><div class="sw"><i style="background:#1a1512"></i>rust</div><div class="sw"><i style="background:#c4553f"></i>fire</div><div class="sw"><i style="background:#0f0c0a"></i>steam</div><div class="sw"><i style="background:#e8a44c"></i>molten orange</div></div>
+    </div>
+    <dl class="kv">
+      <dt>Missions</dt><dd>Missions 33–40</dd>
+      <dt>Power</dt><dd>Dr. Elias Brandt</dd>
+      <dt>Assets</dt><dd>3 catalogued</dd>
+    </dl>
+  </div>
+  <div class="grid"><div class="card" data-status="ok">
+  <div class="shot"><img src="img/foundry-modular-factory-01.jpg" alt="Modular Abandoned Factory" ></div><div class="thumbs"><div class="shot thumb"><img src="img/foundry-modular-factory-03.jpg" alt="Modular Abandoned Factory view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Modular Abandoned Factory</h3><span class="id">ARCH-07</span></div>
+    <div class="src"><b>Fab</b> · <span class="st ok">RECOMMENDED for Foundry</span></div>
+    <p>Foundry (missions 33-40, Dr. Elias Brandt) — industrial interiors, plant rooms, production floors.</p>
+    <a href="https://www.unrealengine.com/marketplace/en-US/product/modular-abandoned-factory" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence</span><span class="chip fmt">Unreal Engine</span></div>
+  </div>
+</div><div class="card" data-status="alt">
+  <div class="shot"><img src="img/foundry-industrial-env-01.jpg" alt="Abandoned Industrial Factory Environment" ></div>
+  <div class="body">
+    <div class="top"><h3>Abandoned Industrial Factory Environment</h3><span class="id">ARCH-08</span></div>
+    <div class="src"><b>Fab</b> · <span class="st alt">ALTERNATIVE</span></div>
+    <p>Alternative/second Foundry kit for variety across the eight Foundry missions.</p>
+    <a href="https://www.fab.com/listings/7c874274-5a35-4f48-b2f6-898cc173a5fd" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence</span><span class="chip fmt">Unreal Engine</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/wildlife-lowpoly-rat-01.jpg" alt="Low Poly Rat" ></div><div class="thumbs"><div class="shot thumb"><img src="img/wildlife-rat-02.jpg" alt="Low Poly Rat view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Low Poly Rat</h3><span class="id">WILD-01</span></div>
+    <div class="src"><b>Fab</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Rats are the defining small wildlife of a tenement district. Ashfield alleys, Harbor Row docks, Hollows sewers, Foundry floors.</p>
+    <a href="https://fab.com/listings/4f5e299e-a85d-4448-81e6-104c639e5366" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence</span><span class="chip fmt">Unreal Engine</span></div>
+  </div>
+</div></div>
+</section>
+<section id="d-crown-square">
+  <h2>06 · <em>CROWN SQUARE</em></h2>
+  <div class="district-head">
+    <div class="txt">
+      <p class="lede" style="margin-bottom:0">The top. Glass, marble, private security and silence. Every surface is clean, every sightline is controlled, and the man who owns the whole city has never once had to raise his voice.</p>
+      <div class="swatches"><div class="sw"><i style="background:#0d1014"></i>marble</div><div class="sw"><i style="background:#b9a06a"></i>brass</div><div class="sw"><i style="background:#151a20"></i>black glass</div><div class="sw"><i style="background:#e8e2d4"></i>gold trim</div></div>
+    </div>
+    <dl class="kv">
+      <dt>Missions</dt><dd>Missions 41–48</dd>
+      <dt>Power</dt><dd>Augustin Vane</dd>
+      <dt>Assets</dt><dd>3 catalogued</dd>
+    </dl>
+  </div>
+  <div class="grid"><div class="card" data-status="no">
+  <div class="shot"><img src="img/chars-downtown-people-01.jpg" alt="Downtown People — Low Poly Rigged Characters Pack" ></div>
+  <div class="body">
+    <div class="top"><h3>Downtown People — Low Poly Rigged Characters Pack</h3><span class="id">CH-04</span></div>
+    <div class="src"><b>CGTrader</b> · <span class="st no">UNRESOLVED URL</span></div>
+    <p>Third crowd option. Note: the exact listing URL could not be confirmed — only the category page. Must be re-resolved before acquisition.</p>
+    <a href="https://www.cgtrader.com/low-poly-3d-models/pack" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    <div class="flag"><b>Note:</b> Third crowd option. Note: the exact listing URL could not be confirmed — only the category page. Must be re-resolved before acquisition.</div>
+    <div class="meta"><span class="chip license">CGTrader Royalty Free</span><span class="chip fmt">unknown</span><span class="chip mobile-cond">mobile: conditional</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/crown-penthouse-01.jpg" alt="Luxurious Penthouse" ></div>
+  <div class="body">
+    <div class="top"><h3>Luxurious Penthouse</h3><span class="id">ARCH-09</span></div>
+    <div class="src"><b>Fab</b> · <span class="st ok">RECOMMENDED for Vane's residence</span></div>
+    <p>Crown Square (missions 41-48, Augustin Vane) — Vane's residence and the finale's setting.</p>
+    <a href="https://fab.com/listings/b3608b9d-4c72-4f45-8ef2-7156abee7b8b" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence</span><span class="chip fmt">Unreal Engine</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/crown-office-interior-01.jpg" alt="Office (Epic marketplace office environment)" ></div><div class="thumbs"><div class="shot thumb"><img src="img/crown-office-interior-02.jpg" alt="Office (Epic marketplace office environment) view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Office (Epic marketplace office environment)</h3><span class="id">ARCH-10</span></div>
+    <div class="src"><b>Unreal Engine Marketplace</b> · <span class="st ok">RECOMMENDED for corporate interiors</span></div>
+    <p>Crown Square corporate interiors — boardrooms, trading floors, executive corridors. The clean, expensive counterpart to Ashfield.</p>
+    <a href="https://www.unrealengine.com/marketplace/en-US/environment/office" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab/UE Marketplace Standard Licence</span><span class="chip fmt">Unreal Engine</span></div>
+  </div>
+</div></div>
+</section>
+
+
+<section id="c-characters">
+  <h2>Characters &amp; cast</h2>
+  <p class="lede"><b>This is the hardest category and the least resolved.</b> Ten named characters need consistent, approved appearances, and those appearances are in the missing canon. What exists commercially is either photoreal and far too heavy for an iPhone 13 mini (MetaHuman) or stylised low-poly that will not carry a grounded crime drama unaltered. The realistic path is a licensing-clean humanoid base plus original wardrobe and hair, built at mobile topology.</p>
+  <div class="call" style="border-left-color:var(--line2)">
+    <span style="font-size:12px;color:var(--ink3)">Filter:
+    <button data-filter="all" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">all</button>
+    <button data-filter="ok" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">recommended</button>
+    <button data-filter="alt" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">alternative</button>
+    <button data-filter="no" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer">flagged</button>
+    </span>
+  </div>
+  <div class="grid"><div class="card" data-status="alt">
+  <div class="shot"><img src="img/chars-stylized-casual-vol1-01.jpg" alt="Stylized Lowpoly People Casual Pack Volume 1" ></div><div class="thumbs"><div class="shot thumb"><img src="img/chars-stylized-casual-vol1-02.jpg" alt="Stylized Lowpoly People Casual Pack Volume 1 view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Stylized Lowpoly People Casual Pack Volume 1</h3><span class="id">CH-01</span></div>
+    <div class="src"><b>CGTrader</b> · <span class="st alt">SHORTLISTED</span></div>
+    <p>Crowd and incidental population for Ashfield and Harbor Row. Distinctive hand-painted look; would need a deliberate art-direction decision to sit beside a realistic city.</p>
+    <a href="https://www.cgtrader.com/3d-models/character/other/stylized-lowpoly-people-casual-pack-volume-1" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    <div class="flag"><b>Poly:</b> unknown</div>
+    <div class="meta"><span class="chip license">CGTrader Royalty Free (paid)</span><span class="chip fmt">MAX</span><span class="chip fmt">OBJ</span><span class="chip fmt">FBX</span><span class="chip mobile-cond">mobile: conditional</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Casual Characters 01 — Stylized 3D Character Pack</h3><span class="id">CH-02</span></div>
+    <div class="src"><b>CGTrader</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Best-fitting crowd/NPC pack found. 14 varied urban characters with streetwear, office and tourist clothing; Mixamo-compatible for the full 2,600-clip library. Directly covers Ashfield street population and Crown Square office workers.</p>
+    <a href="https://www.cgtrader.com/3d-models/character/human-anatomy/casual-characters-01" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    <div class="flag"><b>Poly:</b> 65,595 polygons / 64,879 vertices for the whole 14-character pack</div>
+    <div class="meta"><span class="chip license">CGTrader Royalty Free (paid, $69.00)</span><span class="chip fmt">BLEND (Blender 3.6.1+)</span><span class="chip fmt">FBX (rigged &amp; animated)</span><span class="chip fmt">GLB (glTF)</span><span class="chip mobile-ok">mobile: yes</span></div>
+  </div>
+</div><div class="card" data-status="alt">
+  <div class="shot"><img src="img/chars-urban-human-models-01.webp" alt="Low Poly urban human models Pack" ></div>
+  <div class="body">
+    <div class="top"><h3>Low Poly urban human models Pack</h3><span class="id">CH-03</span></div>
+    <div class="src"><b>CGTrader</b> · <span class="st alt">ALTERNATIVE</span></div>
+    <p>Alternative urban crowd source. Lower confidence than CH-02; listed for comparison during approval.</p>
+    <a href="https://www.cgtrader.com/3d-models/character/man/low-poly-urban-human-models-pack" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">CGTrader Royalty Free</span><span class="chip fmt">unknown — listing not fully read</span><span class="chip mobile-cond">mobile: conditional</span></div>
+  </div>
+</div><div class="card" data-status="no">
+  <div class="shot"><img src="img/chars-downtown-people-01.jpg" alt="Downtown People — Low Poly Rigged Characters Pack" ></div>
+  <div class="body">
+    <div class="top"><h3>Downtown People — Low Poly Rigged Characters Pack</h3><span class="id">CH-04</span></div>
+    <div class="src"><b>CGTrader</b> · <span class="st no">UNRESOLVED URL</span></div>
+    <p>Third crowd option. Note: the exact listing URL could not be confirmed — only the category page. Must be re-resolved before acquisition.</p>
+    <a href="https://www.cgtrader.com/low-poly-3d-models/pack" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    <div class="flag"><b>Note:</b> Third crowd option. Note: the exact listing URL could not be confirmed — only the category page. Must be re-resolved before acquisition.</div>
+    <div class="meta"><span class="chip license">CGTrader Royalty Free</span><span class="chip fmt">unknown</span><span class="chip mobile-cond">mobile: conditional</span></div>
+  </div>
+</div><div class="card" data-status="no">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>MetaHuman (MetaHuman Creator, UE 5.6+)</h3><span class="id">CH-05</span></div>
+    <div class="src"><b>Epic Games</b> · <span class="st no">REJECTED FOR MOBILE</span></div>
+    <p>Ruled out for mobile hero characters. Documented here because it is the highest-fidelity option and the owner is entitled to see why it was excluded rather than take it on trust. Could be used for offline promo renders only.</p>
+    <a href="https://www.metahuman.com/license" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    <div class="flag"><b>Note:</b> Ruled out for mobile hero characters. Documented here because it is the highest-fidelity option and the owner is entitled to see why it was excluded rather than take it on trust. Could be used for offline promo renders only.</div>
+    <div class="meta"><span class="chip license">Unreal Engine EULA + MetaHuman Content Addendu</span><span class="chip fmt">Unreal assets; export to DCC produces FBX + DNA</span><span class="chip mobile-no">mobile: no</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Character Creator 4 — Game Base / ActorBUILD characters</h3><span class="id">CH-06</span></div>
+    <div class="src"><b>Reallusion</b> · <span class="st ok">RECOMMENDED for hero cast, subject to licence review</span></div>
+    <p>Strongest *licensing-clean* route to a plausible hero cast at mobile budget. Free 3D character base meshes are downloadable without CC4 itself. Caveat: original character design must be the buyer's own work — using Reallusion clothing/hair content in any in-game customiser needs Enterprise.</p>
+    <a href="https://www.reallusion.com/character-creator/lod-characters.html" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    <div class="flag"><b>Poly:</b> 60K+ (CC avatar), 20K (ActorBUILD/LOD1), 7K (LOD2), 0.8K (crowd)</div>
+    <div class="meta"><span class="chip license">Reallusion EULA; Standard licence permits comm</span><span class="chip fmt">FBX</span><span class="chip fmt">USD</span><span class="chip mobile-ok">mobile: yes</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Free 3D Character Base meshes</h3><span class="id">CHAR-SRC-01</span></div>
+    <div class="src"><b>Reallusion</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Licensing-clean humanoid bases at mobile topology. The safe route to a hero cast without Reallusion content licensing entanglement, because everything added is the buyer's own work.</p>
+    <a href="https://www.reallusion.com/character-creator/free-3d-character-base.html" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Free; base meshes downloadable without owning </span></div>
+  </div>
+</div></div>
+</section>
+
+<section id="c-crowd">
+  <h2>NPCs &amp; crowds</h2>
+  <p class="lede">The brief forbids repeated pedestrians. That means a crowd system built from varied modular characters with per-instance variation in body, clothing, colour and animation phase — not one mesh cloned down a street. CH-02 is the current best base: 14 varied urban characters on a single shared 2K atlas with a humanoid rig, which keeps draw calls low enough for a phone.</p>
+  <div class="call" style="border-left-color:var(--line2)">
+    <span style="font-size:12px;color:var(--ink3)">Filter:
+    <button data-filter="all" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">all</button>
+    <button data-filter="ok" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">recommended</button>
+    <button data-filter="alt" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">alternative</button>
+    <button data-filter="no" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer">flagged</button>
+    </span>
+  </div>
+  <div class="grid"><div class="card" data-status="ok">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Casual Characters 01 — Stylized 3D Character Pack</h3><span class="id">CH-02</span></div>
+    <div class="src"><b>CGTrader</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Best-fitting crowd/NPC pack found. 14 varied urban characters with streetwear, office and tourist clothing; Mixamo-compatible for the full 2,600-clip library. Directly covers Ashfield street population and Crown Square office workers.</p>
+    <a href="https://www.cgtrader.com/3d-models/character/human-anatomy/casual-characters-01" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    <div class="flag"><b>Poly:</b> 65,595 polygons / 64,879 vertices for the whole 14-character pack</div>
+    <div class="meta"><span class="chip license">CGTrader Royalty Free (paid, $69.00)</span><span class="chip fmt">BLEND (Blender 3.6.1+)</span><span class="chip fmt">FBX (rigged &amp; animated)</span><span class="chip fmt">GLB (glTF)</span><span class="chip mobile-ok">mobile: yes</span></div>
+  </div>
+</div><div class="card" data-status="alt">
+  <div class="shot"><img src="img/chars-stylized-casual-vol1-01.jpg" alt="Stylized Lowpoly People Casual Pack Volume 1" ></div><div class="thumbs"><div class="shot thumb"><img src="img/chars-stylized-casual-vol1-02.jpg" alt="Stylized Lowpoly People Casual Pack Volume 1 view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Stylized Lowpoly People Casual Pack Volume 1</h3><span class="id">CH-01</span></div>
+    <div class="src"><b>CGTrader</b> · <span class="st alt">SHORTLISTED</span></div>
+    <p>Crowd and incidental population for Ashfield and Harbor Row. Distinctive hand-painted look; would need a deliberate art-direction decision to sit beside a realistic city.</p>
+    <a href="https://www.cgtrader.com/3d-models/character/other/stylized-lowpoly-people-casual-pack-volume-1" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    <div class="flag"><b>Poly:</b> unknown</div>
+    <div class="meta"><span class="chip license">CGTrader Royalty Free (paid)</span><span class="chip fmt">MAX</span><span class="chip fmt">OBJ</span><span class="chip fmt">FBX</span><span class="chip mobile-cond">mobile: conditional</span></div>
+  </div>
+</div><div class="card" data-status="alt">
+  <div class="shot"><img src="img/chars-urban-human-models-01.webp" alt="Low Poly urban human models Pack" ></div>
+  <div class="body">
+    <div class="top"><h3>Low Poly urban human models Pack</h3><span class="id">CH-03</span></div>
+    <div class="src"><b>CGTrader</b> · <span class="st alt">ALTERNATIVE</span></div>
+    <p>Alternative urban crowd source. Lower confidence than CH-02; listed for comparison during approval.</p>
+    <a href="https://www.cgtrader.com/3d-models/character/man/low-poly-urban-human-models-pack" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">CGTrader Royalty Free</span><span class="chip fmt">unknown — listing not fully read</span><span class="chip mobile-cond">mobile: conditional</span></div>
+  </div>
+</div></div>
+</section>
+
+<section id="c-architecture">
+  <h2>Architecture</h2>
+  <p class="lede">Six districts that must read as six different places. The strong matches are Fab packs that are already district-specific: City Streets for Ashfield's apartments-over-shops, Container Port for Harbor Row, Rainy Neon for Neon Mile, Modular Abandoned Factory for Foundry, Luxurious Penthouse and Office for Crown Square. Hollows is the weakest-served and needs its own pass.</p>
+  <div class="call" style="border-left-color:var(--line2)">
+    <span style="font-size:12px;color:var(--ink3)">Filter:
+    <button data-filter="all" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">all</button>
+    <button data-filter="ok" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">recommended</button>
+    <button data-filter="alt" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">alternative</button>
+    <button data-filter="no" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer">flagged</button>
+    </span>
+  </div>
+  <div class="grid"><div class="card" data-status="ok">
+  <div class="shot"><img src="img/arch-citystreets-01.jpg" alt="City Streets — Modular Pack" ></div><div class="thumbs"><div class="shot thumb"><img src="img/arch-citystreets-02.jpg" alt="City Streets — Modular Pack view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>City Streets — Modular Pack</h3><span class="id">ARCH-01</span></div>
+    <div class="src"><b>Fab (PropHaus)</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Primary architecture candidate for Ashfield and Harbor Row: American city, apartments over shops, interiors supported. Matches the brief's 'businesses must function' requirement because interiors are included.</p>
+    <a href="https://www.fab.com/listings/8b29843a-a98d-4f86-9c3f-8ec9b511347a" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence — permits use in any engi</span><span class="chip fmt">Unreal Engine assets</span><span class="chip mobile-cond">mobile: conditional</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Downtown Alley (modular alley kit, Emran Bayarti)</h3><span class="id">ARCH-02</span></div>
+    <div class="src"><b>Fab</b> · <span class="st ok">RECOMMENDED for alley/fire-escape detail</span></div>
+    <p>Directly on-brief for Ashfield's back-alley traversal routes and the fire-escape verticality. Fire escapes and dumpsters are exactly the props the district needs.</p>
+    <a href="https://www.cgchannel.com/2025/05/get-50-free-modular-assets-for-building-an-alley-in-unreal-engine/" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence — 'any engine or tool', c</span><span class="chip fmt">Unreal Engine 4.19+/5.0+</span><span class="chip mobile-cond">mobile: conditional</span></div>
+  </div>
+</div><div class="card" data-status="alt">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Urban Old City Building Pack</h3><span class="id">ARCH-03</span></div>
+    <div class="src"><b>Fab (auras3d)</b> · <span class="st alt">ALTERNATIVE</span></div>
+    <p>Alternative older-building kit for Ashfield's worn tenements and Hollows' decayed housing stock.</p>
+    <a href="https://www.fab.com/listings/f64e4e32-d344-4881-9105-59dbef7bf09c" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence</span><span class="chip fmt">Unreal Engine</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/harbor-container-port-01.jpg" alt="Container Port Environment (Shipping Port, Cargo Ship, Harbor, Dock)" ></div><div class="thumbs"><div class="shot thumb"><img src="img/harbor-container-port-02.jpg" alt="Container Port Environment (Shipping Port, Cargo Ship, Harbor, Dock) view 2" ></div><div class="shot thumb"><img src="img/harbor-container-port-03.jpg" alt="Container Port Environment (Shipping Port, Cargo Ship, Harbor, Dock) view 3" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Container Port Environment (Shipping Port, Cargo Ship, Harbor, Dock)</h3><span class="id">ARCH-04</span></div>
+    <div class="src"><b>Fab</b> · <span class="st ok">RECOMMENDED for Harbor Row</span></div>
+    <p>Harbor Row (missions 09-16, Tom 'Anchor' Kessler) — container stacks as traversal and cover, crane gantries as vertical set-pieces.</p>
+    <a href="https://www.fab.com/listings/f1c7c996-298b-429f-a34c-aea5e932480f" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence</span><span class="chip fmt">Unreal Engine</span><span class="chip">mobile: unknown</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/neon-rainy-streets-01.jpg" alt="Rainy Neon Streets" ></div><div class="thumbs"><div class="shot thumb"><img src="img/neon-rainy-streets-02.jpg" alt="Rainy Neon Streets view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Rainy Neon Streets</h3><span class="id">ARCH-05</span></div>
+    <div class="src"><b>Fab</b> · <span class="st ok">RECOMMENDED for Neon Mile</span></div>
+    <p>Neon Mile (missions 17-24, Madame Odessa Sable) — the district whose whole identity is signage, rain and reflected light.</p>
+    <a href="https://fab.com/listings/ae0936f3-cd6d-41e1-bb8c-e4e12e3bc924" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence</span><span class="chip fmt">Unreal Engine</span></div>
+  </div>
+</div><div class="card" data-status="alt">
+  <div class="shot"><img src="img/neon-cyberpunk-street-01.jpg" alt="CYBERPUNK STREET" ></div>
+  <div class="body">
+    <div class="top"><h3>CYBERPUNK STREET</h3><span class="id">ARCH-06</span></div>
+    <div class="src"><b>Fab</b> · <span class="st alt">ALTERNATIVE</span></div>
+    <p>Alternative Neon Mile kit. Warning: 'cyberpunk' kits often overshoot into science fiction, which would clash with Cinder City's grounded crime-drama tone. Assess against ARCH-05.</p>
+    <a href="https://fab.com/listings/2f48a5ba-0aea-40c5-8968-b26012e460d5" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence</span><span class="chip fmt">Unreal Engine</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/foundry-modular-factory-01.jpg" alt="Modular Abandoned Factory" ></div><div class="thumbs"><div class="shot thumb"><img src="img/foundry-modular-factory-03.jpg" alt="Modular Abandoned Factory view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Modular Abandoned Factory</h3><span class="id">ARCH-07</span></div>
+    <div class="src"><b>Fab</b> · <span class="st ok">RECOMMENDED for Foundry</span></div>
+    <p>Foundry (missions 33-40, Dr. Elias Brandt) — industrial interiors, plant rooms, production floors.</p>
+    <a href="https://www.unrealengine.com/marketplace/en-US/product/modular-abandoned-factory" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence</span><span class="chip fmt">Unreal Engine</span></div>
+  </div>
+</div><div class="card" data-status="alt">
+  <div class="shot"><img src="img/foundry-industrial-env-01.jpg" alt="Abandoned Industrial Factory Environment" ></div>
+  <div class="body">
+    <div class="top"><h3>Abandoned Industrial Factory Environment</h3><span class="id">ARCH-08</span></div>
+    <div class="src"><b>Fab</b> · <span class="st alt">ALTERNATIVE</span></div>
+    <p>Alternative/second Foundry kit for variety across the eight Foundry missions.</p>
+    <a href="https://www.fab.com/listings/7c874274-5a35-4f48-b2f6-898cc173a5fd" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence</span><span class="chip fmt">Unreal Engine</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/crown-penthouse-01.jpg" alt="Luxurious Penthouse" ></div>
+  <div class="body">
+    <div class="top"><h3>Luxurious Penthouse</h3><span class="id">ARCH-09</span></div>
+    <div class="src"><b>Fab</b> · <span class="st ok">RECOMMENDED for Vane's residence</span></div>
+    <p>Crown Square (missions 41-48, Augustin Vane) — Vane's residence and the finale's setting.</p>
+    <a href="https://fab.com/listings/b3608b9d-4c72-4f45-8ef2-7156abee7b8b" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence</span><span class="chip fmt">Unreal Engine</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/crown-office-interior-01.jpg" alt="Office (Epic marketplace office environment)" ></div><div class="thumbs"><div class="shot thumb"><img src="img/crown-office-interior-02.jpg" alt="Office (Epic marketplace office environment) view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Office (Epic marketplace office environment)</h3><span class="id">ARCH-10</span></div>
+    <div class="src"><b>Unreal Engine Marketplace</b> · <span class="st ok">RECOMMENDED for corporate interiors</span></div>
+    <p>Crown Square corporate interiors — boardrooms, trading floors, executive corridors. The clean, expensive counterpart to Ashfield.</p>
+    <a href="https://www.unrealengine.com/marketplace/en-US/environment/office" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab/UE Marketplace Standard Licence</span><span class="chip fmt">Unreal Engine</span></div>
+  </div>
+</div></div>
+</section>
+
+<section id="c-interiors">
+  <h2>Interiors &amp; businesses</h2>
+  <p class="lede">The brief requires businesses that actually function — staff, services, inventory, transactions, faction ties. That means interiors are not decoration; they are gameplay space. City Streets includes interior modular pieces for shops and apartments, which is the main reason it leads this category. Every business named in the canon still needs its own interior kit chosen.</p>
+  <div class="call" style="border-left-color:var(--line2)">
+    <span style="font-size:12px;color:var(--ink3)">Filter:
+    <button data-filter="all" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">all</button>
+    <button data-filter="ok" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">recommended</button>
+    <button data-filter="alt" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">alternative</button>
+    <button data-filter="no" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer">flagged</button>
+    </span>
+  </div>
+  <div class="grid"><div class="card" data-status="ok">
+  <div class="shot"><img src="img/arch-citystreets-01.jpg" alt="City Streets — Modular Pack" ></div><div class="thumbs"><div class="shot thumb"><img src="img/arch-citystreets-02.jpg" alt="City Streets — Modular Pack view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>City Streets — Modular Pack</h3><span class="id">ARCH-01</span></div>
+    <div class="src"><b>Fab (PropHaus)</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Primary architecture candidate for Ashfield and Harbor Row: American city, apartments over shops, interiors supported. Matches the brief's 'businesses must function' requirement because interiors are included.</p>
+    <a href="https://www.fab.com/listings/8b29843a-a98d-4f86-9c3f-8ec9b511347a" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence — permits use in any engi</span><span class="chip fmt">Unreal Engine assets</span><span class="chip mobile-cond">mobile: conditional</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/crown-office-interior-01.jpg" alt="Office (Epic marketplace office environment)" ></div><div class="thumbs"><div class="shot thumb"><img src="img/crown-office-interior-02.jpg" alt="Office (Epic marketplace office environment) view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Office (Epic marketplace office environment)</h3><span class="id">ARCH-10</span></div>
+    <div class="src"><b>Unreal Engine Marketplace</b> · <span class="st ok">RECOMMENDED for corporate interiors</span></div>
+    <p>Crown Square corporate interiors — boardrooms, trading floors, executive corridors. The clean, expensive counterpart to Ashfield.</p>
+    <a href="https://www.unrealengine.com/marketplace/en-US/environment/office" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab/UE Marketplace Standard Licence</span><span class="chip fmt">Unreal Engine</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/crown-penthouse-01.jpg" alt="Luxurious Penthouse" ></div>
+  <div class="body">
+    <div class="top"><h3>Luxurious Penthouse</h3><span class="id">ARCH-09</span></div>
+    <div class="src"><b>Fab</b> · <span class="st ok">RECOMMENDED for Vane's residence</span></div>
+    <p>Crown Square (missions 41-48, Augustin Vane) — Vane's residence and the finale's setting.</p>
+    <a href="https://fab.com/listings/b3608b9d-4c72-4f45-8ef2-7156abee7b8b" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence</span><span class="chip fmt">Unreal Engine</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Downtown Alley (modular alley kit, Emran Bayarti)</h3><span class="id">ARCH-02</span></div>
+    <div class="src"><b>Fab</b> · <span class="st ok">RECOMMENDED for alley/fire-escape detail</span></div>
+    <p>Directly on-brief for Ashfield's back-alley traversal routes and the fire-escape verticality. Fire escapes and dumpsters are exactly the props the district needs.</p>
+    <a href="https://www.cgchannel.com/2025/05/get-50-free-modular-assets-for-building-an-alley-in-unreal-engine/" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence — 'any engine or tool', c</span><span class="chip fmt">Unreal Engine 4.19+/5.0+</span><span class="chip mobile-cond">mobile: conditional</span></div>
+  </div>
+</div></div>
+</section>
+
+<section id="c-vehicles">
+  <h2>Vehicles</h2>
+  <p class="lede">The brief forbids static cars: traffic must move. That rules out photogrammetry props and points to game-ready vehicle packs with separate wheels. The honest constraint is that the cheap, licence-clean options are low-poly and stylised, which shows badly next to scanned architecture. This tension needs an owner decision.</p>
+  <div class="call" style="border-left-color:var(--line2)">
+    <span style="font-size:12px;color:var(--ink3)">Filter:
+    <button data-filter="all" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">all</button>
+    <button data-filter="ok" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">recommended</button>
+    <button data-filter="alt" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">alternative</button>
+    <button data-filter="no" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer">flagged</button>
+    </span>
+  </div>
+  <div class="grid"><div class="card" data-status="alt">
+  <div class="shot"><img src="img/veh-quaternius-cars-01.png" alt="LowPoly Cars / Realistic Car Pack (Nov 2018)" ></div><div class="thumbs"><div class="shot thumb"><img src="img/veh-quaternius-cars-02.jpg" alt="LowPoly Cars / Realistic Car Pack (Nov 2018) view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>LowPoly Cars / Realistic Car Pack (Nov 2018)</h3><span class="id">VEH-01</span></div>
+    <div class="src"><b>Quaternius (itch.io)</b> · <span class="st alt">SHORTLISTED</span></div>
+    <p>Traffic and parked vehicles for all districts. NOTE: effectively low-poly/stylised, not realistic — a deliberate art-direction tradeoff that must be accepted or rejected at approval.</p>
+    <a href="https://quaternius.itch.io/lowpoly-cars" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">CC0 1.0 — public domain, commercial use, no at</span><span class="chip fmt">FBX</span><span class="chip fmt">OBJ</span><span class="chip fmt">Blend</span><span class="chip mobile-ok">mobile: yes</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Low Poly Car Pack — Game ready (20 cars mega pack)</h3><span class="id">VEH-02</span></div>
+    <div class="src"><b>CGTrader</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Larger vehicle variety than VEH-01 for believable city traffic density.</p>
+    <a href="https://www.cgtrader.com/3d-models/car/sport-car/20-cars-mega-pack-mixed-car-pack" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">CGTrader Royalty Free</span><span class="chip fmt">BLEND</span><span class="chip fmt">FBX</span><span class="chip mobile-ok">mobile: yes</span></div>
+  </div>
+</div></div>
+</section>
+
+<section id="c-animation">
+  <h2>Animation</h2>
+  <p class="lede">5,300 mocap clips from ActorCore cover the brief's animation needs almost completely, including the harder ones: climbing for fire escapes and container stacks, stunts for set-pieces, occupational loops so shop and dock staff look like they are working, and crowd idle/talk so street populations do not all march in step. Mixamo is listed but its library could not be enumerated here, so no Mixamo clips are named.</p>
+  <div class="call" style="border-left-color:var(--line2)">
+    <span style="font-size:12px;color:var(--ink3)">Filter:
+    <button data-filter="all" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">all</button>
+    <button data-filter="ok" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">recommended</button>
+    <button data-filter="alt" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">alternative</button>
+    <button data-filter="no" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer">flagged</button>
+    </span>
+  </div>
+  <div class="grid"><div class="card" data-status="ok">
+  <div class="shot"><img src="img/anim-crowd-mocap-01.jpg" alt="ActorCore motion library" ></div><div class="thumbs"><div class="shot thumb"><img src="img/anim-actorcore-idle-sit-01.jpg" alt="ActorCore motion library view 2" ></div><div class="shot thumb"><img src="img/anim-mocap-crowd-01.png" alt="ActorCore motion library view 3" ></div></div>
+  <div class="body">
+    <div class="top"><h3>ActorCore motion library</h3><span class="id">ANIM-01</span></div>
+    <div class="src"><b>Reallusion ActorCore</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Covers nearly every animation need in the brief: crowd idling and talking, occupational loops for functioning businesses, combat for Leverage Strikes and Cornered Fury, climbing for fire escapes and container stacks, stunts for mission set-pieces.</p>
+    <a href="https://actorcore.reallusion.com/3d-motion" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">ActorCore / Reallusion EULA — royalty-free inc</span><span class="chip fmt">FBX</span><span class="chip fmt">iClone</span><span class="chip mobile-ok">mobile: yes</span></div>
+  </div>
+</div><div class="card" data-status="no">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Mixamo animation library</h3><span class="id">ANIM-02</span></div>
+    <div class="src"><b>Adobe Mixamo</b> · <span class="st no">PARTIALLY UNVERIFIED</span></div>
+    <p>Secondary animation source. 2,600+ clips are widely reported; the count itself was not verified on the site.</p>
+    <a href="https://www.mixamo.com/" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    <div class="flag"><b>Note:</b> Secondary animation source. 2,600+ clips are widely reported; the count itself was not verified on the site.</div>
+    <div class="meta"><span class="chip license">Adobe (free with Adobe account); royalty-free </span><span class="chip fmt">FBX</span></div>
+  </div>
+</div><div class="card" data-status="alt">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Universal Animation Library (1 and 2)</h3><span class="id">ANIM-03</span></div>
+    <div class="src"><b>Quaternius</b> · <span class="st alt">ALTERNATIVE</span></div>
+    <p>Fallback/companion animation set. Stylised, so retargeting onto a realistic rig needs testing.</p>
+    <a href="https://quaternius.com/packs/universalanimationlibrary.html" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Quaternius Asset Licence v1.0 — free commercia</span><span class="chip fmt">FBX</span><span class="chip fmt">glTF for some packs</span></div>
+  </div>
+</div></div>
+</section>
+
+<section id="c-wildlife">
+  <h2>Wildlife</h2>
+  <p class="lede">Rats, pigeons, stray dogs and gulls are what makes a tenement district feel inhabited rather than staged. The CC0 GLB packs (WILD-02) are the lowest-friction route into Godot because 4.7 imports GLB natively, but they are stylised. WILD-01 is the better-looking rat if the budget allows Unreal-format conversion.</p>
+  <div class="call" style="border-left-color:var(--line2)">
+    <span style="font-size:12px;color:var(--ink3)">Filter:
+    <button data-filter="all" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">all</button>
+    <button data-filter="ok" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">recommended</button>
+    <button data-filter="alt" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">alternative</button>
+    <button data-filter="no" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer">flagged</button>
+    </span>
+  </div>
+  <div class="grid"><div class="card" data-status="ok">
+  <div class="shot"><img src="img/wildlife-lowpoly-rat-01.jpg" alt="Low Poly Rat" ></div><div class="thumbs"><div class="shot thumb"><img src="img/wildlife-rat-02.jpg" alt="Low Poly Rat view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Low Poly Rat</h3><span class="id">WILD-01</span></div>
+    <div class="src"><b>Fab</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Rats are the defining small wildlife of a tenement district. Ashfield alleys, Harbor Row docks, Hollows sewers, Foundry floors.</p>
+    <a href="https://fab.com/listings/4f5e299e-a85d-4448-81e6-104c639e5366" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Fab Standard Licence</span><span class="chip fmt">Unreal Engine</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Gobkit Free Animal Pack B — Bee, Blue, Boar, Fugu, Goat, Marmot, Owl, Rat, Seal, Whale</h3><span class="id">WILD-02</span></div>
+    <div class="src"><b>Gobkit (itch.io)</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>CC0 route for rats and urban birds. Godot imports GLB natively, so this is the lowest-friction wildlife source.</p>
+    <a href="https://gobkit.itch.io/gobkit-free-animal-pack-vol-2" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">CC0 1.0 — commercial use, no attribution</span><span class="chip fmt">GLB</span><span class="chip mobile-ok">mobile: yes</span></div>
+  </div>
+</div><div class="card" data-status="alt">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Low Poly Animal Pack — 50 rigged &amp; animated animals</h3><span class="id">WILD-03</span></div>
+    <div class="src"><b>Riclmbr (itch.io)</b> · <span class="st alt">ALTERNATIVE</span></div>
+    <p>Cheapest complete wildlife coverage. Style is 'stud-blocky' (voxel/toy), which is a visible art-direction commitment.</p>
+    <a href="https://riclmbr.itch.io/low-poly-animal-pack-50-rigged-animated-blocky-animals" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    <div class="flag"><b>Poly:</b> ~8,812 triangles for the entire 50-animal set (≈176 per animal)</div>
+    <div class="meta"><span class="chip license">CC0 1.0</span><span class="chip fmt">FBX</span><span class="chip fmt">GLB</span><span class="chip fmt">OBJ+MTL</span><span class="chip mobile-ok">mobile: yes</span></div>
+  </div>
+</div><div class="card" data-status="alt">
+  <div class="shot"><img src="img/wildlife-animated-animals-01.gif" alt="Low Poly Animated Animals (dogs)" ></div>
+  <div class="body">
+    <div class="top"><h3>Low Poly Animated Animals (dogs)</h3><span class="id">WILD-04</span></div>
+    <div class="src"><b>PolyPerfect</b> · <span class="st alt">ALTERNATIVE</span></div>
+    <p>Stray dogs. Ashfield and Hollows ambience.</p>
+    <a href="https://www.polyperfect.com/low-poly-animated-animals" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">PolyPerfect commercial licence</span><span class="chip fmt">FBX</span><span class="chip fmt">Unity</span></div>
+  </div>
+</div></div>
+</section>
+
+<section id="c-materials">
+  <h2>Materials &amp; lighting</h2>
+  <p class="lede">ambientCG's 2,943 CC0 materials plus Poly Haven's CC0 brick and night HDRIs cover the surface and lighting language of every district. Poly Haven's <code>cobblestone_street_night</code> is the closest published reference to Ashfield's intended look — warm lamp pools, high contrast, deep shadow, wet reflection — and was inspected as an image, not just a listing.</p>
+  <div class="call" style="border-left-color:var(--line2)">
+    <span style="font-size:12px;color:var(--ink3)">Filter:
+    <button data-filter="all" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">all</button>
+    <button data-filter="ok" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">recommended</button>
+    <button data-filter="alt" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">alternative</button>
+    <button data-filter="no" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer">flagged</button>
+    </span>
+  </div>
+  <div class="grid"><div class="card" data-status="ok">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>ambientCG material library</h3><span class="id">MAT-01</span></div>
+    <div class="src"><b>ambientCG</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>The backbone of every district's surface language: Ashfield's soot brick, Harbor Row's wet asphalt and corrugated steel, Foundry's metal and concrete, Crown Square's polished stone.</p>
+    <a href="https://ambientcg.com/list?sort=Popular" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">CC0</span><span class="chip fmt">PNG/JPG/EXR PBR map sets; .blend; .sbsar</span><span class="chip mobile-ok">mobile: yes</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/mat-brick-wall-003.png" alt="Poly Haven brick_wall_003 texture" ></div>
+  <div class="body">
+    <div class="top"><h3>Poly Haven brick_wall_003 texture</h3><span class="id">MAT-02</span></div>
+    <div class="src"><b>Poly Haven</b> · <span class="st ok">VERIFIED BY INSPECTION</span></div>
+    <p>Reference-grade tiling brick. Verified by downloading the actual preview and viewing it.</p>
+    <a href="https://polyhaven.com/a/brick_wall_003" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">CC0</span><span class="chip fmt">Blend</span><span class="chip fmt">glTF</span><span class="chip fmt">MaterialX</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Poly Haven brick_wall_005 / 007 / 11</h3><span class="id">MAT-03</span></div>
+    <div class="src"><b>Poly Haven</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Brick variety across Ashfield and Hollows so tenement terraces do not repeat.</p>
+    <a href="https://polyhaven.com/a/brick_wall_005" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">CC0</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><img src="img/hdri-cobblestone-night-01.webp" alt="Poly Haven night HDRI collection (53 HDRIs)" ></div><div class="thumbs"><div class="shot thumb"><img src="img/hdri-cobblestone-night-backplate.jpg" alt="Poly Haven night HDRI collection (53 HDRIs) view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Poly Haven night HDRI collection (53 HDRIs)</h3><span class="id">HDRI-01</span></div>
+    <div class="src"><b>Poly Haven</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Lighting and reflection realism per district. cobblestone_street_night is the single closest published reference to Ashfield's night-street look — lamp pools, deep shadow, wet reflection.</p>
+    <a href="https://polyhaven.com/hdris?time_of_day=night" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">CC0</span><span class="chip fmt">HDR</span><span class="chip fmt">EXR</span></div>
+  </div>
+</div></div>
+</section>
+
+<section id="c-audio">
+  <h2>Audio</h2>
+  <p class="lede">Sonniss's GDC bundles are the single strongest find in this research: tens of gigabytes of professional sound effects, straight from source, royalty-free, commercially usable, no attribution, unlimited projects for life. It can carry every district soundscape the brief demands. Music and voice are separate problems and are not solved by this pack.</p>
+  <div class="call" style="border-left-color:var(--line2)">
+    <span style="font-size:12px;color:var(--ink3)">Filter:
+    <button data-filter="all" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">all</button>
+    <button data-filter="ok" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">recommended</button>
+    <button data-filter="alt" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">alternative</button>
+    <button data-filter="no" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer">flagged</button>
+    </span>
+  </div>
+  <div class="grid"><div class="card" data-status="ok">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Sonniss GDC Game Audio Bundles 2015-2024 + GDC 2026</h3><span class="id">AUD-01</span></div>
+    <div class="src"><b>Sonniss</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>This is the audio backbone. Tens of GB of professional sound effects covers every district soundscape the brief demands: Ashfield dripping and distant traffic, Harbor Row gulls and engines, Neon Mile rain and bass, Foundry machinery, Crown Square hush and glass.</p>
+    <a href="https://sonniss.com/gameaudiogdc/" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">Royalty-free, commercially usable, no attribut</span><span class="chip fmt">WAV</span></div>
+  </div>
+</div></div>
+</section>
+
+<section id="c-ui">
+  <h2>UI, icons &amp; type</h2>
+  <p class="lede">The HUD has to carry the signature systems — Heat, Exposure, Ledger, Leverage Strikes — and after M38 it has to become <em>unreliable</em>, which is a design problem before it is an asset problem. Kenney's CC0 kits cover the construction; Barlow and Archivo (OFL, no Reserved Font Name) cover the type and are safe to subset and embed.</p>
+  <div class="call" style="border-left-color:var(--line2)">
+    <span style="font-size:12px;color:var(--ink3)">Filter:
+    <button data-filter="all" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">all</button>
+    <button data-filter="ok" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">recommended</button>
+    <button data-filter="alt" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer;margin-right:5px">alternative</button>
+    <button data-filter="no" style="background:none;border:1px solid var(--line2);color:var(--ink2);
+      border-radius:20px;padding:2px 10px;font-size:11px;cursor:pointer">flagged</button>
+    </span>
+  </div>
+  <div class="grid"><div class="card" data-status="ok">
+  <div class="shot"><img src="img/ui-kenney-uipack-01.png" alt="Kenney UI Pack" ></div><div class="thumbs"><div class="shot thumb"><img src="img/ui-kenney-uipack-02.png" alt="Kenney UI Pack view 2" ></div></div>
+  <div class="body">
+    <div class="top"><h3>Kenney UI Pack</h3><span class="id">UI-01</span></div>
+    <div class="src"><b>Kenney</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Base HUD construction: buttons, panels, sliders, checkboxes, arrows and nine-slice frames. Flat style suits a grounded crime drama better than a sci-fi kit.</p>
+    <a href="https://kenney.nl/assets/ui-pack" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">CC0 1.0</span><span class="chip fmt">PNG separate sprites (430+)</span><span class="chip fmt">spritesheets</span><span class="chip fmt">vector files</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Kenney Input Prompts</h3><span class="id">UI-02</span></div>
+    <div class="src"><b>Kenney</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Required for 'Press A to jump'-class prompts, and for the unreliable-HUD state after M38 where prompts themselves become untrustworthy.</p>
+    <a href="https://kenney.nl/assets/input-prompts" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">CC0 1.0</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Kenney Mobile Controls</h3><span class="id">UI-03</span></div>
+    <div class="src"><b>Kenney</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Mandatory: the target is iPhone 16 with iPhone 13 mini minimum, so every interaction needs touch affordances designed, not assumed.</p>
+    <a href="https://kenney.nl/assets/mobile-controls" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">CC0 1.0</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Barlow / Barlow Condensed</h3><span class="id">FONT-01</span></div>
+    <div class="src"><b>Google Fonts</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Primary UI/body face. Condensed widths are ideal for dense HUD labels and cramped mobile panels. No RFN, so a subsetted build may keep the name.</p>
+    <a href="https://fonts.google.com/specimen/Barlow" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">SIL Open Font License 1.1 — no Reserved Font N</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Archivo / Archivo Black</h3><span class="id">FONT-02</span></div>
+    <div class="src"><b>Google Fonts</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>Display/headline face for mission titles, act cards and district signage. Archivo Black gives heavy condensed capitals for the LEVERAGE wordmark.</p>
+    <a href="https://fonts.google.com/specimen/Archivo" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">SIL Open Font License 1.1 — no Reserved Font N</span></div>
+  </div>
+</div><div class="card" data-status="alt">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Oswald</h3><span class="id">FONT-03</span></div>
+    <div class="src"><b>Google Fonts</b> · <span class="st alt">ALTERNATIVE</span></div>
+    <p>Alternative condensed display face for licence-free variation.</p>
+    <a href="https://fonts.google.com/specimen/Oswald" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">SIL Open Font License 1.1 — no Reserved Font N</span></div>
+  </div>
+</div><div class="card" data-status="ok">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Kenney Game Icons + Expansion</h3><span class="id">ICON-01</span></div>
+    <div class="src"><b>Kenney</b> · <span class="st ok">RECOMMENDED</span></div>
+    <p>CC0 icon base for HUD states: Heat, Exposure, Ledger entries, Leverage Strike charges.</p>
+    <a href="https://kenney.nl/assets/game-icons" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">CC0 1.0</span></div>
+  </div>
+</div><div class="card" data-status="alt">
+  <div class="shot"><div class="noimg">No preview acquired.<br>Source page opened; image not downloadable through this route.</div></div>
+  <div class="body">
+    <div class="top"><h3>Game-icons.net</h3><span class="id">ICON-02</span></div>
+    <div class="src"><b>Game-icons.net</b> · <span class="st alt">ALTERNATIVE</span></div>
+    <p>Expressive thematic icons beyond Kenney's set — handcuffs, scales, ledger, knife, eye. Attribution chore requires a maintained credits file; the two CC0 contributors' folders (Viscious Speed, Zeromancer) need no credit.</p>
+    <a href="https://game-icons.net/" target="_blank" rel="noopener noreferrer"
+       style="font-size:12px;word-break:break-all">Source page &rarr;</a>
+    
+    <div class="meta"><span class="chip license">CC BY 3.0 — attribution to each icon's author </span></div>
+  </div>
+</div></div>
+</section>
+
+
+<section id="registers">
+  <h2>Licence &amp; source table</h2>
+  <p class="lede">One row per catalogued asset. The <b>verified</b> column distinguishes licences
+  read on the publisher's own page from those reported by a reliable secondary summary — because a
+  licence you have not read is a risk, not a fact.</p>
+  <table>
+    <tr><th>ID</th><th>Asset</th><th>Source</th><th>Licence</th><th>Verified</th><th>Formats</th><th>Status</th></tr>
+    <tr><td><code>ANIM-01</code></td><td>ActorCore motion library</td><td>Reallusion ActorCore</td><td>ActorCore / Reallusion EULA — royalty-free inclusion in games; character-generation systems need Enterprise</td><td>secondary</td><td>FBX, iClone</td><td><span class='st ok'>RECOMMENDED</span></td></tr><tr><td><code>ANIM-02</code></td><td>Mixamo animation library</td><td>Adobe Mixamo</td><td>Adobe (free with Adobe account); royalty-free use in projects</td><td>secondary</td><td>FBX</td><td><span class='st no'>PARTIALLY UNVERIFIED</span></td></tr><tr><td><code>ANIM-03</code></td><td>Universal Animation Library (1 and 2)</td><td>Quaternius</td><td>Quaternius Asset Licence v1.0 — free commercial use, no attribution, no resale of the assets as assets</td><td>secondary</td><td>FBX, glTF for some packs</td><td><span class='st alt'>ALTERNATIVE</span></td></tr><tr><td><code>ARCH-01</code></td><td>City Streets — Modular Pack</td><td>Fab (PropHaus)</td><td>Fab Standard Licence — permits use in any engine or tool, commercial use allowed</td><td>secondary</td><td>Unreal Engine assets</td><td><span class='st ok'>RECOMMENDED</span></td></tr><tr><td><code>ARCH-02</code></td><td>Downtown Alley (modular alley kit, Emran Bayarti)</td><td>Fab</td><td>Fab Standard Licence — 'any engine or tool', commercial permitted</td><td>secondary</td><td>Unreal Engine 4.19+/5.0+</td><td><span class='st ok'>RECOMMENDED for alley/fire-escape detail</span></td></tr><tr><td><code>ARCH-03</code></td><td>Urban Old City Building Pack</td><td>Fab (auras3d)</td><td>Fab Standard Licence</td><td>secondary</td><td>Unreal Engine</td><td><span class='st alt'>ALTERNATIVE</span></td></tr><tr><td><code>ARCH-04</code></td><td>Container Port Environment (Shipping Port, Cargo Ship, Harbor, Dock)</td><td>Fab</td><td>Fab Standard Licence</td><td>secondary</td><td>Unreal Engine</td><td><span class='st ok'>RECOMMENDED for Harbor Row</span></td></tr><tr><td><code>ARCH-05</code></td><td>Rainy Neon Streets</td><td>Fab</td><td>Fab Standard Licence</td><td>secondary</td><td>Unreal Engine</td><td><span class='st ok'>RECOMMENDED for Neon Mile</span></td></tr><tr><td><code>ARCH-06</code></td><td>CYBERPUNK STREET</td><td>Fab</td><td>Fab Standard Licence</td><td>secondary</td><td>Unreal Engine</td><td><span class='st alt'>ALTERNATIVE</span></td></tr><tr><td><code>ARCH-07</code></td><td>Modular Abandoned Factory</td><td>Fab</td><td>Fab Standard Licence</td><td>secondary</td><td>Unreal Engine</td><td><span class='st ok'>RECOMMENDED for Foundry</span></td></tr><tr><td><code>ARCH-08</code></td><td>Abandoned Industrial Factory Environment</td><td>Fab</td><td>Fab Standard Licence</td><td>secondary</td><td>Unreal Engine</td><td><span class='st alt'>ALTERNATIVE</span></td></tr><tr><td><code>ARCH-09</code></td><td>Luxurious Penthouse</td><td>Fab</td><td>Fab Standard Licence</td><td>secondary</td><td>Unreal Engine</td><td><span class='st ok'>RECOMMENDED for Vane's residence</span></td></tr><tr><td><code>ARCH-10</code></td><td>Office (Epic marketplace office environment)</td><td>Unreal Engine Marketplace</td><td>Fab/UE Marketplace Standard Licence</td><td>secondary</td><td>Unreal Engine</td><td><span class='st ok'>RECOMMENDED for corporate interiors</span></td></tr><tr><td><code>AUD-01</code></td><td>Sonniss GDC Game Audio Bundles 2015-2024 + GDC 2026</td><td>Sonniss</td><td>Royalty-free, commercially usable, no attribution required, unlimited projects for life. AI/ML training prohibited.</td><td>page</td><td>WAV</td><td><span class='st ok'>RECOMMENDED</span></td></tr><tr><td><code>CH-01</code></td><td>Stylized Lowpoly People Casual Pack Volume 1</td><td>CGTrader</td><td>CGTrader Royalty Free (paid)</td><td>secondary</td><td>MAX, OBJ</td><td><span class='st alt'>SHORTLISTED</span></td></tr><tr><td><code>CH-02</code></td><td>Casual Characters 01 — Stylized 3D Character Pack</td><td>CGTrader</td><td>CGTrader Royalty Free (paid, $69.00)</td><td>secondary</td><td>BLEND (Blender 3.6.1+), FBX (rigged &amp; animated)</td><td><span class='st ok'>RECOMMENDED</span></td></tr><tr><td><code>CH-03</code></td><td>Low Poly urban human models Pack</td><td>CGTrader</td><td>CGTrader Royalty Free</td><td>secondary</td><td>unknown — listing not fully read</td><td><span class='st alt'>ALTERNATIVE</span></td></tr><tr><td><code>CH-04</code></td><td>Downtown People — Low Poly Rigged Characters Pack</td><td>CGTrader</td><td>CGTrader Royalty Free</td><td>secondary</td><td>unknown</td><td><span class='st no'>UNRESOLVED URL</span></td></tr><tr><td><code>CH-05</code></td><td>MetaHuman (MetaHuman Creator, UE 5.6+)</td><td>Epic Games</td><td>Unreal Engine EULA + MetaHuman Content Addendum</td><td>page</td><td>Unreal assets; export to DCC produces FBX + DNA</td><td><span class='st no'>REJECTED FOR MOBILE</span></td></tr><tr><td><code>CH-06</code></td><td>Character Creator 4 — Game Base / ActorBUILD characters</td><td>Reallusion</td><td>Reallusion EULA; Standard licence permits commercial game use; character-generation systems require an Enterprise licence</td><td>secondary</td><td>FBX, USD</td><td><span class='st ok'>RECOMMENDED for hero cast, subject to licence review</span></td></tr><tr><td><code>CHAR-SRC-01</code></td><td>Free 3D Character Base meshes</td><td>Reallusion</td><td>Free; base meshes downloadable without owning CC4</td><td>secondary</td><td>—</td><td><span class='st ok'>RECOMMENDED</span></td></tr><tr><td><code>FONT-01</code></td><td>Barlow / Barlow Condensed</td><td>Google Fonts</td><td>SIL Open Font License 1.1 — no Reserved Font Name</td><td>page</td><td>—</td><td><span class='st ok'>RECOMMENDED</span></td></tr><tr><td><code>FONT-02</code></td><td>Archivo / Archivo Black</td><td>Google Fonts</td><td>SIL Open Font License 1.1 — no Reserved Font Name</td><td>secondary</td><td>—</td><td><span class='st ok'>RECOMMENDED</span></td></tr><tr><td><code>FONT-03</code></td><td>Oswald</td><td>Google Fonts</td><td>SIL Open Font License 1.1 — no Reserved Font Name</td><td>secondary</td><td>—</td><td><span class='st alt'>ALTERNATIVE</span></td></tr><tr><td><code>HDRI-01</code></td><td>Poly Haven night HDRI collection (53 HDRIs)</td><td>Poly Haven</td><td>CC0</td><td>page</td><td>HDR, EXR</td><td><span class='st ok'>RECOMMENDED</span></td></tr><tr><td><code>ICON-01</code></td><td>Kenney Game Icons + Expansion</td><td>Kenney</td><td>CC0 1.0</td><td>secondary</td><td>—</td><td><span class='st ok'>RECOMMENDED</span></td></tr><tr><td><code>ICON-02</code></td><td>Game-icons.net</td><td>Game-icons.net</td><td>CC BY 3.0 — attribution to each icon's author required</td><td>secondary</td><td>—</td><td><span class='st alt'>ALTERNATIVE</span></td></tr><tr><td><code>MAT-01</code></td><td>ambientCG material library</td><td>ambientCG</td><td>CC0</td><td>secondary</td><td>PNG/JPG/EXR PBR map sets; .blend; .sbsar</td><td><span class='st ok'>RECOMMENDED</span></td></tr><tr><td><code>MAT-02</code></td><td>Poly Haven brick_wall_003 texture</td><td>Poly Haven</td><td>CC0</td><td>page</td><td>Blend, glTF</td><td><span class='st ok'>VERIFIED BY INSPECTION</span></td></tr><tr><td><code>MAT-03</code></td><td>Poly Haven brick_wall_005 / 007 / 11</td><td>Poly Haven</td><td>CC0</td><td>secondary</td><td>—</td><td><span class='st ok'>RECOMMENDED</span></td></tr><tr><td><code>UI-01</code></td><td>Kenney UI Pack</td><td>Kenney</td><td>CC0 1.0</td><td>secondary</td><td>PNG separate sprites (430+), spritesheets</td><td><span class='st ok'>RECOMMENDED</span></td></tr><tr><td><code>UI-02</code></td><td>Kenney Input Prompts</td><td>Kenney</td><td>CC0 1.0</td><td>secondary</td><td>—</td><td><span class='st ok'>RECOMMENDED</span></td></tr><tr><td><code>UI-03</code></td><td>Kenney Mobile Controls</td><td>Kenney</td><td>CC0 1.0</td><td>secondary</td><td>—</td><td><span class='st ok'>RECOMMENDED</span></td></tr><tr><td><code>VEH-01</code></td><td>LowPoly Cars / Realistic Car Pack (Nov 2018)</td><td>Quaternius (itch.io)</td><td>CC0 1.0 — public domain, commercial use, no attribution</td><td>page</td><td>FBX, OBJ</td><td><span class='st alt'>SHORTLISTED</span></td></tr><tr><td><code>VEH-02</code></td><td>Low Poly Car Pack — Game ready (20 cars mega pack)</td><td>CGTrader</td><td>CGTrader Royalty Free</td><td>secondary</td><td>BLEND, FBX</td><td><span class='st ok'>RECOMMENDED</span></td></tr><tr><td><code>WILD-01</code></td><td>Low Poly Rat</td><td>Fab</td><td>Fab Standard Licence</td><td>secondary</td><td>Unreal Engine</td><td><span class='st ok'>RECOMMENDED</span></td></tr><tr><td><code>WILD-02</code></td><td>Gobkit Free Animal Pack B — Bee, Blue, Boar, Fugu, Goat, Marmot, Owl, Rat, Seal, Whale</td><td>Gobkit (itch.io)</td><td>CC0 1.0 — commercial use, no attribution</td><td>page</td><td>GLB</td><td><span class='st ok'>RECOMMENDED</span></td></tr><tr><td><code>WILD-03</code></td><td>Low Poly Animal Pack — 50 rigged &amp; animated animals</td><td>Riclmbr (itch.io)</td><td>CC0 1.0</td><td>page</td><td>FBX, GLB</td><td><span class='st alt'>ALTERNATIVE</span></td></tr><tr><td><code>WILD-04</code></td><td>Low Poly Animated Animals (dogs)</td><td>PolyPerfect</td><td>PolyPerfect commercial licence</td><td>secondary</td><td>FBX, Unity</td><td><span class='st alt'>ALTERNATIVE</span></td></tr>
+  </table>
+  <div class="call" style="margin-top:22px">
+    <h4>Acquisition status: none</h4>
+    <p style="margin:0"><b>No asset in this catalogue has been downloaded, imported, rigged,
+    converted or tested.</b> Direct archive downloads are blocked from this environment, and in any
+    case acquisition is the stage that follows approval, not precedes it. The only files actually
+    retrieved are the publisher preview images used above, which exist so the owner can see what is
+    being proposed.</p>
+  </div>
+</section>
+
+<div id="imgcheck" class="call">Checking preview images…</div>
+</main>
+</div>
+<footer>
+  LEVERAGE: CINDER CITY · pre-production catalogue · generated from
+  <code>research/catalogue/assets.json</code> by <code>build_catalogue.py</code>.
+  Preview images are the publishers' own, stored in <code>research/catalogue/img/</code> and
+  reproduced here for asset review only. All rights remain with their respective owners.
+</footer>
+<script>
+(function(){
+  // Lightbox: click any image to inspect it at full size.
+  var lb = document.createElement('div');
+  lb.className = 'lb';
+  lb.innerHTML = '<img alt=""><div class="cap"></div>';
+  document.body.appendChild(lb);
+  var img = lb.querySelector('img'), cap = lb.querySelector('.cap');
+  document.addEventListener('click', function(e){
+    var shot = e.target.closest('.shot');
+    if (shot) {
+      var src = shot.querySelector('img');
+      if (!src) return;
+      img.src = src.src;
+      var card = shot.closest('.card');
+      cap.textContent = card ? card.querySelector('h3').textContent + ' — ' +
+        (card.querySelector('.src') ? card.querySelector('.src').textContent : '') : '';
+      lb.classList.add('on');
+      e.preventDefault();
+      return;
+    }
+    if (e.target === lb || e.target === img) lb.classList.remove('on');
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') lb.classList.remove('on');
+  });
+
+  // Filter by status chip.
+  var buttons = document.querySelectorAll('[data-filter]');
+  buttons.forEach(function(b){
+    b.addEventListener('click', function(){
+      var want = b.getAttribute('data-filter');
+      buttons.forEach(function(x){ x.style.borderColor = ''; x.style.color = ''; });
+      b.style.borderColor = 'var(--amber)';
+      b.style.color = 'var(--amber)';
+      document.querySelectorAll('.card').forEach(function(c){
+        var st = c.getAttribute('data-status') || '';
+        c.style.display = (want === 'all' || st === want) ? '' : 'none';
+      });
+    });
+  });
+
+  // Highlight the nav entry for whichever section is in view.
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav a[href^="#"]'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function sync(){
+    var y = window.scrollY + 90, best = 0;
+    sections.forEach(function(s, i){ if (s && s.offsetTop <= y) best = i; });
+    links.forEach(function(a, i){ a.classList.toggle('on', i === best); });
+  }
+  window.addEventListener('scroll', sync, {passive:true});
+  sync();
+
+  // Liveness: report which images failed to load, on screen, rather than failing silently.
+  var bad = [];
+  document.querySelectorAll('.shot img').forEach(function(i){
+    i.addEventListener('error', function(){
+      bad.push(i.getAttribute('src'));
+      i.parentNode.innerHTML = '<div class="noimg">Preview did not load:<br>' +
+        i.getAttribute('src') + '</div>';
+    });
+  });
+  window.addEventListener('load', function(){
+    var el = document.getElementById('imgcheck');
+    if (!el) return;
+    var all = Array.prototype.slice.call(document.querySelectorAll('.shot img'));
+    var decoded = all.filter(function(i){ return i.naturalWidth > 0; }).length;
+    if (bad.length === 0) {
+      el.textContent = decoded + ' of ' + all.length +
+        ' catalogued preview images decoded successfully.';
+      el.className = (decoded === all.length) ? 'call ok' : 'call warn';
+    } else {
+      el.textContent = bad.length + ' image(s) failed: ' + bad.join(', ');
+      el.className = 'call bad';
+    }
+  });
+})();
+</script>
+</body>
+</html>

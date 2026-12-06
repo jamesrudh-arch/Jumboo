@@ -140,3 +140,59 @@ and recreated. Neither is available through the tools here.
 
 **What this does not block.** The reachable repository state: `main` contains a single clean-slate
 commit, all old branches and tags are deleted, and the working tree and local history are gone.
+
+---
+
+## B-05 · ASSET ACQUISITION — no archive can be downloaded from this environment
+
+**Status: open. Nothing in this repository has been acquired.**
+
+### What is stopped
+
+Downloading the actual source archives (`.blend`, `.fbx`, `.glb`, `.zip`) from any asset host.
+
+### Evidence
+
+Every asset host named in the brief was tested directly and returned `ECONNRESET`:
+`polyhaven.com`, `ambientcg.com`, `kenney.nl`, `fab.com`, `sketchfab.com`, `cgtrader.com`,
+`turbosquid.com`, `blenderkit.com`, `quaternius.com`, `opengameart.org`, `actorcore.reallusion.com`,
+`mixamo.com`, `pixabay.com`, `freesound.org`. CDN hosts were tested separately and failed the same
+way (`cdn.polyhaven.com`, `acg-media.struffelproductions.com`).
+
+### What is *not* stopped — and this is what made the catalogue possible
+
+| Capability | Status |
+|---|---|
+| Open marketplace listing pages, read licences and specs | **Works** |
+| Retrieve publisher preview images into the repo | **Works** — 31 real images in `research/catalogue/img/` |
+| Download asset archives | **Blocked** |
+
+So the pre-production catalogue is genuine: every preview image is the publisher's real image,
+stored in this repository, and every listing was opened. What cannot happen yet is acquisition.
+
+### Consequence
+
+Acquisition is the **first task after owner approval**, not something already done. Any claim that
+an asset has been "downloaded" or "integrated" would be false, and none is made.
+
+### Also blocked
+
+`mixamo.com` is a JavaScript application that returns only a loading screen to a text fetch, so its
+clip library cannot be enumerated. No Mixamo clip names appear in the catalogue for that reason.
+
+---
+
+## B-06 · META_HUMAN IS NOT VIABLE ON THE TARGET HARDWARE — a finding, not a blocker
+
+Recorded because it materially shapes the visual direction and the owner should see the reasoning.
+
+MetaHuman LOD0 costs 24K–60K triangles on the head alone, 700–800 joints and 710 FACS blendshapes.
+Community measurements put groom VRAM at ~800 MB for 50 cards-only characters, and strand hair is
+described as impractical on mobile. Every shipped MetaHuman game is PC or current-generation console.
+
+The target here is an **iPhone 16 with iPhone 13 mini as the floor**. MetaHuman is therefore excluded
+from the mobile hero cast. It remains available for offline promotional renders only, and is
+documented in the catalogue rather than quietly dropped.
+
+The licensing position is otherwise favourable: free under $1M USD annual revenue, usable in Godot
+and Blender, and no Unreal royalty applies in non-Unreal games.
