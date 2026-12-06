@@ -23,7 +23,19 @@ const b = await puppeteer.launch({
 const p = await b.newPage();
 await p.setViewport({ width: 640, height: 360 });
 const lines = [];
-p.on("console", (m) => { const t = m.text(); lines.push(t); console.log(t); });
+let shot = 0;
+p.on("console", (m) => {
+  const t = m.text();
+  lines.push(t);
+  if (t.includes("SHOT_B64 ")) {
+    const b64 = t.slice(t.indexOf("SHOT_B64 ") + 9).trim();
+    const out = `/tmp/shots/shot-${String(shot++).padStart(2, "0")}.png`;
+    fs.writeFileSync(out, Buffer.from(b64, "base64"));
+    console.log("saved", out);
+    return;
+  }
+  console.log(t);
+});
 try {
   await p.goto(`http://127.0.0.1:${port}/boot.html?scene=${scene}`, { waitUntil: "domcontentloaded", timeout: 120000 });
 } catch (e) { console.log("GOTO-FAIL", e.message); }

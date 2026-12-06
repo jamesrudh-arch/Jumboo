@@ -1,0 +1,8 @@
+# cooked from hatchback-sports.glb
+newmtl colormap
+Kd 1 1 1
+Ka 0 0 0
+Ks 0.04 0.04 0.04
+Ns 8
+illum 2
+map_Kd colormap.png
