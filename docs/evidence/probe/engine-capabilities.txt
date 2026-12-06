@@ -1,0 +1,38 @@
+[engine] OUT: Godot Engine v4.7.2.stable.custom_build.3d95ead8f (2026-10-08 08:18:16 UTC) - https://godotengine.org
+[engine] OUT: OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://goo.gl/7K7WLu
+[engine] OUT: Build configuration: Emscripten 4.0.14, single-threaded, no GDExtension support.
+[engine] ERR: ERROR: Error opening file 'res://game/ui/icon.svg'.
+[engine] ERR:    at: load_image (core\io\image_loader.cpp:91)
+[engine] OUT: PROBE-BEGIN
+[engine] OUT: HAS GLTFDocument = false
+[engine] OUT: HAS Image = true
+[engine] OUT: HAS ArrayMesh = true
+[engine] OUT: HAS SurfaceTool = true
+[engine] OUT: HAS AudioStreamWAV = true
+[engine] OUT: HAS AudioStreamMP3 = false
+[engine] OUT: HAS AudioStreamOggVorbis = false
+[engine] OUT: HAS FontFile = true
+[engine] OUT: HAS SystemFont = true
+[engine] OUT: HAS Label3D = true
+[engine] OUT: HAS CSGShape3D = true
+[engine] OUT: HAS MultiMeshInstance3D = true
+[engine] OUT: HAS NavigationMesh = true
+[engine] OUT: HAS NavigationRegion3D = true
+[engine] OUT: HAS PhysicsServer3D = true
+[engine] OUT: HAS AnimationTree = true
+[engine] OUT: HAS AnimationPlayer = true
+[engine] OUT: HAS ResourceSaver = true
+[engine] OUT: HAS ResourceLoader = true
+[engine] OUT: HAS JSON = true
+[engine] OUT: HAS FastNoiseLite = true
+[engine] OUT: HAS WorldEnvironment = true
+[engine] OUT: HAS DirectionalLight3D = true
+[engine] OUT: HAS GPUParticles3D = true
+[engine] OUT: HAS GridMap = true
+[engine] OUT: HAS MeshLibrary = true
+[engine] OUT: VER 4.7.2-stable (custom_build)
+[engine] OUT: RENDERER WebKit WebGL
+[engine] OUT: PROBE-END
+[engine] exit 0
+[engine] ERR: AbortError: Unable to load a worklet's module.
