@@ -37,6 +37,9 @@ const FRAMES = Number(params.get('frames') || 240);
 const SECONDS = Number(params.get('seconds') || 30);
 const SCENE = params.get('scene') || '';
 const BEACON = params.get('beacon') || '/beacon';
+const VENDOR = params.get('vendor') || 'vendor_gl';
+const SHOTS = Number(params.get('shots') || 0);
+const SHOT_INTERVAL = Number(params.get('shot_interval') || 1.5);
 
 const log = [];
 function B(msg) {
@@ -53,13 +56,13 @@ async function main() {
   const canvas = document.getElementById('c');
 
   const { default: GodotFactory } = await import(
-    location.origin + '/vendor/godot.web.template_release.wasm32.nothreads.js'
+    location.origin + '/' + VENDOR + '/godot.web.template_release.wasm32.nothreads.js'
   );
   B('factory-imported');
 
   const Module = await GodotFactory({
     canvas,
-    locateFile: (f) => location.origin + '/vendor/' + f,
+    locateFile: (f) => location.origin + '/' + VENDOR + '/' + f,
     print: (t) => B('P ' + t),
     printErr: (t) => B('E ' + t),
   });
@@ -91,7 +94,8 @@ async function main() {
     return fn;
   };
 
-  const args = ['--path', '/', '--headless'];
+  const args = ['--path', '/'];
+  if (params.get('headless') !== '0') args.push('--headless');
   if (SCENE) args.push('--main-scene', SCENE);
   const extra = params.get('args');
   if (extra) extra.split(' ').filter(Boolean).forEach((a) => args.push(a));
@@ -114,6 +118,20 @@ async function main() {
     }
   }
   B('pumped-' + pumped);
+
+  // ---- screenshot: real pixels out of the real renderer ----
+  const shots = Number(params.get('shots') || 0);
+  if (shots > 0) {
+    for (let s = 1; s <= shots; s++) {
+      await sleep(SHOT_INTERVAL * 1000);
+      for (let k = 0; k < 3; k++) { try { frameFn && frameFn(); } catch (e) {} }
+      try {
+        const data = canvas.toDataURL('image/png');
+        await fetch('/shot?n=' + s, { method: 'POST', body: data });
+        B('shot-' + s + ' bytes=' + data.length);
+      } catch (e) { B('shot-fail ' + e.message); }
+    }
+  }
   B('harness-done');
   window.__done = true;
   document.title = 'DONE ' + pumped;

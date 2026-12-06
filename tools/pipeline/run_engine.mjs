@@ -36,6 +36,10 @@ const EXTRA_ARGS = argv.reduce((acc, a, i) => (a === '--engine-arg' ? [...acc, a
 const EXPECT = argv.reduce((acc, a, i) => (a === '--expect' ? [...acc, argv[i + 1]] : acc), []);
 const TIMEOUT = Number(getArg('--timeout', 180000));
 const SECONDS = Number(getArg('--seconds', 30));
+const VENDOR = getArg('--vendor', 'vendor_gl');
+const SHOTS = Number(getArg('--shots', 0));
+const SHOT_DIR = getArg('--shot-dir', '/tmp/shots');
+const HEADLESS = getArg('--headless', '1');
 
 // ---- write the VFS manifest so the harness knows what to load ----
 function walk(root, dir = root, out = []) {
@@ -70,6 +74,21 @@ const TYPES = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs'
   '.png':'image/png','.svg':'image/svg+xml'};
 createServer(async (req, res) => {
   const u = new URL(req.url, 'http://x');
+  if (u.pathname === '/shot') {
+    let body = '';
+    req.setEncoding('utf8');
+    req.on('data', c => body += c);
+    req.on('end', async () => {
+      const b64 = body.replace(/^data:image\/png;base64,/, '');
+      const node = u.searchParams.get('n') || '1';
+      const { writeFile, mkdir } = await import('node:fs/promises');
+      await mkdir(${JSON.stringify(SHOT_DIR)}, { recursive: true });
+      await writeFile(${JSON.stringify(SHOT_DIR)} + '/shot_' + node + '.png', Buffer.from(b64, 'base64'));
+      process.stdout.write('SHOT saved ' + node + '\u0000');
+      res.writeHead(204).end();
+    });
+    return;
+  }
   if (u.pathname === '/beacon') {
     let body = '';
     req.on('data', c => body += c);
@@ -119,7 +138,7 @@ const page = await browser.newPage();
 const pageErrors = [];
 page.on('pageerror', (e) => pageErrors.push(String(e).slice(0, 300)));
 
-let qs = `?frames=${FRAMES}&seconds=${SECONDS}`;
+let qs = `?frames=${FRAMES}&seconds=${SECONDS}&vendor=${VENDOR}&headless=${HEADLESS}&shots=${SHOTS}`;
 if (SCENE) qs += '&scene=' + encodeURIComponent(SCENE);
 if (EXTRA_ARGS.length) qs += '&args=' + encodeURIComponent(EXTRA_ARGS.join(' '));
 page.goto(`http://127.0.0.1:${PORT}/harness.html${qs}`, {
@@ -128,9 +147,13 @@ page.goto(`http://127.0.0.1:${PORT}/harness.html${qs}`, {
 
 const started = Date.now();
 let done = false;
+const shotCount = () => lines.filter((l) => l.startsWith('SHOT saved')).length;
 while (Date.now() - started < TIMEOUT) {
   await new Promise((r) => setTimeout(r, 1500));
-  if (lines.some((l) => l.includes('harness-done') || l.includes('HARNESS-FAIL'))) { done = true; break; }
+  if (lines.some((l) => l.includes('harness-done') || l.includes('HARNESS-FAIL'))) {
+    // wait for pending screenshots to land
+    if (SHOTS === 0 || shotCount() >= SHOTS) { done = true; break; }
+  }
 }
 try { await browser.close(); } catch (e) {}
 cleanup();
