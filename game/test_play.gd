@@ -11,8 +11,12 @@ const CitySet = preload("res://world/city_set.gd")
 const Atmosphere = preload("res://world/atmosphere.gd")
 const Player = preload("res://actors/player.gd")
 const PlayerCamera = preload("res://actors/player_camera.gd")
+const InputRouter = preload("res://core/input_router.gd")
+const TouchControls = preload("res://ui/touch_controls.gd")
 
 var _player: CharacterBody3D
+var _router: Node
+var _touch: Control
 var _cam_rig: Node3D
 var _frame := 0
 var _phase := 0
@@ -36,6 +40,19 @@ func _ready() -> void:
 		var lrep := Lighting.build_district(self, id)
 		CitySet.build_facades(self, id)
 		print("PLAY lighting lamps=%d dynamic=%d" % [lrep.get("lamps", 0), lrep.get("lights", 0)])
+
+	# Input: one router, one touch layer. The router is what the pad writes into as well, so the
+	# controller never learns which device produced the intent.
+	var ui := CanvasLayer.new()
+	ui.name = "UI"
+	add_child(ui)
+	_router = InputRouter.new()
+	add_child(_router)
+	_touch = TouchControls.new()
+	_touch.router = _router
+	ui.add_child(_touch)
+	_touch.position = Vector2.ZERO
+	_touch.size = get_viewport().get_visible_rect().size
 
 	var sv := CityLayout.street_view("ashfall", true)
 	var at: Vector3 = sv["pos"]
@@ -82,9 +99,16 @@ func _aim_lights(near: Vector3) -> void:
 		l.visible = i < 14
 
 
+## Drives the player the way a thumb would: through the router, not by poking the controller.
 func _drive(move: Vector2, sprint := false, jump := false) -> void:
-	_player.set_input(move, sprint, false, jump)
+	if _router != null:
+		_router.set_touch_move(move)
+		_router.sprint = sprint
+		_router.crouch = false
+	_player.set_input(_router.move if _router != null else move,
+		_router.sprint if _router != null else sprint, false, jump)
 	_player.camera_yaw(_cam_rig.yaw)
+	_cam_rig.set_stick(_router.look if _router != null else Vector2.ZERO)
 
 
 func _physics_process(_d: float) -> void:

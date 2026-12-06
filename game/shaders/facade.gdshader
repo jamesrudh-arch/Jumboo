@@ -77,18 +77,20 @@ void fragment() {
 
 		// Lit windows: keyed on the integer cell only, so a window is wholly lit or wholly dark.
 		float lit = 0.0;
-		float warmth = 0.0;
+		float warmth = hash21(id * vec2(2.13, 0.77) + vec2(9.1, 3.3));
+		vec3 room = mix(lit_color.rgb, vec3(0.72, 0.84, 1.0), step(0.82, warmth));
+		room = mix(room, vec3(1.0, 0.42, 0.22), step(warmth, 0.12));
+		room *= 0.55 + 0.45 * hash21(id * vec2(0.31, 1.91) + vec2(4.0, 8.0));
+		// A lit room seen from outside is a small bright patch inside a dark frame, not a panel
+		// of pure white. Strength stays modest: an emissive value high enough to bloom blows the
+		// window out to paper white under the night exposure.
+		vec3 glow = room * 0.55;
 		if (lit_ratio > 0.0 && win > 0.5) {
 			float l = hash21(id * vec2(1.37, 2.71) + vec2(0.5, 0.5));
 			lit = step(l, lit_ratio);
 			// Not every lit room is the same light: generators, bulbs, televisions and the odd
 			// cold fluorescent. A single tone across a whole street reads as a texture, not as
 			// people.
-			warmth = hash21(id * vec2(2.13, 0.77) + vec2(9.1, 3.3));
-			vec3 room = mix(lit_color.rgb, vec3(0.72, 0.84, 1.0), step(0.82, warmth));
-			room = mix(room, vec3(1.0, 0.42, 0.22), step(warmth, 0.12));
-			// Some rooms are dimmer because the curtain is half drawn or the bulb is dying.
-			room *= 0.55 + 0.45 * hash21(id * vec2(0.31, 1.91) + vec2(4.0, 8.0));
 			col = mix(col, room, lit * 0.92);
 		}
 
@@ -97,6 +99,6 @@ void fragment() {
 		ROUGHNESS = mix(0.92 - wetness * 0.35, 0.18, win);
 		METALLIC = win * 0.35;
 		SPECULAR = 0.42;
-		EMISSION = lit_color.rgb * lit * 0.85;
+		EMISSION = glow * lit;
 	}
 }
