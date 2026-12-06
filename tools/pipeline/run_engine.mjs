@@ -23,6 +23,7 @@ const chromium = require('@sparticuz/chromium');
 const REPO = resolve(process.argv[1], '../../..');
 const WEB = join(REPO, 'tools/godot_web');
 const GAME = join(REPO, 'game');
+const ASSETS = join(REPO, 'game/assets/library');
 
 // ---- args ----
 const argv = process.argv.slice(2);
@@ -51,8 +52,17 @@ function walk(root, dir = root, out = []) {
   }
   return out;
 }
-const files = walk(GAME).sort();
-writeFileSync(join(WEB, 'files.json'), JSON.stringify({ files }));
+// Project files (res://) plus candidate assets mounted separately under /assets for the
+// import test. Candidates are NOT part of the game tree yet.
+const files = walk(GAME).filter((f) => !f.startsWith('assets/')).sort();
+// Only mount what the import test needs. Mounting all 1240 candidates took over 340 s in the
+// browser and the run timed out before the engine started, so the list is passed in explicitly.
+const ASSET_FILTER = getArg('--assets', '');
+let assetFiles = [];
+if (ASSET_FILTER) {
+  assetFiles = ASSET_FILTER.split(',').map((f) => f.trim()).filter(Boolean);
+}
+writeFileSync(join(WEB, 'files.json'), JSON.stringify({ files, assets: assetFiles }));
 const missing = files.filter((f) => !existsSync(join(GAME, f)));
 if (missing.length) {
   console.error('MISSING PROJECT FILES:', missing.join(', '));
@@ -68,6 +78,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { join, extname, resolve } from 'node:path';
 const WEB = ${JSON.stringify(WEB)};
 const GAME = ${JSON.stringify(GAME)};
+const ASSETS = ${JSON.stringify(ASSETS)};
 const PORT = ${PORT};
 const TYPES = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript',
   '.wasm':'application/wasm','.json':'application/json','.pck':'application/octet-stream',
@@ -79,7 +90,7 @@ createServer(async (req, res) => {
     req.setEncoding('utf8');
     req.on('data', c => body += c);
     req.on('end', async () => {
-      const b64 = body.replace(/^data:image\/png;base64,/, '');
+      const b64 = body.startsWith('data:image/png;base64,') ? body.slice(22) : body;
       const node = u.searchParams.get('n') || '1';
       const { writeFile, mkdir } = await import('node:fs/promises');
       await mkdir(${JSON.stringify(SHOT_DIR)}, { recursive: true });
@@ -96,7 +107,9 @@ createServer(async (req, res) => {
     return;
   }
   let full;
-  if (u.pathname.startsWith('/gf/')) full = join(GAME, u.pathname.slice(4));
+  // /gf/assets/ must be tested before /gf/, or it is swallowed by the game route.
+  if (u.pathname.startsWith('/gf/assets/')) full = join(ASSETS, u.pathname.slice(11));
+  else if (u.pathname.startsWith('/gf/')) full = join(GAME, u.pathname.slice(4));
   else full = join(WEB, u.pathname === '/' ? '/harness.html' : u.pathname);
   try {
     const st = await stat(full);

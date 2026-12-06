@@ -1,3 +1,21 @@
 # verification scratch
 tools/godot_web/files.json
 /tmp/
+
+# ---- Asset review library -------------------------------------------------
+# 137 MB of CC0 candidate models and audio, held for review and NOT imported into
+# the game. Excluded from Git so the repository stays clonable; everything is
+# reproducible with a single command:
+#
+#     python3 tools/pipeline/acquire.py
+#
+# What IS committed: the manifest, the measurements, the credits and 1,489 preview
+# renders -- so the review catalogue can be read and rebuilt without re-downloading.
+game/assets/library/**/*.glb
+game/assets/library/**/*.gltf
+game/assets/library/**/*.bin
+game/assets/library/**/*.png
+game/assets/library/**/*.jpg
+game/assets/library/**/*.ogg
+game/assets/library/**/*.wav
+__pycache__/

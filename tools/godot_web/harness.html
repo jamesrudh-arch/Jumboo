@@ -85,7 +85,36 @@ async function main() {
   }
   B('vfs-files ' + count);
 
-  // ---- capture the engine's frame callback so frames can be pumped deliberately ----
+  // Candidate assets are mounted under /assets for the import test only.
+  // They are not res:// content and are not part of the game.
+  if (manifest.assets && manifest.assets.length) {
+    // Parallel fetch in batches. Doing this sequentially took over four minutes for ~1200
+    // files and the browser run timed out before the engine ever started.
+    const BATCH = 24;
+    let ac = 0;
+    let failed = 0;
+    for (let i = 0; i < manifest.assets.length; i += BATCH) {
+      const slice = manifest.assets.slice(i, i + BATCH);
+      const buffers = await Promise.all(slice.map(async (path) => {
+        try {
+          const res = await fetch(location.origin + '/gf/assets/' + path);
+          if (!res.ok) return { path, ok: false, status: res.status };
+          return { path, ok: true, bytes: new Uint8Array(await res.arrayBuffer()) };
+        } catch (e) { return { path, ok: false, status: 0 }; }
+      }));
+      for (const b of buffers) {
+        if (!b.ok) { failed++; if (failed <= 5) B('asset-404 ' + b.status + ' ' + b.path); continue; }
+        const dst = '/assets/' + b.path;
+        const dir = dst.substring(0, dst.lastIndexOf('/'));
+        if (dir) { try { Module.FS.mkdirTree(dir); } catch (e) {} }
+        Module.copyToFS(dst, b.bytes);
+        ac++;
+      }
+      if (i % (BATCH * 8) === 0) B('asset-progress ' + Math.min(i + BATCH, manifest.assets.length) + '/' + manifest.assets.length);
+    }
+    B('vfs-assets ' + ac + '/' + manifest.assets.length);
+  }
+
   let frameFn = null;
   const origGet = WebAssembly.Table.prototype.get;
   WebAssembly.Table.prototype.get = function (i) {
