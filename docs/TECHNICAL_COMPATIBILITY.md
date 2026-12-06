@@ -47,6 +47,17 @@ Those two classes are the editor-side glTF modules. Godot's design is that glTF 
 resource. There is no editor binary in this environment and none is obtainable (the only Godot
 runtime available is the web export template).
 
+Confirmed a second way, through `ClassDB`, which can reach classes that have no global script
+binding — so this rules out the "it exists but is not exported to GDScript" possibility:
+
+```
+P PROBE has_gltfdocument=false
+P PROBE has_gltfstate=false
+```
+
+The glTF modules are compiled out of the export template entirely. Import cannot happen at
+runtime in this build, by design.
+
 So import is verified **structurally and by measurement**, not by execution:
 
 - glTF 2.0 valid headers, parsed in full by the analysis script.
