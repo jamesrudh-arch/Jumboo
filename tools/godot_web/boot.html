@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LEVERAGE: CINDER CITY</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b0e14;overflow:hidden;
+    font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;color:#edf2f7}
+  #stage{position:fixed;inset:0;display:grid;place-items:center}
+  canvas{display:block;max-width:100%;max-height:100%;touch-action:none}
+  #boot{position:fixed;inset:0;display:grid;place-items:center;text-align:center;
+    background:#0b0e14;transition:opacity .35s ease;z-index:10}
+  #boot h1{font-size:clamp(1.9rem,6vw,3.2rem);letter-spacing:-.045em;margin:0;font-weight:800}
+  #boot h2{font-size:.8rem;letter-spacing:.34em;color:#e7bb65;margin:.5em 0 1.6em;font-weight:800}
+  #boot p{color:#b8c5d2;font-size:.82rem;margin:.2em}
+  .gone{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="canvas" width="1280" height="720"></canvas></div>
+<div id="boot"><div>
+  <pre id="enginelog" style="position:fixed;left:0;bottom:0;margin:0;max-height:46vh;overflow:auto;
+    font:11px/1.35 ui-monospace,monospace;color:#9fb0c0;text-align:left;width:100%;padding:6px;
+    box-sizing:border-box;white-space:pre-wrap;pointer-events:none"></pre>
+  <h1>LEVERAGE</h1><h2>CINDER CITY</h2>
+  <p id="bootmsg">LOADING CITY</p><p style="opacity:.55">tap anywhere to skip</p>
+</div></div>
+<script type="module">
+// Query parameters become command-line flags, so a scene can be driven exactly the way a
+// build script would drive it: ?scene=main.tscn&shot=1&frames=40
+const q = new URLSearchParams(location.search);
+const scene = q.get('scene') || 'main.tscn';
+const args = [];
+for (const [k, v] of q) {
+  if (k === 'scene') continue;
+  args.push('--' + k);
+  if (v !== '' && v !== '1' && v !== 'true') args.push(v);
+}
+
+// This build is the ringozz wasm32 wrapper, not the official godot.tools web export: its default
+// export is a factory that takes an Emscripten-style Module object. Confirmed by reading the
+// bundle's tail (`;return Module}export default Godot;`) after the official call shape failed with
+// "engine.Godot is not a function".
+const engineModule = await import('./vendor/godot.web.template_release.wasm32.nothreads.js');
+const GodotFactory = engineModule.default;
+const boot = document.getElementById('boot');
+const msg = document.getElementById('bootmsg');
+
+window.__logs = [];
+const origLog = console.log;
+const sink = (line) => {
+  window.__logs.push(line);
+  // Also into the DOM: the Emscripten wrapper captures its print sink before any of our code runs,
+  // so console forwarding alone loses engine output entirely.
+  const el = document.getElementById('enginelog');
+  if (el && window.__showLog) el.textContent += line + '\n';
+};
+window.__sink = sink;
+console.log = (...a) => { sink(a.join(' ')); origLog(...a); };
+window.onerror = (m) => { window.__logs.push('JSERR ' + m); msg.textContent = String(m); };
+
+try {
+  const canvas = document.getElementById('canvas');
+
+  // Intercept the engine's main-loop registration. `_emscripten_set_main_loop` looks its callback
+  // up through WebAssembly.Table.get, so wrapping `get` is a supported seam: it lets the harness
+  // hold the frame function and pump frames synchronously instead of letting Emscripten schedule
+  // them, and it turns exceptions the loop would otherwise swallow into visible failures.
+  const origGet = WebAssembly.Table.prototype.get;
+  let captured = null;
+  WebAssembly.Table.prototype.get = function (i) {
+    const fn = origGet.call(this, i);
+    if (typeof fn === 'function' && !captured && globalThis.__mainLoopArmed) {
+      captured = fn;
+      globalThis.__frameFn = () => {
+        try { fn(); } catch (e) { window.__logs.push('FRAMEERR ' + (e && e.message ? e.message : e)); }
+      };
+    }
+    return fn;
+  };
+  const Module = await GodotFactory({
+    canvas,
+    locateFile: (f) => './vendor/' + f,
+    print: (t) => sink(t),
+    printErr: (t) => sink('ERR ' + t),
+  });
+  // This build is compiled with noExitRuntime and noInitialRun, so the engine boots as a library
+  // that JS has to start. `run()` already executed the runtime; `callMain` is what registers the
+  // engine's main loop. Verified by reading the bundle: `var noInitialRun=Module["noInitialRun"]||true`.
+  Module.initConfig({ canvas, canvasResizePolicy: 2 });
+
+  // Feed the pack through the engine's virtual filesystem, not through a URL: the engine looks for
+  // a main pack at a path, and copyToFS is the supported way to place one.
+  const pckBuf = new Uint8Array(await (await fetch('./game.pck')).arrayBuffer());
+  Module.copyToFS('/game.pck', pckBuf);
+  sink('PCK bytes=' + pckBuf.length);
+
+  globalThis.__mainLoopArmed = true;
+  Module.callMain(['--main-pack', '/game.pck', ...args]);
+  globalThis.__mainLoopArmed = false;
+  // The engine has now registered its per-frame callback with Emscripten. Pump it ourselves:
+  // MainLoop.runIter swallows exceptions thrown inside a frame, so letting it schedule itself
+  // leaves the page spinning forever with nothing to observe. Pumping keeps each frame
+  // synchronous, and lets the harness capture between iterations.
+  window.__pump = (n) => {
+    if (!globalThis.__frameFn) return 'no-loop-captured';
+    for (let i = 0; i < n; i++) globalThis.__frameFn();
+    return 'pumped ' + n;
+  };
+  window.__godot = Module;
+  boot.classList.add('gone');
+  window.__ready = true;
+} catch (err) {
+  msg.textContent = 'BOOT FAILED: ' + err.message;
+  window.__logs.push('BOOTFAIL ' + err.message);
+  window.__failed = true;
+}
+</script>
+</body>
+</html>

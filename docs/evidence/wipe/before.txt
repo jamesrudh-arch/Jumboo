@@ -1,0 +1,51 @@
+=== TRACKED FILE COUNT ===
+172
+--- top-level ---
+.git
+.gitignore
+.vault_meta
+AGENTS.md
+docs
+game
+node_modules
+package-lock.json
+package.json
+project.godot
+research
+story
+tools
+--- full recursive inventory (non-.git) ---
+2670
+--- by extension ---
+   1014 ts
+    515 map
+    512 js
+    125 cjs
+    124 cts
+     91 json
+     55 pdl
+     49 gd
+     46 md
+     28 png
+     19 tscn
+     17 mjs
+     12 obj
+     12 mtl
+      4 txt
+      4 br
+      3 gdshader
+      3 csv
+      3 blend
+      2 mts
+      2 html
+      1 wasm
+      1 tsbuildinfo
+      1 tmpl
+      1 symbols
+--- total bytes ---
+135.6 MB
+--- submodules/LFS ---
+no submodules
+git: 'lfs' is not a git command. See 'git --help'.
+
+The most similar command is
