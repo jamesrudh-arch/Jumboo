@@ -1,0 +1,37 @@
+[
+ {
+  "file": "evidence/IMG_9419.jpg",
+  "src": "story/STORY_VAULT/reference/IMG_9419.png",
+  "kind": "character",
+  "caption": "Marcus Vale (old build) \u2014 the only character art in the repository",
+  "sha256": "4fc9744cef66526107eb73fa5b16c24efd1c0098782cb3de41ef75b03c9d2340"
+ },
+ {
+  "file": "evidence/IMG_9426.jpg",
+  "src": "story/STORY_VAULT/reference/IMG_9426.png",
+  "kind": "hud",
+  "caption": "In-game HUD and Marcus rear view, night street",
+  "sha256": "ef2fe76f338bcdca7d912e3dbb3b721d5193a5e47714644d5e285c4320ba3eab"
+ },
+ {
+  "file": "evidence/IMG_9427.jpg",
+  "src": "story/STORY_VAULT/reference/IMG_9427.png",
+  "kind": "ui",
+  "caption": "Loading screen \u2014 LEVERAGE / CINDER CITY typography",
+  "sha256": "1caab300f97a537d44e619c741604fef5f411c03ffe7bbb0ed2762c5242313c0"
+ },
+ {
+  "file": "evidence/IMG_9430.jpg",
+  "src": "story/STORY_VAULT/reference/IMG_9430.png",
+  "kind": "hud",
+  "caption": "Objective panel and subtitle layout over brick",
+  "sha256": "d51c99541f342cd2f0108601288acc38763fc16b5dc6964df2b52b5223f53b46"
+ },
+ {
+  "file": "evidence/IMG_9431.jpg",
+  "src": "story/STORY_VAULT/reference/IMG_9431.png",
+  "kind": "brand",
+  "caption": "D'YOUNGS GAMES logo lockup",
+  "sha256": "cfc1572c762e5507ea722f708bfe0462271c5230575d26a980ec233d3ef82603"
+ }
+]

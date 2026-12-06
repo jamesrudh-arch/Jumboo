@@ -1,0 +1,143 @@
+{
+ "checks_passed": 30,
+ "checks_failed": 0,
+ "checks": [
+  {
+   "ok": true,
+   "msg": "asset IDs unique (187 ids)"
+  },
+  {
+   "ok": true,
+   "msg": "asset ID format PREFIX-NN (0 bad)"
+  },
+  {
+   "ok": true,
+   "msg": "sound IDs unique (42)"
+  },
+  {
+   "ok": true,
+   "msg": "sound ID format SND-N"
+  },
+  {
+   "ok": true,
+   "msg": "freesound ids unique (42)"
+  },
+  {
+   "ok": true,
+   "msg": "all 267 image refs resolve on disk"
+  },
+  {
+   "ok": true,
+   "msg": "no missing image files"
+  },
+  {
+   "ok": true,
+   "msg": "img/: no orphan files (234 files)"
+  },
+  {
+   "ok": true,
+   "msg": "sheets/: no orphan files (33 files)"
+  },
+  {
+   "ok": true,
+   "msg": "every SOURCED/IDENTIFIED entry has a source URL"
+  },
+  {
+   "ok": true,
+   "msg": "unread-licence entries are not claimed as SOURCED (3: ['WILD-04', 'VEH-05', 'VEH-08'])"
+  },
+  {
+   "ok": true,
+   "msg": "every unread licence carries a visible licence_status_note"
+  },
+  {
+   "ok": true,
+   "msg": "every SOURCED entry has a page- or secondary-verified licence"
+  },
+  {
+   "ok": true,
+   "msg": "0 entries claimed ACQUIRED"
+  },
+  {
+   "ok": true,
+   "msg": "every type is from the controlled vocabulary"
+  },
+  {
+   "ok": true,
+   "msg": "every entry has valid district(s)"
+  },
+  {
+   "ok": true,
+   "msg": "population archetypes all use POP-A ids"
+  },
+  {
+   "ok": true,
+   "msg": "all POP-A entries flagged population"
+  },
+  {
+   "ok": true,
+   "msg": "exactly 10 named-character slots (10)"
+  },
+  {
+   "ok": true,
+   "msg": "all 32 verified sounds carry full technical + suitability fields"
+  },
+  {
+   "ok": true,
+   "msg": "every sound has a licence record"
+  },
+  {
+   "ok": true,
+   "msg": "every sound links to its own freesound page"
+  },
+  {
+   "ok": true,
+   "msg": "no sound falsely marked auditioned"
+  },
+  {
+   "ok": true,
+   "msg": "every referenced requirement exists (70 reqs)"
+  },
+  {
+   "ok": true,
+   "msg": "gap register present (14, 1 closed)"
+  },
+  {
+   "ok": true,
+   "msg": "asset count appears in output"
+  },
+  {
+   "ok": true,
+   "msg": "placeholder text check"
+  },
+  {
+   "ok": true,
+   "msg": "total 187 = sourced-side 144 + archetypes 43"
+  },
+  {
+   "ok": true,
+   "msg": "status counts sum to total ({'SOURCED': 112, 'GAP': 60, 'IDENTIFIED': 15})"
+  },
+  {
+   "ok": true,
+   "msg": "type counts sum to total"
+  }
+ ],
+ "assets": 187,
+ "sounds": 42,
+ "sounds_verified": 32,
+ "requirements": 70,
+ "gaps": 14,
+ "status": {
+  "SOURCED": 112,
+  "GAP": 60,
+  "IDENTIFIED": 15
+ },
+ "types": {
+  "DOWNLOADABLE_MODEL": 100,
+  "UNRESOLVED": 10,
+  "ANIMATION_CLIP": 10,
+  "VISUAL_REFERENCE": 10,
+  "CUSTOM_PRODUCTION": 57
+ }
+}

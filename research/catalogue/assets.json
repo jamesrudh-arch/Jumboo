@@ -12,385 +12,575 @@
       "cat": "Characters",
       "req": "10 named characters with approved appearance, voice and wardrobe",
       "coverage": "GAP — appearance descriptions live in the missing canon; sourcing routes identified",
-      "qty": "10"
+      "qty": "10",
+      "why": ""
     },
     {
       "id": "RQ-CHR-VAR",
       "cat": "Characters",
       "req": "Per-character wardrobe variants across acts (cost/state progression)",
       "coverage": "GAP — depends on mission content",
-      "qty": "30-50"
+      "qty": "30-50",
+      "why": ""
     },
     {
       "id": "RQ-CHR-NPC",
       "cat": "Crowd",
       "req": "Distinct NPC archetypes: shop staff, dockers, club staff, police, office workers, security",
       "coverage": "PARTIAL — CH-02 provides 14 urban bases",
-      "qty": "24-40"
+      "qty": "24-40",
+      "why": ""
     },
     {
       "id": "RQ-CHR-CROWD",
       "cat": "Crowd",
       "req": "Crowd variation system: body, face, hair, clothing, colour, animation phase",
       "coverage": "PARTIAL — needs modular wardrobe + permutation plan",
-      "qty": "200+ instances"
+      "qty": "200+ instances",
+      "why": ""
     },
     {
       "id": "RQ-CHR-BODY",
       "cat": "Crowd",
       "req": "Body type / face / hairstyle / expression sets",
       "coverage": "PARTIAL — Reallusion morphs + CC base; licence caveat on in-game customiser",
-      "qty": "n/a"
+      "qty": "n/a",
+      "why": ""
     },
     {
       "id": "RQ-CHR-RIG",
       "cat": "Rigging",
       "req": "Humanoid skeleton, facial rig, shared retarget-compatible animation set",
       "coverage": "SOURCED — ActorCore 5,300 clips; Mixamo unverifiable",
-      "qty": "1 rig, 1 facial rig"
+      "qty": "1 rig, 1 facial rig",
+      "why": ""
     },
     {
       "id": "RQ-CLO-WARD",
       "cat": "Clothing",
       "req": "Wardrobe: casual, workwear, formal, uniform, outerwear, footwear, accessories",
       "coverage": "SOURCED (partial) — CC/Reallusion content; independent clothing packs needed",
-      "qty": "60+ items"
+      "qty": "60+ items",
+      "why": ""
     },
     {
       "id": "RQ-VEH-TRAFFIC",
       "cat": "Vehicles",
       "req": "Moving traffic: sedans, vans, taxis, trucks, buses",
       "coverage": "SOURCED — VEH-01, VEH-02",
-      "qty": "12-20 base types"
+      "qty": "12-20 base types",
+      "why": ""
     },
     {
       "id": "RQ-VEH-PLAYER",
       "cat": "Vehicles",
       "req": "Player-drivable vehicles with interiors",
       "coverage": "GAP — no drivable vehicle with modelled interior found",
-      "qty": "3-5"
+      "qty": "3-5",
+      "why": ""
     },
     {
       "id": "RQ-VEH-COMP",
       "cat": "Vehicles",
       "req": "Vehicle components: wheels, doors, lights, damage states",
       "coverage": "PARTIAL",
-      "qty": "n/a"
+      "qty": "n/a",
+      "why": ""
     },
     {
       "id": "RQ-VEH-SPEC",
       "cat": "Vehicles",
       "req": "District-specific vehicles: cranes, forklifts, patrol cars, armoured vans, limousines",
       "coverage": "PARTIAL — container port pack covers cranes",
-      "qty": "8-12"
+      "qty": "8-12",
+      "why": ""
     },
     {
       "id": "RQ-ARC-KIT",
       "cat": "Architecture",
       "req": "Modular architectural kit per district",
       "coverage": "SOURCED — ARCH-01..10; Hollows weakest",
-      "qty": "6 kits"
+      "qty": "6 kits",
+      "why": ""
     },
     {
       "id": "RQ-ARC-COMP",
       "cat": "Architecture",
       "req": "Structural components: walls, floors, stairs, roofs, windows, doors, railings",
       "coverage": "SOURCED via ARCH-01/02",
-      "qty": "n/a"
+      "qty": "n/a",
+      "why": ""
     },
     {
       "id": "RQ-INT-RES",
       "cat": "Interiors",
       "req": "Residential interiors: apartments, bedsits, stairwells, basements",
       "coverage": "SOURCED — ARCH-01 interiors + furniture packs",
-      "qty": "n/a"
+      "qty": "n/a",
+      "why": ""
     },
     {
       "id": "RQ-INT-BIZ",
       "cat": "Interiors",
       "req": "Functional businesses: staff areas, counters, stock, tills, seating, menus",
       "coverage": "PARTIAL — shells sourced, function design pending mission canon",
-      "qty": "~24 businesses"
+      "qty": "~24 businesses",
+      "why": ""
     },
     {
       "id": "RQ-INT-IND",
       "cat": "Interiors",
       "req": "Industrial interiors: plant rooms, machine halls, extraction, labs",
       "coverage": "SOURCED — ARCH-07, ARCH-08",
-      "qty": "n/a"
+      "qty": "n/a",
+      "why": ""
     },
     {
       "id": "RQ-BIZ-SYS",
       "cat": "Interiors",
       "req": "Business operation: staff, services, inventory, transactions, faction ties",
       "coverage": "GAP — system design not possible without mission canon",
-      "qty": "n/a"
+      "qty": "n/a",
+      "why": ""
     },
     {
       "id": "RQ-WILD-MAM",
       "cat": "Wildlife",
       "req": "Rats, mice, stray dogs, cats",
       "coverage": "SOURCED — WILD-01..04",
-      "qty": "6-10"
+      "qty": "6-10",
+      "why": ""
     },
     {
       "id": "RQ-WILD-BIRD",
       "cat": "Wildlife",
       "req": "Pigeons, gulls, sparrows, crows + flight variations",
       "coverage": "PARTIAL — bird species scarce across all sources",
-      "qty": "6"
+      "qty": "6",
+      "why": ""
     },
     {
       "id": "RQ-WILD-INS",
       "cat": "Wildlife",
       "req": "Flies, mosquitoes, butterflies, moths",
       "coverage": "SOURCED — Godot Market animated insects",
-      "qty": "5-8"
+      "qty": "5-8",
+      "why": ""
     },
     {
       "id": "RQ-WILD-BEH",
       "cat": "Wildlife",
       "req": "Wildlife behaviour sets: idle, forage, flee, flock, perch",
       "coverage": "PARTIAL — baked idle/walk/dead only on CC0 packs",
-      "qty": "n/a"
+      "qty": "n/a",
+      "why": ""
     },
     {
       "id": "RQ-VEG",
       "cat": "Vegetation",
       "req": "Trees, weeds, grass, flowers, hedges, planters",
       "coverage": "SOURCED — Poly Haven CC0; sparse urban planting intentional",
-      "qty": "15-25"
+      "qty": "15-25",
+      "why": ""
     },
     {
       "id": "RQ-INF-ROAD",
       "cat": "Infrastructure",
       "req": "Roads, kerbs, pavements, drainage, gutters, manholes, crossings",
       "coverage": "PARTIAL — ARCH kits + ambientCG materials",
-      "qty": "n/a"
+      "qty": "n/a",
+      "why": ""
     },
     {
       "id": "RQ-INF-ELEC",
       "cat": "Infrastructure",
       "req": "Poles, cables, transformers, streetlights, junction boxes",
       "coverage": "PARTIAL — named as needed per district",
-      "qty": "n/a"
+      "qty": "n/a",
+      "why": ""
     },
     {
       "id": "RQ-PROP-STREET",
       "cat": "Props",
       "req": "Street props: bins, dumpsters, crates, signs, barriers, bollards, hydrants",
       "coverage": "SOURCED",
-      "qty": "60+"
+      "qty": "60+",
+      "why": ""
     },
     {
       "id": "RQ-PROP-TOOL",
       "cat": "Props",
       "req": "Tools, weapons, interactive objects",
       "coverage": "PARTIAL — weapon packs identified, not read",
-      "qty": "30+"
+      "qty": "30+",
+      "why": ""
     },
     {
       "id": "RQ-PROP-FURN",
       "cat": "Props",
       "req": "Furniture and household objects",
       "coverage": "SOURCED",
-      "qty": "80+"
+      "qty": "80+",
+      "why": ""
     },
     {
       "id": "RQ-PROP-FOOD",
       "cat": "Props",
       "req": "Food and consumables",
       "coverage": "PARTIAL — Poly Haven Food & Kitchen 35 models",
-      "qty": "25+"
+      "qty": "25+",
+      "why": ""
     },
     {
       "id": "RQ-PROP-MISSION",
       "cat": "Props",
       "req": "Mission-specific key objects",
       "coverage": "GAP — requires mission canon",
-      "qty": "unknown"
+      "qty": "unknown",
+      "why": ""
     },
     {
       "id": "RQ-VFX-PART",
       "cat": "VFX",
       "req": "Particles: sparks, dust, debris, glass, blood, muzzle, impact",
       "coverage": "PARTIAL",
-      "qty": "30+"
+      "qty": "30+",
+      "why": ""
     },
     {
       "id": "RQ-VFX-WX",
       "cat": "VFX",
       "req": "Weather: rain, fog, mist, wet surfaces, storm",
       "coverage": "PARTIAL — wet-material approach proven",
-      "qty": "8"
+      "qty": "8",
+      "why": ""
     },
     {
       "id": "RQ-VFX-ELEM",
       "cat": "VFX",
       "req": "Water, fire, smoke, destruction",
       "coverage": "SOURCED — VFX packs; destruction GAP",
-      "qty": "20+"
+      "qty": "20+",
+      "why": ""
     },
     {
       "id": "RQ-ANI-LOCO",
       "cat": "Animation",
       "req": "Locomotion: idle, walk, run, sprint, crouch, jump, land, climb, mantle",
       "coverage": "SOURCED — ActorCore",
-      "qty": "40+"
+      "qty": "40+",
+      "why": ""
     },
     {
       "id": "RQ-ANI-COMBAT",
       "cat": "Animation",
       "req": "Combat: strikes, grapples, reactions, knockdowns, finishers",
       "coverage": "SOURCED — ActorCore Combat 1,031 clips",
-      "qty": "60+"
+      "qty": "60+",
+      "why": ""
     },
     {
       "id": "RQ-ANI-TRANS",
       "cat": "Animation",
       "req": "Transition and blending sets",
       "coverage": "SOURCED — ActorCore Transition 36",
-      "qty": "n/a"
+      "qty": "n/a",
+      "why": ""
     },
     {
       "id": "RQ-ANI-NPC",
       "cat": "Animation",
       "req": "NPC behaviours: loiter, talk, smoke, work, argue, watch, flee",
       "coverage": "PARTIAL — ActorCore Daily Life 2,268",
-      "qty": "40+"
+      "qty": "40+",
+      "why": ""
     },
     {
       "id": "RQ-ANI-VEH",
       "cat": "Animation",
       "req": "Vehicle animation: wheels, suspension, doors, wipers",
       "coverage": "GAP — procedural, not sourced",
-      "qty": "n/a"
+      "qty": "n/a",
+      "why": ""
     },
     {
       "id": "RQ-FAC-EXP",
       "cat": "Faces",
       "req": "Facial expressions and lip-sync set",
       "coverage": "GAP — retarget/bake path unresolved",
-      "qty": "n/a"
+      "qty": "n/a",
+      "why": ""
     },
     {
       "id": "RQ-AUD-SFX",
       "cat": "Audio",
       "req": "SFX: footsteps, impacts, doors, guns, vehicles, weather, ambience",
       "coverage": "SOURCED — Sonniss GDC tens of GB",
-      "qty": "2000+"
+      "qty": "2000+",
+      "why": ""
     },
     {
       "id": "RQ-AUD-AMB",
       "cat": "Audio",
       "req": "Per-district ambience beds and loops",
       "coverage": "PARTIAL — beds exist in Sonniss; curation pending",
-      "qty": "18+"
+      "qty": "18+",
+      "why": ""
     },
     {
       "id": "RQ-AUD-VOX",
       "cat": "Audio",
       "req": "Voice performances for 10 named characters + crowd walla",
       "coverage": "GAP — casting/recording not begun",
-      "qty": "10 leads"
+      "qty": "10 leads",
+      "why": ""
     },
     {
       "id": "RQ-AUD-MUS",
       "cat": "Audio",
       "req": "Music: themes per district, tension, combat, ending stings",
       "coverage": "GAP — no music source selected",
-      "qty": "12+"
+      "qty": "12+",
+      "why": ""
     },
     {
       "id": "RQ-UI-ELEM",
       "cat": "UI",
       "req": "HUD elements, menus, panels, buttons, sliders",
       "coverage": "SOURCED — Kenney UI Pack",
-      "qty": "430+"
+      "qty": "430+",
+      "why": ""
     },
     {
       "id": "RQ-UI-ICON",
       "cat": "UI",
       "req": "Icons for systems, items, factions, map markers",
       "coverage": "SOURCED — Kenney Game Icons, game-icons.net",
-      "qty": "500+"
+      "qty": "500+",
+      "why": ""
     },
     {
       "id": "RQ-UI-FONT",
       "cat": "UI",
       "req": "Fonts: UI, display, numerals, monospace",
       "coverage": "SOURCED — Barlow, Archivo, Oswald (OFL)",
-      "qty": "3-5"
+      "qty": "3-5",
+      "why": ""
     },
     {
       "id": "RQ-UI-TEX",
       "cat": "UI",
       "req": "UI textures, patterns, gradients, grunge overlays",
       "coverage": "PARTIAL",
-      "qty": "20+"
+      "qty": "20+",
+      "why": ""
     },
     {
       "id": "RQ-UI-LOGO",
       "cat": "UI",
       "req": "Logo, title screen, act cards, cinematic graphics",
       "coverage": "GAP — art direction decision pending",
-      "qty": "20+"
+      "qty": "20+",
+      "why": ""
     },
     {
       "id": "RQ-UI-MAP",
       "cat": "UI",
       "req": "Map, radar, minimap, waypoint, navigation elements",
       "coverage": "GAP — design not started",
-      "qty": "n/a"
+      "qty": "n/a",
+      "why": ""
     },
     {
       "id": "RQ-UI-HUD38",
       "cat": "UI",
       "req": "Unreliable-HUD state after M38: deception logic, corrupted variants, recover",
       "coverage": "GAP — canon requires it; design rules not recoverable",
-      "qty": "n/a"
+      "qty": "n/a",
+      "why": ""
     },
     {
       "id": "RQ-CAM",
       "cat": "Camera",
       "req": "Camera rigs, cinematic transitions, shake, focus, shoulder rigs",
       "coverage": "GAP — implementation design",
-      "qty": "n/a"
+      "qty": "n/a",
+      "why": ""
     },
     {
       "id": "RQ-TECH-SHADER",
       "cat": "Technical",
       "req": "Shaders: PBR master, wet surface, glass, emissive sign, skin, hair, foliage, water",
       "coverage": "PARTIAL — achievable in Godot 4.7 Mobile; wet-surface approach proven",
-      "qty": "12+"
+      "qty": "12+",
+      "why": ""
     },
     {
       "id": "RQ-TECH-MAT",
       "cat": "Technical",
       "req": "Material library per district",
       "coverage": "SOURCED — ambientCG + Poly Haven CC0",
-      "qty": "60+"
+      "qty": "60+",
+      "why": ""
     },
     {
       "id": "RQ-TECH-COLL",
       "cat": "Technical",
       "req": "Collision meshes, physics bodies, navmesh generation",
       "coverage": "GAP — production task",
-      "qty": "n/a"
+      "qty": "n/a",
+      "why": ""
     },
     {
       "id": "RQ-TECH-LOD",
       "cat": "Technical",
       "req": "LOD chains and impostors for buildings, crowd, vehicles",
       "coverage": "GAP — must be authored for every sourced asset",
-      "qty": "n/a"
+      "qty": "n/a",
+      "why": ""
     },
     {
       "id": "RQ-TECH-PERF",
       "cat": "Technical",
       "req": "Performance budget and device validation",
       "coverage": "DERIVED — budgets set in this doc; device testing impossible here",
-      "qty": "n/a"
+      "qty": "n/a",
+      "why": ""
+    },
+    {
+      "id": "RQ-ANI-REACT",
+      "cat": "Animation",
+      "text": "Hit, knockback, knockdown and death reaction clips",
+      "why": "Leverage Strikes and Cornered Fury depend on an opponent's state being legible within a frame or two; that legibility lives entirely in the reaction clip.",
+      "coverage": "UNRESOLVED — requirement defined by the brief; no source located yet",
+      "req": "Hit, knockback, knockdown and death reaction clips",
+      "qty": "1 requirement"
+    },
+    {
+      "id": "RQ-ANI-GRAPPLE",
+      "cat": "Animation",
+      "text": "Paired grab, throw and takedown animations",
+      "why": "Grappling is authored attacker-and-victim together; it cannot be composed from single-character clips or the hands do not meet.",
+      "coverage": "UNRESOLVED — requirement defined by the brief; no source located yet",
+      "req": "Paired grab, throw and takedown animations",
+      "qty": "1 requirement"
+    },
+    {
+      "id": "RQ-ANI-WEAPON",
+      "cat": "Animation",
+      "text": "Weapon carry, aim, fire and reload sets",
+      "why": "The weapon ladder is confirmed canon; a reload that is not visible makes a weapon feel swapped rather than owned.",
+      "coverage": "UNRESOLVED — requirement defined by the brief; no source located yet",
+      "req": "Weapon carry, aim, fire and reload sets",
+      "qty": "1 requirement"
+    },
+    {
+      "id": "RQ-ANI-PLAYER",
+      "cat": "Animation",
+      "text": "Player locomotion with authored transitions",
+      "why": "Eight-direction movement that cannot blend is a library of pops. Transitions are what make control legible.",
+      "coverage": "UNRESOLVED — requirement defined by the brief; no source located yet",
+      "req": "Player locomotion with authored transitions",
+      "qty": "1 requirement"
+    },
+    {
+      "id": "RQ-ANI-ANIMAL",
+      "cat": "Animation",
+      "text": "Quadruped rig and locomotion set for dogs and cats",
+      "why": "Strays are the most legible sign of a district's condition; a still dog reads as a prop.",
+      "coverage": "UNRESOLVED — requirement defined by the brief; no source located yet",
+      "req": "Quadruped rig and locomotion set for dogs and cats",
+      "qty": "1 requirement"
+    },
+    {
+      "id": "RQ-WILD-INSECT",
+      "cat": "Wildlife",
+      "text": "Insects: flies, mosquitoes, cockroaches, butterflies",
+      "why": "Named explicitly in the brief. Only rigged flying insects read at all — a static one on a wall is invisible at mobile distance.",
+      "coverage": "UNRESOLVED — requirement defined by the brief; no source located yet",
+      "req": "Insects: flies, mosquitoes, cockroaches, butterflies",
+      "qty": "1 requirement"
+    },
+    {
+      "id": "RQ-WILD-RODENT",
+      "cat": "Wildlife",
+      "text": "Rats and mice with movement",
+      "why": "The brief names them; they carry the same neighbourhood-condition signal as strays at a fraction of the cost.",
+      "coverage": "UNRESOLVED — requirement defined by the brief; no source located yet",
+      "req": "Rats and mice with movement",
+      "qty": "1 requirement"
+    },
+    {
+      "id": "RQ-WILD-DOG",
+      "cat": "Wildlife",
+      "text": "Dogs — strays and owned, with variants",
+      "why": "Canon's Hollows soundscape includes barking dogs. A repeated identical dog destroys the illusion faster than a repeated pedestrian.",
+      "coverage": "UNRESOLVED — requirement defined by the brief; no source located yet",
+      "req": "Dogs — strays and owned, with variants",
+      "qty": "1 requirement"
+    },
+    {
+      "id": "RQ-WILD-CAT",
+      "cat": "Wildlife",
+      "text": "Cats — strays, with colour and breed variants",
+      "why": "Alley cats appear in every district; colour variation is what prevents visible repetition at instance scale.",
+      "coverage": "UNRESOLVED — requirement defined by the brief; no source located yet",
+      "req": "Cats — strays, with colour and breed variants",
+      "qty": "1 requirement"
+    },
+    {
+      "id": "RQ-PROP-SMALL",
+      "cat": "Props",
+      "text": "Individual small objects: bottles, cans, bags, crates, pallets",
+      "why": "The brief demands individual small objects rather than category labels. A bin bag outside one door but not the next is the cheapest believable detail in the city.",
+      "coverage": "UNRESOLVED — requirement defined by the brief; no source located yet",
+      "req": "Individual small objects: bottles, cans, bags, crates, pallets",
+      "qty": "1 requirement"
+    },
+    {
+      "id": "RQ-CHR-FACE",
+      "cat": "Faces",
+      "text": "Hairstyles, facial hair and head variation",
+      "why": "Hair is the strongest identity signal on a crowd figure — one body with twelve hairstyles reads as twelve people.",
+      "coverage": "UNRESOLVED — requirement defined by the brief; no source located yet",
+      "req": "Hairstyles, facial hair and head variation",
+      "qty": "1 requirement"
+    },
+    {
+      "id": "RQ-CLO-ACC",
+      "cat": "Clothing",
+      "text": "Accessories: footwear, bags, hats, glasses, jewellery",
+      "why": "Feet are the most reliable class signal in a street scene and were entirely absent from the wardrobe.",
+      "coverage": "UNRESOLVED — requirement defined by the brief; no source located yet",
+      "req": "Accessories: footwear, bags, hats, glasses, jewellery",
+      "qty": "1 requirement"
+    },
+    {
+      "id": "RQ-BIZ-SHELL",
+      "cat": "Businesses",
+      "text": "Business shells: shopfronts, kiosks, stalls, counters",
+      "why": "Canon requires businesses to read as functioning parts of the city rather than decorative fronts.",
+      "coverage": "UNRESOLVED — requirement defined by the brief; no source located yet",
+      "req": "Business shells: shopfronts, kiosks, stalls, counters",
+      "qty": "1 requirement"
+    },
+    {
+      "id": "RQ-MAT",
+      "cat": "Materials",
+      "text": "PBR material library: brick, concrete, metal, asphalt, fabric",
+      "why": "Material reuse is what keeps a six-district city inside a mobile texture budget without every wall looking the same.",
+      "coverage": "UNRESOLVED — requirement defined by the brief; no source located yet",
+      "req": "PBR material library: brick, concrete, metal, asphalt, fabric",
+      "qty": "1 requirement"
+    },
+    {
+      "id": "RQ-UI-IQ",
+      "cat": "UI",
+      "text": "Information disclosure and progressive HUD complexity",
+      "why": "The HUD must be trustworthy before M38 for its lying afterwards to be felt. Progressive disclosure is the design problem, not decoration.",
+      "coverage": "UNRESOLVED — requirement defined by the brief; no source located yet",
+      "req": "Information disclosure and progressive HUD complexity",
+      "qty": "1 requirement"
     }
   ],
   "assets": [
@@ -530,7 +720,7 @@
     },
     {
       "id": "CH-05",
-      "name": "MetaHuman (MetaHuman Creator, UE 5.6+)",
+      "name": "MetaHuman (MetaHuman Creator, UE 5.6+) (evaluated and rejected — see note)",
       "source": "Epic Games",
       "url": "https://www.metahuman.com/license",
       "price": "Free under $1M USD/yr revenue; $1,850/seat/yr above",
@@ -544,12 +734,14 @@
       "animated": "RigLogic face rig",
       "mobile": "no",
       "status": "SOURCED",
-      "cat": "Characters",
+      "cat": "Technical",
       "req": [
         "RQ-CHR-HERO",
         "RQ-FAC-EXP"
       ],
-      "district": [],
+      "district": [
+        "all"
+      ],
       "note": "REJECTED for mobile hero cast: groom VRAM ~800 MB for 50 characters, strand hair impractical on phones, every shipped MetaHuman game is PC/console. Retained for offline promo renders only. Licences are otherwise favourable: free under $1M revenue, permitted in Godot, no Unreal royalty outside Unreal.",
       "images": [],
       "type": "DOWNLOADABLE_MODEL",
@@ -1182,7 +1374,7 @@
       ],
       "animated": "yes",
       "mobile": "likely",
-      "status": "SOURCED",
+      "status": "IDENTIFIED",
       "cat": "Wildlife",
       "req": [
         "RQ-WILD-INS"
@@ -1198,7 +1390,8 @@
         "img/wildlife-insects-02.jpg"
       ],
       "type": "DOWNLOADABLE_MODEL",
-      "motion": "MOTION_STILL"
+      "motion": "MOTION_STILL",
+      "licence_status_note": "Licence NOT read. This entry was recorded from a search result and its publisher page was never opened, so the licence field is an assumption. Downgraded to IDENTIFIED until the page is read."
     },
     {
       "id": "WILD-05",
@@ -2231,7 +2424,8 @@
         "img/veh-05-04.jpg"
       ],
       "motion": "MOTION_STILL",
-      "type": "VISUAL_REFERENCE"
+      "type": "VISUAL_REFERENCE",
+      "licence_status_note": "Licence NOT read. This entry was recorded from a search result and its publisher page was never opened, so the licence field is an assumption. Downgraded to IDENTIFIED until the page is read."
     },
     {
       "id": "VEH-06",
@@ -2337,7 +2531,8 @@
         "img/veh-08-05.webp"
       ],
       "motion": "MOTION_STILL",
-      "type": "UNRESOLVED"
+      "type": "UNRESOLVED",
+      "licence_status_note": "Licence NOT read. This entry was recorded from a search result and its publisher page was never opened, so the licence field is an assumption. Downgraded to IDENTIFIED until the page is read."
     },
     {
       "id": "VEH-09",
@@ -5857,6 +6052,401 @@
       ],
       "motion": "MOTION_STILL",
       "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "PROP-18",
+      "name": "Small props — bottles, cans, bins, crates, sacks, pallets",
+      "source": "Fab (pack of trash objects)",
+      "url": "https://fab.com/listings/f321bd88-b50a-4ce6-8413-fe51d5651895",
+      "price": "see listing",
+      "licence": "Fab Standard",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "OBJ"
+      ],
+      "polycount": "very low, per-object",
+      "texture_res": "1K atlas",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Props",
+      "req": [
+        "RQ-PROP-STREET",
+        "RQ-PROP-SMALL"
+      ],
+      "district": [
+        "ashfield",
+        "hollows",
+        "harbor-row",
+        "foundry"
+      ],
+      "note": "The layer that makes a street look lived in rather than built: wheelie bins, oil drums, cardboard, black and green bags, crates, bottles, cans, a wooden pallet. Each is a separate object, which is the point — the brief asks for individual small objects, and a bin bag on the kerb outside one door but not the next is the cheapest believable detail in the whole city. Ashfield and Hollows especially should never look swept.",
+      "images": [
+        "sheets/PROP-18.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "FACES-03",
+      "name": "Hairstyles — 12 real-time hair-card sets, male and female",
+      "source": "CGTrader (Adria Studio / marketplace)",
+      "url": "https://cgtrader.com/3d-model-packs/real-time-hair-cards-male-collection",
+      "price": "varies",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "Unreal"
+      ],
+      "polycount": "hair cards, low",
+      "texture_res": "alpha atlas",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Faces",
+      "req": [
+        "RQ-CHR-FACE",
+        "RQ-CHR-NPC"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Twelve separately modelled hairstyles shown on head models from multiple angles — the correct format for judging silhouette, which is what hair actually contributes at mobile distance. Hair is the single strongest identity signal on a crowd figure: one body with twelve hairstyles reads as twelve people; twelve bodies with one hairstyle reads as an army. Directly addresses the repeated-pedestrian prohibition without inventing any canonical character's look.",
+      "images": [
+        "sheets/FACES-03.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "WILD-16",
+      "name": "Insects — mosquito, fly, butterfly, cockroach",
+      "source": "CGTrader",
+      "url": "https://www.cgtrader.com/3d-models/mosquito",
+      "price": "varies",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "BLEND"
+      ],
+      "polycount": "very low",
+      "rigged": "some rigged and animated",
+      "animated": "Aedes mosquito ships rigged and animated for Blender",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Wildlife",
+      "req": [
+        "RQ-WILD-INSECT"
+      ],
+      "district": [
+        "harbor-row",
+        "hollows",
+        "foundry",
+        "ashfield"
+      ],
+      "note": "Rigged flying insects, which is the only way insects read at all — a static mosquito on a wall is invisible. Named explicitly in the brief and previously missing entirely. Swarming flies around a bin or a body, mosquitoes at the harbor water at dusk: these are cheap particle-scale creatures that do disproportionate atmospheric work in the two poorest districts.",
+      "images": [
+        "sheets/WILD-16.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "VEH-15",
+      "name": "Vehicle components — 30 rims and tyres, sidewalls, running gear",
+      "source": "ArtStation Marketplace (Adria Studio)",
+      "url": "https://artstation.com/marketplace/p/M5q8A/30-rims-and-tires-game-ready-2-for-free",
+      "price": "free tier available",
+      "licence": "marketplace standard",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "Unreal",
+        "Unity"
+      ],
+      "polycount": "game-ready",
+      "texture_res": "4K",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Vehicles",
+      "req": [
+        "RQ-VEH-COMP"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Thirty rims and tyres plus 25 sidewall designs, shown individually as the brief requires for vehicle components. Wheel variation is the fastest way to make eight cars read as eight different cars, and wheel condition is how a vehicle signals its owner: chrome on Kane's limousine, bald and mismatched on an Ashfield beater. Free entry tier means this is assessable without committing budget.",
+      "images": [
+        "sheets/VEH-15.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "CLO-03",
+      "name": "Footwear — sneakers, boots, work shoes",
+      "source": "ArtStation Marketplace",
+      "url": "https://www.artstation.com/marketplace/p/lbzGj/sneakers-low-poly-3d-model",
+      "price": "varies",
+      "licence": "marketplace standard",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "BLEND"
+      ],
+      "polycount": "low-poly",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Clothing",
+      "req": [
+        "RQ-CLO-WARD",
+        "RQ-CLO-ACC"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "A wardrobe is incomplete without feet, and shoes are the most reliable class signal in a street scene — trainers, work boots and dress shoes separate the three economic tiers of Cinder City without a single line of dialogue. Showcaed as individual pairs so colourway and wear can be judged. Fits the shared crowd rig at the foot bone.",
+      "images": [
+        "sheets/CLO-03.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "ANI-10",
+      "name": "Combat reactions — hit, knockback, knockdown, death",
+      "source": "Wolff's Studio (itch.io) / Fab / Ludo.ai presets",
+      "url": "https://wolffs-studio.itch.io/fight-and-reaction-animations",
+      "price": "varies (itch.io tiered)",
+      "licence": "itch.io commercial per listing",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "Unity"
+      ],
+      "rigged": "humanoid, retarget required",
+      "animated": "hit reactions, knockback, knockdown, get-up, death",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Animation",
+      "req": [
+        "RQ-ANI-COMBAT",
+        "RQ-ANI-REACT"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Reaction animations, previously absent. Leverage Strikes and Cornered Fury both depend on the player being able to read an opponent's state within a frame or two, and that readability lives entirely in the reaction clip — a hit that does not visibly stagger is a hit the player does not believe. The previews are pose frames on a plain mannequin, which is exactly the neutral evidence needed to judge timing before retargeting.",
+      "images": [
+        "sheets/ANI-10.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "ANIMATION_CLIP"
+    },
+    {
+      "id": "INF-05",
+      "name": "Street furniture — lamp posts, benches, bollards, hydrants",
+      "source": "CGTrader (PBR Streetlamps 6-Pack and singles)",
+      "url": "https://cgtrader.com/low-poly-3d-models/streetlamp",
+      "price": "varies",
+      "licence": "CGTrader Royalty Free",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "MAX"
+      ],
+      "polycount": "low-mid",
+      "texture_res": "PBR 2K",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Infrastructure",
+      "req": [
+        "RQ-INF-ROAD",
+        "RQ-PROP-STREET"
+      ],
+      "district": [
+        "crown-square",
+        "neon-mile",
+        "ashfield",
+        "hollows"
+      ],
+      "note": "Six distinct lamp designs in one pack, which matters because lamp style is period and class all at once: ornate cast-iron in Crown Square, utilitarian concrete in Hollows, neon-adjacent on the Mile. Street lighting doubles as the primary night-time light source for the mobile renderer, so these are functional geometry, not decoration — each lamp post is a placed light and a performance cost.",
+      "images": [
+        "sheets/INF-05.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "FURN-03",
+      "name": "Appliances — refrigerators, ovens, hobs, extractors",
+      "source": "CGTrader / BlenderKit (free tier)",
+      "url": "https://cgtrader.com/3d-models/kitchen-appliances",
+      "price": "varies, free tier available",
+      "licence": "CGTrader RF / BlenderKit royalty free",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "OBJ",
+        "BLEND"
+      ],
+      "polycount": "low-mid",
+      "texture_res": "PBR",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Interiors",
+      "req": [
+        "RQ-PROP-FURN",
+        "RQ-INT-RES"
+      ],
+      "district": [
+        "ashfield",
+        "hollows",
+        "crown-square",
+        "neon-mile"
+      ],
+      "note": "White goods shown as individual appliances rather than a fitted kitchen, so they can be combined per district: one working fridge in an Ashfield flat, a full bank in a Crown Square service kitchen, a dead one on its side in Hollows. BlenderKit's free tier makes the base appliances assessable at no cost.",
+      "images": [
+        "sheets/FURN-03.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "DOWNLOADABLE_MODEL"
+    },
+    {
+      "id": "ANI-11",
+      "name": "MoCap Online Mobility — 8-direction locomotion with transitions",
+      "source": "MoCap Online",
+      "url": "https://mocaponline.com/products/mobility",
+      "price": "see listing",
+      "licence": "MoCap Online standard licence",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "Unity",
+        "Unreal",
+        "Blender",
+        "iClone"
+      ],
+      "rigged": "humanoid, retarget required",
+      "animated": "8-direction walk/run locomotion plus blended transitions; starter tier shown",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Animation",
+      "req": [
+        "RQ-ANI-NPC",
+        "RQ-ANI-PLAYER"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Locomotion with <b>transitions</b>, which is exactly the distinction the brief makes. A library of walk cycles that cannot blend is a library of pops; eight-direction movement with authored transitions is what makes a character read as controlled rather than teleported between states. The preview shows the mannequin at multiple gait phases, which is the correct way to judge footfall timing before retargeting.",
+      "images": [
+        "sheets/ANI-11.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "ANIMATION_CLIP"
+    },
+    {
+      "id": "ANI-12",
+      "name": "Weapon animation sets — pistol and rifle, aim, reload, strafe",
+      "source": "MoCap Online",
+      "url": "https://mocaponline.com/products/pistol",
+      "price": "see listing",
+      "licence": "MoCap Online standard licence",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "Unity",
+        "Unreal",
+        "Blender",
+        "iClone"
+      ],
+      "rigged": "humanoid + weapon socket",
+      "animated": "draw, aim, fire, tactical reload, weapon-down idle, side-strafe under cover",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Animation",
+      "req": [
+        "RQ-ANI-WEAPON"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Publisher labels each preview frame with the action it shows — \"tactical reload of sidearm with fresh magazine\", \"weapon-down idle holding pistol at the side\", \"side-strafe fire moving along cover\". That labelling is the evidence standard the brief asks for. Reload animation specifically is what separates a weapon that feels owned from one that feels swapped; the magazine change has to be visible.",
+      "images": [
+        "sheets/ANI-12.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "ANIMATION_CLIP"
+    },
+    {
+      "id": "ANI-13",
+      "name": "Grab, throw and takedown — grappling set",
+      "source": "Game Asset Deals / Unity Asset Store",
+      "url": "https://www.gameassetdeals.com/asset/403288/grab-throw-takedown-animation-pack",
+      "price": "see listing",
+      "licence": "Unity Asset Store EULA",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "Unity"
+      ],
+      "rigged": "paired animations — attacker and victim",
+      "animated": "grab, hold, throw, ground takedown, submission",
+      "mobile": "yes",
+      "status": "SOURCED",
+      "cat": "Animation",
+      "req": [
+        "RQ-ANI-GRAPPLE",
+        "RQ-ANI-COMBAT"
+      ],
+      "district": [
+        "all"
+      ],
+      "note": "Grappling was entirely absent. It is a paired-animation problem rather than a single-character one — attacker and victim must be authored against each other or the hands do not meet — so it cannot be improvised from generic combat clips. The brief names grappling explicitly, and Leverage Strikes as a system depends on close-range authored opportunities rather than generic strikes.",
+      "images": [
+        "sheets/ANI-13.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "ANIMATION_CLIP"
+    },
+    {
+      "id": "ANI-14",
+      "name": "Quadruped rigging and animation — dog, cat, and larger animals",
+      "source": "Varco 3D / Meshy animation library",
+      "url": "https://3d.varco.ai/docs/release-notes/2026-09-28-rig-and-animate-quadruped-characters",
+      "price": "varies / subscription",
+      "licence": "per platform terms",
+      "licence_verified": "page",
+      "formats": [
+        "FBX",
+        "GLB"
+      ],
+      "rigged": "quadruped skeleton",
+      "animated": "walk, run, idle, jump, squat",
+      "mobile": "conditional",
+      "status": "SOURCED",
+      "cat": "Animation",
+      "req": [
+        "RQ-ANI-ANIMAL",
+        "RQ-WILD-DOG"
+      ],
+      "district": [
+        "ashfield",
+        "hollows",
+        "crown-square"
+      ],
+      "note": "Animal locomotion as a rig family rather than per-animal clips: one quadruped skeleton drives dog, cat and larger animals, and the previews show the skeleton overlaid on a running cat and dog so the joint behaviour is auditable. Several of the source previews are animated webp sequences — the animated nature is itself the evidence that the motion exists rather than being a posed still.",
+      "images": [
+        "sheets/ANI-14.jpg"
+      ],
+      "motion": "MOTION_STILL",
+      "type": "ANIMATION_CLIP"
     }
   ],
   "gaps": [

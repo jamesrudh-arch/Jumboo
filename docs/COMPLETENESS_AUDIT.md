@@ -281,8 +281,8 @@ At the time of writing:
   marker; 6 interlude slots are empty and marked as such.
 - All 6 districts carry full environmental direction: architecture, streets, soundscape, security,
   transport, social behaviour and colour language.
-- All 15 asset categories in the directive are covered, with 52 registered asset entries.
-- 55 requirement groups are tracked: **21 sourced, 18 partial, 15 unresolved, 1 derived.**
+- All 15 asset categories in the directive are covered, with 144 registered source-side entries plus 43 population archetypes.
+- 70 requirement groups are tracked: **21 sourced, 18 partial, 30 unresolved, 1 derived.**
 - 14 open items are recorded with cause, impact and what would close each one.
 - **0 assets have been acquired.**
 

@@ -1,0 +1,96 @@
+{
+ "_readme": "Canon documents actually present in this repository, with checksums computed from the files. Provenance is measured, not asserted.",
+ "documents": [
+  {
+   "path": "story/STORY_VAULT/canon/CANON_SOURCE.html",
+   "sha256": "3e34b70bdcdd433e732c9085d918591209adc327d387bfa185774d3bea02ccfb",
+   "bytes": 39022,
+   "text_chars": 31038,
+   "name": "CANON_SOURCE.html"
+  },
+  {
+   "path": "story/STORY_VAULT/canon/PRODUCTION_DIRECTIVE.html",
+   "sha256": "fa3264082ef3903d52f55c95adc461d57f7d6b839b6952ea156493d841c51098",
+   "bytes": 22217,
+   "text_chars": 14599,
+   "name": "PRODUCTION_DIRECTIVE.html"
+  },
+  {
+   "path": "story/STORY_VAULT/inputs/LEVERAGE_ARENA_ULTIMATE_PRODUCTION_CONSTITUTION.html",
+   "sha256": "a67bc62242bc2127c0c9ff8f01c6b6049341d723bc72cab1f2411a28105d15a8",
+   "bytes": 39615,
+   "text_chars": 30436,
+   "name": "LEVERAGE_ARENA_ULTIMATE_PRODUCTION_CONSTITUTION.html"
+  },
+  {
+   "path": "story/STORY_VAULT/inputs/LEVERAGE_CINDER_CITY_FULL_STORY_CANON_AND_48_MISSION_PIPELINE.html",
+   "sha256": "3e34b70bdcdd433e732c9085d918591209adc327d387bfa185774d3bea02ccfb",
+   "bytes": 39022,
+   "text_chars": 31038,
+   "name": "LEVERAGE_CINDER_CITY_FULL_STORY_CANON_AND_48_MISSION_PIPELINE.html"
+  },
+  {
+   "path": "story/STORY_VAULT/inputs/LEVERAGE_FULL_CANON_STORY_AND_LEVEL_PIPELINE.html",
+   "sha256": "2bf0474bc320976771bedc71283017d342d45ee17d3d5ab1c09636f8beeab4b2",
+   "bytes": 30426,
+   "text_chars": 21296,
+   "name": "LEVERAGE_FULL_CANON_STORY_AND_LEVEL_PIPELINE.html"
+  },
+  {
+   "path": "story/STORY_VAULT/inputs/LEVERAGE_TOTAL_REPOSITORY_WIPE_AND_FULL_PRODUCTION_DIRECTIVE.html",
+   "sha256": "fa3264082ef3903d52f55c95adc461d57f7d6b839b6952ea156493d841c51098",
+   "bytes": 22217,
+   "text_chars": 14599,
+   "name": "LEVERAGE_TOTAL_REPOSITORY_WIPE_AND_FULL_PRODUCTION_DIRECTIVE.html"
+  }
+ ],
+ "duplicate_groups": [
+  {
+   "sha256": "3e34b70bdcdd433e732c9085d918591209adc327d387bfa185774d3bea02ccfb",
+   "count": 2,
+   "files": [
+    "story/STORY_VAULT/canon/CANON_SOURCE.html",
+    "story/STORY_VAULT/inputs/LEVERAGE_CINDER_CITY_FULL_STORY_CANON_AND_48_MISSION_PIPELINE.html"
+   ]
+  },
+  {
+   "sha256": "fa3264082ef3903d52f55c95adc461d57f7d6b839b6952ea156493d841c51098",
+   "count": 2,
+   "files": [
+    "story/STORY_VAULT/canon/PRODUCTION_DIRECTIVE.html",
+    "story/STORY_VAULT/inputs/LEVERAGE_TOTAL_REPOSITORY_WIPE_AND_FULL_PRODUCTION_DIRECTIVE.html"
+   ]
+  }
+ ],
+ "unique_document_count": 4,
+ "file_count": 6,
+ "authority": {
+  "narrative_source_of_truth": "story/STORY_VAULT/canon/CANON_SOURCE.html",
+  "superseded": "story/STORY_VAULT/inputs/LEVERAGE_FULL_CANON_STORY_AND_LEVEL_PIPELINE.html",
+  "supersede_rationale": [
+   "Canon protection: the older 14-level Marcus Vale / Danny Vale / Ray “Sully” story is superseded. Do not import its plot, cast, factions, districts, dialogue or ending material into Cinder City.",
+   "The playable protagonist. His central objective is to recover Theo. His journey must embody Pressure, Cost, Everyone is playing someone and Earned power. Use the current approved biography, not the superseded Marcus Vale draft.",
+   "If a detail conflicts across documents, the latest explicitly approved Cinder City canon wins. The obsolete 14-level story is excluded. If the exact approved source cannot be found, mark the detail unresolved and ask for the missing source rather than inventing it. Once recovered, replace every recovery marker in this document with the exact approved content and retain a traceable source reference.",
+   "No superseded 14-level story material is imported."
+  ],
+  "conflict_rule": [
+   "If a detail conflicts across documents, the latest explicitly approved Cinder City canon wins. The obsolete 14-level story is excluded. If the exact approved source cannot be found, mark the detail unresolved and ask for the missing source rather than inventing it. Once recovered, replace every recovery marker in this document with the exact approved content and retain a traceable source reference."
+  ]
+ },
+ "master_story_document": {
+  "name": "Cinder City master story, dated 30 November 2026",
+  "required_by": [
+   "Before writing final mission scripts or dialogue, Arena must search the approved canon vault and all authorised project sources for the latest Cinder City master story dated 30 November 2026. Read full documents, not search snippets. Recover the complete 48 mission titles and beats, six interludes, character dossiers, faction structure, boss consequences, dialogue and ending conditions. Record source filename, version/date, page or section and checksum for each recovered component."
+  ],
+  "present": false,
+  "searched": [
+   "working tree",
+   "git history (7 commits, all branches)",
+   "git reflog",
+   "dangling blobs via git fsck",
+   "pre-wipe inventory manifest",
+   "docs/evidence/wipe"
+  ],
+  "result": "Not present anywhere in the repository or its git history."
+ }
+}

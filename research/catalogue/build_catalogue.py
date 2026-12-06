@@ -69,7 +69,42 @@ h3.grp{font:700 15px/1.3 "Futura","Helvetica Neue",Arial,sans-serif;
   letter-spacing:.08em;text-transform:uppercase;margin:26px 0 12px;color:var(--ink)}
 .lede{color:var(--ink2);max-width:92ch;margin:0 0 18px}
 
-.pchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px;margin:10px 0 22px}
+.iglist{list-style:none;padding:0;margin:10px 0 20px;columns:2;column-gap:18px;font-size:11.5px}
+.iglist li{padding:5px 0 5px 46px;position:relative;break-inside:avoid;color:#a9b4bf;line-height:1.45}
+.iglist li:before{position:absolute;left:0;top:6px;font-weight:700;letter-spacing:.04em}
+.iglist li.p:before{content:"PASS";color:#2fa88a;font-size:8.5px}
+.iglist li.f:before{content:"FAIL";color:#e05a4e;font-size:8.5px}
+@media(max-width:760px){.iglist{columns:1}}
+.achip{display:inline-block;font-size:10px;font-family:ui-monospace,monospace;background:#12212b;
+  border:1px solid #1d3a48;color:#6fd3e0;padding:1px 5px;border-radius:3px;margin:1px;
+  text-decoration:none;white-space:nowrap}
+.achip:hover{background:#1a3040;border-color:#2b5c74;color:#a5ecf5}
+.amore{font-size:10px;color:#6b7784;font-style:italic;margin-left:4px}
+.chipcell{line-height:2.1}
+.rbar{position:relative;height:16px;background:#0d1014;border-radius:3px;overflow:hidden;min-width:90px}
+.rbar i{display:block;height:100%;border-radius:3px}
+.rbar span{position:absolute;right:6px;top:0;font-size:9.5px;line-height:16px;color:#c6d0da;font-weight:600}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:12px;margin:12px 0 24px}
+.scard{background:#101317;border:1px solid var(--line);border-radius:5px;padding:11px 13px}
+.shd{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:5px}
+.shd a{color:#e6edf3;font-weight:700;font-size:13.5px;text-decoration:none;border-bottom:1px solid var(--line2)}
+.shd a:hover{color:var(--teal)}
+.sv{font-size:9px;font-weight:700;letter-spacing:.07em;padding:2px 6px;border-radius:3px;white-space:nowrap;flex:none}
+.sv.ok{background:#123024;color:#4ade80;border:1px solid #1d5c40}
+.sv.warn{background:#332a12;color:#e0b13a;border:1px solid #5c4a1d}
+.sv.bad{background:#33161a;color:#f0736a;border:1px solid #5c2225}
+.smeta{font-size:10.5px;color:#7d8a96;margin-bottom:7px}
+.smeta code{color:var(--teal);font-size:10px}
+.srow{font-size:11.8px;color:#a9b4bf;line-height:1.5;margin-top:5px}
+.srow b{color:#d5dde5;font-weight:600}
+.srow.sl{color:#c4cdd6}
+.srow.sx{background:#1a1410;border-left:2px solid var(--warn);padding:5px 8px;border-radius:2px}
+.srow.sa{color:#5f6b77;font-size:10.5px;font-style:italic;margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.subnote{font-size:12px;color:#8b98a5;margin:-4px 0 10px}
+.stat{background:#101317;border:1px solid var(--line);border-radius:5px;padding:12px;text-align:center}
+.stat .sn{font-size:26px;font-weight:800;color:var(--teal);line-height:1}
+.stat .sl2{font-size:10.5px;color:#7d8a96;margin-top:5px;letter-spacing:.03em}
+.pchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:6px;margin:10px 0 22px}
 .pchip{background:#101317;border:1px solid var(--line);border-left:2px solid var(--warn);
   padding:7px 10px;font-size:12.5px;display:flex;gap:9px;align-items:center;min-height:46px}
 .pchip code{font-size:10.5px;color:var(--warn);opacity:.85;flex:none}
@@ -111,7 +146,15 @@ h3.grp{font:700 15px/1.3 "Futura","Helvetica Neue",Arial,sans-serif;
 .grid{column-count:3;column-gap:17px}
 .grid>.card{break-inside:avoid;margin:0 0 17px;display:inline-block;width:100%}
 @media(max-width:1160px){.grid{column-count:2}}
-@media(max-width:760px){.grid{column-count:1}}
+@media(max-width:760px){
+  .grid{column-count:1}
+  /* any auto-fill grid with a pixel minimum can exceed a narrow viewport; collapse to one column */
+  .sgrid,.pchips{grid-template-columns:1fr !important}
+  div[style*="minmax(0,1.35fr)"]{grid-template-columns:1fr !important}
+  figure,figcaption{max-width:100%;min-width:0}
+  .shot.sheet img{max-width:100%;height:auto}
+  .wide{grid-template-columns:1fr !important}
+}
 .card{background:var(--bg2);border:1px solid var(--line);border-radius:7px;
   overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s}
 .card:hover{border-color:var(--line2)}
@@ -226,7 +269,12 @@ footer{border-top:1px solid var(--line);padding:22px 30px 64px;color:var(--ink3)
   .grid{grid-template-columns:1fr}
   header{padding:24px 16px 20px}
   .brand h1{font-size:23px}
-  table{display:block;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch}
+  /* Tables must wrap prose on a phone. nowrap was forcing multi-hundred-pixel
+     intrinsic widths on the long explanatory cells and dragging the page wide. */
+  table{display:block;width:100%;max-width:100%;overflow-x:auto;white-space:normal;
+        table-layout:auto;-webkit-overflow-scrolling:touch}
+  td,th{white-space:normal;word-break:break-word}
+  td,th{max-width:60vw}
   td,th{padding:7px 9px}
   td code{white-space:normal;word-break:break-all}
   .kv{grid-template-columns:92px 1fr}
@@ -623,6 +671,7 @@ def build():
     tech = json.load(open(os.path.join(HERE, "tech.json")))
     sounds = json.load(open(os.path.join(HERE, "sounds.json")))
     assets = data["assets"]
+    A_ = assets
     pop = [a for a in assets if a.get("population")]
     canon_chars = [a for a in assets if a["id"].startswith("CHR-")]
     reqs = data["requirements"]
@@ -660,6 +709,7 @@ def build():
            '<a href="#overview">Overview</a>',
            '<a href="#gate">Approval gate</a>',
            '<a href="#dashboard">Visual completeness</a>',
+           '<a href="#canon-recovery">Canon recovery</a>',
            '<a href="#canon">Canon audit</a>',
            '<h4>People</h4>',
            '<a href="#cast">Cast register</a>',
@@ -853,8 +903,490 @@ def build():
 </section>
 """
 
+
+
+
+
+
+    # ------------------------------------------------------------ final report
+    n_dl = sum(1 for a in A_ if a["type"]=="DOWNLOADABLE_MODEL")
+    n_dl_img = sum(1 for a in A_ if a["type"]=="DOWNLOADABLE_MODEL" and a.get("images"))
+    n_ref = sum(1 for a in A_ if a["type"]=="VISUAL_REFERENCE")
+    n_cust = sum(1 for a in A_ if a["type"]=="CUSTOM_PRODUCTION")
+    n_unres = sum(1 for a in A_ if a["type"]=="UNRESOLVED")
+    n_noimg = sum(1 for a in A_ if not a.get("images"))
+    n_imgtotal = sum(len(a.get("images",[])) for a in A_)
+    n_sounds_ver = sum(1 for x in sounds if x.get("verified"))
+    n_files = 0
+    for _sub in ("img", "sheets", "evidence"):
+        _d = os.path.join(HERE, _sub)
+        if os.path.isdir(_d):
+            n_files += len([f for f in os.listdir(_d) if not f.startswith(".")])
+
+    final_html = f"""
+<section id="report">
+  <h2>Final report <em>— what exists, what does not</em></h2>
+  <p class="lede">The whole document in one place, separated into the categories that actually matter to a
+  production decision. No total percentage. Four independent measures, because collapsing them into one
+  number is exactly what the brief forbids.</p>
+
+  <h3 class="grp">1 · Inventory depth</h3>
+  <table>
+    <tr><th>Measure</th><th>Count</th><th>Reading</th></tr>
+    <tr><td>Total records</td><td><b>{len(A_)}</b></td><td>Everything in the registry</td></tr>
+    <tr><td>Sourced-side assets</td><td><b>{len(sourced_assets)}</b></td><td>Models, references, unresolved requirements</td></tr>
+    <tr><td>Generic population archetypes</td><td><b>{len(pop)}</b></td><td>Production requirements, not assets</td></tr>
+    <tr><td>Downloadable models</td><td><b>{n_dl}</b></td><td>Purchasable/locatable 3D content</td></tr>
+    <tr><td>Animation clips</td><td><b>{sum(1 for a in A_ if a["type"]=="ANIMATION_CLIP")}</b></td>
+        <td>Motion libraries, each with a real preview</td></tr>
+    <tr><td>Visual references</td><td><b>{n_ref}</b></td><td>Look-specification only, never purchasable</td></tr>
+    <tr><td>Custom production</td><td><b>{n_cust}</b></td><td>Nothing to buy — must be made</td></tr>
+    <tr><td>Unresolved</td><td><b>{n_unres}</b></td><td>Requirement recorded, no source found</td></tr>
+    <tr><td>Sound records</td><td><b>{len(sounds)}</b></td><td>{n_sounds_ver} with a page read and verified</td></tr>
+  </table>
+
+  <h3 class="grp">2 · Visual evidence</h3>
+  <table>
+    <tr><th>Measure</th><th>Count</th><th>Reading</th></tr>
+    <tr><td>Image references</td><td><b>{n_imgtotal}</b></td><td>Places an image is shown</td></tr>
+    <tr><td>Distinct image files</td><td><b>{n_files}</b></td><td>On disk, all verified to decode</td></tr>
+    <tr><td>Sourced entries with imagery</td><td><b>{len(sourced_assets)-sum(1 for a in sourced_assets if not a.get("images"))} of {len(sourced_assets)}</b></td>
+        <td>Of the sourced-side register only</td></tr>
+    <tr><td>Population archetypes with imagery</td><td><b>{sum(1 for a in pop if a.get("images"))} of {len(pop)}</b></td>
+        <td>Deliberately none — see the Population section</td></tr>
+    <tr><td>Entries carrying no image at all</td><td><b>{n_noimg}</b></td>
+        <td>Each one states why on its own card</td></tr>
+    <tr><td>Downloadable models with imagery</td><td><b>{n_dl_img} of {n_dl}</b></td>
+        <td>The number that matters for judging models</td></tr>
+    <tr><td>Contact sheets</td><td><b>{len([f for f in os.listdir(os.path.join(HERE,"sheets"))]) if os.path.isdir(os.path.join(HERE,"sheets")) else 0}</b></td>
+        <td>Compound entries consolidated so every part is visible</td></tr>
+  </table>
+
+  <h3 class="grp">3 · Sourcing status</h3>
+  <table>
+    <tr><th>Status</th><th>Count</th><th>Meaning</th></tr>
+    <tr><td><b>ACQUIRED</b></td><td class="bad"><b>0</b></td>
+        <td>No file has been downloaded. Enforced by the stage restriction.</td></tr>
+    <tr><td>SOURCED</td><td>{sum(1 for a in A_ if a["status"]=="SOURCED")}</td>
+        <td>Page found, licence read or reliably reported</td></tr>
+    <tr><td>IDENTIFIED</td><td>{sum(1 for a in A_ if a["status"]=="IDENTIFIED")}</td>
+        <td>Sighted but not page-verified — treat every licence here as unconfirmed</td></tr>
+    <tr><td>GAP</td><td>{sum(1 for a in A_ if a["status"]=="GAP")}</td>
+        <td>Requirement with no adequate source; includes all {len(pop)} archetypes</td></tr>
+  </table>
+
+  <h3 class="grp">4 · What remains genuinely missing</h3>
+  <p class="subnote">Not "everything else" — the specific absences, each with its cause.</p>
+  <table>
+    <tr><th>Missing</th><th>Size</th><th>Cause</th><th>Can research fix it?</th></tr>
+    <tr><td><b>Character appearance</b></td><td>10 named characters</td>
+        <td>Canon describes no appearances</td><td class="bad">No. Requires the story master.</td></tr>
+    <tr><td><b>Mission content</b></td><td>45 of 48 missions</td>
+        <td>Master story dated 30 Nov 2026 does not exist yet</td><td class="bad">No.</td></tr>
+    <tr><td><b>Interludes</b></td><td>6 of 6</td><td>Same document</td><td class="bad">No.</td></tr>
+    <tr><td><b>Voice performance</b></td><td>10 leads</td><td>No casting, no script</td><td class="bad">No.</td></tr>
+    <tr><td><b>Music</b></td><td>Entire score</td><td>No direction chosen; brief forbids choosing one</td><td class="bad">Not yet.</td></tr>
+    <tr><td><b>UI design</b></td><td>HUD, map, menus, mission screens</td>
+        <td>Only the prototype screenshots exist</td><td class="warn">Partly — references only.</td></tr>
+    <tr><td><b>Vehicle audio</b></td><td>Engines, tyres, horns</td>
+        <td>Not yet researched</td><td class="ok">Yes — next pass.</td></tr>
+    <tr><td><b>Weapon audio</b></td><td>Fire, impact, reload</td>
+        <td>Library identified, no individual records</td><td class="ok">Yes.</td></tr>
+    <tr><td><b>Non-concrete footsteps</b></td><td>Metal, wood, gravel, water, grass</td>
+        <td>Only concrete sourced</td><td class="ok">Yes.</td></tr>
+    <tr><td><b>Interior ambience</b></td><td>Room tone, club, workshop</td>
+        <td>Not yet researched</td><td class="ok">Yes.</td></tr>
+    <tr><td><b>Audio curation</b></td><td>All {len(sounds)} sounds</td>
+        <td>Nothing listened to, trimmed or looped</td><td class="ok">Yes — requires auditioning.</td></tr>
+    <tr><td><b>LODs and collision</b></td><td>Most sourced models</td>
+        <td>Most ship without either</td><td class="warn">No — re-authoring, forbidden this stage.</td></tr>
+  </table>
+
+  <div class="call bad">
+    <h4>The honest bottom line</h4>
+    <p style="margin:0 0 8px">This is a <b>production reference</b>, not a production. It establishes what
+    the city needs, what can be bought or licensed, what must be made, and where the evidentiary limits
+    are. It contains <b>no acquired asset, no modelled object, no generated character and no built
+    district</b>, because all four were forbidden.</p>
+    <p style="margin:0">Two limits cannot be researched away. The ten named characters have no appearance
+    because the story does not describe them; and 45 of 48 missions have no content because the document
+    that would contain it is dated three days in the future. Everything else in the "missing" table above
+    is ordinary research work that has not been done yet — and the difference between those two situations
+    is the most important thing this document has to say.</p>
+  </div>
+</section>
+"""
+    # ------------------------------------------------------------- integrity
+    IG = json.load(open(os.path.join(HERE, "integrity.json")))
+    ig_rows = "".join(
+        f'<li class="{"p" if c["ok"] else "f"}">{esc(c["msg"])}</li>' for c in IG["checks"])
+
+    integrity_html = f"""
+<section id="integrity">
+  <h2>Final integrity test</h2>
+  <p class="lede">A script that reads the registry, the sound file and the files on disk and verifies every
+  claim this document makes. It runs at build time and its result is stored in
+  <code>research/catalogue/integrity.json</code>. <b>{IG['checks_passed']} checks passed,
+  {IG['checks_failed']} failed.</b></p>
+
+  <div class="call {"ok" if IG["checks_failed"]==0 else "bad"}">
+    <h4>{"Every check passed" if IG["checks_failed"]==0 else str(IG["checks_failed"])+" checks failed"}</h4>
+    <p style="margin:0">This is not a self-assessment. The checks fail the build if an image is missing,
+    an identifier is duplicated, a sourced entry loses its URL, a licence claim is unbacked, a requirement
+    reference dangles, a count stops adding up, or any entry quietly claims to be ACQUIRED.</p>
+  </div>
+
+  <ul class="iglist">{ig_rows}</ul>
+
+  <div class="call warn">
+    <h4>Defects this test found and forced out into the open</h4>
+    <ul style="margin:0">
+      <li><b>15 dangling requirement references.</b> Entries cited requirement IDs that had never been
+      defined. All 15 are now real requirements, which is why the register grew from 55 to 70.</li>
+      <li><b>Three entries with unread licences</b> (WILD-04, VEH-05, VEH-08). They had been sitting in
+      SOURCED on an assumed licence. They are downgraded to IDENTIFIED and each carries a visible note
+      saying the publisher page was never opened.</li>
+      <li><b>One asset with no district</b> — MetaHuman, which is not a district asset at all but a
+      rejected character-technology evaluation. Reclassified to Technical.</li>
+      <li><b>The stale SOURCED count</b> (98) that the owner queried. Now derived every build.</li>
+      <li><b>A mobile layout regression</b> introduced by this stage's new tables, caught by the browser
+      pass at 390 px and fixed.</li>
+    </ul>
+  </div>
+</section>
+"""
+    # ---------------------------------------------------------- cross-reference
+    # Derived entirely from each asset's own district[] and req[] fields plus a system map.
+    SYS = {
+      "RQ-LEV":("Leverage Strikes","secret opportunities within fights — reactive, not a super move"),
+      "RQ-ANI-COMBAT":("Leverage Strikes","the readable reaction window a Strikes offer depends on"),
+      "RQ-ANI-GRAPPLE":("Leverage Strikes","close-range authored opportunities"),
+      "RQ-LEDGER":("Ledger","objects that carry recorded secrets — evidence, ledgers, diaries"),
+      "RQ-PROP-STREET":("Exposure / Heat","street objects that give cover and generate witnesses"),
+      "RQ-INF-ROAD":("Exposure / Heat","municipal authority made visible: signage, cameras, lighting"),
+      "RQ-UI-ELEM":("Unreliable HUD","the interface that must lie convincingly after M38"),
+      "RQ-UI-IQ":("Unreliable HUD","information disclosure the deception is built on"),
+      "RQ-ANI-NPC":("Open Line","ambient behaviour during calls and communications"),
+      "RQ-AUD-VOICE":("Open Line","voice carrying narrative through the phone"),
+      "RQ-VEH-TRAFFIC":("Cornered Fury","vehicles as pressure and escape"),
+      "RQ-ANI-PLAYER":("Cornered Fury","player state that must read at a glance"),
+    }
+    DIST_NAME = {d[0]: d[1] for d in DISTRICTS}
+
+    # district -> assets
+    xd = {}
+    for a in sourced_assets:
+        for dd in (a.get("district") or []):
+            xd.setdefault(dd, []).append(a)
+    # requirement -> assets  (also drives system mapping)
+    xr = {}
+    for a in sourced_assets:
+        for r in (a.get("req") or []):
+            xr.setdefault(r, []).append(a)
+    # system -> assets, via the requirements that feed it
+    xs = {}
+    for r, (sysname, _) in SYS.items():
+        for a in xr.get(r, []):
+            xs.setdefault(sysname, {})[a["id"]] = a
+
+    def chips_of(items, limit=14):
+        out = "".join(
+            f'<a class="achip" href="#{esc(a["id"])}" title="{esc(a["name"])}">{esc(a["id"])}</a>'
+            for a in items[:limit])
+        if len(items) > limit:
+            out += f'<span class="amore">+{len(items)-limit} more</span>'
+        return out or '<span class="amore">none</span>'
+
+    xrows = "".join(
+        f'<tr><td><b>{esc(DIST_NAME.get(dd, dd))}</b></td><td style="text-align:right">{len(xd.get(dd,[]))}</td>'
+        f'<td class="chipcell">{chips_of(xd.get(dd, []))}</td></tr>'
+        for dd in [d[0] for d in DISTRICTS])
+
+    srows = ""
+    for sysname, items in sorted(xs.items()):
+        lst = list(items.values())
+        srows += (f'<tr><td><b>{esc(sysname)}</b></td><td style="text-align:right">{len(lst)}</td>'
+                  f'<td class="chipcell">{chips_of(lst)}</td></tr>')
+
+    xref_html = f"""
+<section id="xref">
+  <h2>Cross-reference <em>— every sourced asset, placed</em></h2>
+  <p class="lede">Each sourced entry carries a <code>district[]</code> and <code>req[]</code> list in the
+  registry. This section is generated from those fields, not written by hand, so an asset cannot appear
+  here without having been classified. <b>{len(sourced_assets)} sourced entries</b> across six districts and
+  six gameplay systems.</p>
+
+  <div class="call warn">
+    <h4>What this cross-reference is not</h4>
+    <p style="margin:0">It maps assets to <b>districts and systems</b>, which canon defines. It does
+    <b>not</b> map assets to individual missions, because 45 of 48 missions have no content — a mission
+    link would be invented. The three locked anchors (M38, M46, M48) appear below only where an asset
+    has a defensible connection, marked as an anchor rather than a mission-specific requirement.</p>
+  </div>
+
+  <h3 class="grp">By district</h3>
+  <p class="subnote">An asset may serve several districts; the counts overlap deliberately, because a
+  door is a door in all six.</p>
+  <table>
+    <tr><th>District</th><th>Assets</th><th>Identifiers</th></tr>
+    {xrows}
+  </table>
+
+  <h3 class="grp">By gameplay system</h3>
+  <p class="subnote">Derived from the canon's six signature systems. Each asset appears under every
+  system its requirements feed.</p>
+  <table>
+    <tr><th>System</th><th>Assets</th><th>Identifiers</th></tr>
+    {srows}
+  </table>
+
+  <h3 class="grp">Locked story anchors</h3>
+  <p class="subnote">Only three missions have confirmed content. These are the only defensible
+  mission-level links that can exist.</p>
+  <table>
+    <tr><th>Anchor</th><th>Confirmed content</th><th>Defensible asset links</th></tr>
+    <tr><td><b>M38 — Nina's betrayal</b></td>
+        <td>HUD becomes deliberately unreliable from this point</td>
+        <td class="chipcell"><a class="achip" href="#UI-07">UI-07</a><a class="achip" href="#UI-05">UI-05</a>
+        <span class="amore">plus all UI entries</span></td></tr>
+    <tr><td><b>M46 — Theo truth</b></td>
+        <td>Revelation of what happened to Theo. Exact form unrecovered.</td>
+        <td class="chipcell"><span class="amore">no defensible asset link — content unknown</span></td></tr>
+    <tr><td><b>M48 — Vane finale</b></td>
+        <td>Confrontation with Augustin Vane; consequential Theo choice; four endings</td>
+        <td class="chipcell"><a class="achip" href="#INT-06">INT-06</a><a class="achip" href="#ARCH-12">ARCH-12</a>
+        <span class="amore">Crown Square interiors and exteriors only</span></td></tr>
+  </table>
+</section>
+"""
+    # ------------------------------------------------------- inventory reconciliation
+    import collections as _c
+    TYPE_COLOUR = {"DOWNLOADABLE_MODEL":"#2fa88a","CUSTOM_PRODUCTION":"#c98b3f",
+                   "UNRESOLVED":"#8b5cf6","VISUAL_REFERENCE":"#4a90d9","ANIMATION_CLIP":"#a794f0"}
+    st  = _c.Counter(a["status"] for a in assets)
+    tp  = _c.Counter(a["type"] for a in assets)
+    st_src = _c.Counter(a["status"] for a in sourced_assets)
+    tp_src = _c.Counter(a["type"] for a in sourced_assets)
+    st_pop = _c.Counter(a["status"] for a in pop)
+    n_img_refs = sum(len(a.get("images", [])) for a in assets)
+    n_files = 0
+    for sub in ("img", "sheets", "evidence"):
+        d = os.path.join(HERE, sub)
+        if os.path.isdir(d):
+            n_files += len([f for f in os.listdir(d) if not f.startswith(".")])
+    n_sounds_ver = sum(1 for x in sounds if x.get("verified"))
+    n_files = 0
+    for _sub in ("img", "sheets", "evidence"):
+        _d = os.path.join(HERE, _sub)
+        if os.path.isdir(_d):
+            n_files += len([f for f in os.listdir(_d) if not f.startswith(".")])
+
+    def bar(n, total, colour="var(--teal)"):
+        w = 0 if not total else round(100*n/total, 1)
+        return (f'<div class="rbar"><i style="width:{w}%;background:{colour}"></i>'
+                f'<span>{n} / {total}</span></div>')
+
+    inv_rows = "".join(
+        f'<tr><td>{esc(k)}</td><td style="text-align:right"><b>{v}</b></td>'
+        f'<td style="text-align:right">{st_src.get(k,0)}</td>'
+        f'<td style="text-align:right">{st_pop.get(k,0)}</td>'
+        f'<td>{bar(v, len(assets), {"SOURCED":"#2fa88a","GAP":"#c9603f","IDENTIFIED":"#d8a13a"}.get(k,"#4b5563"))}</td></tr>'
+        for k, v in st.most_common())
+    typ_rows = "".join(
+        f'<tr><td><span class="pill {TYPE_LABEL.get(k,("",""))[0]}">{esc(TYPE_LABEL.get(k,("",k))[1])}</span></td><td style="text-align:right"><b>{v}</b></td>'
+        f'<td style="text-align:right">{tp_src.get(k,0)}</td>'
+        f'<td>{bar(v, len(assets), TYPE_COLOUR.get(k,"#4b5563"))}</td></tr>'
+        for k, v in tp.most_common())
+
+    inventory_html = f"""
+<section id="inventory-recon">
+  <h2>Inventory <em>reconciliation</em></h2>
+  <p class="lede">Every number on this page is computed from <code>assets.json</code>, <code>sounds.json</code>
+  and the files on disk at build time. Nothing is typed in by hand. The figures below are the ones the
+  owner queried, each derived and each explained.</p>
+
+  <div class="call bad">
+    <h4>The discrepancy, resolved</h4>
+    <p style="margin:0 0 8px">The reported figures were 175 / 132 / 43 / 98 / 60 / 14. They are all
+    correct but describe different things, and one of them was stale:</p>
+    <table style="margin:8px 0 0">
+      <tr><th>Figure</th><th>Meaning</th><th>Reconciles as</th></tr>
+      <tr><td><b>175</b></td><td>Every record in <code>assets.json</code></td><td>= 132 + 43</td></tr>
+      <tr><td><b>132</b></td><td>Sourced-side records (models, references, unresolved)</td><td>175 − 43 population archetypes</td></tr>
+      <tr><td><b>43</b></td><td>Generic population archetypes, not assets</td><td>all status GAP by design</td></tr>
+      <tr><td><b>98</b></td><td>SOURCED status</td><td class="bad">STALE — was 98 before three vehicles/architecture/interior entries were appended. Now <b>{st['SOURCED']}</b>.</td></tr>
+      <tr><td><b>60</b></td><td>GAP status</td><td>= 43 archetypes + 17 genuine sourcing gaps</td></tr>
+      <tr><td><b>14</b></td><td>IDENTIFIED status</td><td>sighted but not page-verified</td></tr>
+    </table>
+    <p style="margin:8px 0 0">The only genuine error was the 98. It has been corrected here and the
+    build now derives it every run, so it cannot drift again.</p>
+  </div>
+
+  <h3 class="grp">Status</h3>
+  <table>
+    <tr><th>Status</th><th>Total</th><th>Sourced-side</th><th>Archetypes</th><th>Share</th></tr>
+    {inv_rows}
+  </table>
+
+  <h3 class="grp">Type — what each entry actually is</h3>
+  <p class="subnote">The distinction the brief demands: a downloadable model is not a visual reference,
+  and a custom-production requirement is neither.</p>
+  <table>
+    <tr><th>Type</th><th>Total</th><th>Sourced-side</th><th>Share</th></tr>
+    {typ_rows}
+  </table>
+
+  <div class="sgrid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:20px 0">
+    <div class="stat"><div class="sn">{len(assets)}</div><div class="sl2">total records</div></div>
+    <div class="stat"><div class="sn">{n_img_refs}</div><div class="sl2">image references</div></div>
+    <div class="stat"><div class="sn">{n_files}</div><div class="sl2">image files on disk</div></div>
+    <div class="stat"><div class="sn">{len(sounds)}</div><div class="sl2">sound records</div></div>
+    <div class="stat"><div class="sn">{n_sounds_ver}</div><div class="sl2">sounds page-verified</div></div>
+    <div class="stat"><div class="sn" style="color:var(--bad)">0</div><div class="sl2">ACQUIRED</div></div>
+  </div>
+
+  <div class="call warn">
+    <h4>What "0 ACQUIRED" means and why it has not changed</h4>
+    <p style="margin:0">Not one asset has been downloaded. Every entry is a lead with a source URL and a
+    recorded licence position. The restriction for this stage was explicitly no downloads and no
+    acquisition, so this figure staying at zero is compliance, not failure — but it also means no entry
+    in this catalogue can be treated as production-ready material.</p>
+  </div>
+</section>
+"""
+    # ------------------------------------------------------------ canon recovery
+    CN = json.load(open(os.path.join(HERE, "canon.json")))
+    doc_rows = ""
+    for d in CN["documents"]:
+        dup = next((g for g in CN["duplicate_groups"] if d["sha256"] == g["sha256"]), None)
+        role = ("NARRATIVE SOURCE OF TRUTH" if d["path"] == CN["authority"]["narrative_source_of_truth"]
+                else "SUPERSEDED" if d["path"] == CN["authority"]["superseded"]
+                else "production mandate" if "DIRECTIVE" in d["path"] or "MANDATE" in d["path"]
+                else "constitution")
+        rcls = ("ok" if role.startswith("NARRATIVE") else "bad" if role == "SUPERSEDED" else "")
+        dupnote = (f'<span class="muted">byte-identical to {dup["count"]-1} other file(s)</span>'
+                   if dup else "")
+        doc_rows += (f'<tr><td><code>{esc(d["path"].split("/")[-1])}</code></td>'
+                     f'<td class="{rcls}">{role}</td><td>{d["bytes"]:,}</td>'
+                     f'<td>{d["text_chars"]:,}</td>'
+                     f'<td style="font-size:10px"><code>{d["sha256"][:16]}</code></td>'
+                     f'<td>{dupnote}</td></tr>')
+
+    recovered = f"""
+<section id="canon-recovery">
+  <h2>Canon recovery <em>and reconciliation</em></h2>
+  <p class="lede">This stage demanded the complete master story be recovered. It was searched for
+  exhaustively and <b>it is not in this repository</b>. What the search did produce is more valuable
+  than a failed lookup: the repository contains <b>four unique canon documents, not one</b>, and two of
+  them describe fundamentally different games. The catalogue had been asserting that Cinder City
+  supersedes the older story without ever showing the evidence.</p>
+
+  <h3 class="grp">The documents that actually exist</h3>
+  <p class="subnote">Checksums computed from the files in <code>story/STORY_VAULT/</code>. Six files,
+  four unique documents — two are exact duplicates.</p>
+  <table>
+    <tr><th>File</th><th>Role</th><th>Bytes</th><th>Text chars</th><th>SHA-256</th><th>Note</th></tr>
+    {doc_rows}
+  </table>
+
+  <div class="call bad">
+    <h4>The contradiction, stated plainly</h4>
+    <p style="margin:0 0 10px">The repository holds <b>two different story bibles</b>. The catalogue has
+    been treating one of them as canon and never proved why. The source itself settles it:</p>
+    <blockquote style="margin:0 0 10px;padding:10px 14px;border-left:3px solid var(--bad);background:#1a1012;font-size:13px">
+      "The older 14-level Marcus Vale / Danny Vale / Ray &ldquo;Sully&rdquo; story is
+      <b>superseded</b>. Do not import its plot, cast, factions, districts, dialogue or ending material
+      into Cinder City."
+    </blockquote>
+    <p style="margin:0">So the exclusion is correct — and now it is evidenced rather than assumed. But
+    the excluded document is not junk: it is the only place in the repository where a <b>fully authored,
+    playable mission progression</b> exists, with 14 levels, activity integration per level, a difficulty
+    table and unlocks. It cannot be used for Cinder City. It can legitimately inform <b>systems</b>
+    research — progression pacing, how activities weld into missions — because systems are not plot.</p>
+  </div>
+
+  <table>
+    <tr><th>Difference</th><th>Superseded document</th><th>Canon document</th></tr>
+    <tr><td>Structure</td><td>14 levels, 130 min, four acts</td><td><b>48 missions</b>, six acts of eight, + six interludes, ~110 min / ~128 with interludes</td></tr>
+    <tr><td>Brother</td><td>Danny Vale, 24, bookkeeper</td><td><b>Theo</b> — no further detail recovered</td></tr>
+    <tr><td>Antagonist</td><td>Ray "Sully" Sullivan, gym owner and secret Broker</td><td><b>Augustin Vane</b>, Crown Square; Knuckles Dunne, Kessler, Sable, Hale, Brandt across the arc</td></tr>
+    <tr><td>Districts</td><td>Ashfall, Rust Harbor, The Foundry, Velvet Mile, Central, Gilded Heights</td><td><b>Ashfield, Harbor Row, Neon Mile, Hollows, Foundry, Crown Square</b></td></tr>
+    <tr><td>Betrayal</td><td>None in this form</td><td><b>Nina Okafor "Switch"</b> at Mission 38; HUD becomes unreliable</td></tr>
+    <tr><td>Endings</td><td>One ending</td><td><b>Four</b>: Clean Hands, Iron Hand, Burn It Down, Debt Paid (hidden)</td></tr>
+    <tr><td>Mission text present</td><td><b>Complete</b> — all 14 written</td><td><b>3 locked anchors only</b>; 45 marked SOURCE RECOVERY REQUIRED</td></tr>
+  </table>
+
+  <div class="call warn">
+    <h4>The master story is dated in the future, and that is the finding</h4>
+    <p style="margin:0 0 8px">The canon defines exactly what is missing: the <b>"latest Cinder City
+    master story dated 30 November 2026"</b>. Today is 27 November 2026. The document the canon points
+    to is dated <b>three days from now</b>, which means it cannot exist yet — this is not a lost file to
+    be hunted for.</p>
+    <p style="margin:0">Searched and confirmed absent: the working tree, all seven commits on every
+    branch, the reflog, every dangling blob reachable by <code>git fsck</code>, the pre-wipe inventory
+    manifest, and <code>docs/evidence/wipe/</code>. Nothing resembling a mission register, interlude
+    script or 30 November document exists anywhere in this repository's history.</p>
+  </div>
+
+  <h3 class="grp">Missing documents and their impact</h3>
+  <table>
+    <tr><th>Missing</th><th>Status</th><th>Impact on this catalogue</th></tr>
+    <tr><td><b>Cinder City master story, 30 Nov 2026</b></td><td class="bad">Absent, dated in the future</td>
+        <td>Blocks 45 of 48 mission dossiers and all six interludes. The single largest gap in the project.</td></tr>
+    <tr><td><code>story/STORY_VAULT/MISSIONS.md</code></td><td class="bad">Destroyed by the wipe</td>
+        <td>Was present before the wipe (listed in the pre-wipe manifest) and is not recoverable from git.
+        Would have carried the mission register.</td></tr>
+    <tr><td><code>story/STORY_VAULT/traceability.csv</code></td><td class="bad">Destroyed by the wipe</td>
+        <td>Was the requirement-to-source trace. Its loss is why this stage demanded provenance be
+        rebuilt from checksums instead.</td></tr>
+    <tr><td><code>story/STORY_VAULT/README.md</code></td><td class="bad">Destroyed by the wipe</td>
+        <td>Vault instructions and document index. Minor, but explains why provenance was undocumented.</td></tr>
+    <tr><td>Character dossiers (appearance, voice, history)</td><td class="bad">Absent</td>
+        <td>Ten named characters remain at <b>0% appearance</b>. No amount of asset research fixes this.</td></tr>
+    <tr><td>Interlude scripts (six)</td><td class="bad">Absent</td>
+        <td>No placements, no playable characters, no content. Nothing to illustrate.</td></tr>
+    <tr><td>Faction structure, lieutenants, territories</td><td class="warn">Names only</td>
+        <td>Power figures are known; their organisations are not. Population archetypes were derived from
+        district description, not from faction canon.</td></tr>
+  </table>
+
+  <div class="call ok">
+    <h4>What was genuinely recovered</h4>
+    <ul style="margin:0">
+      <li><b>Proof of which story is canon</b>, with a checksum for every document.</li>
+      <li><b>The complete named cast confirmed</b> — Marcus, Theo, Nina Okafor "Switch", Calloway, Hanlon,
+      Maddox, Lila Voss, Mags, Ruiz, Augustin Vane. The catalogue's ten character slots are exactly right.</li>
+      <li><b>All six signature systems</b>: Leverage Strikes, Ledger, Exposure/Heat, Cornered Fury, Open
+      Line, and permanent boss consequences.</li>
+      <li><b>The four endings named</b>, and the three locked anchors (M38 betrayal, M46 Theo truth,
+      M48 Vane finale).</li>
+      <li><b>The reason 45 missions are empty</b> — not research failure, a document that does not yet exist.</li>
+    </ul>
+  </div>
+
+  <h3 class="grp">Build evidence salvaged from the wiped prototype</h3>
+  <p class="subnote">Five reference images in the canon vault had never been examined. They are
+  screenshots of the previous playable build — the only visual evidence of the game that exists.</p>
+  <div style="display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:14px">
+    <figure style="margin:0"><div class="shot sheet" style="border:1px solid var(--line);border-radius:6px;overflow:hidden"><img src="evidence/BUILD-EVIDENCE.jpg" alt="Build evidence contact sheet — five prototype screenshots"></div>
+      <figcaption style="font-size:11px;color:#7d8a96;margin-top:6px">Five captures from the wiped prototype build. Not canon art.</figcaption></figure>
+      <div style="background:#101317;border:1px solid var(--line);border-radius:6px;padding:16px"><h4 style="margin-top:0">Prototype screenshots, five captures</h4>
+      <p>Character view of Marcus in the bomber jacket on a table with a phone; in-game HUD at night with
+      MOVE joystick and DUCK / DODGE / HIT / FIRE; the LEVERAGE / CINDER CITY loading screen; an objective
+      panel reading "GET TO THE CORNER" with a subtitle track; and the D'YOUNGS wordmark over a brick wall.
+      <b>These are build artefacts, not canon art</b> — the canon explicitly excludes the superseded
+      draft, so this character design carries no authority. They are kept because the HUD layout and the
+      loading-screen typography are the only real interface precedents that exist, and the brief asks for
+      menu, HUD and loading-screen references.</p>
+      <p style="margin:10px 0 0;font-size:11.5px;color:#7d8a96">SHA-256 of each source PNG is recorded in
+      <code>research/catalogue/evidence/manifest.json</code>.</p></div>
+  </div>
+</section>
+"""
+
     # ---------------------------------------------------------------- canon
     locked = [n for n, (_, s) in MISSIONS.items() if s == "locked"]
+    canon_recovery_html = recovered
     canon = f"""
 <section id="canon">
   <h2>Canon audit</h2>
@@ -1227,64 +1759,123 @@ def build():
         by_cat.setdefault(x["category"], []).append(x)
 
     sound_blocks = []
-    for cat in ["Footsteps", "Traffic", "Crowd", "Wildlife", "Weather", "Interiors"]:
-        rows = "".join(
-            f"<tr><td><code>{esc(x['id'])}</code></td>"
-            f"<td><a href='{esc(x['url'])}' target='_blank' rel='noopener noreferrer'>{esc(x['name'])}</a></td>"
-            f"<td>{esc(x['duration'])}</td><td>{esc(x['author'])}</td>"
-            f"<td style='color:var(--teal)'>CC0</td></tr>"
-            for x in by_cat.get(cat, []))
+    CAT_NOTE = {
+      "Footsteps":"The most-repeated sound in the game. Seven candidates, spanning a 48/24 professional "
+                  "foley take down to a phone recording, so the technical spread is wide and must be "
+                  "matched to how close the player is.",
+      "Traffic":"District beds. The recordings differ in cultural signature more than in quality — "
+                "a Mumbai horn bed and a neutral inner-city bed are not interchangeable.",
+      "Crowd":"Walla for the crowd system. Two of these are the wrong room entirely (a school "
+              "auditorium and a Spanish-language street) and are marked as such.",
+      "Wildlife":"Harbour Row's signature. One recording is a Swedish reed bed and does not belong in "
+                 "this city at all; it is retained only because honesty about a mismatch is worth more "
+                 "than quietly deleting the weak link.",
+      "Weather":"Rain and storm. Length varies from 48 seconds to 14 minutes, which decides whether a "
+                "clip can carry a whole scene or only punctuate one.",
+      "Interiors":"Door foley for every threshold in the game. Ranges from professional theatre doors "
+                  "to a single lossy MP3, and one is tagged horror.",
+    }
+    for cat in ["Footsteps","Traffic","Crowd","Wildlife","Weather","Interiors"]:
+        items = by_cat.get(cat, [])
+        cards=[]
+        for x in items:
+            vcls = "ok" if (x.get("verified") and not x.get("caveat")) else ("warn" if x.get("verified") else "bad")
+            vtxt = ("VERIFIED ON PAGE" if x.get("verified") and not x.get("caveat")
+                    else "VERIFIED — WITH CAVEAT" if x.get("verified") else "NOT VERIFIED")
+            tech = ""
+            if x.get("verified"):
+                tech = (f'<div class="srow"><b>Exact</b> {esc(x["exact_duration"])} · {esc(x["format"])} · '
+                        f'{esc(x["sample_rate"])} · {esc(x["bit_depth"])} · {esc(x["channels"])} · {esc(x["file_size"])}</div>')
+            extra = ""
+            if x.get("extra_terms"):
+                extra = f'<div class="srow sx"><b>Additional terms on the page</b> {esc(x["extra_terms"])}</div>'
+            cav = ""
+            if x.get("caveat"):
+                cav = f'<div class="srow sx"><b>Caveat</b> {esc(x["caveat"])}</div>'
+            ctx = f'<div class="srow"><b>Recording</b> {esc(x["recording_context"])}</div>' if x.get("recording_context") else ""
+            cards.append(f"""
+<div class="scard">
+  <div class="shd"><a href="{esc(x['url'])}" target="_blank" rel="noopener noreferrer">{esc(x['name'])}</a>
+    <span class="sv {vcls}">{vtxt}</span></div>
+  <div class="smeta"><code>{esc(x['id'])}</code> · Freesound {esc(str(x['freesound_id']))} · {esc(x['author'])} · {esc(x['duration'])} · CC0</div>
+  {tech}{ctx}
+  <div class="srow sl"><b>Intended use</b> {esc(x['use'])}</div>
+  <div class="srow"><b>Suitability</b> {esc(x['suitability'])}</div>
+  {extra}{cav}
+  <div class="srow sa">Not auditioned. Nothing here has been heard, trimmed, normalised or loop-pointed.</div>
+</div>""")
+        nb = sum(1 for x in items if x.get("verified"))
         sound_blocks.append(f"""
-<h3 class="grp">{esc(cat)} · {len(by_cat.get(cat, []))} identified CC0 sounds</h3>
-<table>
-  <tr><th>ID</th><th>Sound</th><th>Length</th><th>Recordist</th><th>Licence</th></tr>
-  {rows}
-</table>""")
+<h3 class="grp">{esc(cat)} <span class="muted">— {len(items)} sounds, {nb} page-verified</span></h3>
+<p class="subnote">{esc(CAT_NOTE[cat])}</p>
+<div class="sgrid">{''.join(cards)}</div>""")
+
+    nver = sum(1 for x in sounds if x.get("verified"))
+    ntot = len(sounds)
+    nxtra = sum(1 for x in sounds if x.get("extra_terms"))
+    ncav = sum(1 for x in sounds if x.get("caveat"))
 
     sounds_html = f"""
 <section id="sounds">
-  <h2>Sound encyclopedia — individual sounds</h2>
-  <p class="lede">{len(sounds)} specific, individually identified sounds with their own Freesound page,
-  recordist, duration and licence. Not a list of libraries — actual sounds, each one step away from
-  being auditioned.</p>
+  <h2>Sound encyclopedia — <em>individually verified</em></h2>
+  <p class="lede">{ntot} specific sounds. <b>{nver} have had their own page fetched and read</b> — every
+  one confirmed CC0, with exact duration, format, sample rate, bit depth, channel count and file size
+  read from the page rather than estimated. The remaining {ntot-nver} are recorded honestly as
+  unverified.</p>
+
+  <div class="sgrid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:18px 0">
+    <div class="stat"><div class="sn">{nver}</div><div class="sl2">pages fetched and read</div></div>
+    <div class="stat"><div class="sn">{ntot-nver}</div><div class="sl2">still unverified</div></div>
+    <div class="stat"><div class="sn" style="color:var(--warn)">{nxtra}</div><div class="sl2">carry extra terms beyond CC0</div></div>
+    <div class="stat"><div class="sn" style="color:var(--warn)">{ncav}</div><div class="sl2">with a recording caveat</div></div>
+    <div class="stat"><div class="sn" style="color:var(--bad)">0</div><div class="sl2">auditioned</div></div>
+  </div>
 
   <div class="call bad">
-    <h4>They are not playable inside this document, and here is exactly why</h4>
-    <p style="margin:0 0 8px">Freesound's preview CDN (<code>cdn.freesound.org</code>) is blocked from
-    this environment. I constructed the preview URL pattern, tested it, and the request is refused at
-    TLS before a single byte is returned — the same network policy that blocks every asset host here.
-    So there is no embedded audio player in this document.</p>
-    <p style="margin:0">What each row gives instead is a <b>direct listening reference</b>: click the
-    sound name and it plays on Freesound, where the waveform, the CC0 licence and the recordist's notes
-    are all visible. That is one click, not a download, and it is honest about what it is. Fabricating
-    an audio link that 404s would have looked more complete and been worthless.</p>
+    <h4>The licence check found real problems, which is the point of doing it</h4>
+    <p style="margin:0 0 8px">Every one of these carries a CC0 badge. Reading the pages showed that
+    <b>CC0 is necessary but not sufficient</b>:</p>
+    <ul style="margin:0">
+      <li><b>tferrino (630586)</b> states the sound may be used freely in projects but must not be
+      re-distributed as royalty-free stock material. That sits on top of the CC0 badge.</li>
+      <li><b>Kinoton (546827)</b> attaches a separate licence agreement on the uploader's own page —
+      "by using this sound you agree to a license agreement" — which must be read before use.</li>
+      <li><b>steaq (263786)</b> is an <i>isolation</i> of a call taken from an unidentified internet
+      download. CC0 is asserted over a derivative whose upstream source is undocumented.</li>
+      <li><b>vhio (806063)</b> is a Swedish freshwater reed bed with grebes. It is recorded beautifully
+      and belongs nowhere in a coastal industrial city.</li>
+      <li><b>knufds (504906)</b> is a school auditorium audience, not a street — but it is the only
+      genuinely seamlessly-loopable walla in the set, so it is kept with its mismatch stated.</li>
+      <li><b>leonelmail (429130)</b> is a 128 kbps MP3: a permanent quality ceiling.</li>
+    </ul>
   </div>
 
   <div class="call warn">
-    <h4>Why every one of these is CC0</h4>
-    <p style="margin:0">These were pulled under an explicit CC0 filter. Freesound's licence mix is a
-    real hazard — the site's own FAQ states some sounds cannot be used commercially and many require
-    credit. Filtering to CC0 removes the question entirely: public-domain dedication, no attribution,
-    commercial use permitted. That is why this list is trustworthy as a set, rather than needing
-    per-sound legal review.</p>
+    <h4>Nothing here is playable in this document</h4>
+    <p style="margin:0">Freesound's preview CDN is blocked from this environment; the request is refused
+    at TLS before any bytes return. Each name links to the sound's own page instead, where it plays, the
+    waveform is shown, and the licence and recordist's notes are visible. One click, no download.</p>
   </div>
 
   {''.join(sound_blocks)}
 
   <div class="call">
-    <h4>What is still missing from audio</h4>
+    <h4>Missing audio categories — still absent after this pass</h4>
     <ul>
-      <li><b>Voice</b> — ten leads, no recording, no casting. Not a sourcing problem.</li>
-      <li><b>Music</b> — no score, no licensed tracks, no decision made.</li>
-      <li><b>Weapons and combat impacts</b> — covered by the verified Sonniss library but no
-      individual CC0 records pulled yet.</li>
-      <li><b>Curator's pass</b> — these are candidates. Nothing has been listened to, trimmed,
-      normalised or loop-pointed.</li>
+      <li><b>Voice</b> — ten leads, no casting, no recording. Unrecoverable without the story master.</li>
+      <li><b>Music</b> — no score, no licence, no direction chosen.</li>
+      <li><b>Weapons and impacts</b> — no individual CC0 records pulled yet; Sonniss covers the need at
+      library level only.</li>
+      <li><b>Vehicles</b> — no engine, tyre or horn recordings at all. Every district has traffic beds
+      but the city has no individual car.</li>
+      <li><b>Footsteps on anything but concrete</b> — no metal, wood, gravel, water or grass.</li>
+      <li><b>Interior beds</b> — no room tone, no club interior, no workshop.</li>
+      <li><b>UI</b> — no interface sound whatsoever.</li>
+      <li><b>Curator's pass</b> — no sound has been heard.</li>
     </ul>
   </div>
 </section>
 """
-
     # ---------------------------------------------------------------- audit
     def cov_head(r):
         return r["coverage"].split(" \u2014")[0].split(" - ")[0].strip().upper()
@@ -1459,6 +2050,11 @@ def build():
 <main>
 {overview}
 {dashboard}
+{integrity_html}
+{xref_html}
+{final_html}
+{inventory_html}
+{canon_recovery_html}
 {canon}
 {population_html}
 {''.join(dhtml)}

@@ -21,7 +21,7 @@ def head(coverage):
 
 def main():
     d = json.load(open(DATA))
-    reqs, gaps = d["requirements"], d["gaps"]
+    reqs, gaps, assets = d["requirements"], d["gaps"], d["assets"]
     heads = [head(r["coverage"]) for r in reqs]
     n_src = sum(1 for h in heads if h.startswith("SOURCED"))
     n_part = sum(1 for h in heads if h.startswith("PARTIAL"))
@@ -60,8 +60,19 @@ def main():
 
     md = open(DOC).read()
     md = md.replace("__MATRIX__", matrix).replace("__XREF__", xref).replace("__GAPS__", gaps_md)
-    md = md.replace("**21 sourced, 18 partial, 15 unresolved, 1 derived.**",
-                    f"**{n_src} sourced, {n_part} partial, {n_gap} unresolved, {n_der} derived.**")
+    # Regenerate the headline counts from data every run. The previous version string-matched a
+    # hard-coded "21 sourced, ..." line, so once the numbers changed it silently stopped updating
+    # and left a stale figure in the published document.
+    import re as _re
+    md = _re.sub(r"- \*\*?\d+ requirement groups are tracked:\*\*? \*\*\d+ sourced, \d+ partial, \d+ unresolved, \d+ derived\.\*\*",
+                 f"- {len(reqs)} requirement groups are tracked: "
+                 f"**{n_src} sourced, {n_part} partial, {n_gap} unresolved, {n_der} derived.**", md)
+    md = _re.sub(r"- \d+ requirement groups are tracked: \*\*\d+ sourced, \d+ partial, \d+ unresolved, \d+ derived\.\*\*",
+                 f"- {len(reqs)} requirement groups are tracked: "
+                 f"**{n_src} sourced, {n_part} partial, {n_gap} unresolved, {n_der} derived.**", md)
+    md = _re.sub(r"with \d+ registered asset entries",
+                 f"with {len([a for a in assets if not a.get('population')])} registered source-side entries "
+                 f"plus {len([a for a in assets if a.get('population')])} population archetypes", md)
     open(DOC, "w").write(md)
 
     assert n_src + n_part + n_gap + n_der == len(reqs), "coverage buckets do not sum to total"
