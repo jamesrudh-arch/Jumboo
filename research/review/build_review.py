@@ -28,6 +28,7 @@ CAT = os.path.join(ROOT, "research", "catalogue")
 ASSETS = json.load(open(os.path.join(CAT, "assets.json")))
 SOUNDS = json.load(open(os.path.join(CAT, "sounds.json")))
 CANON = json.load(open(os.path.join(ROOT, "research", "canon_recovered", "reconciliation.json")))
+TRIAGE = json.load(open(os.path.join(ROOT, "research", "triage", "triage.json")))
 
 A = ASSETS["assets"]
 REQS = ASSETS["requirements"]
@@ -106,6 +107,15 @@ def build_records():
                 rec["_field_state"][key] = ("OK", "") if ok else ("MISSING", "not recorded")
         rec["_missing_count"] = sum(1 for s, _ in rec["_field_state"].values() if s == "MISSING")
         out.append(rec)
+
+    # attach the deterministic triage verdict to every record
+    tri = {x["id"]: x for x in TRIAGE["assets"]}
+    for rec in out:
+        t = tri.get(rec["id"])
+        if t:
+            rec["_triage"] = {"decision": t["decision"], "code": t["code"],
+                              "reason": t["reason"], "approve_kind": t.get("approve_kind"),
+                              "approve_meaning": t.get("approve_meaning")}
     return out
 
 
@@ -191,6 +201,9 @@ def main():
              "total": len(records)}
             for k, lbl, _ in REQUIRED_FIELDS
         ],
+        "triage": {"counts": TRIAGE["counts"], "sound_counts": TRIAGE["sound_counts"],
+                   "rules": TRIAGE["rules"],
+                   "sounds": TRIAGE["sounds"]},
         "counts": {
             "records": len(records),
             "with_preview": sum(1 for r in records if r["_has_preview"] or r["_sheet"]),

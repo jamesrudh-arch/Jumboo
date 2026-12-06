@@ -143,7 +143,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "CH-02",
@@ -249,7 +256,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 4
+   "_missing_count": 4,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "CH-03",
@@ -350,7 +364,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 7
+   "_missing_count": 7,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "CH-04",
@@ -452,7 +473,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "INSUFFICIENT_EVIDENCE",
+    "reason": "Evidence is not sufficient to approve and does not contain a contradiction to reject. Held rather than guessed.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "CH-05",
@@ -551,7 +579,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "CH-06",
@@ -653,7 +688,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 4
+   "_missing_count": 4,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "CH-07",
@@ -749,7 +791,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "ARCH-01",
@@ -857,7 +906,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "ARCH-02",
@@ -957,7 +1013,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "ARCH-03",
@@ -1053,7 +1116,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 9
+   "_missing_count": 9,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "ARCH-04",
@@ -1158,7 +1228,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "ARCH-05",
@@ -1260,7 +1337,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "ARCH-06",
@@ -1359,7 +1443,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "ARCH-07",
@@ -1461,7 +1552,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "ARCH-08",
@@ -1560,7 +1658,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "ARCH-09",
@@ -1659,7 +1764,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "ARCH-10",
@@ -1761,7 +1873,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "VEH-01",
@@ -1865,7 +1984,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "VEH-02",
@@ -1962,7 +2088,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "VEH-03",
@@ -2061,7 +2194,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "ANIM-01",
@@ -2168,7 +2308,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 7
+   "_missing_count": 7,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "ANIM-02",
@@ -2264,7 +2411,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 7
+   "_missing_count": 7,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "ANIM-03",
@@ -2361,7 +2515,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 7
+   "_missing_count": 7,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "WILD-01",
@@ -2465,7 +2626,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 7
+   "_missing_count": 7,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "WILD-02",
@@ -2564,7 +2732,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "WILD-03",
@@ -2669,7 +2844,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 4
+   "_missing_count": 4,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "WILD-04",
@@ -2774,7 +2956,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_UNREAD",
+    "reason": "Licence was never read (recorded as 'unread'), so commercial use is unestablished. This is missing evidence rather than a contradiction, so the record is replaced rather than rejected - read the licence and it may become approvable.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "WILD-05",
@@ -2877,7 +3066,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "VEG-01",
@@ -2982,7 +3178,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "VEG-02",
@@ -3086,7 +3289,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "MAT-01",
@@ -3185,7 +3395,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 7
+   "_missing_count": 7,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "MAT-02",
@@ -3290,7 +3507,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "MAT-03",
@@ -3390,7 +3614,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 7
+   "_missing_count": 7,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "HDRI-01",
@@ -3496,7 +3727,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "PROP-01",
@@ -3596,7 +3834,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "PROP-02",
@@ -3697,7 +3942,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "PROP-03",
@@ -3794,7 +4046,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "PROP-04",
@@ -3891,7 +4150,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "PROP-05",
@@ -3992,7 +4258,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "PROP-06",
@@ -4094,7 +4367,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "VFX-01",
@@ -4195,7 +4475,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 7
+   "_missing_count": 7,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "VFX-02",
@@ -4294,7 +4581,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 7
+   "_missing_count": 7,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "AUD-01",
@@ -4390,7 +4684,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "AUDIO_LIBRARY_EVIDENCED",
+    "reason": "A real, licenced audio library with a live page and a stated licence. It is recorded as UNRESOLVED because no individual clip has been chosen from it - that is an unresolved selection, not an unresolved supplier.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "AUD-02",
@@ -4488,7 +4789,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 9
+   "_missing_count": 9,
+   "_triage": {
+    "decision": "REJECT",
+    "code": "LICENCE_MIXED_UNTRIAGED",
+    "reason": "The recorded licence is explicitly mixed, with some items non-commercial and no per-item triage performed. Using this as a single source would put non-commercial material into a commercial product. It cannot be approved as a record and cannot be used as-is; individual items would need separate licences.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "UI-01",
@@ -4593,7 +4901,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 7
+   "_missing_count": 7,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "UI-02",
@@ -4690,7 +5005,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "UI-03",
@@ -4786,7 +5108,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "FONT-01",
@@ -4884,7 +5213,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "FONT-02",
@@ -4981,7 +5317,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "FONT-03",
@@ -5077,7 +5420,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "ICON-01",
@@ -5174,7 +5524,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "ICON-02",
@@ -5269,7 +5626,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LEAD_NO_PREVIEW",
+    "reason": "A named product with a page, but no preview here to judge appearance against. Cannot be approved sight-unseen; needs a preview captured.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "CH-08",
@@ -5386,7 +5750,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 3
+   "_missing_count": 3,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "CH-10",
@@ -5499,7 +5870,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 4
+   "_missing_count": 4,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "CH-11",
@@ -5604,7 +5982,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "RIG-01",
@@ -5714,7 +6099,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "REFERENCE_NOT_ASSET",
+    "reason": "This is a visual reference, not the asset. It proves what something must look like; it cannot be shipped. The underlying requirement still needs a real asset or a commission, so the record must be replaced, not approved.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "RIG-02",
@@ -5822,7 +6214,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 7
+   "_missing_count": 7,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "COMMISSION_SERVICE_VERIFIED",
+    "reason": "A real service with a page-verified licence and previews of its output. It is a commission, not a download, but the provider and terms are documented well enough to engage.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "RIG-03",
@@ -5927,7 +6326,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "REFERENCE_NOT_ASSET",
+    "reason": "This is a visual reference, not the asset. It proves what something must look like; it cannot be shipped. The underlying requirement still needs a real asset or a commission, so the record must be replaced, not approved.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "ANI-05",
@@ -6034,7 +6440,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "REFERENCE_NOT_ASSET",
+    "reason": "This is a visual reference, not the asset. It proves what something must look like; it cannot be shipped. The underlying requirement still needs a real asset or a commission, so the record must be replaced, not approved.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "VEH-04",
@@ -6158,7 +6571,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 4
+   "_missing_count": 4,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "VEH-05",
@@ -6266,7 +6686,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_UNREAD",
+    "reason": "Licence was never read (recorded as 'unread'), so commercial use is unestablished. This is missing evidence rather than a contradiction, so the record is replaced rather than rejected - read the licence and it may become approvable.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "VEH-06",
@@ -6378,7 +6805,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "VEH-07",
@@ -6489,7 +6923,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "VEH-08",
@@ -6601,7 +7042,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_UNREAD",
+    "reason": "Licence was never read (recorded as 'unread'), so commercial use is unestablished. This is missing evidence rather than a contradiction, so the record is replaced rather than rejected - read the licence and it may become approvable.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "VEH-09",
@@ -6714,7 +7162,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "ARCH-11",
@@ -6833,7 +7288,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "ARCH-12",
@@ -6946,7 +7408,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "ARCH-13",
@@ -7055,7 +7524,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "ARCH-14",
@@ -7167,7 +7643,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "ARCH-15",
@@ -7278,7 +7761,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "INT-01",
@@ -7391,7 +7881,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "INT-02",
@@ -7503,7 +8000,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "INT-03",
@@ -7616,7 +8120,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "INT-04",
@@ -7728,7 +8239,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "INT-05",
@@ -7840,7 +8358,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "INT-06",
@@ -7949,7 +8474,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "REFERENCE_NOT_ASSET",
+    "reason": "This is a visual reference, not the asset. It proves what something must look like; it cannot be shipped. The underlying requirement still needs a real asset or a commission, so the record must be replaced, not approved.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "INF-01",
@@ -8060,7 +8592,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "PROP-10",
@@ -8169,7 +8708,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "PROP-11",
@@ -8281,7 +8827,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "PROP-12",
@@ -8392,7 +8945,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "PROP-13",
@@ -8502,7 +9062,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "INF-02",
@@ -8615,7 +9182,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "MAT-04",
@@ -8723,7 +9297,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "WILD-06",
@@ -8837,7 +9418,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 3
+   "_missing_count": 3,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "WILD-07",
@@ -8947,7 +9535,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 3
+   "_missing_count": 3,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "WILD-08",
@@ -9061,7 +9656,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 3
+   "_missing_count": 3,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "WILD-09",
@@ -9174,7 +9776,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 4
+   "_missing_count": 4,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "VEG-03",
@@ -9286,7 +9895,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "MAT-05",
@@ -9395,7 +10011,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "MAT-06",
@@ -9506,7 +10129,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 7
+   "_missing_count": 7,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "REFERENCE_NOT_ASSET",
+    "reason": "This is a visual reference, not the asset. It proves what something must look like; it cannot be shipped. The underlying requirement still needs a real asset or a commission, so the record must be replaced, not approved.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "ENV-01",
@@ -9614,7 +10244,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "REFERENCE_NOT_ASSET",
+    "reason": "This is a visual reference, not the asset. It proves what something must look like; it cannot be shipped. The underlying requirement still needs a real asset or a commission, so the record must be replaced, not approved.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "CHR-01",
@@ -9712,7 +10349,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "CANON_LOCKED_CHARACTER",
+    "reason": "Named canon character. No approved appearance, age, build, wardrobe, silhouette or reference art exists in any supplied document (CANON_SOURCE.html \u00a706 requires a full dossier; none exists). Cannot be approved, and must not be rejected - the requirement is real, the design authority is missing. Unblocks when the master story supplies the appearance description.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "CHR-02",
@@ -9810,7 +10454,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "CANON_LOCKED_CHARACTER",
+    "reason": "Named canon character. No approved appearance, age, build, wardrobe, silhouette or reference art exists in any supplied document (CANON_SOURCE.html \u00a706 requires a full dossier; none exists). Cannot be approved, and must not be rejected - the requirement is real, the design authority is missing. Unblocks when the master story supplies the appearance description.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "CHR-03",
@@ -9908,7 +10559,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "CANON_LOCKED_CHARACTER",
+    "reason": "Named canon character. No approved appearance, age, build, wardrobe, silhouette or reference art exists in any supplied document (CANON_SOURCE.html \u00a706 requires a full dossier; none exists). Cannot be approved, and must not be rejected - the requirement is real, the design authority is missing. Unblocks when the master story supplies the appearance description.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "CHR-04",
@@ -10006,7 +10664,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "CANON_LOCKED_CHARACTER",
+    "reason": "Named canon character. No approved appearance, age, build, wardrobe, silhouette or reference art exists in any supplied document (CANON_SOURCE.html \u00a706 requires a full dossier; none exists). Cannot be approved, and must not be rejected - the requirement is real, the design authority is missing. Unblocks when the master story supplies the appearance description.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "CHR-05",
@@ -10104,7 +10769,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "CANON_LOCKED_CHARACTER",
+    "reason": "Named canon character. No approved appearance, age, build, wardrobe, silhouette or reference art exists in any supplied document (CANON_SOURCE.html \u00a706 requires a full dossier; none exists). Cannot be approved, and must not be rejected - the requirement is real, the design authority is missing. Unblocks when the master story supplies the appearance description.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "CHR-06",
@@ -10202,7 +10874,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "CANON_LOCKED_CHARACTER",
+    "reason": "Named canon character. No approved appearance, age, build, wardrobe, silhouette or reference art exists in any supplied document (CANON_SOURCE.html \u00a706 requires a full dossier; none exists). Cannot be approved, and must not be rejected - the requirement is real, the design authority is missing. Unblocks when the master story supplies the appearance description.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "CHR-07",
@@ -10300,7 +10979,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "CANON_LOCKED_CHARACTER",
+    "reason": "Named canon character. No approved appearance, age, build, wardrobe, silhouette or reference art exists in any supplied document (CANON_SOURCE.html \u00a706 requires a full dossier; none exists). Cannot be approved, and must not be rejected - the requirement is real, the design authority is missing. Unblocks when the master story supplies the appearance description.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "CHR-08",
@@ -10398,7 +11084,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "CANON_LOCKED_CHARACTER",
+    "reason": "Named canon character. No approved appearance, age, build, wardrobe, silhouette or reference art exists in any supplied document (CANON_SOURCE.html \u00a706 requires a full dossier; none exists). Cannot be approved, and must not be rejected - the requirement is real, the design authority is missing. Unblocks when the master story supplies the appearance description.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "CHR-09",
@@ -10496,7 +11189,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "CANON_LOCKED_CHARACTER",
+    "reason": "Named canon character. No approved appearance, age, build, wardrobe, silhouette or reference art exists in any supplied document (CANON_SOURCE.html \u00a706 requires a full dossier; none exists). Cannot be approved, and must not be rejected - the requirement is real, the design authority is missing. Unblocks when the master story supplies the appearance description.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "CHR-10",
@@ -10594,7 +11294,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "CANON_LOCKED_CHARACTER",
+    "reason": "Named canon character. No approved appearance, age, build, wardrobe, silhouette or reference art exists in any supplied document (CANON_SOURCE.html \u00a706 requires a full dossier; none exists). Cannot be approved, and must not be rejected - the requirement is real, the design authority is missing. Unblocks when the master story supplies the appearance description.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "MISSION-38",
@@ -10689,7 +11396,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 11
+   "_missing_count": 11,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "CANON_BLOCKED_MISSION",
+    "reason": "Mission-specific requirement. The mission's approved content does not exist (45 of 48 missions are SOURCE RECOVERY REQUIRED), so the props a scene needs cannot be known. Recording it as anything but blocked would mean inventing the mission.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "MISSION-46",
@@ -10784,7 +11498,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 11
+   "_missing_count": 11,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "CANON_BLOCKED_MISSION",
+    "reason": "Mission-specific requirement. The mission's approved content does not exist (45 of 48 missions are SOURCE RECOVERY REQUIRED), so the props a scene needs cannot be known. Recording it as anything but blocked would mean inventing the mission.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "MISSION-48",
@@ -10879,7 +11600,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 11
+   "_missing_count": 11,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "CANON_BLOCKED_MISSION",
+    "reason": "Mission-specific requirement. The mission's approved content does not exist (45 of 48 missions are SOURCE RECOVERY REQUIRED), so the props a scene needs cannot be known. Recording it as anything but blocked would mean inventing the mission.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "AUD-03",
@@ -10976,7 +11704,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "AUDIO_LIBRARY_EVIDENCED",
+    "reason": "A real, licenced audio library with a live page and a stated licence. It is recorded as UNRESOLVED because no individual clip has been chosen from it - that is an unresolved selection, not an unresolved supplier.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "AUD-04",
@@ -11070,7 +11805,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 11
+   "_missing_count": 11,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "CASTING_APPROVAL",
+    "reason": "Ten named leads require casting approval and character dossiers, neither of which exists. The requirement is real and correctly recorded; the decision belongs to the owner.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "AUD-05",
@@ -11164,7 +11906,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 11
+   "_missing_count": 11,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "MUSIC_DIRECTION",
+    "reason": "District themes and ending stings are an artistic direction decision with no brief in canon. Cannot be triaged as a procurement item.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "AUD-06",
@@ -11259,7 +12008,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "AUDIO_LIBRARY_EVIDENCED",
+    "reason": "A real, licenced audio library with a live page and a stated licence. It is recorded as UNRESOLVED because no individual clip has been chosen from it - that is an unresolved selection, not an unresolved supplier.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "AUD-07",
@@ -11355,7 +12111,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "AUDIO_LIBRARY_EVIDENCED",
+    "reason": "A real, licenced audio library with a live page and a stated licence. It is recorded as UNRESOLVED because no individual clip has been chosen from it - that is an unresolved selection, not an unresolved supplier.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "UI-05",
@@ -11449,7 +12212,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 11
+   "_missing_count": 11,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "OWNER_BRANDING",
+    "reason": "The logo, title screen, act cards and ending cards are an owner decision, not a research question. Nothing here can be approved on the owner's behalf.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "FONT-04",
@@ -11552,7 +12322,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 7
+   "_missing_count": 7,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "POP-A01",
@@ -11653,7 +12430,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A02",
@@ -11754,7 +12538,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A03",
@@ -11855,7 +12646,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A04",
@@ -11956,7 +12754,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A05",
@@ -12057,7 +12862,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A06",
@@ -12158,7 +12970,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A07",
@@ -12259,7 +13078,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A08",
@@ -12360,7 +13186,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A09",
@@ -12461,7 +13294,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A10",
@@ -12562,7 +13402,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A11",
@@ -12663,7 +13510,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A12",
@@ -12764,7 +13618,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A13",
@@ -12865,7 +13726,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A14",
@@ -12966,7 +13834,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A15",
@@ -13067,7 +13942,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A16",
@@ -13168,7 +14050,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A17",
@@ -13269,7 +14158,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A18",
@@ -13370,7 +14266,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A19",
@@ -13471,7 +14374,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A20",
@@ -13572,7 +14482,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A21",
@@ -13673,7 +14590,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A22",
@@ -13774,7 +14698,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A23",
@@ -13875,7 +14806,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A24",
@@ -13976,7 +14914,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A25",
@@ -14077,7 +15022,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A26",
@@ -14178,7 +15130,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A27",
@@ -14279,7 +15238,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A28",
@@ -14380,7 +15346,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A29",
@@ -14481,7 +15454,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A30",
@@ -14582,7 +15562,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A31",
@@ -14683,7 +15670,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A32",
@@ -14784,7 +15778,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A33",
@@ -14885,7 +15886,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A34",
@@ -14986,7 +15994,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "POP_DISTRICT_BOUND",
+    "reason": "District-scoped generic population archetype, explicitly not a canon character. Derived from that district's documented power structure, carries no invented name or story role, and is a real crowd requirement for a district that currently has almost no population of its own. Sound to produce.",
+    "approve_kind": "REQUIREMENT",
+    "approve_meaning": "Approves the REQUIREMENT SPECIFICATION for production - not an asset, and not a product. No file exists and none can be downloaded; this says the description is sound enough to produce against."
+   }
   },
   {
    "id": "POP-A35",
@@ -15087,7 +16102,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "POP_NO_DISTRICT_IDENTITY",
+    "reason": "Generic archetype scoped to 'all'. It is a legitimate crowd requirement, but it differentiates no district - and canon \u00a711 requires the six districts to be distinct. Retain, but it cannot substitute for district-specific population.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "POP-A36",
@@ -15188,7 +16210,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "POP_NO_DISTRICT_IDENTITY",
+    "reason": "Generic archetype scoped to 'all'. It is a legitimate crowd requirement, but it differentiates no district - and canon \u00a711 requires the six districts to be distinct. Retain, but it cannot substitute for district-specific population.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "POP-A37",
@@ -15289,7 +16318,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "POP_NO_DISTRICT_IDENTITY",
+    "reason": "Generic archetype scoped to 'all'. It is a legitimate crowd requirement, but it differentiates no district - and canon \u00a711 requires the six districts to be distinct. Retain, but it cannot substitute for district-specific population.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "POP-A38",
@@ -15390,7 +16426,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "POP_NO_DISTRICT_IDENTITY",
+    "reason": "Generic archetype scoped to 'all'. It is a legitimate crowd requirement, but it differentiates no district - and canon \u00a711 requires the six districts to be distinct. Retain, but it cannot substitute for district-specific population.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "POP-A39",
@@ -15491,7 +16534,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "POP_NO_DISTRICT_IDENTITY",
+    "reason": "Generic archetype scoped to 'all'. It is a legitimate crowd requirement, but it differentiates no district - and canon \u00a711 requires the six districts to be distinct. Retain, but it cannot substitute for district-specific population.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "POP-A40",
@@ -15592,7 +16642,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "POP_NO_DISTRICT_IDENTITY",
+    "reason": "Generic archetype scoped to 'all'. It is a legitimate crowd requirement, but it differentiates no district - and canon \u00a711 requires the six districts to be distinct. Retain, but it cannot substitute for district-specific population.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "POP-A41",
@@ -15693,7 +16750,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "POP_NO_DISTRICT_IDENTITY",
+    "reason": "Generic archetype scoped to 'all'. It is a legitimate crowd requirement, but it differentiates no district - and canon \u00a711 requires the six districts to be distinct. Retain, but it cannot substitute for district-specific population.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "POP-A42",
@@ -15794,7 +16858,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "POP_NO_DISTRICT_IDENTITY",
+    "reason": "Generic archetype scoped to 'all'. It is a legitimate crowd requirement, but it differentiates no district - and canon \u00a711 requires the six districts to be distinct. Retain, but it cannot substitute for district-specific population.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "POP-A43",
@@ -15895,7 +16966,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "HOLD",
+    "code": "POP_NO_DISTRICT_IDENTITY",
+    "reason": "Generic archetype scoped to 'all'. It is a legitimate crowd requirement, but it differentiates no district - and canon \u00a711 requires the six districts to be distinct. Retain, but it cannot substitute for district-specific population.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "POP-04",
@@ -16002,7 +17080,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 3
+   "_missing_count": 3,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "POP-05",
@@ -16107,7 +17192,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 4
+   "_missing_count": 4,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "POP-06",
@@ -16206,7 +17298,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "REFERENCE_NOT_ASSET",
+    "reason": "This is a visual reference, not the asset. It proves what something must look like; it cannot be shipped. The underlying requirement still needs a real asset or a commission, so the record must be replaced, not approved.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "CLO-02",
@@ -16312,7 +17411,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "FURN-02",
@@ -16415,7 +17521,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "ANI-08",
@@ -16523,7 +17636,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "ANI-09",
@@ -16628,7 +17748,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "ARCH-17",
@@ -16734,7 +17861,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "VEH-12",
@@ -16839,7 +17973,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "VEH-13",
@@ -16943,7 +18084,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "WILD-13",
@@ -17049,7 +18197,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 4
+   "_missing_count": 4,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "WILD-14",
@@ -17155,7 +18310,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 4
+   "_missing_count": 4,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "WILD-15",
@@ -17259,7 +18421,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 4
+   "_missing_count": 4,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "INF-04",
@@ -17362,7 +18531,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "PROP-16",
@@ -17467,7 +18643,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "PROP-17",
@@ -17572,7 +18755,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "LICENCE_SECONDARY",
+    "reason": "Licence recorded second-hand rather than read from the source page. For a commercial model library that is not good enough to buy against; the page must be read directly.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "VFX-06",
@@ -17674,7 +18864,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "REFERENCE_NOT_ASSET",
+    "reason": "This is a visual reference, not the asset. It proves what something must look like; it cannot be shipped. The underlying requirement still needs a real asset or a commission, so the record must be replaced, not approved.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "UI-07",
@@ -17774,7 +18971,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 8
+   "_missing_count": 8,
+   "_triage": {
+    "decision": "REPLACE",
+    "code": "REFERENCE_NOT_ASSET",
+    "reason": "This is a visual reference, not the asset. It proves what something must look like; it cannot be shipped. The underlying requirement still needs a real asset or a commission, so the record must be replaced, not approved.",
+    "approve_kind": null,
+    "approve_meaning": null
+   }
   },
   {
    "id": "VEH-14",
@@ -17881,7 +19085,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "ARCH-18",
@@ -17988,7 +19199,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "INT-07",
@@ -18094,7 +19312,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "PROP-18",
@@ -18200,7 +19425,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "FACES-03",
@@ -18304,7 +19536,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "WILD-16",
@@ -18411,7 +19650,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 4
+   "_missing_count": 4,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "VEH-15",
@@ -18514,7 +19760,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "CLO-03",
@@ -18617,7 +19870,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 6
+   "_missing_count": 6,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "ANI-10",
@@ -18720,7 +19980,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "INF-05",
@@ -18827,7 +20094,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "FURN-03",
@@ -18934,7 +20208,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "ANI-11",
@@ -19040,7 +20321,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "ANI-12",
@@ -19145,7 +20433,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "ANI-13",
@@ -19248,7 +20543,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   },
   {
    "id": "ANI-14",
@@ -19353,7 +20655,14 @@
      "not part of the data model"
     ]
    },
-   "_missing_count": 5
+   "_missing_count": 5,
+   "_triage": {
+    "decision": "APPROVE",
+    "code": "EVIDENCED_LEAD",
+    "reason": "Page-verified licence, live product page and real preview imagery of the actual product. The strongest evidence class in the inventory: it can be actioned without further research.",
+    "approve_kind": "SOURCE",
+    "approve_meaning": "Approves the SOURCE as worth acquiring - a real page with a readable licence and preview imagery. The asset is still unacquired and unverified as files."
+   }
   }
  ],
  "sounds": [
@@ -22665,6 +23974,462 @@
    "total": 187
   }
  ],
+ "triage": {
+  "counts": {
+   "APPROVE": 76,
+   "REJECT": 1,
+   "REPLACE": 84,
+   "HOLD": 26
+  },
+  "sound_counts": {
+   "APPROVE": 32,
+   "REPLACE": 10
+  },
+  "rules": {
+   "APPROVE": [
+    "Page-verified licence + live product page + at least one real preview image"
+   ],
+   "HOLD": [
+    "Named canon character with no approved appearance anywhere (canon-locked)",
+    "Owner branding decision (logo, title, act cards) - not a research question",
+    "Voice performance requiring casting approval",
+    "Mission-specific requirement blocked on missing mission content",
+    "Generic population archetype: valid but not district-differentiated",
+    "Blocked on a decision that is not mine to make"
+   ],
+   "REPLACE": [
+    "Placeholder slot whose only purpose is to make an absence visible",
+    "Visual reference masquerading as the asset it describes",
+    "Lead with no page or no preview - cannot be acted on as recorded",
+    "Requirement covered only by a record scoped elsewhere"
+   ],
+   "REJECT": [
+    "The recorded licence explicitly contradicts commercial use and has not been triaged per item (AUD-02: mixed CC, 'not a blanket-safe source')"
+   ]
+  },
+  "sounds": [
+   {
+    "id": "SND-383672",
+    "name": "Footsteps Walking on Sandy Concrete",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/deleted_user_7146007/sounds/383672/"
+   },
+   {
+    "id": "SND-554380",
+    "name": "ConcreteFootsteps.wav",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/JamGrif/sounds/554380/"
+   },
+   {
+    "id": "SND-868548",
+    "name": "Footsteps on Old Concrete Slabs",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/SiriusS19YT/sounds/868548/"
+   },
+   {
+    "id": "SND-727367",
+    "name": "Footsteps on concrete with shoes",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/mrmonkeychunkey/sounds/727367/"
+   },
+   {
+    "id": "SND-546827",
+    "name": "Footsteps Leather Concrete",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/Kinoton/sounds/546827/"
+   },
+   {
+    "id": "SND-545543",
+    "name": "light footsteps on concrete walking.wav",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/rsellick/sounds/545543/"
+   },
+   {
+    "id": "SND-778502",
+    "name": "Cloth and Shoes on Concrete 22",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/BlondPanda/sounds/778502/"
+   },
+   {
+    "id": "SND-630586",
+    "name": "AMB City Day Mild Traffic, Electric Saw in Background",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/tferrino/sounds/630586/"
+   },
+   {
+    "id": "SND-630576",
+    "name": "AMB City Day Mild Traffic (alt take)",
+    "decision": "REPLACE",
+    "code": "SOUND_UNVERIFIED",
+    "reason": "Page not verified in this pass, so duration, format and licence are unconfirmed. Needs verification before it can be used.",
+    "verified": false,
+    "licence": "CC0 1.0 (public domain dedication)",
+    "url": "https://freesound.org/people/tferrino/sounds/630576/"
+   },
+   {
+    "id": "SND-622736",
+    "name": "Ambience: jackhammer on street, Sao Paulo",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/anapb/sounds/622736/"
+   },
+   {
+    "id": "SND-679517",
+    "name": "Barcelona City Light Traffic from Terrace",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/Juno24/sounds/679517/"
+   },
+   {
+    "id": "SND-585731",
+    "name": "Ext Mumbai City Traffic Ambience.wav",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/seventhsamurai/sounds/585731/"
+   },
+   {
+    "id": "SND-362948",
+    "name": "Ambience, Street, Traffic, City, Moscow",
+    "decision": "REPLACE",
+    "code": "SOUND_UNVERIFIED",
+    "reason": "Page not verified in this pass, so duration, format and licence are unconfirmed. Needs verification before it can be used.",
+    "verified": false,
+    "licence": "CC0 1.0 (public domain dedication)",
+    "url": "https://freesound.org/people/AlexanderChe/sounds/362948/"
+   },
+   {
+    "id": "SND-360777",
+    "name": "Ambience Inner City Traffic.wav",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/dnlburnett/sounds/360777/"
+   },
+   {
+    "id": "SND-362949",
+    "name": "Ambience, Street, Traffic, City, Moscow (alt)",
+    "decision": "REPLACE",
+    "code": "SOUND_UNVERIFIED",
+    "reason": "Page not verified in this pass, so duration, format and licence are unconfirmed. Needs verification before it can be used.",
+    "verified": false,
+    "licence": "CC0 1.0 (public domain dedication)",
+    "url": "https://freesound.org/people/AlexanderChe/sounds/362949/"
+   },
+   {
+    "id": "SND-263786",
+    "name": "Seagull single call",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/steaq/sounds/263786/"
+   },
+   {
+    "id": "SND-738675",
+    "name": "Seagull call / squawk / cry",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/mycompasstv/sounds/738675/"
+   },
+   {
+    "id": "SND-532092",
+    "name": "Lost seagull.wav",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/SiriusParsec/sounds/532092/"
+   },
+   {
+    "id": "SND-806063",
+    "name": "Ambience: grebes nesting, many birds",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/vhio/sounds/806063/"
+   },
+   {
+    "id": "SND-861350",
+    "name": "Ring-billed Gull, Single Call, Take 2",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/TheKingOfGeeks360/sounds/861350/"
+   },
+   {
+    "id": "SND-179908",
+    "name": "Seagulls and Rigging Sounds",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/timsc/sounds/179908/"
+   },
+   {
+    "id": "SND-616446",
+    "name": "Heavy Rain Pouring with Water Stream on Concrete",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/AdrianoAnjos/sounds/616446/"
+   },
+   {
+    "id": "SND-728736",
+    "name": "Heavy Rain, Rain Falls",
+    "decision": "REPLACE",
+    "code": "SOUND_UNVERIFIED",
+    "reason": "Page not verified in this pass, so duration, format and licence are unconfirmed. Needs verification before it can be used.",
+    "verified": false,
+    "licence": "CC0 1.0 (public domain dedication)",
+    "url": "https://freesound.org/people/Borgory/sounds/728736/"
+   },
+   {
+    "id": "SND-512965",
+    "name": "Heavy Rain Larnaca",
+    "decision": "REPLACE",
+    "code": "SOUND_UNVERIFIED",
+    "reason": "Page not verified in this pass, so duration, format and licence are unconfirmed. Needs verification before it can be used.",
+    "verified": false,
+    "licence": "CC0 1.0 (public domain dedication)",
+    "url": "https://freesound.org/people/ratdh9/sounds/512965/"
+   },
+   {
+    "id": "SND-376810",
+    "name": "Long Thunder Rolls and Heavy Rain.wav",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/Alex_hears_things/sounds/376810/"
+   },
+   {
+    "id": "SND-645841",
+    "name": "Heavy Rain Wind Thunder",
+    "decision": "REPLACE",
+    "code": "SOUND_UNVERIFIED",
+    "reason": "Page not verified in this pass, so duration, format and licence are unconfirmed. Needs verification before it can be used.",
+    "verified": false,
+    "licence": "CC0 1.0 (public domain dedication)",
+    "url": "https://freesound.org/people/john.herrbach/sounds/645841/"
+   },
+   {
+    "id": "SND-710473",
+    "name": "Heavy Rain",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/mexatronik/sounds/710473/"
+   },
+   {
+    "id": "SND-869048",
+    "name": "Walla in Madrid, Spain",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/SignatureSoundsOrg/sounds/869048/"
+   },
+   {
+    "id": "SND-335585",
+    "name": "Crowd (Walla).mp3",
+    "decision": "REPLACE",
+    "code": "SOUND_UNVERIFIED",
+    "reason": "Page not verified in this pass, so duration, format and licence are unconfirmed. Needs verification before it can be used.",
+    "verified": false,
+    "licence": "CC0 1.0 (public domain dedication)",
+    "url": "https://freesound.org/people/LittleRainySeasons/sounds/335585/"
+   },
+   {
+    "id": "SND-235240",
+    "name": "Crowd Walla Medium Distance.wav",
+    "decision": "REPLACE",
+    "code": "SOUND_UNVERIFIED",
+    "reason": "Page not verified in this pass, so duration, format and licence are unconfirmed. Needs verification before it can be used.",
+    "verified": false,
+    "licence": "CC0 1.0 (public domain dedication)",
+    "url": "https://freesound.org/people/jaredpass24/sounds/235240/"
+   },
+   {
+    "id": "SND-741283",
+    "name": "Crowd Walla (ext)",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/xkeril/sounds/741283/"
+   },
+   {
+    "id": "SND-741282",
+    "name": "Crowd Walla (int)",
+    "decision": "REPLACE",
+    "code": "SOUND_UNVERIFIED",
+    "reason": "Page not verified in this pass, so duration, format and licence are unconfirmed. Needs verification before it can be used.",
+    "verified": false,
+    "licence": "CC0 1.0 (public domain dedication)",
+    "url": "https://freesound.org/people/xkeril/sounds/741282/"
+   },
+   {
+    "id": "SND-504906",
+    "name": "Crowd Walla",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/knufds/sounds/504906/"
+   },
+   {
+    "id": "SND-102099",
+    "name": "Crowd 05 (binaural)",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/moxobna/sounds/102099/"
+   },
+   {
+    "id": "SND-867051",
+    "name": "Medium Crowd Walla",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/IENBA/sounds/867051/"
+   },
+   {
+    "id": "SND-402460",
+    "name": "Door Close: Heavy Metal Glass Medium Creak",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/LampEight/sounds/402460/"
+   },
+   {
+    "id": "SND-456763",
+    "name": "Gate Door Wooden Creaky Open/Close",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/WavJunction.com/sounds/456763/"
+   },
+   {
+    "id": "SND-616806",
+    "name": "Front Door Opening/Closing, Creak (Toronto)",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/TRP/sounds/616806/"
+   },
+   {
+    "id": "SND-573830",
+    "name": "Door Creaks/Squeaks, Noisy Hotel (Calgary)",
+    "decision": "REPLACE",
+    "code": "SOUND_UNVERIFIED",
+    "reason": "Page not verified in this pass, so duration, format and licence are unconfirmed. Needs verification before it can be used.",
+    "verified": false,
+    "licence": "CC0 1.0 (public domain dedication)",
+    "url": "https://freesound.org/people/TRP/sounds/573830/"
+   },
+   {
+    "id": "SND-429130",
+    "name": "Spring Loaded Metal Door Creak 02",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/leonelmail/sounds/429130/"
+   },
+   {
+    "id": "SND-368094",
+    "name": "Door Open and Close With a Creak",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/ahubbar1/sounds/368094/"
+   },
+   {
+    "id": "SND-529721",
+    "name": "Metal Door Opening/Closing (horror)",
+    "decision": "APPROVE",
+    "code": "PAGE_VERIFIED_SOUND",
+    "reason": "Freesound page verified: duration, format, licence and author read from the page itself. Approvable as a source. Note that no clip has been listened to and no audio file exists - approval covers the source, not the sound.",
+    "verified": true,
+    "licence": "CC0 1.0 (confirmed on page)",
+    "url": "https://freesound.org/people/iammokhtari/sounds/529721/"
+   }
+  ]
+ },
  "counts": {
   "records": 187,
   "with_preview": 101,
