@@ -62,7 +62,7 @@ func _build_environment() -> void:
 	e.background_color = Color(0.055, 0.062, 0.075)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.30, 0.32, 0.38)
-	e.ambient_light_energy = 0.55
+	e.ambient_light_energy = 0.42
 	# Mobile renderer: keep effects that cost nothing and skip the ones that do.
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.glow_enabled = false

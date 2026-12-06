@@ -13,7 +13,16 @@ extends RefCounted
 ## Section order is header, textures, materials, surfaces, so this reads in one forward pass.
 
 const MAGIC := "LEVM"
-const VERSION := 1
+## Version 2 added the optional SKIN section. The static geometry layout is unchanged, so this
+## loader accepts both: it reads the material block and surfaces exactly as before, and simply
+## ignores anything after them. Skinned characters use core/levm_skinned.gd.
+const VERSION_MIN := 1
+const VERSION_MAX := 2
+
+## Counts textures that failed to decode across every load. The export template has no JPEG
+## loader, so a JPEG texture renders the surface flat white; the pipeline converts to PNG offline
+## and this counter is what proves it stayed that way. The test suite asserts it is zero.
+static var decode_failures := 0
 
 
 ## Returns a Node3D, or null with an error pushed. Never returns a half-built tree silently.
@@ -27,7 +36,7 @@ static func load_file(path: String) -> Node3D:
 		push_error("LEVM: bad magic in " + path)
 		return null
 	var version := f.get_32()
-	if version != VERSION:
+	if version < VERSION_MIN or version > VERSION_MAX:
 		push_error("LEVM: unsupported version %d in %s" % [version, path])
 		return null
 
@@ -51,6 +60,7 @@ static func load_file(path: String) -> Node3D:
 		else:
 			err = ERR_FILE_UNRECOGNIZED
 		if err != OK:
+			decode_failures += 1
 			push_warning("LEVM: texture %d failed to decode in %s" % [i, path])
 			textures.append(null)
 		else:
@@ -112,12 +122,22 @@ static func load_file(path: String) -> Node3D:
 
 		var mat_index := f.get_32()
 
+		# Optional vertex colours. Several acquired kits get their whole look from COLOR_0 with a
+		# plain white texture; without this they render as blank white solids.
+		var colors := PackedColorArray()
+		if f.get_32() == 1:
+			colors.resize(vcount)
+			for v in vcount:
+				colors[v] = Color(f.get_float(), f.get_float(), f.get_float(), f.get_float())
+
 		var arrays := []
 		arrays.resize(Mesh.ARRAY_MAX)
 		arrays[Mesh.ARRAY_VERTEX] = positions
 		arrays[Mesh.ARRAY_NORMAL] = normals
 		arrays[Mesh.ARRAY_TEX_UV] = uvs
 		arrays[Mesh.ARRAY_INDEX] = indices
+		if colors.size() == vcount:
+			arrays[Mesh.ARRAY_COLOR] = colors
 
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
@@ -127,6 +147,10 @@ static func load_file(path: String) -> Node3D:
 		mi.mesh = mesh
 		if mat_index >= 0 and mat_index < materials.size():
 			mi.material_override = materials[mat_index]
+		# Vertex colours need the material to ask for them.
+		if colors.size() == vcount and mi.material_override is StandardMaterial3D:
+			var vm := mi.material_override as StandardMaterial3D
+			vm.vertex_color_use_as_albedo = true
 		root.add_child(mi)
 
 	root.set_meta("levm_triangles", _count_triangles(root))

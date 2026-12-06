@@ -46,6 +46,7 @@ var curtain: Node3D
 var assets_loaded := 0
 var assets_failed: Array[String] = []
 var triangles := 0
+var _shadow_lights: Array[OmniLight3D] = []
 
 
 func _ready() -> void:
@@ -53,6 +54,7 @@ func _ready() -> void:
 	_build_shell()
 	_build_bedroom()
 	_build_training()
+	_build_storage()
 	_build_workbench()
 	_build_phone_table()
 	_build_roller_door()
@@ -188,8 +190,16 @@ func _build_bedroom() -> void:
 	_add_interactable("mirror", "Mirror", Vector3(-6.4, 1.5, -8.2),
 		"You look like the week did.")
 
+	# Seating corner so the bedroom reads as lived-in rather than a bed in a hall.
+	place("furniture", "armchair", Vector3(-9.8, 0, -6.4), 65.0)
+	place("furniture", "table_low", Vector3(-8.2, 0, -4.6), 0.0)
+	place("furniture", "cabinet_small_decorated", Vector3(-4.2, 0, -4.4), 180.0)
+	place("furniture", "pictureframe_medium", Vector3(-9.95, 1.75, -5.2), 90.0)
+	place("furniture", "shelf_A_small", Vector3(-2.6, 0, -4.0), 180.0)
+	place("industrial", "ap_table_lamp", Vector3(-8.2, 0.42, -4.6))
+
 	# Rug, table lamp, stool
-	place("furniture", "rug_rectangle_A", Vector3(-6.8, 0.012, -4.6))
+	place("furniture", "rug_oval_A", Vector3(-8.6, 0.012, -5.6))
 	place("furniture", "lamp_standing", Vector3(-10.2, 0, -3.2))
 	place("furniture", "chair_stool", Vector3(-9.4, 0, -5.0), 20.0)
 
@@ -243,10 +253,53 @@ func _build_training() -> void:
 	place("structure", "Pallet_Large", Vector3(10.2, 0, -7.4), 12.0)
 	place("structure", "Barrel_A", Vector3(10.4, 0, -6.2))
 
+	# Weight bench corner: the free floor in front of the training bay is what makes the hall
+	# look empty, so it gets the gear that belongs there.
+	place("props", "caixa_papelao_grande", Vector3(6.4, 0, -2.6), 18.0)
+	place("props", "caixa_pecas", Vector3(5.3, 0.52, -2.6), -12.0)
+	place("props", "paletes_pilha", Vector3(9.8, 0, -1.2), 76.0)
+	place("props", "extintor", Vector3(-0.9, 0, -8.6))
+
 	Kit.lamp(self, Vector3(8.0, H - 0.5, -5.0), Color(0.92, 0.95, 1.0), 2.0, 10.0)
 
 
 # ---------------------------------------------------------------- workbench
+
+## Storage in the middle of the hall. Without this the room is a 22 x 16 m empty box with furniture
+## pinned to the walls, which is exactly what the first visual pass looked like.
+func _build_storage() -> void:
+	# Tall racking goes against the east wall, not across the middle of the hall: a 1.2 x 2.0 m
+	# unit standing in the open blocks the sightline down the room and reads as a plank.
+	place("industrial", "sk_shelf_wall_120", Vector3(10.3, 0, 0.4), 90.0)
+	place("industrial", "sk_shelf_wall_120", Vector3(10.3, 0, 1.8), 90.0)
+	place("industrial", "sk_shelf_wall_120", Vector3(10.3, 0, 3.2), 90.0)
+	place("props", "caixa_pecas", Vector3(10.3, 1.10, 0.4), 6.0)
+	place("props", "caixa_pecas", Vector3(10.3, 1.10, 1.8), -8.0)
+	place("props", "caixa_pecas", Vector3(10.3, 0.66, 3.2), 12.0)
+
+	# Low storage island in the middle of the open half: waist height, so it fills the floor
+	# without cutting the room in half.
+	place("props", "paletes_pilha", Vector3(-0.6, 0, 2.4), 0.0)
+	place("props", "caixa_papelao_grande", Vector3(-0.6, 0.66, 2.4), 8.0)
+	place("props", "caixa_pecas", Vector3(-0.6, 1.06, 2.4), -14.0)
+	place("props", "paletes_pilha", Vector3(-0.6, 0, 4.0), 0.0)
+	place("props", "tambor_metal", Vector3(1.0, 0, 4.0))
+	place("props", "tambor_listrado", Vector3(1.8, 0, 4.3))
+	place("props", "caixa_papelao_grande", Vector3(1.4, 0, 2.2), -18.0)
+	place("props", "caixa_pecas", Vector3(1.4, 0.40, 2.2), 10.0)
+
+	# A partition of its own: glass against the west partition, so the workbench bay has a wall
+	place("props", "divisoria_vidro", Vector3(-10.6, 0, 6.4), 90.0)
+
+	# Loose seating in the middle of the open half
+	place("furniture", "couch_pillows", Vector3(5.6, 0, 8.6), 200.0)
+	place("furniture", "table_low", Vector3(5.6, 0, 7.4), 0.0)
+	place("furniture", "rug_oval_A", Vector3(5.6, 0.012, 8.0))
+
+	Kit.lamp(self, Vector3(-0.2, H - 0.5, 3.2), Color(0.95, 0.97, 1.0), 1.9, 10.0)
+	Kit.lamp(self, Vector3(7.4, H - 0.5, 8.4), Color(1.0, 0.88, 0.70), 2.0, 9.0)
+	Kit.lamp(self, Vector3(9.6, H - 0.5, 2.0), Color(0.92, 0.95, 1.0), 1.7, 8.0)
+
 
 func _build_workbench() -> void:
 	# The workbench itself is a real converted asset
@@ -354,6 +407,25 @@ func _build_lighting() -> void:
 	key.light_color = Color(1.0, 0.95, 0.88)
 	key.shadow_enabled = false
 	add_child(key)
+
+	# One shadow-casting light. Without it every object sits in the same flat pool of ambient and
+	# the room reads as furniture floating in a box — the first visual pass did exactly that. Two
+	# shadowed omnis over the spine, 512 px maps, are the mobile budget.
+	_shadow_lights = []
+	for i in range(2):
+		var z := -5.0 + i * 10.0
+		var sl := OmniLight3D.new()
+		sl.name = "ShadowLamp%d" % i
+		sl.position = Vector3(0.0, H - 0.55, z)
+		sl.light_color = Color(0.98, 0.97, 0.94)
+		sl.light_energy = 1.5
+		sl.omni_range = 13.0
+		sl.omni_attenuation = 1.2
+		sl.shadow_enabled = true
+		sl.shadow_bias = 0.06
+		sl.shadow_normal_bias = 1.2
+		add_child(sl)
+		_shadow_lights.append(sl)
 
 	# Industrial strip lights down the spine
 	for i in range(4):

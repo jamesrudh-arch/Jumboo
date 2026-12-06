@@ -116,8 +116,15 @@ func _build(path: String) -> bool:
 		idx.resize(icount)
 		for v in icount:
 			idx[v] = f.get_32()
+		var mat_index := f.get_32()
+		var colors := PackedColorArray()
+		if f.get_32() == 1:
+			colors.resize(vcount)
+			for v in vcount:
+				colors[v] = Color(f.get_float(), f.get_float(), f.get_float(), f.get_float())
 		surfaces.append({
-			"name": sname, "pos": pos, "nor": nor, "uv": uv, "idx": idx, "mat": f.get_32(),
+			"name": sname, "pos": pos, "nor": nor, "uv": uv, "idx": idx,
+			"mat": mat_index, "colors": colors,
 		})
 
 	if f.get_buffer(4).get_string_from_utf8() != "SKIN":
@@ -168,6 +175,9 @@ func _build(path: String) -> bool:
 	_arrays[Mesh.ARRAY_NORMAL] = _base_nor.duplicate()
 	_arrays[Mesh.ARRAY_TEX_UV] = s0["uv"]
 	_arrays[Mesh.ARRAY_INDEX] = s0["idx"]
+	var cols: PackedColorArray = s0["colors"]
+	if cols.size() == _base_pos.size():
+		_arrays[Mesh.ARRAY_COLOR] = cols
 
 	var am := ArrayMesh.new()
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _arrays)
@@ -178,6 +188,8 @@ func _build(path: String) -> bool:
 	if mi >= 0 and mi < materials.size():
 		_mat = materials[mi]
 		mesh.material_override = _mat
+		if cols.size() == _base_pos.size():
+			_mat.vertex_color_use_as_albedo = true
 	mesh.set_meta("levm_triangles", (s0["idx"] as PackedInt32Array).size() / 3)
 
 	root = Node3D.new()

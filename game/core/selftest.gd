@@ -1,4 +1,6 @@
 extends Node
+
+const Levm = preload("res://core/levm.gd")
 ## Automated playthrough. Runs the real game and drives it through the real input map.
 ##
 ## Why this exists: this environment has no GPU, so nothing can be checked by looking at it
@@ -86,6 +88,8 @@ func _ph_baseline() -> void:
 		main.get("level").triangles])
 	_ok("no_missing_assets", main.get("level").assets_failed.size() == 0,
 		str(main.get("level").assets_failed))
+	_ok("all_textures_decoded", Levm.decode_failures == 0,
+		"failed=%d" % Levm.decode_failures)
 	_ok("authored_props_present", _has_named("PunchingBag") and _has_named("TrainingDummy")
 		and _has_named("FullLengthMirror") and _has_named("RollerShutter"), "4 props")
 	_ok("camera_current", camera_rig.get_node("FollowCamera").current)

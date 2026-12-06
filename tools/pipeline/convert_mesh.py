@@ -52,6 +52,7 @@ Usage:
 """
 import json
 import math
+import os
 import struct
 import sys
 from pathlib import Path
@@ -112,9 +113,21 @@ class Gltf:
         data = self.bin
         fmt = "<" + ctype * n
         out = []
+        norm = acc.get("normalized", False)
         for i in range(count):
             off = base + i * stride
             vals = struct.unpack_from(fmt, data, off)
+            if norm:
+                # glTF's normalized integer accessors (COLOR_0 is usually ushort-normalized) have
+                # to be divided by the component maximum, or vertex colours come out near-black.
+                if ctype in ("B",):
+                    vals = tuple(v / 255.0 for v in vals)
+                elif ctype in ("b",):
+                    vals = tuple(max(v / 127.0, -1.0) for v in vals)
+                elif ctype in ("H",):
+                    vals = tuple(v / 65535.0 for v in vals)
+                elif ctype in ("h",):
+                    vals = tuple(max(v / 32767.0, -1.0) for v in vals)
             out.append(vals if n > 1 else vals[0])
         return out
 
@@ -146,8 +159,35 @@ def extract_textures(gl: Gltf):
                 continue
         else:
             continue
+        data, mime = ensure_png(data, mime)
         out.append((name, mime, data))
     return out
+
+
+def ensure_png(data, mime):
+    """Re-encode JPEG to PNG when ImageMagick is available.
+
+    The Godot export template ships without the JPEG loader — load_jpg_from_buffer returns
+    ERR_PARSE_ERROR and the image comes back null, so any JPEG-textured asset renders flat white.
+    PNG is always compiled in. Converting here keeps the runtime simple and costs nothing at run
+    time; the PNG is the only copy the game ever sees.
+    """
+    if mime != "image/jpeg":
+        return data, mime
+    import shutil
+    import subprocess
+    import tempfile
+    if not shutil.which("convert"):
+        print("   WARNING: ImageMagick absent, JPEG texture left as-is")
+        return data, mime
+    with tempfile.TemporaryDirectory() as td:
+        dst = os.path.join(td, "t.png")
+        r = subprocess.run(["convert", "-", "-define", "png:compression-level=9", dst],
+                           input=data, capture_output=True)
+        if r.returncode != 0 or not os.path.exists(dst):
+            print("   WARNING: JPEG->PNG failed, texture left as-is")
+            return data, mime
+        return open(dst, "rb").read(), "image/png"
 
 
 def extract_materials(gl: Gltf, tex_map):
@@ -267,6 +307,7 @@ def gather_surfaces(gl: Gltf):
                 normals = ([normalise(xform_dir(world, n)) for n in nor] if nor
                            else [(0.0, 0.0, 0.0)] * len(pos))
                 uvs = uv if uv else [(0.0, 0.0)] * len(pos)
+                cols = (gl.accessor(attrs["COLOR_0"]) if "COLOR_0" in attrs else None)
                 surfaces.append({
                     "name": f"{mesh.get('name', 'mesh')}_{pi}",
                     "positions": positions,
@@ -274,6 +315,7 @@ def gather_surfaces(gl: Gltf):
                     "uvs": uvs,
                     "indices": idx,
                     "material": prim.get("material", -1),
+                    "colors": cols,
                 })
         for c in node.get("children", []):
             walk(c, world)
@@ -560,7 +602,14 @@ def convert(src: Path, dst: Path, with_skeleton=False):
             out += struct.pack("<ff", uv2[0], uv2[1])
         for i in sf["indices"]:
             out += struct.pack("<I", i)
+        cols = sf.get("colors")
         out += struct.pack("<i", sf["material"])
+        # Vertex colours. Several of the acquired kits (crates, pallets, street props) get their
+        # entire look from COLOR_0 with a plain white texture, so dropping it renders them white.
+        out += struct.pack("<I", 1 if cols else 0)
+        if cols:
+            for c in cols:
+                out += struct.pack("<ffff", c[0], c[1], c[2], c[3] if len(c) > 3 else 1.0)
 
     if skin:
         joints, vj, vw, clips = skin

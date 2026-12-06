@@ -146,6 +146,8 @@ def parse(path):
             r.f32()
         r.buf(ic * 4)
         r.i32()
+        if r.u32() == 1:
+            r.buf(vc * 16)
         surfaces.append(pos)
     if version < 2 or r.o >= len(r.b):
         raise SystemExit("not a skinned LEVM (version %d)" % version)
