@@ -59,7 +59,7 @@ func _build_environment() -> void:
 	env.name = "Environment"
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color(0.055, 0.062, 0.075)
+	e.background_color = Color(0.085, 0.10, 0.145)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.30, 0.32, 0.38)
 	e.ambient_light_energy = 0.42

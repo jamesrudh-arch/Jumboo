@@ -144,12 +144,20 @@ func _build_shell() -> void:
 	add_child(lintel)
 
 	# Interior partition between bedroom and training bay, with a doorway gap
-	var seg_a := Kit.wall(Vector3(9.0, H, 0.3), mat.concrete_dark, "PartitionA")
-	seg_a.position = Vector3(-half_w + 4.5, H * 0.5, -1.0)
+	# Half-height zone dividers, not full walls. Full-height partitions sealed the bedroom and the
+	# gym off into separate boxes and cut the hall into invisible rooms; this keeps the zones
+	# legible while letting you see the length of the building from anywhere in it.
+	var seg_a := Kit.wall(Vector3(9.0, 1.5, 0.3), mat.concrete_dark, "PartitionA")
+	seg_a.position = Vector3(-half_w + 4.5, 0.75, -1.0)
 	add_child(seg_a)
-	var seg_b := Kit.wall(Vector3(6.0, H, 0.3), mat.concrete_dark, "PartitionB")
-	seg_b.position = Vector3(half_w - 3.0, H * 0.5, -1.0)
+	var seg_b := Kit.wall(Vector3(5.0, 1.5, 0.3), mat.concrete_dark, "PartitionB")
+	seg_b.position = Vector3(half_w - 3.5, 0.75, -1.0)
 	add_child(seg_b)
+	# Capping rail so the cut edge reads as a built divider rather than a wall sheared in half
+	for item in [[seg_a, 9.0], [seg_b, 5.0]]:
+		var rail := Kit.box(Vector3(item[1], 0.09, 0.38), mat.steel_dark, "PartitionRail")
+		rail.position = (item[0] as Node3D).position + Vector3(0, 0.79, 0)
+		add_child(rail)
 
 	# Roof trusses and posts — the detail that stops a box reading as a box
 	for i in range(5):
@@ -270,12 +278,13 @@ func _build_training() -> void:
 func _build_storage() -> void:
 	# Tall racking goes against the east wall, not across the middle of the hall: a 1.2 x 2.0 m
 	# unit standing in the open blocks the sightline down the room and reads as a plank.
-	place("industrial", "sk_shelf_wall_120", Vector3(10.3, 0, 0.4), 90.0)
-	place("industrial", "sk_shelf_wall_120", Vector3(10.3, 0, 1.8), 90.0)
-	place("industrial", "sk_shelf_wall_120", Vector3(10.3, 0, 3.2), 90.0)
-	place("props", "caixa_pecas", Vector3(10.3, 1.10, 0.4), 6.0)
-	place("props", "caixa_pecas", Vector3(10.3, 1.10, 1.8), -8.0)
-	place("props", "caixa_pecas", Vector3(10.3, 0.66, 3.2), 12.0)
+	# Proper shelving, not the retail signage kit: sk_shelf_wall_120's second material is a product
+	# advertising atlas, so the rack ends render as unreadable black panels.
+	place("furniture", "shelf_B_large", Vector3(10.4, 0, 0.2), 90.0)
+	place("furniture", "shelf_B_large", Vector3(10.4, 0, 2.6), 90.0)
+	place("props", "caixa_pecas", Vector3(10.4, 1.10, 0.2), 6.0)
+	place("props", "caixa_pecas", Vector3(10.4, 1.10, 2.6), -8.0)
+	place("props", "caixa_papelao", Vector3(10.4, 0.02, 1.4), 12.0)
 
 	# Low storage island in the middle of the open half: waist height, so it fills the floor
 	# without cutting the room in half.
@@ -481,7 +490,18 @@ func _build_yard() -> void:
 	flood.position = Vector3(3.4, 3.0, D * 0.5 + 0.2)
 	flood.rotation_degrees = Vector3(28, 0, 0)
 	add_child(flood)
-	Kit.lamp(self, Vector3(3.4, 2.85, D * 0.5 + 0.9), Color(1.0, 0.86, 0.62), 2.6, 13.0)
+	Kit.lamp(self, Vector3(3.4, 2.85, D * 0.5 + 0.9), Color(1.0, 0.86, 0.62), 3.4, 16.0)
+
+	# The yard was one weak flood over an enclosed concrete yard, which rendered as a black hole.
+	# A working yard at night is lit: the lamp post, a second flood on the opposite eaves, and a
+	# cool bounce so the walls are readable.
+	Kit.lamp(self, Vector3(-9.6, 3.1, yard_z0 + 1.4), Color(1.0, 0.90, 0.74), 3.0, 15.0)
+	Kit.lamp(self, Vector3(-5.0, 3.0, yard_cz), Color(0.86, 0.91, 1.0), 2.2, 14.0)
+	Kit.lamp(self, Vector3(6.0, 3.0, yard_cz + 2.0), Color(0.86, 0.91, 1.0), 2.2, 14.0)
+	var flood_b := Kit.box(Vector3(0.36, 0.22, 0.2), mat.steel_dark, "FloodlightB")
+	flood_b.position = Vector3(-3.4, 3.0, D * 0.5 + 0.2)
+	flood_b.rotation_degrees = Vector3(28, 0, 0)
+	add_child(flood_b)
 
 	_add_interactable("gate", "Yard gate", Vector3(0, 1.1, yard_z0 + YARD - 1.2),
 		"Beyond this gate the street starts.")
