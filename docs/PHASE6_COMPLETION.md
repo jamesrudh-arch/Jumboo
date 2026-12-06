@@ -151,7 +151,7 @@ game/core/levm.gd                  version 1-2, vertex colours, decode-failure c
 game/core/shot_cam.gd              survey camera, 15-shot plan, door action
 game/core/selftest.gd              3 new tests + measured perf block
 game/world/warehouse.gd            storage wing, dividers, shadows, yard lighting, kit fixes
-game/actions/player.gd             real skeletal character
+game/actors/player.gd             real skeletal character
 game/main.gd                       sky value
 tools/pipeline/convert_mesh.py     skin export, JPEG→PNG, vertex colours, normalized accessors
 tools/pipeline/verify_skin.py      NEW  offline bind-pose and pose-envelope checker
