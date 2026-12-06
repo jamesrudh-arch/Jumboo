@@ -81,9 +81,33 @@ func _ph_baseline() -> void:
 	_ok("player_exists", player != null, player.name if player else "none")
 	_ok("interactables_registered", main.get("level").interactables.size() == 10,
 		"n=%d" % main.get("level").interactables.size())
+	_ok("assets_loaded", main.get("level").assets_loaded >= 40,
+		"n=%d triangles=%d" % [main.get("level").assets_loaded,
+		main.get("level").triangles])
+	_ok("no_missing_assets", main.get("level").assets_failed.size() == 0,
+		str(main.get("level").assets_failed))
+	_ok("authored_props_present", _has_named("PunchingBag") and _has_named("TrainingDummy")
+		and _has_named("FullLengthMirror") and _has_named("RollerShutter"), "4 props")
 	_ok("camera_current", camera_rig.get_node("FollowCamera").current)
+	var act = player.get("actor")
+	_ok("character_rig_loaded", act != null and act.joint_count == 19 and act.clip_names.size() == 10,
+		"joints=%s clips=%s" % [act.joint_count if act else -1,
+		act.clip_names.size() if act else -1])
+	_ok("character_not_bind_pose", act != null and act.pose_deviation() > 0.01,
+		"max vertex offset from bind pose=%.3f m" % (act.pose_deviation() if act else 0.0))
 	_mark = player.global_position
 	_advance()
+
+
+func _has_named(n: String) -> bool:
+	var stack: Array[Node] = [main]
+	while stack.size() > 0:
+		var x: Node = stack.pop_back()
+		if x.name == n:
+			return true
+		for c in x.get_children():
+			stack.append(c)
+	return false
 
 
 func _ph_move_forward() -> void:
@@ -204,7 +228,7 @@ func _ph_door() -> void:
 	_ok("door_advanced_mission", mission.step >= 5,
 		"step=%d (expect 5 cross_yard)" % mission.step)
 	# The roller door animates; time must actually pass for it to rise.
-	_door_y = main.get("level").roller_door.position.y
+	_door_y = main.get("level").curtain.position.y
 	_wait = 90
 	_phase = 121
 
@@ -212,7 +236,7 @@ func _ph_door() -> void:
 func _ph_door_settled() -> void:
 	if _wait > 0:
 		return
-	var now: float = main.get("level").roller_door.position.y
+	var now: float = main.get("level").curtain.position.y
 	_ok("roller_door_actually_opened", now > _door_y + 1.0,
 		"y %.2f -> %.2f" % [_door_y, now])
 	_goto_poi("gate")

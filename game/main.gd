@@ -14,6 +14,7 @@ const CameraRig = preload("res://actors/camera_rig.gd")
 const Hud = preload("res://ui/hud.gd")
 const Mission01 = preload("res://missions/mission_01.gd")
 const SelfTest = preload("res://core/selftest.gd")
+const ShotCam = preload("res://core/shot_cam.gd")
 
 var level: Node3D
 var player: CharacterBody3D
@@ -35,6 +36,11 @@ func _ready() -> void:
 	_build_camera()
 	_build_hud()
 	_build_mission()
+
+	if "--shotcam" in OS.get_cmdline_args():
+		var sc := ShotCam.new()
+		sc.name = "ShotCam"
+		add_child(sc)
 
 	# Automated playthrough, enabled by --autotest. Never runs in a normal boot.
 	if "--autotest" in OS.get_cmdline_user_args() or "--autotest" in OS.get_cmdline_args():

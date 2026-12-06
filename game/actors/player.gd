@@ -21,6 +21,8 @@ signal state_changed(new_state: String)
 enum State { IDLE, WALK, RUN, SPRINT, ATTACK, DODGE, INTERACT }
 
 const Kit = preload("res://core/kit.gd")
+const LevmSkinned = preload("res://core/levm_skinned.gd")
+const MODEL := "res://assets_converted/characters/multidao_10.levm"
 const STATE_NAMES := ["idle", "walk", "run", "sprint", "attack", "dodge", "interact"]
 
 @export var walk_speed := 2.2
@@ -36,6 +38,9 @@ var camera: Camera3D
 var yaw_node: Node3D
 var body_root: Node3D
 var rig: Dictionary = {}
+var actor = null
+var _clip := "parado"
+var _model_height := 1.86
 var _speed := 0.0
 var _vertical := 0.0
 var _punch_timer := 0.0
@@ -53,70 +58,45 @@ func _ready() -> void:
 
 # ---------------------------------------------------------------- construction
 
+## Marcus is a real rigged character from the acquired CC0 library, converted to LEVM and rebuilt
+## at runtime. `multidao_10` is an adult male in a white shirt and dark trousers, 1.86 m, 1166 tris,
+## single material — chosen because he reads as a working adult and matches the asset style of the
+## warehouse he stands in.
+##
+## The rig has 19 joints and 10 authored clips (idle, walk, run, wave, point, push, jump, sit,
+## celebrate, cheer). They are exported into the LEVM file and driven by core/levm_skinned.gd, so
+## Marcus walks and runs with articulated legs rather than sliding in a T-pose. See
+## docs/TECHNICAL_COMPATIBILITY.md for the verification record.
 func _build_body() -> void:
-	# Pivot that rotates to face movement direction, so the visual can turn independently of
-	# the CharacterBody3D basis used by the camera.
 	body_root = Node3D.new()
 	body_root.name = "BodyRoot"
 	add_child(body_root)
 
-	var dark: Material = Kit.mat(Color(0.16, 0.17, 0.20), 0.95)
-	var skin: Material = Kit.mat(Color(0.48, 0.33, 0.25), 0.8)
-	var boot: Material = Kit.mat(Color(0.09, 0.09, 0.10), 0.98)
+	actor = LevmSkinned.load_file(MODEL)
+	if actor == null:
+		push_error("Marcus model missing: " + MODEL)
+		return
+	actor.set_meta("actor", "marcus")
+	body_root.add_child(actor.root)
+	rig.model = actor.root
 
-	# Proportions: ~1.82 m, broad through the shoulders. Deliberately not a generic capsule.
-	rig.torso = _part(Vector3(0.50, 0.62, 0.28), dark, Vector3(0, 1.16, 0), "Torso")
-	rig.chest = _part(Vector3(0.54, 0.22, 0.30), dark, Vector3(0, 1.42, 0), "Chest")
-	rig.head = Kit.sphere(0.135, skin, "Head")
-	rig.head.position = Vector3(0, 1.68, 0)
-	body_root.add_child(rig.head)
-
-	rig.neck = _part(Vector3(0.10, 0.08, 0.10), skin, Vector3(0, 1.59, 0), "Neck")
-
-	# Arms split upper/lower so a punch can swing the upper arm without shearing the forearm.
-	for side in [-1.0, 1.0]:
-		var key := "arm_r" if side > 0 else "arm_l"
-		var arr := Node3D.new()
-		arr.name = key
-		arr.position = Vector3(side * 0.31, 1.40, 0)
-		body_root.add_child(arr)
-
-		var upper := _part(Vector3(0.13, 0.32, 0.14), dark,
-			Vector3(side * 0.03, -0.16, 0), key + "_upper")
-		arr.add_child(upper)
-		var fore := _part(Vector3(0.11, 0.30, 0.12), skin,
-			Vector3(side * 0.05, -0.46, 0), key + "_fore")
-		arr.add_child(fore)
-
-		rig[key] = arr
-
-	# Legs, same split
-	for side in [-1.0, 1.0]:
-		var key := "leg_r" if side > 0 else "leg_l"
-		var arr := Node3D.new()
-		arr.name = key
-		arr.position = Vector3(side * 0.13, 0.86, 0)
-		body_root.add_child(arr)
-
-		var thigh := _part(Vector3(0.17, 0.42, 0.19), dark,
-			Vector3(0, -0.21, 0), key + "_thigh")
-		arr.add_child(thigh)
-		var shin := _part(Vector3(0.15, 0.40, 0.17), dark,
-			Vector3(0, -0.62, 0), key + "_shin")
-		arr.add_child(shin)
-		var foot := _part(Vector3(0.16, 0.09, 0.28), boot,
-			Vector3(0, -0.85, 0.05), key + "_foot")
-		arr.add_child(foot)
-
-		rig[key] = arr
+	_model_height = _measure_height(actor)
+	print("ACTOR marcus model tris=%d height=%.2f joints=%d clips=%d" % [
+		int(actor.mesh.get_meta("levm_triangles", 0)), _model_height,
+		actor.joint_count, actor.clip_names.size()])
+	print("ACTOR marcus clips " + ", ".join(actor.clip_names))
 
 
-func _part(size: Vector3, material: Material, pos: Vector3, name: String) -> MeshInstance3D:
-	var mi := Kit.box(size, material, name)
-	mi.position = pos
-	return mi
+func _measure_height(visual) -> float:
+	var mi: MeshInstance3D = visual.mesh if visual != null else null
+	if mi == null:
+		return 1.86
+	var h: float = mi.get_aabb().size.y
+	return h if h > 1.0 else 1.86
 
 
+## The capsule matches the 1.86 m character: 1.80 m tall with a 0.32 m radius, so he fits through
+## the warehouse doorways and does not clip the workbench or the training bay.
 func _build_collider() -> void:
 	var col := CollisionShape3D.new()
 	col.name = "Collider"
@@ -183,7 +163,7 @@ func _physics_process(delta: float) -> void:
 
 	velocity.y = _vertical
 	move_and_slide()
-	_animate(delta, input_dir.length())
+	_animate(delta)
 
 	var next := State.IDLE
 	if input_dir.length() > 0.2:
@@ -236,31 +216,28 @@ func _state_name() -> String:
 
 # ---------------------------------------------------------------- animation
 
-## Procedural locomotion. A real skeletal animation set does not exist in this build (no marketplace
-## is reachable — docs/ENGINE_STATUS.md §4), so the rig is posed directly. This is honest: the
-## character moves with weight and arm swing, and it is a grey-box rig, not a finished model.
+## Locomotion is driven by the authored clips in the converted file. The blend between idle and
+## walk/run is a cross-fade in clip time only — there is no limb blending layer, so a hard switch is
+## used and it reads cleanly at this speed. Bob and lean are gone: the legs actually move now.
 
-func _animate(delta: float, input_mag: float) -> void:
-	_phase += delta * (4.0 + _speed * 1.6)
-	var amp: float = 0.10 + min(_speed, sprint_speed) * 0.075
-	var swing: float = sin(_phase) * amp * clamp(input_mag, 0.0, 1.0)
+func _animate(delta: float) -> void:
+	if actor == null:
+		return
+	_phase += delta
+	var want := "parado"
+	if _speed > sprint_speed * 0.82:
+		want = "correr"
+	elif _speed > 0.15:
+		want = "andar"
+	if _dodge_timer > 0.0:
+		want = "pular"
+	elif _punch_timer > 0.0:
+		want = "empurrar"
+	if want != _clip:
+		_clip = want
+		actor.play(want)
+	actor.advance(delta * (1.0 + clampf(_speed / sprint_speed, 0.0, 1.0) * 0.55))
 
-	if rig.has("leg_l") and rig.has("leg_r"):
-		rig.leg_l.rotation.x = swing
-		rig.leg_r.rotation.x = -swing
-	if rig.has("arm_l") and rig.has("arm_r"):
-		# Arms counter-swing; suppressed during a punch so the strike reads clearly
-		var arm_swing: float = -swing * 0.8
-		if _punch_timer > 0.0:
-			arm_swing = 0.0
-		rig.arm_l.rotation.x = arm_swing
-		rig.arm_r.rotation.x = -arm_swing
-
-	# Idle breathing
-	if input_mag < 0.05 and _punch_timer <= 0.0:
-		var breath := sin(_phase * 0.35) * 0.012
-		rig.chest.position.y = 1.42 + breath
-		rig.head.position.y = 1.68 + breath * 0.5
 
 
 # ---------------------------------------------------------------- actions
@@ -269,27 +246,24 @@ func punch() -> void:
 	if _punch_timer > 0.0 or _dodge_timer > 0.0:
 		return
 	_punch_timer = 0.34
-	var tween := create_tween()
-	tween.tween_property(rig.arm_r, "rotation:x", -1.35, 0.09)
-	tween.tween_property(rig.arm_r, "rotation:x", 0.0, 0.22)
+	if actor != null:
+		actor.play("empurrar")
 
 
 func heavy() -> void:
 	if _punch_timer > 0.0 or _dodge_timer > 0.0:
 		return
 	_punch_timer = 0.55
-	var tween := create_tween()
-	tween.tween_property(rig.arm_l, "rotation:x", -1.6, 0.16)
-	tween.tween_property(rig.arm_l, "rotation:x", 0.0, 0.34)
+	if actor != null:
+		actor.play("comemorar")
 
 
 func kick() -> void:
 	if _punch_timer > 0.0 or _dodge_timer > 0.0:
 		return
 	_punch_timer = 0.48
-	var tween := create_tween()
-	tween.tween_property(rig.leg_r, "rotation:x", -1.35, 0.14)
-	tween.tween_property(rig.leg_r, "rotation:x", 0.0, 0.30)
+	if actor != null:
+		actor.play("pular")
 
 
 func dodge() -> void:

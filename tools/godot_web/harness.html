@@ -79,7 +79,6 @@ async function main() {
     const bytes = new Uint8Array(await res.arrayBuffer());
     const dst = '/' + path;
     const dir = dst.substring(0, dst.lastIndexOf('/'));
-    if (dir) { try { Module.FS.mkdirTree(dir); } catch (e) {} }
     Module.copyToFS(dst, bytes);
     count++;
   }
@@ -87,6 +86,23 @@ async function main() {
 
   // Candidate assets are mounted under /assets for the import test only.
   // They are not res:// content and are not part of the game.
+  // Converted assets (LEVM) are game content, so they live under res://assets_converted.
+  if (manifest.converted && manifest.converted.length) {
+    let cc = 0;
+    for (const path of manifest.converted) {
+      const res = await fetch(location.origin + '/gf/assets_converted/' + path);
+      if (!res.ok) { B('conv-404 ' + path); continue; }
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      const dst = '/assets_converted/' + path;
+      const dir = dst.substring(0, dst.lastIndexOf('/'));
+      try {
+        Module.copyToFS(dst, bytes);
+        cc++;
+      } catch (e) { B('conv-write-fail ' + path + ' :: ' + (e && e.message ? e.message : e)); }
+    }
+    B('vfs-converted ' + cc + '/' + manifest.converted.length);
+  }
+
   if (manifest.assets && manifest.assets.length) {
     // Parallel fetch in batches. Doing this sequentially took over four minutes for ~1200
     // files and the browser run timed out before the engine ever started.
@@ -106,8 +122,7 @@ async function main() {
         if (!b.ok) { failed++; if (failed <= 5) B('asset-404 ' + b.status + ' ' + b.path); continue; }
         const dst = '/assets/' + b.path;
         const dir = dst.substring(0, dst.lastIndexOf('/'));
-        if (dir) { try { Module.FS.mkdirTree(dir); } catch (e) {} }
-        Module.copyToFS(dst, b.bytes);
+            Module.copyToFS(dst, b.bytes);
         ac++;
       }
       if (i % (BATCH * 8) === 0) B('asset-progress ' + Math.min(i + BATCH, manifest.assets.length) + '/' + manifest.assets.length);
@@ -138,15 +153,32 @@ async function main() {
   // spamming frameFn() in a tight loop would give thousands of frames and almost no physics steps.
   // Each pump yields ~1ms, which tracks real time closely enough for deterministic tests.
   let pumped = 0;
+  let captured = 0;
+  const pending = [];
   const deadline = Date.now() + SECONDS * 1000;
   if (frameFn) {
     while (pumped < FRAMES && Date.now() < deadline) {
       try { frameFn(); } catch (e) { B('FRAMEERR ' + e.message); break; }
       pumped++;
+      // Capture immediately after the frame, before yielding. toDataURL must run in the same
+      // task as the draw or the WebGL back buffer has already been cleared and the shot is black.
+      // Engine print() arrives prefixed ("P "), so match anywhere in the line.
+      const at = log.filter((l) => l.indexOf('SHOT_AT ') >= 0);
+      if (at.length > captured) {
+        const tag = at[captured].slice(at[captured].indexOf('SHOT_AT ') + 8).trim();
+        captured++;
+        try {
+          const data = canvas.toDataURL('image/png');
+          pending.push(fetch('/shot?n=' + encodeURIComponent(tag), { method: 'POST', body: data })
+            .then(() => B('SHOT saved ' + tag))
+            .catch(() => B('SHOT fail ' + tag)));
+        } catch (e) { B('SHOT fail ' + tag + ' ' + e.message); }
+      }
       await sleep(1);
     }
   }
   B('pumped-' + pumped);
+  try { await Promise.all(pending); } catch (e) {}
 
   // ---- screenshot: real pixels out of the real renderer ----
   const shots = Number(params.get('shots') || 0);
@@ -167,9 +199,12 @@ async function main() {
 }
 
 main().catch((err) => {
-  B('HARNESS-FAIL ' + (err && err.message ? err.message : err));
+  let why = '';
+  try { why = err && err.stack ? String(err.stack) : String(err); } catch (e) { why = 'unstringifiable'; }
+  if (!why || why === '[object Object]') { try { why = JSON.stringify(err); } catch (e) {} }
+  B('HARNESS-FAIL ' + why.slice(0, 300));
   window.__done = true;
-  window.__fail = String(err);
+  window.__fail = why;
 });
 </script>
 </body>
