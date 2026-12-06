@@ -1272,6 +1272,37 @@ def build():
                      f'<td style="font-size:10px"><code>{d["sha256"][:16]}</code></td>'
                      f'<td>{dupnote}</td></tr>')
 
+    DASH = '<span class="muted">&mdash;</span>'
+    ROWHL = ' style="background:#141a16"'
+    # ------------------------------------------------ mission + interlude registers
+    # Generated from reconciliation.json (build_recovery.py), never hand-typed.
+    RC = json.load(open(os.path.join(HERE, "..", "canon_recovered", "reconciliation.json")))
+    mission_rows = ""
+    for m in RC["missions"]:
+        anchor = m["badge"] == "ANCHOR"
+        badge = "CONFIRMED CANON ANCHOR" if anchor else "SOURCE RECOVERY REQUIRED"
+        title = esc(m["title"]) if m["title"] else DASH
+        bcls = "ok" if anchor else "muted"
+        ccls = "ok" if anchor else "bad"
+        ctxt = "ANCHOR" if anchor else "NONE"
+        if anchor:
+            title = "<b>" + title + "</b>"
+        rowextra = ROWHL if anchor else ""
+        mission_rows += (
+            "<tr" + rowextra + ">"
+            + "<td><b>M%02d</b></td>" % m["n"]
+            + "<td>" + esc(m["district"]) + "</td>"
+            + "<td>" + esc(m["power_figure"]) + "</td>"
+            + '<td class="' + bcls + '" style="font-size:10.5px">' + badge + "</td>"
+            + "<td>" + title + "</td>"
+            + '<td class="' + ccls + '">' + ctxt + "</td></tr>")
+
+    interlude_rows = ""
+    for i in RC["interludes"]:
+        interlude_rows += (
+            "<tr><td><b>I%d</b></td>" % i["i"] + ("<td>" + DASH + "</td>") * 6
+            + '<td class="bad" style="font-size:10.5px">RECOVERY REQUIRED</td></tr>')
+
     recovered = f"""
 <section id="canon-recovery">
   <h2>Canon recovery <em>and reconciliation</em></h2>
@@ -1280,6 +1311,84 @@ def build():
   than a failed lookup: the repository contains <b>four unique canon documents, not one</b>, and two of
   them describe fundamentally different games. The catalogue had been asserting that Cinder City
   supersedes the older story without ever showing the evidence.</p>
+
+  <h3 class="grp">Five authority classes — read this before any other claim on this page</h3>
+  <p class="subnote">Every statement about this game's story belongs to exactly one class. They are not
+  degrees of confidence in the same thing; they are different kinds of claim. Collapsing them is how a
+  proposal becomes a &ldquo;recovered original&rdquo;.</p>
+  <table>
+    <tr><th>#</th><th>Class</th><th>What it is</th><th>Where it lives</th><th>Buildable?</th></tr>
+    <tr><td><b>1</b></td><td class="ok"><b>Verified original canon</b></td>
+        <td>The authoritative narrative source — structure, districts, anchors, endings, systems</td>
+        <td><code>story/STORY_VAULT/canon/</code></td><td class="ok">yes, the stated parts only</td></tr>
+    <tr><td><b>2</b></td><td><b>Recovered historical documentation</b></td>
+        <td>81 files recovered from the pre-purge bundle, byte-verified against 159 commits. Real
+        project history, written against a <i>different</i> draft</td>
+        <td><code>research/canon_recovered/</code></td><td class="bad">no — no mission content</td></tr>
+    <tr><td><b>3</b></td><td><b>Established canon summaries</b></td>
+        <td><b>Our own writing about</b> the canon — this section, the audit, the reconciliation doc</td>
+        <td><code>docs/</code>, this page</td><td class="bad">no — a summary is never a source</td></tr>
+    <tr><td><b>4</b></td><td class="bad"><b>Missing original story material</b></td>
+        <td>45 missions, 6 interludes, 10 character dossiers, 6 factions, 7 systems, 4 ending branches</td>
+        <td><b>nowhere</b></td><td class="bad">no — inventing it is forbidden</td></tr>
+    <tr><td><b>5</b></td><td class="bad"><b>Unverified proposals</b></td>
+        <td>The 25 Nov eleven-mission design: Eli Vale, Hearthline, Glassward, Violet Mile, Sade Okoro,
+        Celia Ardent. Self-declared unapproved</td>
+        <td><code>research/canon_recovered/canon_tree/</code></td><td class="bad">no — must not be imported</td></tr>
+  </table>
+  <div class="call warn">
+    <h4>Classes 3 and 5 both look like canon, and neither is</h4>
+    <p style="margin:0">Class 3 is our own prose and carries no authority beyond the source it cites.
+    Class 5 is well-written, internally consistent and <i>about a different game</i>. The distinction is
+    kept visible here deliberately, because the failure mode is silent: a proposal quoted often enough
+    starts to read like a recovered original.</p>
+  </div>
+
+  <h3 class="grp">The 45-versus-43 discrepancy, resolved</h3>
+  <div class="call bad">
+    <h4>43 was wrong. 45 is correct — and here is the arithmetic that produced the error</h4>
+    <p style="margin:0 0 8px">A raw grep of the canon for the two badge strings returns
+    <b>46</b> hits for <code>SOURCE RECOVERY REQUIRED</code> and <b>3</b> for
+    <code>CONFIRMED CANON ANCHOR</code> — <b>49</b> across a document defining <b>48</b> missions.
+    Impossible. The extra six are now identified: <b>one is the §04 note that explains what the badges
+    mean</b>, and <b>five are district-header badges</b> that render after the last mission of the
+    preceding district.</p>
+    <p style="margin:0 0 8px">The reliable method is to ignore badge strings and parse the
+    <code>MISSION NN</code> markers, then read which badge each mission's own body carries. That gives
+    <b>3 anchor + 45 recovery-required = 48</b>, with zero unbadged.</p>
+    <p style="margin:0">Note that 43 is also the archetype count in the asset inventory — an unrelated
+    number that happens to coincide, which is how a wrong figure survives inspection. Full working in
+    <code>docs/CANON_RECONCILIATION.md</code> §2.</p>
+  </div>
+
+  <h3 class="grp">The 48-row mission register</h3>
+  <p class="subnote">Generated from the canon by <code>build_recovery.py</code>. Three missions have a
+  named title. The other forty-five are titled in the source <i>&ldquo;Mission NN · Exact approved title
+  to be recovered&rdquo;</i> — a placeholder, not a title, so they are shown as &mdash;.</p>
+  <table>
+    <tr><th>#</th><th>District</th><th>Power figure</th><th>Badge in source</th><th>Named title</th><th>Content</th></tr>
+    {mission_rows}
+  </table>
+  <div class="call warn">
+    <h4>Three anchors out of forty-eight, and each one names its own missing content</h4>
+    <p style="margin:0 0 6px"><b>M38</b> — &ldquo;Nina betrays Marcus&hellip; The exact scene, motive,
+    sequence, deception rules and consequences must be transcribed from the latest approved source.&rdquo;</p>
+    <p style="margin:0 0 6px"><b>M46</b> — &ldquo;the truth about Theo is revealed. Preserve the exact
+    revelation, evidence, dialogue, emotional meaning, setup and consequences.&rdquo;</p>
+    <p style="margin:0"><b>M48</b> — &ldquo;&hellip;resolves into Clean Hands, Iron Hand, Burn It Down or the
+    hidden Debt Paid ending. Exact branch conditions and scene sequence must be recovered.&rdquo;</p>
+  </div>
+
+  <h3 class="grp">The six interludes — 60 fields, zero known</h3>
+  <table>
+    <tr><th>#</th><th>Title</th><th>Placement</th><th>Character</th><th>District</th><th>Event</th>
+        <th>Mechanic</th><th>Status</th></tr>
+    {interlude_rows}
+  </table>
+  <p class="subnote">The source asserts six interludes exist and records nothing about any of them. A
+  search for any &ldquo;Interlude N&rdquo; or &ldquo;Interlude &lt;name&gt;&rdquo; string returns no
+  results. Even the numbering I1&ndash;I6 is a placeholder of mine — the source says &ldquo;six&rdquo;
+  and never numbers them. Nothing is invented here.</p>
 
   <h3 class="grp">The documents that actually exist</h3>
   <p class="subnote">Checksums computed from the files in <code>story/STORY_VAULT/</code>. Six files,
@@ -2087,8 +2196,11 @@ def build():
   interface, shaders and mobile performance — with every entry classified as a downloadable model,
   an animation, a visual reference, a commission or an unresolved requirement.</p>
   <div class="gate"><b>Status: pre-production.</b> Nothing built. Nothing acquired. Nothing approved.
-  {len(assets)} entries catalogued, {n_imgs} real images, {overall['pct']}% visual completeness,
-  {n_open} open items — and the incompleteness is stated rather than papered over.</div>
+  {len(assets)} entries catalogued, {n_imgs} real images. Four measures, never blended into one:
+  <b>sourcing</b> {n_dl} downloadable &middot; <b>visual evidence</b> {overall['imaged']} of
+  {overall['n']} sourced entries carry an image &middot; <b>acquisition</b> 0 &middot;
+  <b>open items</b> {n_open}. No single percentage describes this catalogue, and the incompleteness is
+  stated rather than papered over.</div>
 </header>
 <div class="wrap">
 <nav>{''.join(nav)}</nav>

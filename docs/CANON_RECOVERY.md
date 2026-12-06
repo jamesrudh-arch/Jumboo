@@ -104,7 +104,8 @@ The authoritative document is `story/STORY_VAULT/canon/CANON_SOURCE.html`
 > but **it does not contain the full exact text of every mission or the six interludes**. The
 > entries marked 'SOURCE RECOVERY REQUIRED' are deliberately not fabricated."
 
-**43 of 48 missions carry `SOURCE RECOVERY REQUIRED`.** Five carry `CONFIRMED CANON ANCHOR`
+**45 of 48 missions carry `SOURCE RECOVERY REQUIRED`.** (An earlier version of this line said 43 — see
+`docs/CANON_RECONCILIATION.md` §2 for why that arithmetic was wrong and 45 is correct.) Five carry `CONFIRMED CANON ANCHOR`
 (M38, M46, M48, plus two structural anchors). The recovery instructions in §12 are addressed to
 *this project*, and name the missing artifact explicitly:
 
@@ -188,7 +189,7 @@ their *content* missing — the motive, scene, sequence, deception rules, revela
 branch conditions and dialogue are all marked for recovery. M48 names the four endings but
 supplies no prerequisites or branch logic for any of them.
 
-**D. Character dossiers.** The canon lists ten named characters and requires fourteen fields each
+**D. Character dossiers.** The canon lists ten named characters and requires fifteen fields each
 (name, role, appearance, voice, history, public face, private objective, secrets, leverage held
 and owed, relationships, faction ties, first appearance, mission appearances, arc, dialogue style,
 final state). **Zero of the ten have an approved appearance.** This is the direct basis for
@@ -240,7 +241,7 @@ that was written off as corrupt reads fine.
 
 **The story was not recoverable, and still is not.** No amount of searching this environment
 produces the 30 November master, because it is not here. The authoritative canon document says so
-in its own words, marks 43 missions as recovery-required, and forbids fabrication. That is not a
+in its own words, marks 45 missions as recovery-required, and forbids fabrication. That is not a
 gap in the investigation; it is the finding.
 
 **The 48-mission canon exists as a skeleton, not a script.** What is confirmed — six districts,
