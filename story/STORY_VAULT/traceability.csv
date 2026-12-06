@@ -1,0 +1,67 @@
+ID,type,spoiler_safe_label,canon_ref,reveal_payload,severity,implementation,status
+D01,district,Ashfall — starter residential,Overview / Six Districts,"Home ground; poor, crowded, burnt-out blocks",high,,NOT STARTED
+D02,district,Rust Harbor — maritime industry,Overview / Six Districts,"Docks, cranes, containers, cold storage",high,,NOT STARTED
+D03,district,The Foundry — heavy industry,Overview / Six Districts,"Steel mills, furnaces, union halls",high,,NOT STARTED
+D04,district,Velvet Mile — nightlife,Overview / Six Districts,"Neon, casinos, nightclubs",high,,NOT STARTED
+D05,district,Central — civic,Overview / Six Districts,"Courthouse, City Hall, police HQ",high,,NOT STARTED
+D06,district,Gilded Heights — wealth,Overview / Six Districts,"Hillside mansions, old money estate",high,,NOT STARTED
+C01,character,M01 — protagonist,Main Characters,Ex-boxer tow driver; protagonist,high,,NOT STARTED
+C02,character,M02 — missing relative,Main Characters,Bookkeeper who went too deep; held hostage,critical,,NOT STARTED
+C03,character,ANTAGONIST-A (voice),Main Characters,The Broker: distorted phone voice coercing Marcus,critical,,NOT STARTED
+C04,character,MENTOR,Main Characters,"Gym owner, father figure",critical,,NOT STARTED
+C05,character,ALLY-A (police),Main Characters,Honest detective among dirty cops,high,,NOT STARTED
+C06,character,ALLY-B (tech),Main Characters,"Teenage street hacker; phone upgrades, decryption",high,,NOT STARTED
+C07,character,BOSS-1,Main Characters,Dock smuggler boss,high,,NOT STARTED
+C08,character,BOSS-1.LT,Main Characters,Blade-fighter lieutenant,high,,NOT STARTED
+C09,character,BOSS-2,Main Characters,Giant union enforcer,high,,NOT STARTED
+C10,character,BOSS-3,Main Characters,"Casino owner, syndicate head",high,,NOT STARTED
+C11,character,BOSS-CIVIC,Main Characters,Corrupt police commissioner,critical,,NOT STARTED
+C12,character,BOSS-OLD-MONEY,Main Characters,Political kingmaker; family began the book,critical,,NOT STARTED
+L01,level,L01 · D01 · tutorial + search + 3 fights + foot chase,Act 1,"Apartment wrecked, brother gone, first call",critical,,NOT STARTED
+L02,level,L02 · D01 · 2-wave brawl + first melee + car chase,Act 1,"Gym ally, first melee weapon, first stolen car",critical,,NOT STARTED
+L03,level,L03 · D02 · stealth + brawl + mini-boss,Act 1,Delivery trap; knife + grab/throw,critical,,NOT STARTED
+L04,level,L04 · D02 · ice floors + first gun + boss,Act 2,"Frozen warehouse; pistol, heat system; ally card",critical,,NOT STARTED
+L05,level,L05 · D03 · hazard maze + 3-phase boss,Act 2,"Union boss; shotgun, call tracing",critical,,NOT STARTED
+L06,level,L06 · D04 · social stealth + vault + gunfight + chase,Act 2,Casino; leverage mechanic debuts; SMG,critical,,NOT STARTED
+L07,level,L07 · D05 · choice + evidence stealth + breakout + 4-star heat,Act 2,Mid-game turn; refuse framing; gym burned,critical,,NOT STARTED
+L08,level,L08 · D01 · rescue sandbox + fire + flamethrower boss,Act 3,"District burning; armored vest, first aid",critical,,NOT STARTED
+L09,level,L09 · D06 · social stealth + mansion fight + chase,Act 3,"Gala infiltration; rifle, armored sedan",critical,,NOT STARTED
+L10,level,L10 · D02 · three-faction war + harbour,Act 3,"Trade gone wrong; assault rifle, grenades",critical,,NOT STARTED
+L11,level,L11 · D01-CEMETERY · night ambush + mentor boss,Act 3,Grave site; full phone access; Marcus loses,critical,,NOT STARTED
+L12,level,L12 · D04 · heist board (loud/quiet/social) + elite fight,Act 4,"Flipping allies; armored vehicle, crew call-ins",critical,,NOT STARTED
+L13,level,L13 · D05 · multi-floor fight + rooftop + riot captain,Act 4,Live hearing; explosives,critical,,NOT STARTED
+L14,level,L14 · D06 · boss rush + weapon-strip + bare-hand finale,Act 4,"Final duel, ending, epilogue text",maximum,,NOT STARTED
+A01,activity,Burglary,Activities,"Enter homes; lockpick, noise, sight, loot, leverage items",high,,NOT STARTED
+A02,activity,Nightclubs,Activities,Bribe/blackmail/sneak; crowd play; VIP; back rooms,high,,NOT STARTED
+A03,activity,Street racing,Activities,"Point-to-point, circuit, drift, drag; rival racer",high,,NOT STARTED
+A04,activity,Car jobs,Activities,"Steal, strip, deliver clean, getaway",high,,NOT STARTED
+A05,activity,Tuning,Activities,"Engine, tires, armor, nitro; garage gates",medium,,NOT STARTED
+A06,activity,Police pursuit,Activities,"Escalating heat; cars, spike strips, roadblocks, helicopter",high,,NOT STARTED
+A07,activity,Fight club,Activities,"Bare-knuckle rounds, betting, dirty tricks",high,,NOT STARTED
+A08,activity,Tow truck job,Activities,Opening day job; later a cover,medium,,NOT STARTED
+A09,activity,Armored van heist,Activities,Ambush + chase finish,medium,,NOT STARTED
+A10,activity,Store/warehouse robbery,Activities,"Short, loud",medium,,NOT STARTED
+A11,activity,Smuggling run,Activities,Drive/boat past checkpoints,high,,NOT STARTED
+A12,activity,Stakeout / tailing,Activities,"Follow undetected, on foot or by car",high,,NOT STARTED
+A13,activity,Rooftop chase / parkour,Activities,Skyline traversal,high,,NOT STARTED
+A14,activity,Boat chase,Activities,Harbour pursuits,high,,NOT STARTED
+A15,activity,Hostage rescue,Activities,"Break in, find, break out",high,,NOT STARTED
+A16,activity,Safe/vault cracking,Activities,Timing + listening mini-games,medium,,NOT STARTED
+A17,activity,Gambling,Activities,Poker and roulette tables,medium,,NOT STARTED
+A18,activity,Phone work,Activities,"Blackmail calls, bribe texts, tip lines, hacking jobs",high,,NOT STARTED
+A19,activity,Safehouses / style,Activities,"Save, wardrobe, barber, locker, garage",medium,,NOT STARTED
+A20,activity,Rival racer arc,Activities,"Named rival appears in 4 races, faster each time",high,,NOT STARTED
+W1,weapon_tier,Tier 1 — fists,Ladder,"Jab, then block/dodge/combos",critical,,NOT STARTED
+W2,weapon_tier,Tier 2 — melee,Ladder,"Pipe, bat, knife",critical,,NOT STARTED
+W3,weapon_tier,Tier 3 — sidearms,Ladder,"Pistol, shotgun",critical,,NOT STARTED
+W4,weapon_tier,Tier 4 — automatics,Ladder,"SMG, rifle",critical,,NOT STARTED
+W5,weapon_tier,Tier 5 — heavy,Ladder,"Assault rifle, explosives",critical,,NOT STARTED
+V1,vehicle,V1 — beater,Ladder,Stolen beater,high,,NOT STARTED
+V2,vehicle,V2 — muscle,Ladder,Muscle car,high,,NOT STARTED
+V3,vehicle,V3 — sports,Ladder,Sports car,high,,NOT STARTED
+V4,vehicle,V4 — armored,Ladder,Armored vehicle,high,,NOT STARTED
+P1,phone,Phone: calls + texts,Ladder,From L01,high,,NOT STARTED
+P2,phone,Phone: call tracing,Ladder,From L05,high,,NOT STARTED
+P3,phone,Phone: leverage lookups,Ladder,From L06,critical,,NOT STARTED
+P4,phone,Phone: full book access,Ladder,From L11,critical,,NOT STARTED
+END,ending,Final sequence,Story Spine / L14,"What happens at the end, and the final text",maximum,,NOT STARTED

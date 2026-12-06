@@ -1,0 +1,24 @@
+# Godot editor cache and import artifacts
+.godot/
+*.translation
+export.cfg
+export_presets.cfg.bak
+
+# Build output
+build/
+dist/
+tools/godot_web/game.pck
+tools/godot_web/*.pck
+
+# Capture output
+/tmp/
+docs/evidence/raw/
+
+# Public asset source scans (kept where the licence allows; see docs/ASSET_PROVENANCE.csv)
+game/art/_sources/
+
+# OS
+.DS_Store
+Thumbs.db
+node_modules/
+package-lock.json

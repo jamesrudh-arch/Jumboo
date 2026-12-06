@@ -1,0 +1,15 @@
+{
+  "name": "leverage",
+  "private": true,
+  "type": "module",
+  "description": "LEVERAGE build harness — packs the Godot project and drives it in the real wasm engine.",
+  "scripts": {
+    "pack": "node tools/godot_web/package_godot.mjs",
+    "probe": "node tools/godot_web/probe.mjs",
+    "serve": "node tools/godot_web/serve.mjs"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "^158.0.0",
+    "puppeteer-core": "^25.19.0"
+  }
+}
