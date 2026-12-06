@@ -349,7 +349,16 @@ def card(a):
                 for n, i in enumerate(imgs[1:]))
             shot += f'<div class="thumbs">{th}</div>'
     else:
-        big, small = NOIMG_COPY.get(a.get("type", "UNRESOLVED"), NOIMG_COPY["UNRESOLVED"])
+        # The placeholder must not understate a real finding. Sonniss is a VERIFIED source with a
+        # live page; what is unresolved is the curation, not the source. Saying "no source found"
+        # on a card that links to a real library would be false in the safe direction, which is
+        # still false.
+        if a.get("status") in ("SOURCED", "IDENTIFIED") and a.get("url"):
+            big, small = ("No visual preview",
+                          "The source is verified and linked.<br>"
+                          "This requirement has no image to show.")
+        else:
+            big, small = NOIMG_COPY.get(a.get("type", "UNRESOLVED"), NOIMG_COPY["UNRESOLVED"])
         shot = (f'<div class="shot"><div class="noimg">'
                 f'<div class="big">{big}</div><div>{small}</div></div></div>')
 
