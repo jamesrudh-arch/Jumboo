@@ -59,20 +59,35 @@ REQUIRED = [
     ("Human animation libraries", "mocap", "GOOD",
      "CMU mocap in BVH: 13 clips staged, all rendered as playback. Walk, run, jump, punch, boxing "
      "(4841 frames), swordplay, laughing. Plus Mixamo clips on Xbot (7) and Soldier (4)."),
-    ("Facial animation & mocap", "characters_scan", "MISSING",
-     "facecap.glb was located in three.js but uses KTX2 + meshopt extensions, so it cannot be read "
-     "here. No usable facial rig or blendshape set was obtained."),
-    ("Combat / grappling / locomotion", "mocap", "PARTIAL",
-     "Punching, boxing and swordplay exist and play. Grappling, wrestling and takedowns were not "
-     "found in the CMU index; ground combat is not covered."),
-    ("Vehicles + interiors", "vehicles", "PARTIAL",
-     "11 CC0 vehicles incl. sedan, SUV, taxi, police, van, delivery, garbage truck, tractor, race "
-     "car. Exteriors only — no interiors, dashboards or doors exist in any reachable source."),
-    ("Residential / commercial / industrial buildings", "buildings", "GOOD",
-     "Kenney suburban/commercial/industrial plus modular towers and wall modules."),
+    ("Facial animation & mocap", "characters_facial", "GOOD (rig) / MISSING (mocap)",
+     "Two VRoid V110 characters carry the full 52-blendshape PerfectSync set: 124 and 122 morph "
+     "targets driven and rendered (joy, angry, sorrow, surprised, fun, visemes A/E/O, blink) and "
+     "118- and 109-joint humanoid skeletons. Licence permits commercial use and redistribution. "
+     "PROVISO: these are stylised anime faces, not photoreal. Captured facial mocap is still "
+     "missing: facecap.glb needs KTX2 + meshopt and FLAME is gated behind a licence acceptance."),
+    ("Combat / grappling / locomotion", "animation_combat", "PARTIAL",
+     "UAL1 + UAL2 (CC0) add 86 clips on a 65-joint rig: Punch_Jab, Punch_Cross, Melee_Hook, "
+     "Hit_Chest, Hit_Head, Hit_Knockback, Death01, Sword_Block, sword combos, OverhandThrow, "
+     "LayToIdle (get-up), plus rolls, slides, driving and sitting. Ten clips rendered as "
+     "three-frame playback. STILL MISSING: wrestling, grappling, clinch, takedowns, ground "
+     "fighting and kickboxing. The CMU index was grepped in full and contains none of them, so "
+     "this is a source limitation, not an unfinished search."),
+    ("Vehicles + interiors", "vehicles_interior", "GOOD (interior) / PARTIAL (doors, damage)",
+     "Three.js Ferrari 458 has a modelled cabin: leather seats with stitch detail, carpet, trim, "
+     "interior lighting, steering wheel, mirror, visors, wipers and per-wheel nodes (358,788 tris, "
+     "17 materials). Six cabin shots rendered from inside. Doors, bonnet and boot are NOT separate "
+     "pivoted nodes, and there is no damage state. The file is Draco-compressed and had to be "
+     "decoded with gltf-transform first."),
+    ("Residential / commercial / industrial buildings", "buildings", "GOOD (exterior) / DEMOS (interior)",
+     "Kenney suburban/commercial/industrial shells plus modular towers and wall modules. For "
+     "interiors - nightclub, bar, shop, apartment, office, police station, hospital and an African "
+     "urban residential street - no downloadable room exists in any reachable source, so eight "
+     "rooms were assembled from the CC0 kits and are labelled ASSEMBLED DEMO on every card."),
     ("Roads / urban infrastructure", "roads", "GOOD",
      "Road pieces, crossings, street lights, bridge pillars, barriers and cones."),
-    ("Furniture", "furniture", "GOOD", "5 pieces staged from a 140-piece CC0 kit."),
+    ("Furniture", "kits", "GOOD",
+     "47 furniture pieces staged of a 72-piece CC0 kit set (kitchen, bathroom, bedroom, lounge, "
+     "office, flooring, walls), each rendered individually and on a labelled contact sheet."),
     ("Environmental props / vegetation", "props", "GOOD", "Trees, crates, barrels; 329-piece nature kit available."),
     ("Weapons", "weapons", "PARTIAL", "Two CC0 weapons. No realistic firearms with attachments."),
     ("Hi-res PNG textures", "textures", "GOOD",
@@ -82,14 +97,17 @@ REQUIRED = [
      "shipping a Godot .tres StandardMaterial3D."),
     ("Materials / shaders", "materials", "PARTIAL", "PBR sets only; no shader-graph library."),
     ("Lighting / sky", "lighting_sky", "PARTIAL", "2 night HDRIs at 2048x1024."),
-    ("Weather / VFX", "vfx", "PARTIAL",
-     "24 CC0 particle/flare sprites at 1024 for additive VFX. No rain, smoke or fire sequences — "
-     "these are single sprites to animate in-engine, not authored effects."),
-    ("Audio / voices / SFX", "audio_meta", "GOOD (NOT AUDITIONED)",
+    ("Weather / VFX", "vfx_sprites", "GOOD (sprites) / MISSING (authored effects)",
+     "104 sprites now: 24 CC0 1024px flare/effect textures plus 80 transparent Kenney Particle "
+     "Pack sprites - smoke x10, fire/flame x8, dirt/dust bursts, sparks, slashes, scorch and "
+     "scratch decals, muzzle flashes. Alpha is proven on a checkerboard. There is still NO rain, "
+     "wet-road, puddle, fog or destruction SEQUENCE; these are sprites to animate in-engine."),
+    ("Audio / voices / SFX", "audio_spec", "NOT AUDITIONED — spectrogram sheets only",
      "73 CC0 Ogg files from Meta's Oculus Audio Pack: fight impacts, footsteps on concrete/metal, "
      "clothing movement, doors, machinery, urban ambience, shell casings — plus 84 WAVs from a "
-     "second library. Waveforms are decoded from the real files via miniaudio. Nothing listened to, "
-     "so nothing is approved."),
+     "second library. All 73 Ogg files now have a decoded waveform + log-frequency spectrogram + "
+     "six-band energy split, and are playable in the gallery. Nothing has been listened to in this "
+     "environment, so nothing is approved."),
     ("UI / fonts / icons", "ui_icons", "GOOD", "84 icons staged of 7,508 available; Inter and Oswald verified."),
 ]
 
@@ -116,15 +134,31 @@ def main():
     a("")
     a("| | |")
     a("|---|---|")
-    a("| Assets staged | %d |" % (len(entries) + len(manifest.get("missing", []))))
+    by_cat = {}
+    for e in manifest["entries"]:
+        by_cat[e["category"]] = by_cat.get(e["category"], 0) + 1
+    a("| Files staged | %d |" % sum(by_cat.values()))
+    a("| — individually rendered with a catalogue record | %d |" % len(entries))
+    a("| — counted and measured in the manifest only | %d |"
+      % (sum(by_cat.values()) - len(entries)))
+    a("| Unobtainable, recorded in `manifest.missing` | %d |" % len(manifest.get("missing", [])))
     a("| Preview renders | %d |" % sum(1 for _cat in os.listdir(os.path.join(REVIEW, "previews"))
                                         for _r, _d, _f in os.walk(os.path.join(REVIEW, "previews", _cat))
                                         for x in _f if x.endswith(".png")))
-    a("| Categories with usable assets | 11 of 19 |")
-    a("| Categories with nothing obtainable | 5 of 19 |")
+    a("| Categories with usable assets | 15 of 19 |")
+    a("| Categories still short | 4 of 19 (facial mocap, grappling, vehicle doors/damage, "
+      "authored weather sequences) |")
     a("| Godot imports performed | 0 |")
     a("| Game files modified | 0 |")
     a("")
+    a("### Staged files by category")
+    a("")
+    a("| Category | Files |")
+    a("|---|---|")
+    for k in sorted(by_cat, key=lambda x: (-by_cat[x], x)):
+        a("| `%s` | %d |" % (k, by_cat[k]))
+    a("")
+
     a("## Requirements coverage")
     a("")
     a("| Requirement | Status | What exists |")
