@@ -178,6 +178,63 @@ def dig(obj, dotted):
     return cur
 
 
+CHARACTER_EXPLAIN = {
+    "human_body_base_african_male_face.png":
+        "Face close-up, African male skin. Eyes, eyelashes, hair and teeth are separate MakeHuman "
+        "assets and are NOT part of this render — what you see of the eye sockets is the bare mesh.",
+    "human_body_base_african_male_b0.png": "Full body, front three-quarter, African male skin.",
+    "human_body_base_african_male_b1.png": "Full body, rear three-quarter, African male skin.",
+    "human_body_base_african_male_b2.png": "Full body, opposite side, African male skin.",
+    "human_body_base_caucasian_male_face.png":
+        "Face close-up, Caucasian male skin. Same mesh, different CC0 texture — this proves the UV "
+        "layout carries more than one skin set.",
+    "human_body_base_caucasian_male_b0.png": "Full body, front three-quarter, Caucasian male skin.",
+    "human_body_base_young_asian_female_face.png": None,
+    "human_body_base_asian_female_face.png": "Face close-up, young Asian female skin.",
+    "human_body_base_asian_female_b0.png": "Full body, young Asian female skin.",
+    "human_body_base_african_female_face.png": "Face close-up, older African female skin.",
+    "human_body_base_african_female_b0.png": "Full body, older African female skin.",
+}
+
+
+def character_cards():
+    """The character category is evidenced by render_character.py output, not a single import."""
+    base = os.path.join(REVIEW, "previews", "characters")
+    if not os.path.isdir(base):
+        return [], 0
+    meta = {}
+    mp = os.path.join(base, "human_body_base.json")
+    if os.path.isfile(mp):
+        meta = json.load(open(mp))
+    cards = []
+    files = [f for f in sorted(os.listdir(base))
+             if f.endswith(".png") and f.startswith("human_body_base")]
+    # faces and one body view per skin first, then the remaining angles
+    def rank(f):
+        return (0 if "face" in f else (1 if "_b0" in f else 2), f)
+    for f in sorted(files, key=rank):
+        note = CHARACTER_EXPLAIN.get(f)
+        rows = [("Mesh", "<code>acquired/characters/human_body_base.obj</code>"),
+                ("Mesh source", "MakeHuman CC0 base mesh, group 'body' of base.obj"),
+                ("Licence", "CC0-1.0 (released CC0 by the MakeHuman community, Sept 2020)")]
+        skin = f.replace("human_body_base_", "").rsplit("_", 1)[0]
+        for rec in meta.get("skins_applied", []):
+            if skin.split("_")[0] in rec["skin"] or skin in rec["skin"]:
+                rows.append(("Skin texture", "<code>%s</code>" % rec["skin"]))
+                break
+        rows.append(("Scale note", "16.95 units tall in file (decimetres) → scale 0.1 for 1.70 m"))
+        rows.append(("Godot", "NOT YET TESTED"))
+        dl = "".join("<dt>%s</dt><dd>%s</dd>" % (k, v) for k, v in rows)
+        cards.append(
+            '<article class="card"><div class="shots single"><div>'
+            '<img src="../previews/characters/%s" alt="%s" loading="lazy"></div></div>'
+            "<h3>%s</h3><div class=\"lic\">MakeHuman CC0 base mesh + CC0 skin</div>"
+            "<dl>%s</dl>%s</article>"
+            % (f, html.escape(f), html.escape(f.replace(".png", "").replace("_", " ")), dl,
+               ('<div class="note">%s</div>' % html.escape(note)) if note else ""))
+    return cards, len(cards)
+
+
 def media_cards(cat):
     """Cards for categories evidenced by PNG + JSON sidecar rather than a Blender mesh import."""
     base = os.path.join(REVIEW, "previews", cat)
@@ -251,7 +308,9 @@ def build():
                     if f.endswith(".png"))
 
     nav = "".join('<a href="#%s">%s</a>' % (c, CATEGORY_TITLES[c].split(" —")[0])
-                  for c in ORDER if c in by_cat)
+                  for c in ORDER
+                  if c in by_cat or c in ("characters", "materials", "textures",
+                                          "lighting_sky", "audio", "ui_icons", "fonts"))
 
     parts = ['<!doctype html><html lang="en"><head><meta charset="utf-8">',
              "<title>Jumboo — Asset Review</title>",
@@ -271,6 +330,8 @@ def build():
     for cat in ORDER:
         items = by_cat.get(cat, [])
         media, media_n = ([], 0) if cat not in MEDIA_FACTS else media_cards(cat)
+        if cat == "characters":
+            media, media_n = character_cards()
         if not items and not media:
             continue
         parts.append('<section id="%s"><h2>%s</h2>' % (cat, CATEGORY_TITLES[cat]))
