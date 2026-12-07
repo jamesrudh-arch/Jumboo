@@ -49,6 +49,7 @@ CATEGORY_TITLES = {
     "vehicles_interior": "Vehicles — modelled interiors, cabins and dashboards",
     "kits": "Modular interior & urban kits — CC0 pieces on a 1 m grid",
     "rooms": "Assembled room demos — interiors built from the kits (DEMOS, not assets)",
+    "audio_spec": "Game audio — spectrogram audition sheets (waveform + frequency content)",
 }
 
 # which preview folder each manifest category is photographed in, and how to pick its shots
@@ -65,7 +66,8 @@ ORDER = ["characters", "characters_scan", "characters_rigged", "characters_facia
          "animation", "animation_combat",
          "clothing", "furniture", "buildings", "environment_modular", "industrial",
          "roads", "streets", "vehicles", "vehicles_interior", "rooms", "kits", "props", "weapons", "vfx",
-         "materials", "textures", "lighting_sky", "audio", "audio_meta", "ui_icons", "fonts"]
+         "materials", "textures", "lighting_sky", "audio", "audio_meta", "audio_spec",
+         "ui_icons", "fonts"]
 
 # media categories carry a JSON sidecar next to each PNG; these are the keys worth showing
 MEDIA_FACTS = {
@@ -488,6 +490,44 @@ def kit_sheet_cards():
     return out
 
 
+
+def audio_spec_cards():
+    """Audition sheets: one card per audio file, waveform + spectrogram + band-energy split."""
+    base = os.path.join(REVIEW, "previews", "audio_spec")
+    if not os.path.isdir(base):
+        return [], 0
+    cards = []
+    files = sorted(f for f in os.listdir(base) if f.endswith("_audio.json"))
+    for f in files:
+        d = json.load(open(os.path.join(base, f)))
+        png = d.get("image")
+        if not png or not os.path.isfile(os.path.join(base, png)):
+            continue
+        bands = d.get("band_energy") or []
+        band_html = "".join(
+            "<div style=\"display:flex;justify-content:space-between;font-size:11px;\">"
+            "<span>%s Hz</span><span>%.1f%%</span></div>" % (b["band_hz"], b["energy_share_pct"])
+            for b in bands)
+        rows = [("File", "<code>%s</code>" % html.escape(d.get("source", ""))),
+                ("Duration", "%.2f s" % d.get("duration_seconds", 0)),
+                ("Format", "%d Hz, %d channel(s)" % (d.get("sample_rate", 0), d.get("channels", 0))),
+                ("Peak", "%s dBFS" % d.get("peak_dbfs")),
+                ("RMS", "%s dBFS" % d.get("rms_dbfs")),
+                ("Clipping", "%.4f%% of samples at full scale"
+                 % (100.0 * (d.get("clipped_sample_fraction") or 0))),
+                ("Audition", "<b>NOT HEARD</b> — no audio output in this environment; this sheet is "
+                             "a measured waveform and spectrogram, not a listening result")]
+        dl = "".join("<dt>%s</dt><dd>%s</dd>" % (k, v) for k, v in rows)
+        cards.append('<article class="card"><div class="shots single"><div>'
+                     '<img src="../previews/audio_spec/%s" alt="%s" loading="lazy">'
+                     '<figcaption>waveform, band energy, and %s</figcaption></div></div>'
+                     "<h3>%s</h3><div class=\"lic\">Meta Oculus Audio Pack · CC0</div>"
+                     "<dl>%s</dl><div class=\"note\">%s</div></article>"
+                     % (png, html.escape(png), html.escape(d.get("spectrogram", "")),
+                        html.escape(d.get("source", "")), dl, band_html))
+    return cards, len(cards)
+
+
 def build():
     os.makedirs(OUT, exist_ok=True)
     entries = json.load(open(os.path.join(CAT, "assets.json")))
@@ -522,7 +562,8 @@ def build():
                   for c in ORDER
                   if c in by_cat or c in ("characters", "characters_scan", "characters_rigged",
                                           "mocap", "materials", "textures", "lighting_sky",
-                                          "audio", "audio_meta", "vfx", "ui_icons", "fonts"))
+                                          "audio", "audio_meta", "audio_spec", "vfx",
+                                          "ui_icons", "fonts"))
 
     parts = ['<!doctype html><html lang="en"><head><meta charset="utf-8">',
              "<title>Jumboo — Asset Review</title>",
@@ -544,6 +585,8 @@ def build():
         media, media_n = ([], 0) if cat not in MEDIA_FACTS else media_cards(cat)
         if cat == "characters":
             media, media_n = character_cards()
+        if cat == "audio_spec":
+            media, media_n = audio_spec_cards()
         if cat in ("mocap", "characters_rigged", "characters_scan"):
             mc, mn = clip_cards(cat)
             media, media_n = mc, mn
