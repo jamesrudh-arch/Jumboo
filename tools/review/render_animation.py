@@ -49,6 +49,7 @@ def main():
     ap.add_argument("--out", dest="outdir", required=True)
     ap.add_argument("--name", required=True)
     ap.add_argument("--clip", type=int, default=0, help="index into the imported actions")
+    ap.add_argument("--clip-name", default="", help="substring match on the action name")
     ap.add_argument("--steps", default="0.15,0.5,0.85", help="fractions of the clip to sample")
     ap.add_argument("--res", type=int, default=520)
     ap.add_argument("--samples", type=int, default=18)
@@ -65,7 +66,18 @@ def main():
     if not actions:
         raise SystemExit("render_animation: no actions in %s" % args.src)
 
-    act = actions[min(args.clip, len(actions) - 1)]
+    # glTF import also creates an action per bone for some exporters, so an index is unreliable.
+    # Match by name when asked, preferring the shortest matching name (the whole-clip action).
+    act = None
+    if args.clip_name:
+        matches = [a for a in actions if args.clip_name.lower() in a.name.lower()]
+        if matches:
+            act = sorted(matches, key=lambda a: len(a.name))[0]
+        else:
+            raise SystemExit("render_animation: no action matching %r (have %s)"
+                             % (args.clip_name, [a.name for a in actions]))
+    else:
+        act = actions[min(args.clip, len(actions) - 1)]
     arm = armatures[0]
     if arm.animation_data is None:
         arm.animation_data_create()
@@ -114,7 +126,7 @@ def main():
 
     lens = 50.0
     half_angle = math.atan(18.0 / lens)
-    distance = (max(dims.x, dims.y, dims.z) * 0.5) / math.tan(half_angle) / 0.62
+    distance = (max(dims.x, dims.y, dims.z) * 0.5) / math.tan(half_angle) / 0.95
     cam_data = bpy.data.cameras.new("cam")
     cam_data.lens = lens
     cam = bpy.data.objects.new("cam", cam_data)

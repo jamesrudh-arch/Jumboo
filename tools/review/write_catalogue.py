@@ -45,49 +45,52 @@ CATEGORY_NAMES = {
 
 # the 19 required categories, mapped to what was actually found
 REQUIRED = [
-    ("Realistic humans", "characters", "PARTIAL",
-     "MakeHuman CC0 base mesh (both sexes) with 4 real skin sets rendered. Realistic but "
-     "low-poly (~26.7k tris); no scanned/photogrammetry-grade human was obtainable."),
-    ("Skin / facial materials", "characters", "PARTIAL",
-     "20 MakeHuman CC0 skin textures (512x512 diffuse). Skin renders correctly through the mesh "
-     "UVs. No normal/roughness skin maps, no pore-level detail."),
-    ("Eyes / hair / beards / clothing", "clothing", "MISSING TEXTURES",
-     "32 CC0 clothing/hair meshes staged (shirts, suits, dresses, beards, 22 hairstyles "
-     "available upstream). The mirror ships geometry only — no diffuse textures."),
-    ("Human animation libraries", "animation", "MISSING",
-     "No human animation clip library was downloadable. Godot4-OpenAnimationLibraries was "
-     "acquired but it retargets onto a skeleton you supply; it contains no clips of its own that "
-     "can be shown. MakeHuman ships 3 BVH files (walk, dance, zombie walk)."),
-    ("Facial animation & mocap", "animation", "MISSING",
-     "Nothing obtainable. No facial rig, no blendshape set, no mocap capture."),
-    ("Combat / grappling / locomotion", "animation", "MISSING", "Nothing obtainable."),
+    ("Realistic humans", "characters", "GOOD",
+     "Three tiers now exist: MakeHuman CC0 body with 20 skin sets; Mixamo-rigged Michelle (clothed "
+     "woman, 65 joints) and Soldier (49 joints); and a genuine Triplegangers photogrammetry head "
+     "scan with pore-level skin at 4096 detail."),
+    ("Skin / facial materials", "characters_scan", "GOOD",
+     "Head scan ships 1024 colour + 4096 displacement + normal. Pores, stubble and eyelid creases "
+     "are visible in the rendered close-up. Still image-based detail, not a rendered skin shader."),
+    ("Eyes / hair / beards / clothing", "clothing", "PARTIAL",
+     "Clothing is proven on dressed characters (suit, hat, shoes, 19 textures on the Ready Player Me "
+     "avatar; Michelle's top, trainers and trousers). The 32 CC0 MakeHuman garment meshes still "
+     "ship without textures."),
+    ("Human animation libraries", "mocap", "GOOD",
+     "CMU mocap in BVH: 13 clips staged, all rendered as playback. Walk, run, jump, punch, boxing "
+     "(4841 frames), swordplay, laughing. Plus Mixamo clips on Xbot (7) and Soldier (4)."),
+    ("Facial animation & mocap", "characters_scan", "MISSING",
+     "facecap.glb was located in three.js but uses KTX2 + meshopt extensions, so it cannot be read "
+     "here. No usable facial rig or blendshape set was obtained."),
+    ("Combat / grappling / locomotion", "mocap", "PARTIAL",
+     "Punching, boxing and swordplay exist and play. Grappling, wrestling and takedowns were not "
+     "found in the CMU index; ground combat is not covered."),
     ("Vehicles + interiors", "vehicles", "PARTIAL",
-     "3 CC0 vehicles, textured, low-poly. No vehicle interiors exist in any accessible source."),
+     "11 CC0 vehicles incl. sedan, SUV, taxi, police, van, delivery, garbage truck, tractor, race "
+     "car. Exteriors only — no interiors, dashboards or doors exist in any reachable source."),
     ("Residential / commercial / industrial buildings", "buildings", "GOOD",
-     "5 CC0 building assets with modular parts; textured."),
+     "Kenney suburban/commercial/industrial plus modular towers and wall modules."),
     ("Roads / urban infrastructure", "roads", "GOOD",
-     "3 CC0 road/street-light assets from a 72-piece kit; textured."),
-    ("Furniture", "furniture", "GOOD", "5 CC0 furniture pieces from a 140-piece kit."),
-    ("Environmental props / vegetation", "props", "GOOD",
-     "Tree, crate, barrel. The Nature kit adds 329 more pieces if needed."),
-    ("Weapons", "weapons", "PARTIAL",
-     "2 CC0 weapons. Stylised, not realistic firearms."),
-    ("Hi-res PNG textures", "textures", "PARTIAL",
-     "4 MakeHuman skin sets at 512x512 PNG. No hi-res PNG texture library beyond these."),
+     "Road pieces, crossings, street lights, bridge pillars, barriers and cones."),
+    ("Furniture", "furniture", "GOOD", "5 pieces staged from a 140-piece CC0 kit."),
+    ("Environmental props / vegetation", "props", "GOOD", "Trees, crates, barrels; 329-piece nature kit available."),
+    ("Weapons", "weapons", "PARTIAL", "Two CC0 weapons. No realistic firearms with attachments."),
+    ("Hi-res PNG textures", "textures", "GOOD",
+     "5 ambientCG PBR sets at true 2048x2048 plus 4 skin sets at 512; VFX sprites at 1024."),
     ("PBR sets", "materials", "GOOD",
-     "5 ambientCG sets at true 2048x2048 (colour/roughness/normal/displacement), each shipping a "
-     "Godot .tres StandardMaterial3D."),
-    ("Materials / shaders", "materials", "PARTIAL",
-     "PBR sets only. No shader graph library, no stylised or toon shader packs."),
-    ("Lighting / sky", "lighting_sky", "PARTIAL",
-     "2 night HDRIs at 2048x1024 (radiance .hdr). Daylight HDRIs present but not staged."),
-    ("Weather / VFX", "props", "MISSING", "Nothing obtainable."),
-    ("Audio / voices / SFX", "audio", "GOOD (NOT AUDITIONED)",
-     "84 CC0 WAVs staged from a 320-sound library, 48 kHz 24-bit. Waveforms measured. Nothing has "
-     "been listened to, so nothing here is marked approved."),
-    ("UI / fonts / icons", "ui_icons", "GOOD",
-     "7,508 CC0 icons available, 84 staged; mobile touch controls; Inter and Oswald fonts with "
-     "verified glyph counts."),
+     "ambientCG concrete/asphalt/brick/paving with colour, roughness, normal and height, each "
+     "shipping a Godot .tres StandardMaterial3D."),
+    ("Materials / shaders", "materials", "PARTIAL", "PBR sets only; no shader-graph library."),
+    ("Lighting / sky", "lighting_sky", "PARTIAL", "2 night HDRIs at 2048x1024."),
+    ("Weather / VFX", "vfx", "PARTIAL",
+     "24 CC0 particle/flare sprites at 1024 for additive VFX. No rain, smoke or fire sequences — "
+     "these are single sprites to animate in-engine, not authored effects."),
+    ("Audio / voices / SFX", "audio_meta", "GOOD (NOT AUDITIONED)",
+     "73 CC0 Ogg files from Meta's Oculus Audio Pack: fight impacts, footsteps on concrete/metal, "
+     "clothing movement, doors, machinery, urban ambience, shell casings — plus 84 WAVs from a "
+     "second library. Waveforms are decoded from the real files via miniaudio. Nothing listened to, "
+     "so nothing is approved."),
+    ("UI / fonts / icons", "ui_icons", "GOOD", "84 icons staged of 7,508 available; Inter and Oswald verified."),
 ]
 
 
@@ -165,6 +168,43 @@ def main():
           % e.get("importer"))
         a("- **Godot:** *not tested* — no Godot binary in this environment")
         a("- **Preview renders:** %s" % ", ".join("`%s`" % p for p in e.get("previews", [])))
+        a("")
+
+    # clip-style and media evidence that has no assets.json row
+    a("## Clip and media evidence")
+    a("")
+    for cat, label in (("mocap", "Motion capture"), ("characters_rigged", "Rigged characters"),
+                       ("characters_scan", "Scanned heads"), ("audio_meta", "Game audio"),
+                       ("vfx", "VFX textures")):
+        d = os.path.join(REVIEW, "previews", cat)
+        if not os.path.isdir(d):
+            continue
+        js = sorted(x for x in os.listdir(d) if x.endswith(".json"))
+        if not js:
+            continue
+        a("### %s" % label)
+        a("")
+        a("| Asset | Detail | Frames rendered |")
+        a("|---|---|---|")
+        for j in js:
+            meta = json.load(open(os.path.join(d, j)))
+            stem = j[:-5].replace("_anim", "")
+            detail = []
+            if meta.get("duration_seconds"):
+                detail.append("%s s" % meta["duration_seconds"])
+            if meta.get("frames_total"):
+                detail.append("%s frames" % meta["frames_total"])
+            if meta.get("bones"):
+                detail.append("%s bones" % meta["bones"])
+            if meta.get("sample_rate"):
+                detail.append("%s Hz %s-ch" % (meta["sample_rate"], meta.get("channels")))
+            if meta.get("clip_rendered"):
+                detail.append("clip: %s" % meta["clip_rendered"])
+            if meta.get("maps"):
+                detail.append("maps: %s" % ", ".join(
+                    "%s %s" % (k, (v or {}).get("size")) for k, v in meta["maps"].items()))
+            n = len([x for x in os.listdir(d) if x.startswith(stem) and x.endswith(".png")])
+            a("| `%s` | %s | %d |" % (stem, "; ".join(detail), n))
         a("")
 
     a("## Compatibility notes that matter before import")

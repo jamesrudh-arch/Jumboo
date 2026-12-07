@@ -127,6 +127,38 @@ def check(path):
         issues.append("references %d external image file(s)" % len(out["external_images"]))
     if out["images_need_jpeg_conversion"]:
         issues.append("contains JPEG textures (needs PNG conversion for this runtime)")
+    # --- mobile cost estimates (geometry/draw-call budget, NOT a frame-rate measurement) ----
+    # draw calls ~= one per primitive per material slot; texture memory assumes RGBA8 on upload
+    draw_calls = sum(len(m.get("primitives", [])) for m in doc.get("meshes", []))
+    out["estimated_draw_calls"] = draw_calls
+    tex_bytes = 0
+    for im in images:
+        w = hh = None
+        for bv_id in [im.get("bufferView")]:
+            pass
+        # size is unknown without decoding; report count and MIME instead of inventing bytes
+    out["texture_count"] = len(images)
+    out["mobile_notes"] = []
+    if out.get("triangles_estimate", 0) > 60000:
+        out["mobile_notes"].append("high triangle count for a mobile budget")
+    if any("ktx2" in m or "basisu" in m for m in mimes):
+        out["mobile_notes"].append("KHR_texture_basisu textures need a compressor toolchain")
+    if any("webp" in m for m in mimes):
+        out["mobile_notes"].append("WebP textures are not loadable without a converter")
+    if draw_calls > 12:
+        out["mobile_notes"].append("many primitives -> many draw calls")
+
+    triangle_total = 0
+    acc = doc.get("accessors", [])
+    for m in doc.get("meshes", []):
+        for pr in m.get("primitives", []):
+            i = pr.get("indices")
+            if i is not None and i < len(acc):
+                triangle_total += acc[i]["count"] // 3
+    out["triangles"] = triangle_total
+    if triangle_total > 60000:
+        out["mobile_notes"].append("over 60k triangles in one file")
+
     out["import_notes"] = issues
     out["verdict"] = ("self-contained, extension-clean" if not issues else "; ".join(issues))
     return out

@@ -36,10 +36,20 @@ CATEGORY_TITLES = {
     "audio": "Audio — SFX library (waveforms measured from the files)",
     "ui_icons": "UI, icons & touch controls",
     "fonts": "Fonts",
+    "characters_scan": "Scanned human heads — pore-level skin detail",
+    "characters_rigged": "Rigged, animated characters",
+    "mocap": "Motion capture library (CMU) — rendered playback",
+    "environment_modular": "Modular warehouse / industrial environment kit (4 m grid)",
+    "industrial": "Industrial interiors — conveyors, machinery, pipework",
+    "streets": "Street furniture & infrastructure",
+    "vfx": "Visual effects textures",
+    "audio_meta": "Game audio — Meta Oculus Audio Pack (fights, footsteps, doors, ambience)",
 }
 
-ORDER = ["characters", "clothing", "animation", "furniture", "buildings", "roads", "vehicles",
-         "props", "weapons", "materials", "textures", "lighting_sky", "audio", "ui_icons", "fonts"]
+ORDER = ["characters", "characters_scan", "characters_rigged", "mocap", "animation",
+         "clothing", "furniture", "buildings", "environment_modular", "industrial",
+         "roads", "streets", "vehicles", "props", "weapons", "vfx",
+         "materials", "textures", "lighting_sky", "audio", "audio_meta", "ui_icons", "fonts"]
 
 # media categories carry a JSON sidecar next to each PNG; these are the keys worth showing
 MEDIA_FACTS = {
@@ -53,6 +63,12 @@ MEDIA_FACTS = {
     "lighting_sky": [("width", "Width", "{} px"), ("height", "Height", "{} px"),
                      ("format", "Format", "{}"), ("bytes", "File", None)],
     "ui_icons": [("tiles", "Tiles on sheet", "{}")],
+    "audio_meta": [("duration_seconds", "Duration", "{:.2f} s"), ("sample_rate", "Sample rate", "{} Hz"),
+                   ("channels", "Channels", "{}"), ("bit_depth", "Bit depth", "{}-bit"),
+                   ("peak_dbfs", "Peak", "{} dBFS"), ("rms_dbfs", "RMS", "{} dBFS")],
+    "vfx": [("width", "Width", "{} px"), ("height", "Height", "{} px"), ("bytes", "File", None)],
+    "characters_scan": [("maps.colour.size.0", "Colour map", "{} px wide"),
+                        ("maps.displacement_as_bump.size.0", "Detail map", "{} px wide")],
 }
 
 CSS = """
@@ -235,6 +251,58 @@ def character_cards():
     return cards, len(cards)
 
 
+def clip_cards(cat):
+    """Cards for clip-style evidence: one sidecar, several frames sharing its name prefix."""
+    base = os.path.join(REVIEW, "previews", cat)
+    if not os.path.isdir(base):
+        return [], 0
+    cards = []
+    for f in sorted(os.listdir(base)):
+        if not f.endswith(".json"):
+            continue
+        stem = f[:-5]
+        if stem.endswith("_anim"):
+            stem = stem[:-5]
+        meta = json.load(open(os.path.join(base, f)))
+        shots = sorted(x for x in os.listdir(base)
+                       if x.startswith(stem) and x.endswith(".png"))
+        if not shots:
+            continue
+        cells = "".join(
+            '<div><img src="../previews/%s/%s" alt="%s" loading="lazy">'
+            "<figcaption>%s</figcaption></div>"
+            % (cat, x, html.escape(x), html.escape(x.replace(stem, "").lstrip("_").replace(".png", "") or "view"))
+            for x in shots[:6])
+        cls = "shots" if len(shots) >= 3 else ("shots two" if len(shots) == 2 else "shots single")
+        rows = []
+        if meta.get("source_file"):
+            rows.append(("Source file", "<code>%s</code>" % html.escape(
+                os.path.basename(meta["source_file"]))))
+        if meta.get("frames_total"):
+            rows.append(("Frames", "%s" % meta["frames_total"]))
+        if meta.get("duration_seconds"):
+            rows.append(("Duration", "%s s" % meta["duration_seconds"]))
+        if meta.get("fps"):
+            rows.append(("Frame rate", "%s fps" % meta["fps"]))
+        if meta.get("bones"):
+            rows.append(("Skeleton", "%d bones" % meta["bones"]))
+        if meta.get("segments_per_frame"):
+            rows.append(("Driven segments", "%d / frame" % meta["segments_per_frame"]))
+        if meta.get("clips"):
+            rows.append(("Clips in file", html.escape(", ".join(c["name"] for c in meta["clips"][:4]))))
+        if meta.get("clip_rendered"):
+            rows.append(("Clip rendered", html.escape(meta["clip_rendered"])))
+        if meta.get("armature"):
+            rows.append(("Armature", html.escape(meta["armature"])))
+        dl = "".join("<dt>%s</dt><dd>%s</dd>" % (k, v) for k, v in rows)
+        note = meta.get("note", "")
+        cards.append('<article class="card"><div class="%s">%s</div><h3>%s</h3>'
+                     '<div class="lic">%s</div><dl>%s</dl>%s</article>'
+                     % (cls, cells, html.escape(stem.replace("_", " ")), cat, dl,
+                        ('<div class="note">%s</div>' % html.escape(note)) if note else ""))
+    return cards, len(cards)
+
+
 def media_cards(cat):
     """Cards for categories evidenced by PNG + JSON sidecar rather than a Blender mesh import."""
     base = os.path.join(REVIEW, "previews", cat)
@@ -270,9 +338,16 @@ def media_cards(cat):
                 except (ValueError, IndexError):
                     rows.append((label, html.escape(str(v))))
         if meta.get("clips"):
-            rows.append(("Clips", ", ".join(c["name"] for c in meta["clips"][:3])))
+            rows.append(("Clips", html.escape(", ".join(c["name"] for c in meta["clips"][:4]))))
+        if meta.get("clip_rendered"):
+            rows.append(("Clip shown", html.escape(meta["clip_rendered"])))
         if meta.get("bones"):
             rows.append(("Skeleton", "%d bones" % meta["bones"]))
+        if meta.get("frames_total"):
+            rows.append(("Frames", "%s at %s fps (%s s)"
+                         % (meta["frames_total"], meta.get("fps"), meta.get("duration_seconds"))))
+        if meta.get("segments_per_frame"):
+            rows.append(("Driven segments", "%d per frame" % meta["segments_per_frame"]))
         dl = "".join("<dt>%s</dt><dd>%s</dd>" % (k, v) for k, v in rows)
         sub = os.path.basename(os.path.dirname(rel))
         note = meta.get("note", "")
@@ -309,8 +384,9 @@ def build():
 
     nav = "".join('<a href="#%s">%s</a>' % (c, CATEGORY_TITLES[c].split(" —")[0])
                   for c in ORDER
-                  if c in by_cat or c in ("characters", "materials", "textures",
-                                          "lighting_sky", "audio", "ui_icons", "fonts"))
+                  if c in by_cat or c in ("characters", "characters_scan", "characters_rigged",
+                                          "mocap", "materials", "textures", "lighting_sky",
+                                          "audio", "audio_meta", "vfx", "ui_icons", "fonts"))
 
     parts = ['<!doctype html><html lang="en"><head><meta charset="utf-8">',
              "<title>Jumboo — Asset Review</title>",
@@ -332,8 +408,12 @@ def build():
         media, media_n = ([], 0) if cat not in MEDIA_FACTS else media_cards(cat)
         if cat == "characters":
             media, media_n = character_cards()
+        if cat in ("mocap", "characters_rigged", "characters_scan"):
+            mc, mn = clip_cards(cat)
+            media, media_n = mc, mn
         if not items and not media:
             continue
+
         parts.append('<section id="%s"><h2>%s</h2>' % (cat, CATEGORY_TITLES[cat]))
         parts.append('<p class="count">%d asset(s) staged and photographed</p>'
                      % (len(items) if items else media_n))

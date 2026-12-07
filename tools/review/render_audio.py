@@ -35,6 +35,24 @@ def write_png(path, rgb):
         f.write(png)
 
 
+def decode_ogg(path):
+    """Decode Ogg Vorbis with miniaudio, a bundled libvorbis-backed decoder.
+
+    Blender in this environment is compiled without Audaspace and there is no ffmpeg, so the Ogg
+    assets would otherwise have no waveform at all. miniaudio ships its own decoder and is
+    installed in a virtualenv by tools/review/setup_audio.sh.
+    """
+    try:
+        import miniaudio
+    except ImportError:
+        raise SystemExit("render_audio: Ogg needs miniaudio — run tools/review/setup_audio.sh")
+    d = miniaudio.decode_file(os.path.abspath(path))
+    arr = np.frombuffer(bytes(d.samples), dtype="<i2").astype(np.float32) / 32768.0
+    if d.nchannels > 1:
+        arr = arr.reshape(-1, d.nchannels).mean(axis=1)
+    return arr, d.sample_rate, d.nchannels, 16
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--in", dest="src", required=True)
@@ -44,11 +62,19 @@ def main():
     ap.add_argument("--height", type=int, default=240)
     args = ap.parse_args()
 
-    with wave.open(args.src, "rb") as w:
-        nch, sw, sr, nframes = w.getnchannels(), w.getsampwidth(), w.getframerate(), w.getnframes()
-        raw = w.readframes(nframes)
+    if args.src.lower().endswith(".ogg"):
+        data, sr, nch, bits = decode_ogg(args.src)
+        nframes = len(data)
+        sw = bits // 8
+    else:
+        with wave.open(args.src, "rb") as w:
+            nch, sw, sr, nframes = (w.getnchannels(), w.getsampwidth(), w.getframerate(),
+                                    w.getnframes())
+            raw = w.readframes(nframes)
 
-    if sw == 2:
+    if args.src.lower().endswith(".ogg"):
+        pass
+    elif sw == 2:
         data = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768.0
     elif sw == 3:
         b = np.frombuffer(raw, dtype=np.uint8).reshape(-1, 3).astype(np.int32)
@@ -61,7 +87,7 @@ def main():
         data = np.frombuffer(raw, dtype=np.uint8).astype(np.float32)
         data = (data - 128.0) / 128.0
 
-    if nch > 1:
+    if nch > 1 and data.ndim == 1 and len(data) % nch == 0 and not args.src.lower().endswith(".ogg"):
         data = data.reshape(-1, nch).mean(axis=1)
 
     duration = nframes / float(sr)
