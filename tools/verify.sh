@@ -82,6 +82,15 @@ else
   echo "engine errors: 0"
 fi
 
+echo "== 4. district layout (six canon districts) =="
+CITY=$("$(dirname "$0")/lab/city_check.sh" 2>&1)
+echo "$CITY" | grep -E '^CITY |lamp_geometry|light_budget|ground_continuous|SUMMARY|RESULT'
+if ! echo "$CITY" | grep -q 'CITYTEST RESULT ALL_PASS'; then
+  echo "DISTRICT LAYOUT FAIL"
+  echo "$CITY" | grep -E 'FAIL|SCRIPT ERROR' | head -10
+  FAIL=1
+fi
+
 echo
 if [ "$FAIL" -eq 0 ]; then
   echo "VERIFY: PASS"
