@@ -92,3 +92,62 @@ Recording the old justification as fact would be wrong. It is superseded above.
 - **No device.** All phone-related numbers are budgets, never measurements.
 - **The 3 GB / 2 CPU budget is tight.** `-j2` was OOM-killed once during the build (a single
   translation unit); `-j1` completed. Keep this in mind before starting other large jobs.
+
+---
+
+## 6. Vulkan: the graphics stack is present, the display server is the wall
+
+Measured after the build above, which was a second full compile with `vulkan=yes` (1 h 41 m, 2,700
+objects). The question was whether a rendered frame is possible here at all. The answer is now
+precise rather than assumed.
+
+**What works:**
+
+- The engine links the Vulkan backend: `drivers/vulkan/rendering_device_driver_vulkan.cpp` compiles,
+  `RenderingDeviceDriverVulkan` is in the binary.
+- A Vulkan loader and a software ICD are on disk: `/tmp/libvulkan.so.1` (702 KB loader),
+  `/tmp/libvk_swiftshader.so` (6.3 MB), `/tmp/vk_swiftshader_icd.json`.
+- A direct C probe against that stack creates a real instance and enumerates devices:
+
+```
+vkCreateInstance = 0 (0=OK)
+physical_devices = 1
+```
+
+So Vulkan initialises, SwiftShader is a working software GPU, and there is a physical device.
+
+**What blocks a frame:**
+
+```
+RD_PROBE display=headless
+RD_PROBE video_adapter=
+RD_PROBE local_rendering_device=NULL
+
+$ godot --help | grep display-driver
+  --display-driver <driver>   Display driver ... ["headless" ("dummy")]
+
+$ godot --display-driver sdl
+  Unknown display driver 'sdl', aborting.
+  Valid options are  and 'headless'.
+```
+
+The build only offers the **headless** display server, and that server registers exactly one
+rendering driver, `dummy`. `sdl` and `x11` are not compiled in, because `x11=no` was required (no X11
+or xkbcommon headers) and the SDL display server needs a windowing system. SwiftShader reached
+through the loader needs a window/swapchain path that this display server does not provide.
+
+**The wall, stated exactly:** not "the sandbox has no GPU" — it has a working Vulkan 1.0 software
+device — but *"the only display server that can be built without X11 registers only a dummy
+renderer"*. Installing X11/xkbcommon headers or building a headless display server that exposes a
+Vulkan RenderingDevice would be the next step. Neither is available here: no apt indices, no
+`.deb` mirror reachable.
+
+**Consequence, unchanged and honest:** `docs/BLOCKER_REGISTER.md` B-10 stands. No frame of this game
+has ever been rasterised in this environment, and none of the numbers in this document are frame
+times. FPS is not measured and is not claimed. What *is* new is that the blocker is now a specific,
+actionable display-server dependency rather than the vague "no GPU" that previously excused the
+whole rendering/VFX/visual-verification backlog.
+
+**Note for the next attempt (do not repeat the failed path):** rebuilding with `vulkan=yes` does not
+help by itself — it took 1 h 41 m and produced no additional capability. The missing piece is a
+display server, not the backend.
