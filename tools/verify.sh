@@ -122,6 +122,15 @@ fi
 echo "== 8. skinning cost reproduction (advisory measurement) =="
 "$(dirname "$0")/lab/skin_check.sh" 2>&1 | grep -E '^SKINBENCH (SUMMARY|VERDICT|RESULT)'
 
+echo "== 9. GPU-skinned characters, retargeted clips, animation LOD =="
+SKR=$("$(dirname "$0")/lab/skin_gpu_check.sh" 2>&1)
+echo "$SKR" | grep -E '^SKINGPU (LOD|CLIP|SUMMARY|RESULT)'
+if ! echo "$SKR" | grep -q 'SKINGPU RESULT ALL_PASS'; then
+  echo "GPU SKINNING FAIL"
+  echo "$SKR" | grep -E 'FAIL|SCRIPT ERROR' | head -12
+  FAIL=1
+fi
+
 echo
 if [ "$FAIL" -eq 0 ]; then
   echo "VERIFY: PASS"

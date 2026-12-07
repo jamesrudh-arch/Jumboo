@@ -17,7 +17,7 @@ extends Node3D
 ##      never refuses because a count was reached.
 ##   3. **Plan** — hand every candidate (nearest first) to the governor, which assigns FULL,
 ##      REDUCED, BACKGROUND or DORMANT according to measured cost.
-##   4. **Bind / release** — bind pooled views to entities that need one, up to the governor's bind
+##   4. **Bind / release** — bind pooled views to entities needing one, up to the governor's bind
 ##      budget this frame; release views of entities that no longer need a body.
 ##   5. **Simulate** — run FULL views with real physics, REDUCED views at a quarter rate without
 ##      collision, tick BACKGROUND records with a cheap world-state update, leave DORMANT alone.
@@ -33,6 +33,7 @@ const BudgetGovernor = preload("res://sim/budget_governor.gd")
 const PopulationConfig = preload("res://sim/population_config.gd")
 const EntityView = preload("res://sim/entity_view.gd")
 const CrowdRenderer = preload("res://sim/crowd_renderer.gd")
+const AnimationScheduler = preload("res://sim/animation_scheduler.gd")
 
 ## How often tiering is recomputed (seconds). Per frame is wasteful; per half second is responsive
 ## enough that a hitch is visible as a demotion within a few frames of the next plan.
@@ -52,6 +53,7 @@ const CROWD_DRAW_RANGE := 260.0
 
 var registry = EntityRegistry.new()
 var governor = BudgetGovernor.new()
+var anim = AnimationScheduler.new()
 var config = PopulationConfig.load_file()
 var city: Node3D = null
 var focus: Node3D = null
@@ -61,6 +63,8 @@ var stats := {
 	"spawned": 0, "despawned": 0, "reactivated": 0, "released": 0, "views_built": 0,
 	"view_reuse": 0, "plans": 0, "peak_population": 0, "peak_full": 0, "bind_frames": 0,
 	"evictions": 0, "draws": 0, "placement_points": 0,
+	"anim_full": 0, "anim_reduced": 0, "anim_static": 0, "anim_written": 0,
+	"anim_us": 0.0, "anim_chars": 0,
 }
 
 var views_root: Node3D
@@ -191,7 +195,7 @@ func _topup_population() -> void:
 
 
 ## Proportional apportionment of `world_total` to one district's weight. Rounded to nearest, and a
-## district with any non-zero weight and a non-zero world total gets at least one record — otherwise
+## district with any non-zero weight and a non-zero world total gets at least one record, or
 ## a very small machine would erase a district from existence rather than thinning it, which is the
 ## failure mode opposite to a cap but equally wrong.
 static func _apportion(weight: float, total: float, world_total: float) -> int:
@@ -395,6 +399,7 @@ func _physics_process(delta: float) -> void:
 
 	_bind_demand()
 	_simulate(delta)
+	_animate(delta)
 	_render(delta)
 	_commit_positions(delta)
 	_relieve_pressure()
@@ -566,6 +571,23 @@ func _take_view():
 	_make_kinematic(v)
 	stats["views_built"] = int(stats["views_built"]) + 1
 	return v
+
+
+## Advances visible characters' animation, independent of which of them were simulated.
+##
+## The scheduler decides level from DISTANCE and phase from entity order; the simulation tier
+## is deliberately not an input, because the two budgets fail differently. Cost is accumulated into
+## `stats["anim_us"]` so the governor compares measured cost instead of guessing.
+func _animate(delta: float) -> void:
+	var t0 := Time.get_ticks_usec()
+	var entries := anim.entries_from_views(views, _focus_pos())
+	var s := anim.update(entries, delta)
+	stats["anim_full"] = int(s["full"])
+	stats["anim_reduced"] = int(s["reduced"])
+	stats["anim_static"] = int(s["static"])
+	stats["anim_written"] = int(s["written"])
+	stats["anim_us"] = float(Time.get_ticks_usec() - t0)
+	stats["anim_chars"] = entries.size()
 
 
 func _simulate(delta: float) -> void:

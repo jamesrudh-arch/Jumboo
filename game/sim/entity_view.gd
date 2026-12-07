@@ -15,11 +15,20 @@ extends CharacterBody3D
 ##
 ## Views are pooled. `release()` hides the view, parks it out of the way and drops it back on the
 ## director's stack; `bind()` reuses it for another record. Identity lives in the record, never in
-## the view, so rebinding is not identity loss — the record keeps its id, its position and its state
+## the view, so rebinding is not identity loss — the record keeps its id, position and state
 ## across any number of binds, and `Entity.activations` counts them.
 
 const Kit = preload("res://core/kit.gd")
 const Kind = preload("res://sim/entity_kind.gd")
+const SkinnedCharacter = preload("res://sim/skinned_character.gd")
+
+## Which models a pedestrian may appear as, and the chance weight of each. A pedestrian is never a
+## primitive: `attach_character()` swaps the placeholder body for a real skinned human as soon as a
+## model is available. The primitive stays only for kinds with no rig (vehicles)
+## and as a marker when the character library cannot be loaded at all.
+const CHARACTER_MODELS := ["xbot_ual", "xbot_ual", "xbot_ual", "soldier", "michelle"]
+
+static var _model_paths: Dictionary = {}
 
 static var _shared: Dictionary = {}
 
@@ -30,6 +39,12 @@ var bound := false
 ## Waypoints reached since bind. Tests read this to prove a body walked rather than teleported.
 var reached := 0
 
+## The skinned human that replaces the primitive meshes, or null for kinds without a rig.
+var character = null
+var _char_model := ""
+## Metres per second this view travelled last frame. The scheduler picks clips from measured motion,
+## not from intent, so animation and ground speed stay matched.
+var _last_speed := 0.0
 var _shape: CollisionShape3D = null
 var _body_mesh: MeshInstance3D = null
 var _head_mesh: MeshInstance3D = null
@@ -117,6 +132,70 @@ func _build() -> void:
 	add_child(_shape)
 
 
+## Ground speed measured from the last simulation step, in metres per second.
+func current_speed() -> float:
+	return _last_speed
+
+
+## A stable per-entity colour, derived from the same id hash as the model choice so a given person
+## keeps the same coat across every bind/resolve cycle. Appearance is part of persistent identity.
+static func tint_for(id: String) -> Color:
+	var h := 0
+	for i in id.length():
+		h = (h * 131 + id.unicode_at(i)) & 0x7fffffff
+	# Skin and cloth live in different ranges: a warm base keeps the palette from looking like a
+	# random-number generator while still giving every person a distinct tone.
+	var skin_tone := Color(0.92, 0.85, 0.80).lerp(Color(0.62, 0.47, 0.36), float(h % 100) / 100.0)
+	var cloth := Color(0.55, 0.58, 0.68).lerp(Color(0.72, 0.60, 0.42), float((h / 100) % 100) / 100.0)
+	return Color(skin_tone.r * 0.35 + cloth.r * 0.65, skin_tone.g * 0.35 + cloth.g * 0.65,
+		skin_tone.b * 0.35 + cloth.b * 0.65)
+
+
+## Picks a model for this view from a stable per-entity choice, so a given entity always looks the
+## same across bind/resolve cycles (persistent identity includes appearance).
+static func model_for(id: String) -> String:
+	if id == "":
+		return ""
+	var h := 0
+	for i in id.length():
+		h = (h * 31 + id.unicode_at(i)) & 0x7fffffff
+	return CHARACTER_MODELS[h % CHARACTER_MODELS.size()]
+
+
+## Swaps the primitive body for a real skinned character. Returns false when no model could be
+## loaded, in which case the primitive stays visible rather than leaving an invisible entity.
+func attach_character(model: String) -> bool:
+	if model == "":
+		return false
+	var path := "res://assets_skinned/%s.levmsk" % model
+	# A model that failed once is not retried every bind; but it must be loaded EXACTLY once when it
+	# succeeds. An earlier version called load_file() twice (once to probe, once to use) and threw the
+	# first instance away without freeing it. That instance's Skeleton3D and MeshInstance3D nodes were
+	# built but never entered the tree, so nothing could free them: the dummy renderer reported
+	# "Pages in use exist at exit in PagedAllocator<GeometryInstanceDummy>" for every bind.
+	if _model_paths.has(path) and not bool(_model_paths[path]):
+		return false
+	var sc = SkinnedCharacter.load_file(path)
+	if sc == null:
+		_model_paths[path] = false
+		return false
+	_model_paths[path] = true
+	character = sc
+	_char_model = model
+	sc.tint = tint_for(String(entity_id))
+	add_child(sc.root)
+	# The character is authored standing on its own origin with +Z forward, which is exactly the
+	# view's convention, so no correction transform is needed.
+	sc.root.position = Vector3.ZERO
+	# Primitive geometry is a placeholder. Once a real human is bound, drawing a capsule inside it
+	# would be a floating primitive, so it is removed from the visible set.
+	if _body_mesh != null:
+		_body_mesh.visible = false
+	if _head_mesh != null:
+		_head_mesh.visible = false
+	return true
+
+
 ## Rebinds this view to a record. Returns false if the view could not be prepared.
 func bind(e) -> bool:
 	entity_id = e.id
@@ -135,6 +214,12 @@ func bind(e) -> bool:
 		if a["head"] != null:
 			_head_mesh.mesh = a["head"]
 			_head_mesh.position = Vector3(0, float(a["head_h"]), 0)
+	if kind == Kind.Kind.PEDESTRIAN:
+		attach_character(model_for(String(e.id)))
+	elif _body_mesh != null:
+		_body_mesh.visible = true
+		if _head_mesh != null:
+			_head_mesh.visible = true
 	_route = e.route.duplicate()
 	_route_index = e.route_index
 	_speed = e.speed
@@ -156,9 +241,24 @@ func release() -> void:
 	entity_id = ""
 	visible = false
 	set_physics_process(false)
+	# The character is a whole Skeleton3D plus MeshInstance3D subtree. Leaving it parented to a parked
+	# pooled view leaked every character ever built: the dummy renderer reported "Pages in use exist at
+	# exit in PagedAllocator<GeometryInstanceDummy>", which is exactly these nodes never being freed.
+	_detach_character()
 	# Park far below the world so a stale transform can never be seen or collided with.
 	global_position = Vector3(0.0, -5000.0, 0.0)
 	velocity = Vector3.ZERO
+
+
+func _detach_character() -> void:
+	if character != null:
+		character.free_scene()
+	character = null
+	_char_model = ""
+	if _body_mesh != null:
+		_body_mesh.visible = true
+	if _head_mesh != null:
+		_head_mesh.visible = true
 
 
 func set_tier(t: int) -> void:
@@ -196,6 +296,7 @@ func _step_route(delta: float, collide: bool) -> void:
 	if to.length() < 1.0:
 		_route_index = (_route_index + 1) % _route.size()
 		reached += 1
+		_last_speed = 0.0
 		# A body standing on its target still has to obey gravity. Returning here without settling is
 		# what left bodies hovering 5 cm above the pavement, never `is_on_floor()`: measured 6 of 16
 		# pedestrians in the integrated world.
@@ -205,6 +306,7 @@ func _step_route(delta: float, collide: bool) -> void:
 	velocity.x = dir.x * _speed
 	velocity.z = dir.z * _speed
 	rotation.y = atan2(-dir.x, -dir.z)
+	_last_speed = _speed
 	if not collide:
 		var next := global_position + velocity * delta
 		next.y = global_position.y

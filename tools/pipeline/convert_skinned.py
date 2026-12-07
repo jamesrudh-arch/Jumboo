@@ -550,6 +550,20 @@ def convert(src: Path, dst: Path, clip_source=None):
                               * height_ratio)
                 row.append((q[0], q[1], q[2], q[3], tr[0], tr[1], tr[2]))
             baked.append((t, row))
+        _worst = 0.0
+        _bad = 0
+        _who = None
+        for _k, (_t, _row) in enumerate(baked):
+            for _j, _e in enumerate(_row):
+                _d = abs(math.sqrt(_e[0] ** 2 + _e[1] ** 2 + _e[2] ** 2 + _e[3] ** 2) - 1.0)
+                if _d > _worst:
+                    _worst = _d
+                    _who = (_k, _j, names[_j] if _j < len(names) else "?", _e[:4])
+                if _d > 1e-4:
+                    _bad += 1
+        if _worst > 1e-3:
+            raise SystemExit(f"refusing to write clip {anim.get('name')!r}: "
+                             f"non-unit quaternion (worst error {_worst:.5f}) at {_who}")
         name = str(anim.get("name", f"clip{len(clips)}"))
         loop = 1 if _is_loop(name) else 0
         clips.append({"name": name, "duration": duration, "keys": baked, "loop": loop})
@@ -592,8 +606,15 @@ def convert(src: Path, dst: Path, clip_source=None):
             f.write(struct.pack("<f", c["duration"]))
             f.write(struct.pack("<I", len(c["keys"])))
             f.write(struct.pack("<B", c["loop"]))
-            for (t, row) in c["keys"]:
+            # All key times first, then all pose floats, so the reader can take two bulk reads
+            # instead of one FileAccess call per field. The layout must match the reader exactly:
+            # an earlier version interleaved each time with its pose row while the reader assumed
+            # the grouped layout, which silently shifted every clip's data by four bytes per key and
+            # produced motion built from misaligned floats. The unit-length assertion below is what
+            # catches that class of error.
+            for (t, _row) in c["keys"]:
                 f.write(struct.pack("<f", t))
+            for (_t, row) in c["keys"]:
                 for (qx, qy, qz, qw, tx, ty, tz) in row:
                     f.write(struct.pack("<7f", qx, qy, qz, qw, tx, ty, tz))
     size = dst.stat().st_size

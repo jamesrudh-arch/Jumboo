@@ -5,14 +5,14 @@ extends Node3D
 ## the bind pose", plus the measured claims the whole character system now rests on:
 ##
 ##   1. `Skeleton3D.add_bone()` rejects names containing ':' or '/'. Every Mixamo joint is
-##      `mixamorig:Hips`, so an unsanitised loader produces a skeleton with ZERO bones and a mesh that
+##      `mixamorig:Hips`, so an unsanitised loader yields a skeleton with ZERO bones, and a mesh
 ##      can never deform. Asserted by loading a real asset and requiring the full joint count.
 ##   2. `ARRAY_BONES` must be `PackedInt32Array`, or `add_surface_from_arrays` silently yields no
 ##      surface. Asserted by requiring every declared surface to exist with a bone format.
 ##   3. Bone poses must actually propagate, and different clips must produce different poses.
 ##   4. Animation LOD must be cheaper at reduced levels — measured, not assumed.
 ##
-## What this cannot assert: how any of it LOOKS. The renderer in this environment is the dummy backend,
+## What this cannot assert: how any of it LOOKS. The renderer here is the dummy backend,
 ## so there is no rasterised frame here. Visual acceptance is reported UNVERIFIED.
 
 const SC = preload("res://sim/skinned_character.gd")
@@ -173,7 +173,7 @@ func _check_clips() -> void:
 		_ok(false, "clip_asset_available")
 		return
 	add_child(c.root)
-	_ok(c.clips.size() >= 40, "mocap_library_retargeted", "clips=%d" % c.clips.size())
+	_ok(c.get_clips().size() >= 40, "mocap_library_retargeted", "clips=%d" % c.get_clips().size())
 	var probes := [2, 5, 58, 62]
 	c.play("A_TPose")
 	c.advance(0.0)
@@ -184,7 +184,7 @@ func _check_clips() -> void:
 	var distinct := 0
 	for name in ["Walk_Loop", "Sprint_Loop", "Idle_Loop", "Crouch_Idle_Loop", "Dance_Loop",
 			"Sitting_Idle_Loop", "Driving_Loop"]:
-		if not c.clips.has(name):
+		if not c.has_clip(name):
 			continue
 		c.play(name)
 		c.advance(0.0)
@@ -195,7 +195,7 @@ func _check_clips() -> void:
 		if d > 0.01:
 			distinct += 1
 		print("SKINGPU CLIP %-20s delta_vs_tpose=%.3f m loop=%s"
-			% [name, d, c.clips[name]["loop"]])
+			% [name, d, c.get_clips()[name]["loop"]])
 	_ok(distinct >= 5, "clips_produce_distinct_poses", "distinct=%d" % distinct)
 	_ok(bool(c.clips["Walk_Loop"]["loop"]), "locomotion_clips_flagged_looping")
 	c.root.queue_free()
