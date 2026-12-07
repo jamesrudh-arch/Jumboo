@@ -100,6 +100,16 @@ if ! echo "$CLIP" | grep -q 'CLIPTEST RESULT ALL_PASS'; then
   FAIL=1
 fi
 
+echo "== 6. integrated world (districts + warehouse + pedestrians) =="
+WRLD=$("$(dirname "$0")/lab/world_check.sh" 2>&1)
+echo "$WRLD" | grep -E '^WORLDTEST (FAIL|PERF|SUMMARY|RESULT)'
+echo "$WRLD" | grep -E 'PASS (six_districts_in_integrated_scene|player_can_reach_all_districts|world|warehouse_is_exitable|buildings_solid|npcs_present|light_budget)' | head -8
+if ! echo "$WRLD" | grep -q 'WORLDTEST RESULT ALL_PASS'; then
+  echo "INTEGRATION FAIL"
+  echo "$WRLD" | grep -E 'FAIL|SCRIPT ERROR' | head -12
+  FAIL=1
+fi
+
 echo
 if [ "$FAIL" -eq 0 ]; then
   echo "VERIFY: PASS"

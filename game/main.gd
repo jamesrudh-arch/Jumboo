@@ -8,7 +8,7 @@ extends Node3D
 ## up; it has no gameplay in it and is not used.
 
 const InputActions = preload("res://core/input_map.gd")
-const Warehouse = preload("res://world/warehouse.gd")
+const World = preload("res://world/world.gd")
 const Player = preload("res://actors/player.gd")
 const CameraRig = preload("res://actors/camera_rig.gd")
 const Hud = preload("res://ui/hud.gd")
@@ -48,6 +48,10 @@ func _ready() -> void:
 		st.name = "SelfTest"
 		add_child(st)
 
+	if level.has_method("stats"):
+		var ws: Dictionary = level.stats
+		print("BOOT world nodes=%d omni=%d tris=%d districts=%d"
+			% [ws["nodes"], ws["omni"], ws["tris"], level.city.DISTRICTS.size()])
 	print("BOOT scene_ready children=%d" % get_child_count())
 	# Deferred so the first physics frame has already placed everything before the mission starts.
 	mission.begin.call_deferred()
@@ -71,9 +75,12 @@ func _build_environment() -> void:
 	add_child(env)
 
 
+## The integrated world: six canon districts, the warehouse, and pedestrians, composed by
+## world/world.gd. `level` points at the world shell so mission_01's `level.interactables` and
+## `level.open_roller_door()` keep working unchanged -- the shell forwards both to the warehouse.
 func _build_level() -> void:
-	level = Warehouse.new()
-	level.name = "Warehouse"
+	level = World.new()
+	level.name = "World"
 	add_child(level)
 
 
@@ -81,7 +88,8 @@ func _build_player() -> void:
 	player = Player.new()
 	player.name = "Marcus"
 	# Wake position: beside the bed, facing the room.
-	player.position = Vector3(-7.0, 0.1, -4.2)
+	# The world owns the spawn point so it stays correct if the warehouse site ever moves.
+	player.position = level.spawn_point()
 	add_child(player)
 
 

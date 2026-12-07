@@ -98,10 +98,62 @@ func _ready() -> void:
 			holes.append(n)
 	_ok(holes.is_empty(), "ground_continuous", "no floor under: %s" % str(holes))
 
+	# The assertion that was missing: no road may pass through a building. The first layout put every
+	# district centre on a street junction and buildings inside four-lane roads; nothing caught it
+	# because no test compared the two footprints. This compares all of them.
+	var overlaps: Array = []
+	for r in city.road_rects:
+		for f in city.footprints:
+			if (r as Rect2).intersects(f as Rect2):
+				overlaps.append("%s<->%s" % [r, f])
+				if overlaps.size() > 4:
+					break
+	_ok(overlaps.is_empty(), "no_road_through_buildings",
+		"%d roads x %d buildings, overlaps=%s"
+		% [city.road_rects.size(), city.footprints.size(), str(overlaps.slice(0, 4))])
+
+	# Every district entrance must be on open pavement: inside its own block and clear of every
+	# building footprint. Four of six geometric centres are inside buildings, so entrances are what
+	# the game and the movement tests actually aim at.
+	var blocked_entrances := []
+	for n in names:
+		var e: Vector3 = city.district_entrance(n)
+		for f in city.footprints:
+			if (f as Rect2).has_point(Vector2(e.x, e.z)):
+				blocked_entrances.append("%s@%s" % [n, e])
+				break
+	_ok(blocked_entrances.is_empty(), "district_entrances_clear",
+		"6 entrances, inside a building: %s" % str(blocked_entrances))
+
+	# ground datum: the walkable surface must be y = 0.0, the same plane the warehouse floor uses,
+	# so a district and the warehouse can be co-placed without one sinking into the other.
+	var g := _find_ground(city)
+	_ok(g != null, "ground_exists", "StaticBody3D under city")
+	if g != null:
+		var top: float = (g as Node3D).position.y + _ground_half_height(g)
+		_ok(absf(top) < 0.001, "ground_top_at_origin", "top y=%.3f (warehouse floor is 0.0)" % top)
+
 	print("CITYTEST build_ms=%d nodes=%d" % [ms, _count(city)])
 	print("CITYTEST SUMMARY pass=%d fail=%d" % [_pass, _fail])
 	print("CITYTEST RESULT " + ("ALL_PASS" if _fail == 0 else "FAILURES"))
 	get_tree().quit(0 if _fail == 0 else 1)
+
+
+func _find_ground(n: Node) -> Node3D:
+	if n.name == "Ground" and n is StaticBody3D:
+		return n
+	for c in n.get_children():
+		var r := _find_ground(c)
+		if r:
+			return r
+	return null
+
+
+func _ground_half_height(body: Node3D) -> float:
+	for c in body.get_children():
+		if c is CollisionShape3D and c.shape is BoxShape3D:
+			return (c.shape as BoxShape3D).size.y * 0.5
+	return 0.0
 
 
 func _count_named(n: Node, target: String) -> int:

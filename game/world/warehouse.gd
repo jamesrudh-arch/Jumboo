@@ -459,10 +459,23 @@ func _build_yard() -> void:
 	yg.position = Vector3(0, -0.15, yard_cz)
 	add_child(yg)
 
+	# The back wall is split around the yard gate. Mission 01 ends with "Step out into Cinder City",
+	# and with a solid back wall that step was impossible: the yard was a sealed box, which is why the
+	# integration walk test wedged at the wall's south face every time. A 6 m gate opening now exists,
+	# matching the shutter opening on the front.
 	var wall_h := 2.4
-	var back_wall := Kit.wall(Vector3(W, wall_h, 0.4), mat.brick, "YardWallBack")
-	back_wall.position = Vector3(0, wall_h * 0.5, yard_z0 + YARD)
-	add_child(back_wall)
+	var gate_w := 6.0
+	var gate_z := yard_z0 + YARD
+	var back_w := (W - gate_w) * 0.5
+	for s in [-1.0, 1.0]:
+		var back_wall := Kit.wall(Vector3(back_w, wall_h, 0.4), mat.brick, "YardWallBack")
+		back_wall.position = Vector3(s * (W * 0.5 - back_w * 0.5), wall_h * 0.5, gate_z)
+		add_child(back_wall)
+	# Gate posts frame the opening so it reads as a gate rather than a missing wall.
+	for s in [-1.0, 1.0]:
+		var post := Kit.wall(Vector3(0.35, wall_h + 0.5, 0.6), mat.steel_dark, "GatePost")
+		post.position = Vector3(s * (gate_w * 0.5), (wall_h + 0.5) * 0.5, gate_z)
+		add_child(post)
 	for s in [-1.0, 1.0]:
 		var side_wall := Kit.wall(Vector3(0.4, wall_h, YARD), mat.brick, "YardWallSide")
 		side_wall.position = Vector3(s * (W * 0.5), wall_h * 0.5, yard_cz)

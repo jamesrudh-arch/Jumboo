@@ -5,7 +5,7 @@ const Levm = preload("res://core/levm.gd")
 ##
 ## Why this exists: this environment has no GPU, so nothing can be checked by looking at it
 ## (docs/ENGINE_STATUS.md §2). Loading a scene proves nothing about whether the game works. This
-## node presses actual actions, waits actual physics frames, and reads actual state back out — so a
+## node presses actual actions, waits actual physics frames, reads actual state back out — so a
 ## passing run means movement, camera decoupling, interaction and the mission chain genuinely work.
 ##
 ## Enable with:  --autotest
@@ -81,8 +81,21 @@ func _physics_process(_delta: float) -> void:
 func _ph_baseline() -> void:
 	_ok("scene_tree", main.get_child_count() >= 6, "children=%d" % main.get_child_count())
 	_ok("player_exists", player != null, player.name if player else "none")
-	_ok("interactables_registered", main.get("level").interactables.size() == 10,
-		"n=%d" % main.get("level").interactables.size())
+	# 10 warehouse POIs + 6 district anchors. The original assertion was `== 10`, which encoded the
+	# pre-integration world where the level WAS the warehouse. The intent was never "exactly ten" --
+	# it was "every POI the mission needs is registered". Assert that instead, so adding a district
+	# does not break the test and removing a mission POI still does.
+	var pois := {}
+	for _p in main.get("level").interactables:
+		pois[String(_p.get_meta("poi_id", ""))] = true
+	var required := ["phone", "bed", "locker", "mirror", "workbench", "bag", "dummy", "rack",
+		"door", "gate"]
+	var absent := []
+	for _r in required:
+		if not pois.has(_r):
+			absent.append(_r)
+	_ok("interactables_registered", absent.is_empty() and pois.size() >= 10,
+		"n=%d missing=%s" % [pois.size(), str(absent)])
 	_ok("assets_loaded", main.get("level").assets_loaded >= 40,
 		"n=%d triangles=%d" % [main.get("level").assets_loaded,
 		main.get("level").triangles])
