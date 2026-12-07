@@ -76,7 +76,29 @@ REQUIREMENTS = [
      "PARTIAL", "game/sim/entity_director.gd", ["game/sim/entity_director.gd"],
      "Population architecture implemented and measured (SIMTEST 79/79, SCALEBENCH 165->860 records). "
      "Pedestrian density is real. Traffic and animals exist as instanced entities without driving "
-     "or behaviour. Crowd rendering is unmeasured (no GPU)."),
+     "or behaviour. Crowd rendering is unmeasured (no GPU). Pedestrians are now GPU-skinned and "
+     "animated: 24 inside 45 m cost 302 us/frame (anim_bench), marginal 0.07 MB each. The ART is "
+     "placeholder (faceless xbot, untextured soldier/michelle), so visual realism is UNVERIFIED."),
+    ("C-10", "characters", "Skinned crowd rendering and animation system",
+     "PARTIAL", "game/sim/skinned_character.gd + animation_scheduler.gd",
+     ["game/sim/skinned_character.gd", "game/sim/animation_scheduler.gd",
+      "game/tests/skin_gpu_test.gd", "game/tests/anim_bench.gd"],
+     "GPU skinning (Skeleton3D + Skin + ARRAY_BONES) with direct pose writes: 27.9 us FULL / 8.0 us "
+     "REDUCED / 0.8 us STATIC per 67-joint character, against 622-857 us CPU. 43 UAL mocap clips "
+     "retargeted by semantic role (65/67 joints). Animation LOD is distance-based and independent of "
+     "simulation tier, with phase staggering. 24 dense characters = 302 us/frame. VERIFIED: loading, "
+     "binding, pose propagation, clip distinctness, LOD ordering, memory, leak freedom. UNVERIFIED: "
+     "everything visual (dummy renderer) and GPU skinning cost on a device."),
+    ("C-11", "characters", "Visual realism: anatomy, faces, hair, clothing, materials",
+     "SPEC", "", [],
+     "NOT IMPLEMENTED as art. Existing rigs are placeholder quality: xbot has a faceless head, "
+     "soldier/michelle are untextured, multidao is 1.2k tris with painted flat faces. No modelled "
+     "hair, no clothing geometry, no face features. This is the top Milestone 2 blocker (B-16)."),
+    ("C-12", "characters", "Appearance variation: build, face, hair, clothing, palette",
+     "PARTIAL", "game/sim/entity_view.gd::model_for/tint_for", ["game/sim/entity_view.gd"],
+     "Model choice and colour tint are derived from a stable hash of the entity id, so appearance is "
+     "persistent across bind/release. That is 5 model slots and a tint: no body builds, hairstyles, "
+     "clothing sets or accessories, so it does not meet the no-clone-city bar."),
     ("W-13", "world", "Environmental storytelling and destruction",
      "SPEC", "", [], "No destruction system."),
 

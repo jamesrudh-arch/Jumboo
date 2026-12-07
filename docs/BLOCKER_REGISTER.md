@@ -256,7 +256,55 @@ a 899-vertex character; **cost tracks vertex count**, not character count. A 16.
 one mesh and one material per kind (`core/kit.gd` caches), and `sim/crowd_renderer.gd` draws crowds
 through a single `MultiMesh` with a runtime `visible_instance_count`. Neither path runs CPU skinning.
 
-**Still open.** The player remains on the CPU path, and a *skinned* crowd (as opposed to the current
-blocky instanced crowd) needs GPU skinning verified on a device. A GPU-skinned reference measured
+**Still open.** The player remains on the CPU path, and a *skinned* crowd needs GPU skinning verified
+on a device — see B-16, which records the shipped GPU-skinned crowd path and what it does not prove. A GPU-skinned reference measured
 1.3 µs/frame for 19 bone-pose updates under the dummy renderer, but the actual vertex transform on a
 real GPU is unmeasured — B-02 (no device) applies.
+
+---
+
+## B-16 · Skinned crowd path shipped; character ART is still the blocker · PARTLY CLEARED
+
+**What changed.** `sim/skinned_character.gd` + `sim/animation_scheduler.gd` now give the crowd real
+GPU-skinned humans with retargeted mocap, replacing the "skeleton on a capsule" placeholder on the
+pedestrian path. This clears the *engineering* half of B-15: `Skeleton3D` + `Skin` + `ARRAY_BONES`
+with direct pose writes, measured at 27.9 µs/frame (FULL, 67 joints), 8.0 µs (REDUCED) and 0.8 µs
+(STATIC), against 622–857 µs for the CPU path on the same rig — roughly 200x cheaper.
+
+**Measured, this build, this machine, headless (`tools/lab/anim_bench.sh`):**
+
+| characters | avg µs/frame | p95 | dense writes (no scheduler) | memory |
+|---|---|---|---|---|
+| 1 | 12.2 | 34 | 26.7 | 14.0 MB total |
+| 8 | 69.8 | 113 | 214.7 | 14.6 MB total |
+| 16 | 132.2 | 172 | 430.9 | 15.7 MB total |
+| 24 | 211.2 | 291 | 681.6 | 17.5 MB total |
+| 32 | 254.0 | 312 | 838.4 | 19.8 MB total |
+| 48 | 390.2 | 469 | 1280.0 | 21.6 MB total |
+
+Marginal memory per additional character of the same model: **0.07–0.08 MB**. The first version of the
+loader cost 13.58 MB per character because it re-parsed the file and boxed every pose as a
+`Transform3D`; rigs are now shared and packed.
+
+**Acceptance scenario measured.** 24 characters all inside 45 m: 302 µs/frame average, p95 489 µs,
+8 at FULL and 16 at REDUCED, none STATIC — 1.8% of a 16.6 ms frame. That is the P5 cost criterion
+met on the animation side.
+
+**What this does NOT clear.**
+
+1. **No visual evidence at all.** The renderer here is the dummy backend. No frame is rasterised, so
+   no screenshot, no proportions check, no face, no clothing, no skin shading, no shadow, no
+   silhouette judgement exists. Every visual criterion in Milestone 2 remains **UNVERIFIED**.
+2. **No device, therefore no GPU skinning figure.** Vertex-transform cost on Metal is unmeasured.
+   B-02 stands.
+3. **The art is not good enough.** `xbot` is 49,112 tris with a *faceless* head; `soldier` and
+   `michelle` are similarly untextured; `readyplayer` is 15,817 tris from only 120 vertices with no
+   clips. The library's `multidao` set is 1,166–1,702 tris with painted flat faces. None of these is
+   a convincing human being, so the animation system currently animates placeholder art very
+   efficiently. **This is the top remaining blocker for Milestone 2 and it is an asset problem, not
+   an engineering one.**
+4. **Variation is tint and model choice only.** No hairstyles, no clothing geometry, no body builds,
+   no accessories. Five model slots and a colour hash is not "no clone city".
+
+**Not a blocker (measured, so no longer open).** Foot sliding is addressed by selecting clips from
+measured ground speed; whether the stride matches at every speed is unverified without rendering.

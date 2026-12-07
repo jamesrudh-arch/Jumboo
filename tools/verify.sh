@@ -131,6 +131,15 @@ if ! echo "$SKR" | grep -q 'SKINGPU RESULT ALL_PASS'; then
   FAIL=1
 fi
 
+echo "== 10. animation benchmark (1/8/16/24/32/48 characters) =="
+AB=$("$(dirname "$0")/lab/anim_bench.sh" 2>&1)
+echo "$AB" | grep -E '^ANIMBENCH (DENSE|CHECK|NOTE|RESULT)'
+if ! echo "$AB" | grep -q '^ANIMBENCH RESULT OK'; then
+  echo "ANIMATION BENCHMARK FAIL"
+  echo "$AB" | grep -E 'FAIL|SCRIPT ERROR' | head -12
+  FAIL=1
+fi
+
 echo
 if [ "$FAIL" -eq 0 ]; then
   echo "VERIFY: PASS"
