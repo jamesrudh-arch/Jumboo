@@ -91,6 +91,15 @@ if ! echo "$CITY" | grep -q 'CITYTEST RESULT ALL_PASS'; then
   FAIL=1
 fi
 
+echo "== 5. animation binding (combat verbs -> real clips) =="
+CLIP=$("$(dirname "$0")/lab/clipmap_check.sh" 2>&1)
+echo "$CLIP" | grep -E '^CLIPTEST (combat_coverage|mapped_clips_animate|SUMMARY|RESULT)'
+if ! echo "$CLIP" | grep -q 'CLIPTEST RESULT ALL_PASS'; then
+  echo "ANIMATION BINDING FAIL"
+  echo "$CLIP" | grep -E 'FAIL|SCRIPT ERROR' | head -10
+  FAIL=1
+fi
+
 echo
 if [ "$FAIL" -eq 0 ]; then
   echo "VERIFY: PASS"
