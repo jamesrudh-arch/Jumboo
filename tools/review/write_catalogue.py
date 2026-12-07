@@ -207,6 +207,26 @@ def main():
             a("| `%s` | %s | %d |" % (stem, "; ".join(detail), n))
         a("")
 
+    a("## Geometry budget by category")
+    a("")
+    a("Measured triangle counts, from the glTF index accessors. **No frame rate is claimed** — this "
+      "sandbox has no GPU, and nothing has run on a device.")
+    a("")
+    a("| Category | Assets | Total triangles | Largest single asset |")
+    a("|---|---|---|---|")
+    cats = {}
+    for e in entries:
+        f = e.get("facts") or {}
+        t = f.get("triangles") or 0
+        c = e["category"].split("/")[0]
+        cats.setdefault(c, []).append((t, e["name"]))
+    for c in sorted(cats):
+        rows_ = cats[c]
+        total = sum(t for t, _ in rows_)
+        big = max(rows_)
+        a("| %s | %d | %s | %s (%s) |" % (c, len(rows_), "{:,}".format(total),
+                                          html.escape(big[1]), "{:,}".format(big[0])))
+    a("")
     a("## Compatibility notes that matter before import")
     a("")
     a("1. **External texture atlas.** 13 of the staged `.glb` files reference "
