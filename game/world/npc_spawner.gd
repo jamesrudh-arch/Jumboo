@@ -1,64 +1,71 @@
 extends Node3D
-## Places ambient pedestrians on authored patrol routes, one per district.
+## Pedestrian placement — now a view onto the population director, not a spawner.
 ##
-## The budget is the point. Each NPC is a CharacterBody3D with a capsule collider and two meshes: no
-## skeleton, no skin, no per-frame skinning, no AnimationPlayer. Six of them add six physics bodies
-## and twelve meshes to a world that already carries ~1,200 nodes, and the test measures the delta
-## rather than asserting "it's fine".
+## WHAT CHANGED AND WHY
 ##
-## Routes are authored from each district's own layout, so pedestrians walk on the ground that
-## district actually built, not on coordinates guessed from outside.
+## This file used to contain the project's population restriction:
+##
+##     const MAX_NPCS := 6
+##     ...
+##     for dname in specs:
+##         if n >= MAX_NPCS:
+##             break
+##
+## Six pedestrians, one hard-coded patrol per district, no despawn, no simulation tiers, no
+## animation. Those six were not there because the engine or the device demanded six; they were
+## there because a crowd needed an architecture that did not exist yet. Milestone 1 built that
+## architecture (`sim/entity_registry.gd`, `sim/budget_governor.gd`, `sim/entity_director.gd`,
+## `sim/entity_view.gd`, `sim/crowd_renderer.gd`), so the constant is gone. There is no replacement
+## constant, because the count now comes from measured per-frame cost.
+##
+## This class remains because two callers depend on its surface and neither should have to know the
+## population system exists:
+##
+##   world/world.gd     exposes it as `world.npc_spawner`
+##   tests/world_test.gd  reads `.npcs` and calls `.total_waypoints_reached()`
+##
+## `npcs` keeps its meaning: the pedestrian *bodies* currently bound to records, in the world, on
+## screen. It is a view of simulation state, so it grows and shrinks with the governor, which is the
+## honest reading of "how many pedestrians are in the world right now".
 
-const Npc = preload("res://actors/npc.gd")
+const Director = preload("res://sim/entity_director.gd")
+const Kind = preload("res://sim/entity_kind.gd")
 
-const MAX_NPCS := 6
+## Set by world/world.gd before this node enters the tree.
+var director: Node3D = null
 
-var npcs: Array[Node3D] = []
-var routes := {}
+
+## The pedestrian bodies currently bound. Recomputed on read so it always describes now.
+var npcs: Array:
+	get:
+		if director == null:
+			return []
+		var out: Array = []
+		for id in director.views:
+			var e = director.registry.get_entity(id)
+			if e != null and e.kind == Kind.Kind.PEDESTRIAN:
+				out.append(director.views[id])
+		return out
 
 
 func _ready() -> void:
-	if get_parent() == null:
+	if director == null:
+		push_warning("npc_spawner: no population director supplied; pedestrians are owned by it")
 		return
-	var world = get_parent()
-	var city = world.get("city")
-	if city == null:
-		push_warning("NPC spawner: no city in parent")
-		return
-	# One patrol per district, threading the district's own street-facing ground.
-	var specs := {
-		"Hearthline": [Vector3(-60, 0, -20), Vector3(-20, 0, -20), Vector3(-20, 0, -50),
-			Vector3(-60, 0, -50)],
-		"Glassward": [Vector3(-20, 0, -20), Vector3(20, 0, -20), Vector3(20, 0, 20),
-			Vector3(-20, 0, 20)],
-		"Violet Mile": [Vector3(-40, 0, 0), Vector3(0, 0, 0), Vector3(40, 0, 0)],
-		"Foundry Reach": [Vector3(-40, 0, 0), Vector3(-40, 0, 40), Vector3(0, 0, 40)],
-		"Low Cross": [Vector3(0, 0, 0), Vector3(30, 0, 0), Vector3(30, 0, 30)],
-		"Breakwater": [Vector3(-40, 0, 0), Vector3(0, 0, 0), Vector3(0, 0, 40)],
-	}
-	var n := 0
-	for dname in specs:
-		if n >= MAX_NPCS:
-			break
-		var centre: Vector3 = city.district_centre(dname)
-		var pts: Array[Vector3] = []
-		for p in specs[dname]:
-			pts.append(centre + (p as Vector3) + Vector3(0, 0.05, 0))
-		var npc := Npc.new()
-		npc.name = "Pedestrian_%s" % dname.replace(" ", "")
-		npc.configure(dname, pts)
-		npc.position = pts[0]
-		add_child(npc)
-		npcs.append(npc)
-		routes[dname] = pts
-		n += 1
-	print("NPCS spawned=%d max=%d skinned=0" % [npcs.size(), MAX_NPCS])
+	print("NPCS population=%d pedestrians=%d simulated_views=%d (no MAX_NPCS: governed by cost)"
+		% [director.population(), director.registry.kind_count(Kind.Kind.PEDESTRIAN),
+			director.view_count()])
 
 
-## Total waypoints reached across all pedestrians. Tests read this to prove they actually walk
+## Total waypoints reached across all bound pedestrians. Tests read this to prove they actually walk
 ## rather than merely exist.
 func total_waypoints_reached() -> int:
 	var t := 0
 	for n in npcs:
 		t += int(n.reached)
 	return t
+
+
+## Number of pedestrian records, simulated or not. Distinct from `npcs.size()`, which counts bodies.
+func pedestrian_records() -> int:
+	return director.registry.kind_count(Kind.Kind.PEDESTRIAN) if director != null else 0

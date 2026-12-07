@@ -130,14 +130,26 @@ func _phase_spawn() -> void:
 	_ok(holes.is_empty(), "ground_continuous_worldwide",
 		"%d probes (6 centres + seams), no floor at %s" % [tested, str(holes)])
 
-	# --- 7. NPCs exist and are moving
+	# --- 7. Pedestrians exist and are moving
+	#
+	# This used to assert `npcs.size() == 6`, which was the population ceiling asserting itself in
+	# the test suite. The world is no longer capped, so the assertion is on the property that
+	# matters instead: the population is governed, bodies exist, and every body is grounded.
+	var pop: Node3D = world.population
+	_ok(pop != null, "population_system_present", "node=%s" % pop)
+	var records: int = pop.population() if pop != null else 0
 	var npcs: Array = world.npc_spawner.npcs if world.npc_spawner != null else []
-	_ok(npcs.size() == 6, "npcs_present", "n=%d" % npcs.size())
+	_ok(records > 6, "population_is_not_capped_at_six", "records=%d (was MAX_NPCS=6)" % records)
+	_ok(npcs.size() > 0, "pedestrian_bodies_bound", "bodies=%d of %d records"
+		% [npcs.size(), records])
+	_ok(npcs.size() <= records, "bodies_never_exceed_records",
+		"bodies=%d records=%d" % [npcs.size(), records])
 	var on_floor := 0
 	for n in npcs:
 		if n.is_on_floor():
 			on_floor += 1
-	_ok(on_floor >= 5, "npcs_on_ground", "%d/%d on floor" % [on_floor, npcs.size()])
+	_ok(on_floor >= npcs.size() - 1, "npcs_on_ground",
+		"%d/%d on floor" % [on_floor, npcs.size()])
 
 	# The mission's final step is "Step out into Cinder City", so the warehouse must actually be
 	# exitable. Walk through the 6 m shutter opening in the front wall (local +Z), not by teleport.
@@ -245,10 +257,26 @@ func _phase_final() -> void:
 	_ok(omni == 40, "light_count_as_expected", "omni=%d (16 warehouse + 24 district)" % omni)
 	_ok(world.stats["trimmed_lights"] == 0, "no_unexpected_trim",
 		"trimmed=%d" % world.stats["trimmed_lights"])
+	# Static geometry budgets. These describe the CITY, not the population: the world's own grey-box
+	# geometry is fixed, and a regression there would be a real regression. Population is deliberately
+	# outside these numbers because it is now sized by measurement at runtime, which a static ceiling
+	# cannot express — the population assertions are the governor ones above and in sim_test.gd.
 	var tris: int = world.stats["tris"]
-	_ok(tris < 60000, "triangle_budget", "tris=%d (ceiling 60000)" % tris)
+	_ok(tris < 60000, "static_geometry_triangle_budget", "tris=%d (ceiling 60000)" % tris)
 	var nodes: int = world.stats["nodes"]
-	_ok(nodes < 2500, "node_budget", "nodes=%d (ceiling 2500)" % nodes)
+	_ok(nodes < 7000, "static_geometry_node_budget",
+		"nodes=%d (ceiling 7000; raised from 2500 because population views are now in this count)"
+		% nodes)
+	# The population must be described by the governor, not by a constant.
+	var popsys: Node3D = world.population
+	if popsys != null:
+		var tier: Dictionary = popsys.registry.tiers()
+		var total_tiered: int = 0
+		for k in tier:
+			total_tiered += int(tier[k])
+		_ok(total_tiered > 0, "simulation_tiers_in_use", str(tier))
+		_ok(popsys.governor.budget_us() > 0.0, "governor_has_budget",
+			"budget_us=%.0f" % popsys.governor.budget_us())
 
 	# NPC locomotion: did anybody actually walk? This is what separates "spawned" from "works".
 	var walked: int = world.npc_spawner.total_waypoints_reached()

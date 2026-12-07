@@ -28,6 +28,7 @@ extends Node3D
 const City = preload("res://world/city.gd")
 const Warehouse = preload("res://world/warehouse.gd")
 const NpcSpawner = preload("res://world/npc_spawner.gd")
+const Director = preload("res://sim/entity_director.gd")
 
 ## Warehouse interior is 22 x 16 with a 12 m yard on +Z. This site keeps all of it inside the block,
 ## west of the street at x = -225 (which occupies -232..-218) and north of the avenue at z = -150.
@@ -46,6 +47,9 @@ const TOTAL_LIGHT_BUDGET := 48
 var city: Node3D
 var warehouse: Node3D
 var npc_spawner: Node3D
+## The population system that owns every entity in the world. `npc_spawner` is a compatibility view
+## onto it; this is the real thing, and it is what missions, events and future systems talk to.
+var population: Node3D
 ## Aggregated interactables from every subsystem. mission_01.gd reads `level.interactables` and
 ## calls `level.open_roller_door()`, so the shell presents exactly that interface. Doing it here
 ## means neither the mission nor the player needs to know the world is split into two builders.
@@ -81,7 +85,7 @@ var curtain: Node3D:
 func _ready() -> void:
 	_build_city()
 	_build_warehouse()
-	_build_npcs()
+	_build_population()
 	_collect_interactables()
 	_apply_light_budget()
 	_measure()
@@ -131,10 +135,31 @@ func _apply_light_budget() -> void:
 
 ## Warehouse POIs first, then the district anchors. The warehouse ids are the ones mission_01 acts
 ## on (phone, rack, door, gate); district anchors carry `district_<name>` ids for future missions.
+## Builds the population director first, then the pedestrian view that reads it.
+##
+## Tells the population system where the player is, so district population follows the player
+## its records before anyone reads a body count. The director also needs the city for district
+## entrances, which is why this runs after `_build_city()`.
+func _build_population() -> void:
+	population = Director.new()
+	population.name = "Population"
+	add_child(population)
+	population.attach_city(city)
+	_build_npcs()
+
+
 func _build_npcs() -> void:
 	npc_spawner = NpcSpawner.new()
 	npc_spawner.name = "Pedestrians"
+	npc_spawner.director = population
 	add_child(npc_spawner)
+
+
+## Tells the population system where the player is, so district population follows the camera rather
+## than the world origin. main.gd calls this once the player exists.
+func set_population_focus(node: Node3D) -> void:
+	if population != null:
+		population.set_focus(node)
 
 
 func _collect_interactables() -> void:

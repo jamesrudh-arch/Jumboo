@@ -104,6 +104,21 @@ func district_entrance(dname: String) -> Vector3:
 	return Vector3(centre.x - 35.0, 0.0, centre.z + inset)
 
 
+## Is a world-space point clear of every building footprint, with `margin` metres of clearance?
+##
+## Population placement needs this. A district entrance is walkable, but a lattice of points around
+## it is not: four of the six district centres sit inside a building, and a naive spread put 13 of
+## 31 pedestrian bodies inside a wall, where they cannot stand on the ground. Asking the city is the
+## only correct answer, because the city is what knows where its buildings are.
+func is_open(x: float, z: float, margin := 0.8) -> bool:
+	for f in footprints:
+		var r: Rect2 = f
+		if x > r.position.x - margin and x < r.position.x + r.size.x + margin \
+				and z > r.position.y - margin and z < r.position.y + r.size.y + margin:
+			return false
+	return true
+
+
 ## Centre of a district in world space. The map is centred on the origin.
 func district_centre(dname: String) -> Vector3:
 	var c: Vector2i = DISTRICTS[dname]["cell"]
