@@ -110,6 +110,18 @@ if ! echo "$WRLD" | grep -q 'WORLDTEST RESULT ALL_PASS'; then
   FAIL=1
 fi
 
+echo "== 7. population architecture (entities, governor, scaling) =="
+SIMR=$("$(dirname "$0")/lab/sim_check.sh" 2>&1)
+echo "$SIMR" | grep -E '^SIMTEST (SUMMARY|RESULT|part1|stage)|^SCALEBENCH (PEAK|CHECK|RESULT)|^SIM CHECK'
+if ! echo "$SIMR" | grep -q 'SIM CHECK: PASS'; then
+  echo "POPULATION ARCHITECTURE FAIL"
+  echo "$SIMR" | grep -E 'FAIL|SCRIPT ERROR' | head -12
+  FAIL=1
+fi
+
+echo "== 8. skinning cost reproduction (advisory measurement) =="
+"$(dirname "$0")/lab/skin_check.sh" 2>&1 | grep -E '^SKINBENCH (SUMMARY|VERDICT|RESULT)'
+
 echo
 if [ "$FAIL" -eq 0 ]; then
   echo "VERIFY: PASS"
