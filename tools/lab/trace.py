@@ -35,22 +35,29 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 REQUIREMENTS = [
     # ---------------- world ----------------
     ("W-01", "world", "Cinder City with six named districts",
-     "PARTIAL", "game/world/warehouse.gd (one interior scene only)",
-     ["game/world/warehouse.gd"], "Canon names: Hearthline, Glassward, Violet Mile, Foundry Reach, "
-     "Low Cross, Breakwater. Only the warehouse interior exists."),
+     "PARTIAL", "game/world/city.gd (6 districts, grey-box) + warehouse.gd",
+     ["game/world/city.gd", "game/world/city_test.gd", "game/world/warehouse.gd"],
+     "All six canon districts build and are traversable in engine (CITYTEST 13/13). NOT wired into "
+     "main.tscn yet, so the shipped game still boots the warehouse only. Geometry is grey-box "
+     "primitives, not art. No streaming, no LOD, no collision beyond box proxies."),
     ("W-02", "world", "Hearthline — residential: walk-up apartments, family businesses, elevated rail",
-     "SPEC", "", [], "District not built. Residential kit pieces acquired (72-piece CC0 kit)."),
+     "PARTIAL", "game/world/city.gd::_build_residential",
+     ["game/world/city.gd", "game/world/city_test.gd"], "walk-ups, family shopfronts with awnings, elevated rail deck on piers. Grey-box primitives only; no art pass, no interiors, no NPCs, no missions in this district."),
     ("W-03", "world", "Glassward — commercial: bank concourse, civic offices, corporate atrium",
-     "SPEC", "", [], "District not built."),
+     "PARTIAL", "game/world/city.gd::_build_commercial",
+     ["game/world/city.gd", "game/world/city_test.gd"], "4 towers, civic concourse, 9-column colonnade, atrium dome. Grey-box primitives only; no art pass, no interiors, no NPCs, no missions in this district."),
     ("W-04", "world", "Violet Mile — nightlife: music venues, service lanes, licensed security",
-     "SPEC", "", [], "Nightclub interior exists only as an assembled kit demo in asset_review, "
-     "not in the game."),
+     "PARTIAL", "game/world/city.gd::_build_nightlife",
+     ["game/world/city.gd", "game/world/city_test.gd"], "5 venues with emissive neon fascia, service lane, dumpsters, security kiosk. Grey-box primitives only; no art pass, no interiors, no NPCs, no missions in this district."),
     ("W-05", "world", "Foundry Reach — industrial: repair yards, workshops, power distribution",
-     "SPEC", "", [], "Industrial kit pieces acquired; no district."),
+     "PARTIAL", "game/world/city.gd::_build_industrial",
+     ["game/world/city.gd", "game/world/city_test.gd"], "3 sawtooth workshops, pylon array, transformer yard, fence line. Grey-box primitives only; no art pass, no interiors, no NPCs, no missions in this district."),
     ("W-06", "world", "Low Cross — criminal territory: contested public market",
-     "SPEC", "", [], "Not built."),
+     "PARTIAL", "game/world/city.gd::_build_low_cross",
+     ["game/world/city.gd", "game/world/city_test.gd"], "12 small units, paved market square, 6 stalls with canopies. Grey-box primitives only; no art pass, no interiors, no NPCs, no missions in this district."),
     ("W-07", "world", "Breakwater — docks: container lanes, customs, ferry, warehouses",
-     "SPEC", "", [], "Not built."),
+     "PARTIAL", "game/world/city.gd::_build_docks",
+     ["game/world/city.gd", "game/world/city_test.gd"], "container lanes (27 boxes), quay wall, water plane, customs, ferry terminal+pier. Grey-box primitives only; no art pass, no interiors, no NPCs, no missions in this district."),
     ("W-08", "world", "Warehouse must exist in the game",
      "VERIFIED", "game/world/warehouse.gd",
      ["game/world/warehouse.gd", "docs/evidence/warehouse_v1"],
@@ -86,13 +93,16 @@ REQUIREMENTS = [
      "PARTIAL", "viseme_A/E/O shape keys proven to deform",
      ["asset_review/previews/expressions"], "Shapes exist and deform. No runtime lip-sync driver."),
     ("C-06", "characters", "Eye animation",
-     "SPEC", "", [], "No eye driving implemented."),
+     "SPEC", "", [], "No eye driving implemented. Blocker-free: eyeball bones exist in UAL/VRM "
+     "rigs, this is unbuilt, not unbuildable."),
     ("C-07", "characters", "Clothing, hair on characters",
      "PARTIAL", "Michelle, Ready Player Me avatar, VRoid outfits in asset_review",
      [], "Rendered in Blender. Not retargeted to the game rig."),
     ("C-08", "characters", "Skeleton + retargeting pipeline",
-     "PARTIAL", "65-joint UAL rig, 118/109-joint VRM rigs, 19-bone CesiumMan",
-     ["asset_review/previews/combat"], "Rigs exist. No retargeting tool built yet."),
+     "PARTIAL", "65-joint UAL rig, VRM rigs; native load+play proven by tools/lab/skin_bench.sh",
+     ["asset_review/previews/combat", "tools/lab/skin_bench.sh"],
+     "7/7 skinned rigs load and PLAY their clips natively (measured). No retargeting tool yet: the "
+     "UAL rigs share bone names with each other, but nothing maps UAL->VRM or UAL->LEVM."),
 
     # ---------------- animation / combat ----------------
     ("A-01", "animation", "Locomotion: walk, run, sprint, turn, idle, jump, fall",
@@ -101,8 +111,9 @@ REQUIREMENTS = [
      "Player state machine has idle/walk/run/sprint/attack/dodge/interact. UAL1 has the clips."),
     ("A-02", "animation", "Punch, kick, block, dodge, counter",
      "PARTIAL", "player.gd has punch()/heavy()/kick()/dodge()",
-     ["game/actors/player.gd"], "State and timers exist. No real animation clips bound in engine; "
-     "no block or counter at all."),
+     ["game/actors/player.gd"], "State and timers exist. No animation clips bound in the player's "
+     "LEVM rig; no block or counter at all. UAL's punch clips are proven playable natively, so the "
+     "missing piece is binding, not assets."),
     ("A-03", "animation", "Boxing / kickboxing animations",
      "PARTIAL", "UAL Punch_Jab, Punch_Cross, Melee_Hook rendered",
      ["asset_review/previews/combat"], "No kickboxing set exists in any reachable source."),
