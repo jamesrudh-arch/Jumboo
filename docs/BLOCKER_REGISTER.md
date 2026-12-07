@@ -193,3 +193,70 @@ get-up. What is missing is specifically the grapple/clinch/ground game.
 
 A from-source Godot build takes hours here. It is tractable only because everything optional is
 disabled. Asset batch renders are limited to ~2 workers.
+
+---
+
+## B-14 · Hard-coded population ceiling (`MAX_NPCS := 6`) · CLEARED
+
+**Cause, exactly.** `game/world/npc_spawner.gd` declared `const MAX_NPCS := 6` and enforced it with
+`if n >= MAX_NPCS: break` inside a loop over six hard-coded district patrols. It was not an engine
+limit and not a device limit: it was a placeholder standing in for a crowd architecture that did not
+exist. Every entity kind except that one pedestrian was population-zero — no enemies, no factions, no
+animals, no vehicles, no spawn/despawn radius anywhere in the project.
+
+**What replaced it (Milestone 1).** Five new systems, none of which contains a population count:
+
+| file | role |
+|---|---|
+| `sim/entity_kind.gd` | the two enums: what an entity **is** (Kind) and what budget it is being given (Tier) |
+| `sim/entity.gd` | the persistent record — identity, faction, district, position, route, state, tier, activations |
+| `sim/entity_registry.gd` | identity + indexes + admission + eviction + JSON snapshot. No capacity field exists |
+| `sim/budget_governor.gd` | the cost model and the tier planner. No entity count exists |
+| `sim/entity_view.gd` | the pooled visible body (CharacterBody3D, shared geometry per kind) |
+| `sim/crowd_renderer.gd` | the MultiMesh draw-count governor, independent of simulation |
+| `sim/entity_director.gd` | lifecycle: demand → admission → plan → bind → simulate → persist |
+| `data/population.cfg` | district demand **weights**; the loader refuses `max`/`limit`/`cap` keys |
+
+**How the count is decided now.** `capacity = frame_budget × sim_share × headroom ÷ measured cost`,
+multiplied by a demand saturation ratio, apportioned to districts by weight. The only tunable that
+affects *how many* is `sim_share` (a share of one frame). `headroom` and the per-entity cost are
+measured at runtime from `Performance` monitors and from the director's own timing.
+
+**Evidence.** `SIMTEST 79/79`; `WORLDTEST 33/33` with 128 records and 33–55 live pedestrian bodies
+where six were previously the maximum; `SCALEBENCH` growth 165 → 860 records, contraction 860 → 106,
+recovery 106 → 836, all inside the governor's budget. Reproduced CPU skinning cost: 614–897 µs per
+actor per frame (see B-15).
+
+**Residual honesty.** B-10 (no rendered frame) still applies: no draw call, pixel or fps figure in
+this milestone is measured. `rendering/limits/opengl/max_lights_per_object = 8` still caps per-object
+lighting, which is a rendering limit and is *not* a population limit.
+
+---
+
+## B-15 · CPU skinning costs ~0.6–0.9 ms per actor · MEASURED, NOT YET CLEARED
+
+**Cause.** `core/levm_skinned.gd` transforms every vertex on the CPU each frame. The export template
+used here ships no glTF module, so rigged characters are converted to `.levm` and posed in GDScript.
+
+**Independently reproduced** (`game/tests/skin_bench.gd`, `tools/lab/skin_check.sh`), this build,
+this machine, timing `advance()` only:
+
+| model | vertices | 1 actor | 12 actors | per actor |
+|---|---|---|---|---|
+| multidao_10 | 899 | 665.6 µs | 8,305 µs | ~692 µs |
+| multidao_05 | 899 | 615.2 µs | 8,125 µs | ~677 µs |
+| multidao_24 | 899 | 620.1 µs | 7,702 µs | ~642 µs |
+| bento | 1,279 | 811.6 µs | ~10,281 µs | ~857 µs |
+
+The previously reported "~900 µs" is confirmed as the right order of magnitude and slightly high for
+a 899-vertex character; **cost tracks vertex count**, not character count. A 16.7 ms frame affords
+~24–27 CPU-skinned actors *and nothing else*, which is why crowds cannot use this path.
+
+**Mitigation shipped.** The population rendering path is not this one. `sim/entity_view.gd` shares
+one mesh and one material per kind (`core/kit.gd` caches), and `sim/crowd_renderer.gd` draws crowds
+through a single `MultiMesh` with a runtime `visible_instance_count`. Neither path runs CPU skinning.
+
+**Still open.** The player remains on the CPU path, and a *skinned* crowd (as opposed to the current
+blocky instanced crowd) needs GPU skinning verified on a device. A GPU-skinned reference measured
+1.3 µs/frame for 19 bone-pose updates under the dummy renderer, but the actual vertex transform on a
+real GPU is unmeasured — B-02 (no device) applies.

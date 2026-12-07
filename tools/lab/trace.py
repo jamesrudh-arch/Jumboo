@@ -73,7 +73,10 @@ REQUIREMENTS = [
     ("W-11", "world", "Day/night cycle",
      "SPEC", "", [], "Two night HDRIs acquired; no cycle implemented."),
     ("W-12", "world", "Population density, crowds, traffic",
-     "SPEC", "", [], "No crowd or traffic system."),
+     "PARTIAL", "game/sim/entity_director.gd", ["game/sim/entity_director.gd"],
+     "Population architecture implemented and measured (SIMTEST 79/79, SCALEBENCH 165->860 records). "
+     "Pedestrian density is real. Traffic and animals exist as instanced entities without driving "
+     "or behaviour. Crowd rendering is unmeasured (no GPU)."),
     ("W-13", "world", "Environmental storytelling and destruction",
      "SPEC", "", [], "No destruction system."),
 
