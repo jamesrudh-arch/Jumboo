@@ -35,11 +35,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 REQUIREMENTS = [
     # ---------------- world ----------------
     ("W-01", "world", "Cinder City with six named districts",
-     "PARTIAL", "game/world/city.gd (6 districts, grey-box) + warehouse.gd",
-     ["game/world/city.gd", "game/world/city_test.gd", "game/world/warehouse.gd"],
-     "All six canon districts build and are traversable in engine (CITYTEST 13/13). NOT wired into "
-     "main.tscn yet, so the shipped game still boots the warehouse only. Geometry is grey-box "
-     "primitives, not art. No streaming, no LOD, no collision beyond box proxies."),
+     "VERIFIED", "game/world/world.gd + city.gd, wired into main.tscn",
+     ["game/world/world.gd", "game/world/city.gd", "game/tests/world_test.gd",
+      "tools/lab/world_check.sh"],
+     "All six districts load in the shipped main scene (WORLDTEST 28/28), the player walks to all "
+     "six entrances under real collision, and the 25 existing mission tests still pass. Geometry "
+     "remains grey-box primitives: this verifies an integrated world, NOT finished art. No "
+     "streaming, no LOD, no NavMesh."),
     ("W-02", "world", "Hearthline — residential: walk-up apartments, family businesses, elevated rail",
      "PARTIAL", "game/world/city.gd::_build_residential",
      ["game/world/city.gd", "game/world/city_test.gd"], "walk-ups, family shopfronts with awnings, elevated rail deck on piers. Grey-box primitives only; no art pass, no interiors, no NPCs, no missions in this district."),
