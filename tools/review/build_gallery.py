@@ -47,6 +47,8 @@ CATEGORY_TITLES = {
     "characters_facial": "Characters — facial rigs: blendshapes, expressions and visemes",
     "animation_combat": "Combat animation — punches, hit reactions, blocks, throws, KO, get-up",
     "vehicles_interior": "Vehicles — modelled interiors, cabins and dashboards",
+    "kits": "Modular interior & urban kits — CC0 pieces on a 1 m grid",
+    "rooms": "Assembled room demos — interiors built from the kits (DEMOS, not assets)",
 }
 
 # which preview folder each manifest category is photographed in, and how to pick its shots
@@ -55,12 +57,14 @@ MANIFEST_PREVIEWS = {
                                             "torso", "hands_hips"]),
     "vehicles_interior": ("vehicles_interior", None),
     "animation_combat": ("combat", None),
+    "kits": ("kits", None),
+    "rooms": ("rooms", None),
 }
 
 ORDER = ["characters", "characters_scan", "characters_rigged", "characters_facial", "mocap",
          "animation", "animation_combat",
          "clothing", "furniture", "buildings", "environment_modular", "industrial",
-         "roads", "streets", "vehicles", "vehicles_interior", "props", "weapons", "vfx",
+         "roads", "streets", "vehicles", "vehicles_interior", "rooms", "kits", "props", "weapons", "vfx",
          "materials", "textures", "lighting_sky", "audio", "audio_meta", "ui_icons", "fonts"]
 
 # media categories carry a JSON sidecar next to each PNG; these are the keys worth showing
@@ -208,7 +212,17 @@ def manifest_card(e, gltf=None):
     folder, order = MANIFEST_PREVIEWS.get(cat, (cat, None))
     base = os.path.join(REVIEW, "previews", folder)
     shots = []
-    if os.path.isdir(base):
+    if os.path.isdir(base) and cat == "kits":
+        # the renderer names each piece render <kit>_<filestem>.png, which is the manifest name
+        # lower-cased; match on that rather than trying to split the name.
+        stem = e["name"].lower().replace(" ", "_")
+        if os.path.isfile(os.path.join(base, stem + ".png")):
+            shots = [stem + ".png"]
+    if os.path.isdir(base) and cat == "rooms":
+        prefix = "%s_" % e["name"].replace("room_", "")
+        shots = sorted(f for f in os.listdir(base)
+                       if f.endswith(".png") and f.startswith(prefix))
+    if os.path.isdir(base) and cat not in ("rooms", "kits"):
         stem = os.path.basename(e["staged"]).rsplit(".", 1)[0]
         cands = {"%s_%s.png" % (e["name"], k) for k in order} if order else set()
         for fn in os.listdir(base):
@@ -444,6 +458,36 @@ def media_cards(cat):
     return cards, len(pairs)
 
 
+def kit_sheet_cards():
+    """One full-kit identification sheet per kit, straight from render_kit.py's sidecar."""
+    base = os.path.join(REVIEW, "previews", "kits")
+    if not os.path.isdir(base):
+        return []
+    out = []
+    for f in sorted(os.listdir(base)):
+        if not f.endswith("_kit.json"):
+            continue
+        d = json.load(open(os.path.join(base, f)))
+        sheet = d.get("sheet_facts", {}).get("sheet")
+        if not sheet or not os.path.isfile(os.path.join(base, sheet)):
+            continue
+        rows = [("Kit", html.escape(d.get("kit", ""))),
+                ("Pieces", d.get("piece_count")),
+                ("Grid", "%s x %s" % tuple(d.get("sheet_facts", {}).get("grid", ["?", "?"]))),
+                ("Labels", html.escape(d.get("sheet_facts", {}).get("labels", ""))),
+                ("Scale", html.escape(d.get("sheet_facts", {}).get("scale_note", ""))),
+                ("Licence", "CC0-1.0 (Kenney)")]
+        dl = "".join("<dt>%s</dt><dd>%s</dd>" % (k, v) for k, v in rows)
+        out.append('<article class="card"><div class="shots single"><div>'
+                   '<img src="../previews/kits/%s" alt="%s" loading="lazy">'
+                   '<figcaption>whole kit, every piece named</figcaption></div></div>'
+                   "<h3>%s — full identification sheet</h3>"
+                   '<div class="lic">Every piece rendered and named in one view</div>'
+                   "<dl>%s</dl></article>"
+                   % (sheet, html.escape(sheet), html.escape(d.get("kit", "")), dl))
+    return out
+
+
 def build():
     os.makedirs(OUT, exist_ok=True)
     entries = json.load(open(os.path.join(CAT, "assets.json")))
@@ -516,6 +560,8 @@ def build():
             parts.append(card(e, cat, gltf))
         for e in extra:
             parts.append(manifest_card(e, measure))
+        if cat == "kits":
+            parts.extend(kit_sheet_cards())
         for m in media:
             parts.append(m)
         parts.append("</div>")
