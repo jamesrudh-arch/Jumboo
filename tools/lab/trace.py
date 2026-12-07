@@ -110,10 +110,13 @@ REQUIREMENTS = [
      ["game/actors/player.gd", "asset_review/previews/combat"],
      "Player state machine has idle/walk/run/sprint/attack/dodge/interact. UAL1 has the clips."),
     ("A-02", "animation", "Punch, kick, block, dodge, counter",
-     "PARTIAL", "player.gd has punch()/heavy()/kick()/dodge()",
-     ["game/actors/player.gd"], "State and timers exist. No animation clips bound in the player's "
-     "LEVM rig; no block or counter at all. UAL's punch clips are proven playable natively, so the "
-     "missing piece is binding, not assets."),
+     "PARTIAL", "game/core/clip_map.gd + tools/lab/clipmap_check.sh",
+     ["game/core/clip_map.gd", "tools/lab/clipmap_check.sh"],
+     "MEASURED 5/11 combat verbs have a real, tested-animating clip: punch, heavy, dodge, "
+     "hit_reaction, knockdown. Six have NO clip in UAL or any reachable library: kick, block, "
+     "counter, takedown, clinch, ground. Blocker B-12 for the grappling family; kick/block/counter "
+     "are missing assets, not missing code. Binding is proven in a test rig, NOT yet wired into "
+     "player.gd."),
     ("A-03", "animation", "Boxing / kickboxing animations",
      "PARTIAL", "UAL Punch_Jab, Punch_Cross, Melee_Hook rendered",
      ["asset_review/previews/combat"], "No kickboxing set exists in any reachable source."),
