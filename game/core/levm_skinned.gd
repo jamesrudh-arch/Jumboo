@@ -134,7 +134,11 @@ func _build(path: String) -> bool:
 	joint_count = f.get_32()
 	for i in joint_count:
 		_names.append(_str(f))
-		_parents.append(f.get_32())
+		# The writer stores the parent index as uint32, so a root joint's -1 arrives as
+		# 0xFFFFFFFF. Appending that raw into an Array[int] keeps it positive (4294967295), which
+		# makes the `p < 0` root test in _pose() false and indexes glob[] out of bounds every
+		# frame. Reinterpret the 32 bits as signed before storing.
+		_parents.append(_signed32(f.get_32()))
 		var m := []
 		for k in 16:
 			m.append(f.get_float())
@@ -377,6 +381,15 @@ static func _mat_to_transform(m: Array) -> Transform3D:
 	return Transform3D(
 		Basis(Vector3(m[0], m[1], m[2]), Vector3(m[4], m[5], m[6]), Vector3(m[8], m[9], m[10])),
 		Vector3(m[12], m[13], m[14]))
+
+
+## Reinterpret a uint32 read of a 32-bit signed field as signed.
+## Runtime `int` is 64-bit, so 4294967295 has to be folded back to -1 explicitly; GDScript's
+## static `int()` cast does not do it. This is the root-joint marker the LEVM writer emits.
+func _signed32(v: int) -> int:
+	if v >= 0x80000000:
+		return v - 0x100000000
+	return v
 
 
 func _str(f: FileAccess) -> String:

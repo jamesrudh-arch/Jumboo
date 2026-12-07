@@ -45,27 +45,41 @@ if [ "${1:-}" = "--fast" ]; then
   exit $FAIL
 fi
 
-echo "== 3. engine boot + automated playthrough =="
-if [ ! -d /tmp/chromium-libs/lib ]; then
-  echo "SKIP browser deps missing (need /tmp/chromium-libs/lib and puppeteer-core)"
-  exit 1
+echo "== 3. engine boot + automated playthrough (native Godot) =="
+# Stage 3 used to drive the project through a WebGPU-only wasm build in a browser, which cannot
+# present a frame here and needed a 130 s timeout to boot. A native engine compiled from the
+# 4.7-stable source tree (docs/BLOCKER_REGISTER.md B-01) runs the same project in ~9 s and reports
+# engine stdout directly, so that is the gate now.
+GODOT_BIN="${GODOT_BIN:-/tmp/godot-src-probe/bin/godot.linuxbsd.editor.x86_64}"
+OUT=""
+if [ ! -x "$GODOT_BIN" ]; then
+  echo "SKIP no native engine at $GODOT_BIN"
+  echo "  build: cd /tmp/godot-src-probe && PATH=/tmp/shimbin:\$PATH /tmp/audenv/bin/scons \\"
+  echo "         platform=linuxbsd target=editor vulkan=no x11=no pulseaudio=no dbus=no \\"
+  echo "         speechd=no fontconfig=no alsa=no udev=no -j1"
+  FAIL=1
+else
+  OUT=$(timeout 400 "$GODOT_BIN" --headless --path "$(pwd)/game" --quit-after 1200 -- --autotest 2>&1)
 fi
 
-OUT=$(cd "$(dirname "$0")/.." && PROBE_VERBOSE=1 LD_LIBRARY_PATH=/tmp/chromium-libs/lib \
-  timeout 400 node tools/pipeline/run_engine.mjs --seconds 55 --timeout 130000 \
-  --engine-arg --autotest 2>&1)
-
-echo "$OUT" | grep -E '^\s*"(P )?TEST (PASS|FAIL|SUMMARY|RESULT)' | sed 's/^ *"//; s/",\?$//' | sed 's/^P //'
+echo "$OUT" | grep -E '^TEST (PASS|FAIL|SUMMARY|RESULT)'
+echo "$OUT" | grep -E '^PERF' | head -6
 
 if ! echo "$OUT" | grep -q 'TEST RESULT ALL_PASS'; then
   echo "ENGINE/TEST FAIL"
   echo "$OUT" | grep -E 'SCRIPT ERROR|TEST FAIL' | head -20
   FAIL=1
 fi
-if ! echo "$OUT" | grep -q '"errorCount": 0'; then
-  echo "ENGINE ERRORS PRESENT"
-  echo "$OUT" | grep -A6 '"errors"' | head -20
+# Direct check of what the engine itself printed. The old gate parsed a JSON summary emitted by the
+# browser harness; with the native engine the script's own output is the evidence, so any script
+# error or push_error is a failure.
+ERRS=$(echo "$OUT" | grep -cE 'SCRIPT ERROR|ERROR: |push_error')
+if [ "$ERRS" -ne 0 ]; then
+  echo "ENGINE ERRORS PRESENT ($ERRS lines)"
+  echo "$OUT" | grep -E 'SCRIPT ERROR|ERROR: ' -A3 | head -24
   FAIL=1
+else
+  echo "engine errors: 0"
 fi
 
 echo
