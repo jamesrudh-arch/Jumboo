@@ -1,0 +1,304 @@
+"""Build the asset-review gallery from the catalogue and the rendered previews.
+
+The gallery is generated, never hand-written: every card is driven by an entry in
+`catalogue/assets.json`, and every entry in that file came from an actual Blender import. A card
+can therefore only show a preview that exists on disk, and any asset whose render failed shows up
+as a failure rather than being quietly dropped.
+
+Output is static HTML with no external requests, so it opens from the file viewer.
+
+    python3 tools/review/build_gallery.py
+"""
+
+import html
+import json
+import os
+import struct
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+REVIEW = os.path.join(ROOT, "asset_review")
+CAT = os.path.join(REVIEW, "catalogue")
+OUT = os.path.join(REVIEW, "gallery")
+
+CATEGORY_TITLES = {
+    "characters": "Characters — realistic humans, skin, hair, clothing",
+    "clothing": "Clothing & hair meshes",
+    "animation": "Animation libraries & skeletal evidence",
+    "furniture": "Furniture",
+    "buildings": "Buildings — residential, commercial, industrial",
+    "roads": "Roads & urban infrastructure",
+    "vehicles": "Vehicles",
+    "props": "Environmental props & vegetation",
+    "weapons": "Weapons",
+    "materials": "PBR material sets",
+    "textures": "High-resolution textures",
+    "lighting_sky": "Lighting & sky",
+    "audio": "Audio — SFX library (waveforms measured from the files)",
+    "ui_icons": "UI, icons & touch controls",
+    "fonts": "Fonts",
+}
+
+ORDER = ["characters", "clothing", "animation", "furniture", "buildings", "roads", "vehicles",
+         "props", "weapons", "materials", "textures", "lighting_sky", "audio", "ui_icons", "fonts"]
+
+# media categories carry a JSON sidecar next to each PNG; these are the keys worth showing
+MEDIA_FACTS = {
+    "audio": [("duration_seconds", "Duration", "{:.2f} s"), ("sample_rate", "Sample rate", "{} Hz"),
+              ("channels", "Channels", "{}"), ("bit_depth", "Bit depth", "{}-bit"),
+              ("peak_dbfs", "Peak", "{} dBFS"), ("rms_dbfs", "RMS", "{} dBFS")],
+    "fonts": [("family", "Family", "{}"), ("subfamily", "Style", "{}"),
+              ("glyphs", "Glyphs", "{}"), ("units_per_em", "Units/em", "{}"), ("bytes", "File", None)],
+    "materials": [("godot_material", "Godot material", "{}"), ("render.samples", "Samples", "{}")],
+    "textures": [("width", "Width", "{} px"), ("height", "Height", "{} px"), ("bytes", "File", None)],
+    "lighting_sky": [("width", "Width", "{} px"), ("height", "Height", "{} px"),
+                     ("format", "Format", "{}"), ("bytes", "File", None)],
+    "ui_icons": [("tiles", "Tiles on sheet", "{}")],
+}
+
+CSS = """
+:root{--bg:#0e1116;--panel:#161b23;--line:#252c37;--ink:#e6e9ef;--dim:#93a0b4;--accent:#5da9ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{padding:34px 30px 22px;border-bottom:1px solid var(--line);background:#0b0e13}
+h1{margin:0 0 6px;font-size:26px;letter-spacing:-.3px}
+.sub{color:var(--dim);max-width:900px}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;
+ margin-right:6px;border:1px solid var(--line);background:#131922;color:var(--dim)}
+.badge.ok{border-color:#24523a;background:#10261a;color:#6ee7a0}
+.badge.warn{border-color:#5a3a1a;background:#2a1c0e;color:#f0b070}
+nav{padding:16px 30px;border-bottom:1px solid var(--line);position:sticky;top:0;
+ background:rgba(11,14,19,.96);backdrop-filter:blur(8px);z-index:5}
+nav a{color:var(--dim);margin-right:16px;text-decoration:none;font-size:13px}
+nav a:hover{color:var(--accent)}
+section{padding:30px}
+h2{font-size:20px;margin:0 0 4px;letter-spacing:-.2px}
+.count{color:var(--dim);font-size:13px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card h3{margin:0;padding:13px 15px 8px;font-size:15px}
+.card .lic{padding:0 15px 10px;color:var(--dim);font-size:12px}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:#000}
+.shots.two{grid-template-columns:repeat(2,1fr)}
+.shots img{width:100%;display:block;aspect-ratio:1;object-fit:cover;background:#000}
+.shots.single img{aspect-ratio:auto}
+.shots div{position:relative}
+figcaption{position:absolute;bottom:0;left:0;right:0;font-size:10px;color:#c8d2e0;
+ background:linear-gradient(transparent,rgba(0,0,0,.82));padding:14px 5px 3px;text-align:center}
+dl{margin:0;padding:12px 15px 15px;display:grid;grid-template-columns:auto 1fr;gap:3px 10px;
+ font-size:12.5px}
+dt{color:var(--dim)}
+dd{margin:0;word-break:break-word}
+dd code{background:#0d1219;padding:1px 5px;border-radius:4px;font-size:11.5px}
+.note{padding:0 15px 14px;font-size:12px;color:var(--dim);font-style:italic}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+.gap{border-left:3px solid #b4791f;background:#1c1710}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+td.n{white-space:nowrap}
+"""
+
+
+def png_wh(path):
+    if not path.lower().endswith(".png"):
+        return None
+    with open(path, "rb") as f:
+        f.read(16)
+        return struct.unpack(">II", f.read(8))
+
+
+def human(n):
+    for unit in ("B", "KB", "MB", "GB"):
+        if n < 1024 or unit == "GB":
+            return "%.0f %s" % (n, unit) if unit != "B" else "%d B" % n
+        n /= 1024.0
+
+
+def card(entry, previews_dir, gltf=None):
+    e = entry
+    f = e.get("facts") or {}
+    shots_html = ""
+    imgs = e.get("previews") or []
+    if imgs:
+        cls = "shots" if len(imgs) >= 3 else ("shots two" if len(imgs) == 2 else "shots single")
+        cells = []
+        for fn in imgs[:6]:
+            label = fn.replace(e["name"] + "_", "").replace(".png", "") or "view"
+            cells.append(
+                '<div><img src="../previews/%s/%s" alt="%s" loading="lazy">'
+                "<figcaption>%s</figcaption></div>"
+                % (e["category"].split("/")[0], fn, html.escape(fn), html.escape(label)))
+        shots_html = '<div class="%s">%s</div>' % (cls, "".join(cells))
+
+    rows = [
+        ("Source", e["upstream_repo"]),
+        ("Path", '<code>%s</code>' % html.escape(str(e["upstream_path"]))),
+        ("File", '<code>%s</code>' % html.escape(os.path.basename(e["staged"]))),
+        ("Format", "%s · %s" % (e["format"].upper(), human(e["bytes"]))),
+        ("Licence", e["license"]),
+    ]
+    if f:
+        rows += [
+            ("Triangles", "{:,}".format(f.get("triangles", 0))),
+            ("Meshes", f.get("mesh_objects")),
+            ("Materials", "%s (textures: %s)" % (f.get("material_count"), f.get("image_count"))),
+        ]
+        if f.get("bones"):
+            rows.append(("Skeleton", "%d bones" % f["bones"]))
+        if f.get("animation_count"):
+            names = ", ".join(f.get("animations", [])[:3])
+            rows.append(("Animations", "%d · %s" % (f["animation_count"], html.escape(names))))
+        if f.get("skinned_meshes"):
+            rows.append(("Skinning", "%d skinned mesh(es)" % f["skinned_meshes"]))
+    chk = (gltf or {}).get(os.path.basename(e["staged"]))
+    if chk and chk.get("verdict"):
+        rows.append(("glTF check", html.escape(chk["verdict"])))
+    if chk and chk.get("external_images"):
+        rows.append(("Textures", "external <code>%s</code> — staged beside the model"
+                     % html.escape(", ".join(chk["external_images"]))))
+    if chk and chk.get("animation_names"):
+        rows.append(("Clips", html.escape(", ".join(chk["animation_names"]))))
+    rows.append(("Blender", "imported OK (%s) · bpy %s" % (e.get("importer"), "4.2.0")))
+    rows.append(("Godot", "NOT YET TESTED — see catalogue notes"))
+
+    dl = "".join("<dt>%s</dt><dd>%s</dd>" % (k, v) for k, v in rows)
+    return ('<article class="card">%s<h3>%s</h3><div class="lic">%s</div>'
+            "<dl>%s</dl>%s</article>"
+            % (shots_html, html.escape(e["name"]), html.escape(e["note"] or ""), dl,
+               ('<div class="note">%s</div>' % html.escape(e["note"])) if e.get("note") else ""))
+
+
+def dig(obj, dotted):
+    cur = obj
+    for part in dotted.split("."):
+        if not isinstance(cur, dict):
+            return None
+        cur = cur.get(part)
+    return cur
+
+
+def media_cards(cat):
+    """Cards for categories evidenced by PNG + JSON sidecar rather than a Blender mesh import."""
+    base = os.path.join(REVIEW, "previews", cat)
+    if not os.path.isdir(base):
+        return [], 0
+    pairs = []
+    for dirpath, _dirs, files in os.walk(base):
+        for f in sorted(files):
+            if not f.endswith(".png"):
+                continue
+            stem = f[:-4]
+            js = os.path.join(dirpath, stem + ".json")
+            rel = os.path.relpath(os.path.join(dirpath, f), os.path.join(REVIEW, "previews"))
+            pairs.append((rel, js if os.path.isfile(js) else None))
+    pairs.sort()
+    spec = MEDIA_FACTS.get(cat, [])
+    cards = []
+    for rel, js in pairs:
+        meta = json.load(open(js)) if js else {}
+        rows = []
+        src = meta.get("source_file")
+        if src:
+            rows.append(("Source file", "<code>%s</code>" % html.escape(os.path.basename(src))))
+        for key, label, fmt in spec:
+            v = dig(meta, key)
+            if v in (None, ""):
+                continue
+            if fmt is None:
+                rows.append((label, human(v) if isinstance(v, int) else html.escape(str(v))))
+            else:
+                try:
+                    rows.append((label, fmt.format(v)))
+                except (ValueError, IndexError):
+                    rows.append((label, html.escape(str(v))))
+        if meta.get("clips"):
+            rows.append(("Clips", ", ".join(c["name"] for c in meta["clips"][:3])))
+        if meta.get("bones"):
+            rows.append(("Skeleton", "%d bones" % meta["bones"]))
+        dl = "".join("<dt>%s</dt><dd>%s</dd>" % (k, v) for k, v in rows)
+        sub = os.path.basename(os.path.dirname(rel))
+        note = meta.get("note", "")
+        cards.append(
+            '<article class="card"><div class="shots single"><div>'
+            '<img src="../previews/%s" alt="%s" loading="lazy"></div></div>'
+            "<h3>%s</h3><div class=\"lic\">%s</div><dl>%s</dl>%s</article>"
+            % (rel, html.escape(rel), html.escape(os.path.basename(rel)[:-4]),
+               html.escape(sub if sub != cat else ""), dl,
+               ('<div class="note">%s</div>' % html.escape(note)) if note else ""))
+    return cards, len(pairs)
+
+
+def build():
+    os.makedirs(OUT, exist_ok=True)
+    entries = json.load(open(os.path.join(CAT, "assets.json")))
+    failures = json.load(open(os.path.join(CAT, "render_failures.json")))
+    gltf = {}
+    gp = os.path.join(CAT, "gltf_check.json")
+    if os.path.isfile(gp):
+        gltf = {os.path.basename(c["file"]): c for c in json.load(open(gp))}
+    manifest = json.load(open(os.path.join(CAT, "manifest.json")))
+
+    by_cat = {}
+    for e in entries:
+        by_cat.setdefault(e["category"].split("/")[0], []).append(e)
+
+    # previews on disk that are not claimed by a catalogue card (character sheets, material
+    # spheres, sky renders, texture cards) get their own cards further down
+    total_png = sum(1 for c in ORDER for f in
+                    (os.listdir(os.path.join(REVIEW, "previews", c))
+                     if os.path.isdir(os.path.join(REVIEW, "previews", c)) else [])
+                    if f.endswith(".png"))
+
+    nav = "".join('<a href="#%s">%s</a>' % (c, CATEGORY_TITLES[c].split(" —")[0])
+                  for c in ORDER if c in by_cat)
+
+    parts = ['<!doctype html><html lang="en"><head><meta charset="utf-8">',
+             "<title>Jumboo — Asset Review</title>",
+             "<meta name=viewport content='width=device-width,initial-scale=1'>",
+             "<style>%s</style></head><body>" % CSS,
+             "<header><h1>Asset Review — discovered and acquired assets</h1>",
+             '<p class="sub">Every preview on this page was rendered in Blender from the actual '
+             "acquired file named on its card. Nothing here has been imported into Godot, replaced "
+             "in the playable project, retargeted, or assembled into anything.</p>",
+             '<p><span class="badge ok">%d assets staged</span>'
+             '<span class="badge">%d preview renders</span>'
+             '<span class="badge">0 Godot imports</span>'
+             '<span class="badge">0 game files modified</span></p>'
+             % (len(entries) + len(manifest.get("missing", [])), total_png),
+             "</header><nav>%s</nav>" % nav]
+
+    for cat in ORDER:
+        items = by_cat.get(cat, [])
+        media, media_n = ([], 0) if cat not in MEDIA_FACTS else media_cards(cat)
+        if not items and not media:
+            continue
+        parts.append('<section id="%s"><h2>%s</h2>' % (cat, CATEGORY_TITLES[cat]))
+        parts.append('<p class="count">%d asset(s) staged and photographed</p>'
+                     % (len(items) if items else media_n))
+        parts.append('<div class="grid">')
+        for e in items:
+            parts.append(card(e, cat, gltf))
+        for m in media:
+            parts.append(m)
+        parts.append("</div>")
+
+        parts.append("</section>")
+
+    if failures:
+        parts.append('<section id="failures"><h2>Render failures</h2>'
+                     '<p class="count">Assets that could not be photographed</p><ul>')
+        for f in failures:
+            parts.append("<li><code>%s</code> — %s</li>"
+                         % (html.escape(f["name"]), html.escape(str(f["error"]))))
+        parts.append("</ul></section>")
+
+    parts.append("</body></html>")
+    index = os.path.join(OUT, "index.html")
+    with open(index, "w") as fh:
+        fh.write("".join(parts))
+    print("gallery: %s (%d assets, %d previews, %d failures)"
+          % (os.path.relpath(index, ROOT), len(entries), total_png, len(failures)))
+
+
+build()

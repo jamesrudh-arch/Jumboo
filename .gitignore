@@ -19,3 +19,6 @@ game/assets/library/**/*.jpg
 game/assets/library/**/*.ogg
 game/assets/library/**/*.wav
 __pycache__/
+
+# Asset-review workspace: acquired files and renders are evidence, not game content.
+asset_review/
