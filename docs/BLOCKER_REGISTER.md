@@ -123,21 +123,50 @@ alone with 700–800 joints and 710 FACS blendshapes. Community figures put groo
 
 ---
 
-## B-10 · No rendered engine frame (Compatibility renderer to WASM) · OPEN
+## B-10 · No rendered engine frame · OPEN (root cause now exact)
 
-**Cause.** Rendering needs either a native GL driver (absent: `libGL.so.1` not present, no Mesa, no
-Xvfb, and `deb.debian.org` is blocked so nothing can be installed) or a Godot build targeting
-WebGL2. Every npm Godot build found is WebGPU-only, and Emscripten's toolchain downloads from a
-blocked host.
+**Original cause, as recorded.** Rendering needs either a native GL driver (absent: `libGL.so.1` not
+present, no Mesa, no Xvfb, and `deb.debian.org` is blocked so nothing can be installed) or a Godot
+build targeting WebGL2. Every npm Godot build found is WebGPU-only, and Emscripten's toolchain
+downloads from a blocked host.
 
-**Attempts.** WebGPU adapter requested under four flag sets — `null` every time. Emscripten via
-npm (`emsdk`, `emscripten-sdk`) — both fetch from blocked hosts. Native GL — no driver, no package
-source.
+**This was two-thirds wrong, and the wrong parts cost real time.** Superseded findings:
 
-**State.** The renderer path is not reachable from this sandbox. This is recorded as a genuine
-environmental constraint, and it is the one place where "cannot" is the measured answer rather than
-an assumption. Note the gap is narrow: WebGL2 *does* work in the browser, so the missing piece is
-purely a Compatibility-renderer web template.
+- **"No native GL driver" is not the whole story, and GL is not the only path.** A full
+  Godot 4.7-stable build from source with `vulkan=yes` completed here (1 h 41 m). The Vulkan
+  backend links. `/tmp` holds a Vulkan loader (`libvulkan.so.1`), a software ICD
+  (`libvk_swiftshader.so`) and its JSON. A direct C probe against that stack returns
+  `vkCreateInstance = 0` with **1 physical device**. There is a working Vulkan 1.0 software GPU in
+  this sandbox.
+- **"WebGL2 does work in the browser" was the useful clue, and it is real** — `tools/lab/gpu_probe.mjs`
+  renders a triangle and reads back `[255,102,0,255]`. But it does not follow that a web template is
+  the only route, and the web template was never obtained.
+
+**Root cause, measured, one line.** The build exposes only the **headless** display server, and that
+server registers only the `dummy` rendering driver:
+
+```
+$ godot --help | grep display-driver
+  --display-driver <driver>   Display driver ... ["headless" ("dummy")]
+$ godot --display-driver sdl
+  Unknown display driver 'sdl', aborting.  Valid options are  and 'headless'.
+RD_PROBE display=headless / local_rendering_device=NULL
+```
+
+So the wall is **not** "the sandbox has no GPU". It is: *the only display server buildable without
+X11/XKB exposes only a dummy renderer, and SwiftShader reached through the loader needs a
+window/swapchain path it does not provide.*
+
+**Next step, and what not to repeat.** Do **not** rebuild with `vulkan=yes` again — that is already
+done and adds nothing by itself (recorded in `docs/NATIVE_ENGINE.md` §6). The missing dependency is
+X11/xkbcommon headers, or a display server that exposes a RenderingDevice headlessly. Both need a
+package source: there are no apt indices and no reachable `.deb` mirror.
+
+**State.** No frame of this game has been rasterised here. No FPS is measured or claimed anywhere.
+Because the cause is a specific missing display-server dependency rather than an absent GPU, this
+blocker no longer excuses the rendering, VFX and visual-verification backlog by default: everything
+that can be verified without pixels (geometry, collision, budgets, animation playback, load cost) is
+now verified by other means.
 
 ---
 
