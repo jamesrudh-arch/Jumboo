@@ -50,6 +50,7 @@ CATEGORY_TITLES = {
     "kits": "Modular interior & urban kits — CC0 pieces on a 1 m grid",
     "rooms": "Assembled room demos — interiors built from the kits (DEMOS, not assets)",
     "audio_spec": "Game audio — spectrogram audition sheets (waveform + frequency content)",
+    "vfx_sprites": "VFX particle sprites — smoke, fire, dust, sparks, slashes (transparent PNG)",
 }
 
 # which preview folder each manifest category is photographed in, and how to pick its shots
@@ -59,6 +60,7 @@ MANIFEST_PREVIEWS = {
     "vehicles_interior": ("vehicles_interior", None),
     "animation_combat": ("combat", None),
     "kits": ("kits", None),
+    "vfx_sprites": ("vfx_particles", None),
     "rooms": ("rooms", None),
 }
 
@@ -67,7 +69,7 @@ ORDER = ["characters", "characters_scan", "characters_rigged", "characters_facia
          "clothing", "furniture", "buildings", "environment_modular", "industrial",
          "roads", "streets", "vehicles", "vehicles_interior", "rooms", "kits", "props", "weapons", "vfx",
          "materials", "textures", "lighting_sky", "audio", "audio_meta", "audio_spec",
-         "ui_icons", "fonts"]
+         "vfx_sprites", "ui_icons", "fonts"]
 
 # media categories carry a JSON sidecar next to each PNG; these are the keys worth showing
 MEDIA_FACTS = {
@@ -214,6 +216,9 @@ def manifest_card(e, gltf=None):
     folder, order = MANIFEST_PREVIEWS.get(cat, (cat, None))
     base = os.path.join(REVIEW, "previews", folder)
     shots = []
+    if cat == "vfx_sprites":
+        # every sprite is shown on one contact sheet; the card carries the measured facts only
+        shots = []
     if os.path.isdir(base) and cat == "kits":
         # the renderer names each piece render <kit>_<filestem>.png, which is the manifest name
         # lower-cased; match on that rather than trying to split the name.
@@ -503,6 +508,13 @@ def audio_spec_cards():
         png = d.get("image")
         if not png or not os.path.isfile(os.path.join(base, png)):
             continue
+        audio_rel = None
+        cand = os.path.join(REVIEW, "acquired", "audio_meta", d.get("source", ""))
+        if os.path.isfile(cand):
+            audio_rel = "../acquired/audio_meta/" + d["source"]
+        player = ('<audio controls preload="none" style="width:100%%;margin:0 15px 10px;max-width:calc(100%% - 30px)">'
+                  '<source src="%s" type="audio/ogg">Your browser cannot play Ogg Vorbis.</audio>'
+                  % audio_rel) if audio_rel else ""
         bands = d.get("band_energy") or []
         band_html = "".join(
             "<div style=\"display:flex;justify-content:space-between;font-size:11px;\">"
@@ -521,11 +533,41 @@ def audio_spec_cards():
         cards.append('<article class="card"><div class="shots single"><div>'
                      '<img src="../previews/audio_spec/%s" alt="%s" loading="lazy">'
                      '<figcaption>waveform, band energy, and %s</figcaption></div></div>'
-                     "<h3>%s</h3><div class=\"lic\">Meta Oculus Audio Pack · CC0</div>"
+                     "<h3>%s</h3><div class=\"lic\">Meta Oculus Audio Pack · CC0</div>%s"
                      "<dl>%s</dl><div class=\"note\">%s</div></article>"
                      % (png, html.escape(png), html.escape(d.get("spectrogram", "")),
-                        html.escape(d.get("source", "")), dl, band_html))
+                        html.escape(d.get("source", "")), player, dl, band_html))
     return cards, len(cards)
+
+
+
+def vfx_sheet_cards():
+    """The particle-pack contact sheet, with its per-sprite alpha facts."""
+    base = os.path.join(REVIEW, "previews", "vfx_particles")
+    jp = os.path.join(base, "kenney_particles_vfx.json")
+    if not os.path.isfile(jp):
+        return []
+    d = json.load(open(jp))
+    sheet = d.get("sheet")
+    if not sheet or not os.path.isfile(os.path.join(base, sheet)):
+        return []
+    sizes = {}
+    for s in d.get("sprites", []):
+        sizes["%dx%d" % (s["width"], s["height"])] = sizes.get("%dx%d" % (s["width"], s["height"]), 0) + 1
+    rows = [("Sprites", "%d PNG files" % d.get("count", 0)),
+            ("Pixels", ", ".join("%s (%d files)" % (k, v) for k, v in sorted(sizes.items()))),
+            ("Alpha", "%d of %d carry real transparency (8-bit palette PNG + tRNS chunk)"
+             % (sum(1 for s in d.get("sprites", []) if s["has_alpha_channel"]), d.get("count", 0))),
+            ("Grid", "%s x %s" % tuple(d.get("grid", ["?", "?"]))),
+            ("Licence", "CC0-1.0 (Kenney Particle Pack)")]
+    dl = "".join("<dt>%s</dt><dd>%s</dd>" % (k, v) for k, v in rows)
+    return ['<article class="card"><div class="shots single"><div>'
+            '<img src="../previews/vfx_particles/%s" alt="%s" loading="lazy">'
+            '<figcaption>every sprite, composited over a checkerboard</figcaption></div></div>'
+            "<h3>Kenney Particle Pack — full contact sheet</h3>"
+            '<div class="lic">Smoke, fire, dust, debris, sparks, slashes, scorch decals</div>'
+            "<dl>%s</dl><div class=\"note\">%s</div></article>"
+            % (sheet, html.escape(sheet), dl, html.escape(d.get("alpha_note", "")))]
 
 
 def build():
@@ -605,6 +647,8 @@ def build():
             parts.append(manifest_card(e, measure))
         if cat == "kits":
             parts.extend(kit_sheet_cards())
+        if cat == "vfx_sprites":
+            parts.extend(vfx_sheet_cards())
         for m in media:
             parts.append(m)
         parts.append("</div>")
