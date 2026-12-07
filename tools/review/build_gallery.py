@@ -44,11 +44,23 @@ CATEGORY_TITLES = {
     "streets": "Street furniture & infrastructure",
     "vfx": "Visual effects textures",
     "audio_meta": "Game audio — Meta Oculus Audio Pack (fights, footsteps, doors, ambience)",
+    "characters_facial": "Characters — facial rigs: blendshapes, expressions and visemes",
+    "animation_combat": "Combat animation — punches, hit reactions, blocks, throws, KO, get-up",
+    "vehicles_interior": "Vehicles — modelled interiors, cabins and dashboards",
 }
 
-ORDER = ["characters", "characters_scan", "characters_rigged", "mocap", "animation",
+# which preview folder each manifest category is photographed in, and how to pick its shots
+MANIFEST_PREVIEWS = {
+    "characters_facial": ("characters_vrm", ["front", "three_quarter", "side", "back",
+                                            "torso", "hands_hips"]),
+    "vehicles_interior": ("vehicles_interior", None),
+    "animation_combat": ("combat", None),
+}
+
+ORDER = ["characters", "characters_scan", "characters_rigged", "characters_facial", "mocap",
+         "animation", "animation_combat",
          "clothing", "furniture", "buildings", "environment_modular", "industrial",
-         "roads", "streets", "vehicles", "props", "weapons", "vfx",
+         "roads", "streets", "vehicles", "vehicles_interior", "props", "weapons", "vfx",
          "materials", "textures", "lighting_sky", "audio", "audio_meta", "ui_icons", "fonts"]
 
 # media categories carry a JSON sidecar next to each PNG; these are the keys worth showing
@@ -183,6 +195,77 @@ def card(entry, previews_dir, gltf=None):
             "<dl>%s</dl>%s</article>"
             % (shots_html, html.escape(e["name"]), html.escape(e["note"] or ""), dl,
                ('<div class="note">%s</div>' % html.escape(e["note"])) if e.get("note") else ""))
+
+
+def manifest_card(e, gltf=None):
+    """Card for an asset that is staged and photographed but has no catalogue render record.
+
+    Facts come from three measured sources and are labelled as such: the file's own glTF JSON
+    (measure_glb.py output in catalogue/measure.json), the renderer sidecar written next to the
+    PNGs, and the manifest entry itself. Nothing on this card is inferred from a description.
+    """
+    cat = e["category"].split("/")[0]
+    folder, order = MANIFEST_PREVIEWS.get(cat, (cat, None))
+    base = os.path.join(REVIEW, "previews", folder)
+    shots = []
+    if os.path.isdir(base):
+        stem = os.path.basename(e["staged"]).rsplit(".", 1)[0]
+        cands = {"%s_%s.png" % (e["name"], k) for k in order} if order else set()
+        for fn in os.listdir(base):
+            if not fn.endswith(".png"):
+                continue
+            if order is not None:
+                if fn in cands:
+                    shots.append(fn)
+            elif stem.split("_")[0][:4].lower() in fn.lower() or fn.startswith(stem.lower()[:6]):
+                shots.append(fn)
+        if order is not None:
+            shots.sort(key=lambda f: [f.endswith(k) for k in [s2 for s2 in order]].index(True)
+                       if any(f.endswith(k) for k in order) else 99)
+        else:
+            shots.sort()
+    cells = []
+    for fn in shots[:6]:
+        label = fn[:-4].split("_", 2)[-1].replace("_", " ")
+        cells.append('<div><img src="../previews/%s/%s" alt="%s" loading="lazy">'
+                     '<figcaption>%s</figcaption></div>'
+                     % (folder, fn, html.escape(fn), html.escape(label)))
+    cls = "shots" if len(cells) >= 3 else ("shots two" if len(cells) == 2 else "shots single")
+    shots_html = '<div class="%s">%s</div>' % (cls, "".join(cells)) if cells else ""
+
+    rows = [
+        ("Source", e["upstream_repo"]),
+        ("Path", "<code>%s</code>" % html.escape(str(e.get("upstream_path", "")))),
+        ("File", "<code>%s</code>" % html.escape(os.path.basename(e["staged"]))),
+        ("Format", "%s · %s" % (e["format"].upper(), human(e["bytes"]))),
+        ("Licence", html.escape(e["license"])),
+    ]
+    mz = (gltf or {}).get(os.path.basename(e["staged"]))
+    if mz:
+        rows += [
+            ("Geometry", "{:,} triangles · {} meshes · {} materials · {} textures".format(
+                mz["triangles"], mz["meshes"], mz["materials"], mz["textures"])),
+        ]
+        if mz["skins"]:
+            rows.append(("Skeleton", ", ".join("%s — %d joints" % (s["name"] or "skin", s["joints"])
+                                               for s in mz["skins"])))
+        if mz["animation_count"]:
+            rows.append(("Clips", "%d — %s" % (
+                mz["animation_count"],
+                html.escape(", ".join(a["name"] for a in mz["animations"][:8])) +
+                (" …" if mz["animation_count"] > 8 else ""))))
+        if mz["import_blocking_extensions"]:
+            rows.append(("Import blocker",
+                         "<b>%s</b> — the bundled Blender 4.2 importer and the game\'s Godot "
+                         "build both lack this decoder; the decoded copy has to be used instead"
+                         % html.escape(", ".join(mz["import_blocking_extensions"]))))
+    rows.append(("Blender", "imported and rendered with bpy 4.2.0"))
+    rows.append(("Godot", "NOT YET TESTED — engine unavailable in this environment"))
+    dl = "".join("<dt>%s</dt><dd>%s</dd>" % (k, v) for k, v in rows)
+    note = e.get("note") or ""
+    return ('<article class="card">%s<h3>%s</h3><div class="lic">%s</div><dl>%s</dl>%s</article>'
+            % (shots_html, html.escape(e["name"]), html.escape(e["license"][:70]), dl,
+               ('<div class="note">%s</div>' % html.escape(note)) if note else ""))
 
 
 def dig(obj, dotted):
@@ -370,6 +453,15 @@ def build():
     if os.path.isfile(gp):
         gltf = {os.path.basename(c["file"]): c for c in json.load(open(gp))}
     manifest = json.load(open(os.path.join(CAT, "manifest.json")))
+    measure = {}
+    mp = os.path.join(CAT, "measure.json")
+    if os.path.isfile(mp):
+        measure = {r["file"]: r for r in json.load(open(mp))}
+    staged = {(e.get("staged") or ""): e for e in manifest["entries"]}
+    by_cat_manifest = {}
+    for e in manifest["entries"]:
+        if e["category"] in MANIFEST_PREVIEWS:
+            by_cat_manifest.setdefault(e["category"], []).append(e)
 
     by_cat = {}
     for e in entries:
@@ -404,7 +496,7 @@ def build():
              "</header><nav>%s</nav>" % nav]
 
     for cat in ORDER:
-        items = by_cat.get(cat, [])
+        items = by_cat.get(cat, []) + by_cat_manifest.get(cat, [])
         media, media_n = ([], 0) if cat not in MEDIA_FACTS else media_cards(cat)
         if cat == "characters":
             media, media_n = character_cards()
@@ -413,13 +505,17 @@ def build():
             media, media_n = mc, mn
         if not items and not media:
             continue
+        plain = [e for e in by_cat.get(cat, [])]
+        extra = by_cat_manifest.get(cat, [])
 
         parts.append('<section id="%s"><h2>%s</h2>' % (cat, CATEGORY_TITLES[cat]))
         parts.append('<p class="count">%d asset(s) staged and photographed</p>'
                      % (len(items) if items else media_n))
         parts.append('<div class="grid">')
-        for e in items:
+        for e in plain:
             parts.append(card(e, cat, gltf))
+        for e in extra:
+            parts.append(manifest_card(e, measure))
         for m in media:
             parts.append(m)
         parts.append("</div>")
