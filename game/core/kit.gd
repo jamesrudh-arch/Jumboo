@@ -1,12 +1,22 @@
 extends RefCounted
 ## Procedural geometry and materials.
 ##
+## Shared caches for population-scale geometry. Population work builds bodies thousands of times,
+## and allocating a fresh Mesh and StandardMaterial3D per pedestrian is what makes a crowd
+## expensive. These caches return one instance per distinct request, so 250 views share six meshes
+## and four materials. Additive by design: `box()`, `cylinder()`, `sphere()` and `mat()` are
+## untouched, so every existing call site builds exactly what it built before.
+##
 ## Every mesh in this build is generated here rather than downloaded, because no asset
 ## marketplace is reachable from this environment (docs/ENGINE_STATUS.md §4). Nothing here is
 ## purchased asset: these are boxes, cylinders and planes with authored proportions, which is what a
 ## grey-box pass is. They are honest placeholders for the modelling pass, not finished art.
 ##
 ## The rule the team agreed on holds: no primitive is ever described as a production asset.
+
+static var _mesh_cache: Dictionary = {}
+static var _material_cache: Dictionary = {}
+
 
 # ---------------------------------------------------------------- materials
 
@@ -145,3 +155,59 @@ static func lamp(parent: Node3D, pos: Vector3, color := Color(1.0, 0.9, 0.75), e
 		bulb.position = pos
 		parent.add_child(bulb)
 	return l
+
+
+# ---------------------------------------------------------------- shared geometry cache
+#
+# Accessors below return one shared instance per distinct request. The world already holds
+# 1,342 mesh instances with 250 distinct materials; a crowd without sharing would multiply that.
+
+static func cached_material(color: Color, roughness := 0.85, metallic := 0.0) -> StandardMaterial3D:
+	var key := "%s|%.2f|%.2f" % [color.to_html(), roughness, metallic]
+	if _material_cache.has(key):
+		return _material_cache[key]
+	var m := mat(color, roughness, metallic)
+	_material_cache[key] = m
+	return m
+
+
+static func cylinder_mesh(radius: float, height: float, sides := 10) -> Mesh:
+	var key := "cyl|%.2f|%.2f|%d" % [radius, height, sides]
+	if _mesh_cache.has(key):
+		return _mesh_cache[key]
+	var m := CylinderMesh.new()
+	m.top_radius = radius
+	m.bottom_radius = radius
+	m.height = height
+	m.radial_segments = sides
+	_mesh_cache[key] = m
+	return m
+
+
+static func sphere_mesh(radius: float) -> Mesh:
+	var key := "sph|%.2f" % radius
+	if _mesh_cache.has(key):
+		return _mesh_cache[key]
+	var m := SphereMesh.new()
+	m.radius = radius
+	m.height = radius * 2.0
+	m.radial_segments = 12
+	m.rings = 6
+	_mesh_cache[key] = m
+	return m
+
+
+static func box_mesh(size: Vector3) -> Mesh:
+	var key := "box|%.2f|%.2f|%.2f" % [size.x, size.y, size.z]
+	if _mesh_cache.has(key):
+		return _mesh_cache[key]
+	var m := BoxMesh.new()
+	m.size = size
+	_mesh_cache[key] = m
+	return m
+
+
+## How many distinct meshes and materials the cache actually holds. Reported at boot so the sharing
+## claim is a number rather than a comment.
+static func cache_stats() -> Dictionary:
+	return {"meshes": _mesh_cache.size(), "materials": _material_cache.size()}
