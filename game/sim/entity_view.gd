@@ -27,26 +27,29 @@ const SkinnedCharacter = preload("res://sim/skinned_character.gd")
 ## model is available. The primitive stays only for kinds with no rig (vehicles)
 ## and as a marker when the character library cannot be loaded at all.
 ##
-## All four rigs are enabled, which is a measured decision. Each one's skinned-vertex extent is
-## checked against the skeleton it is bound to after ten frames of the walk, idle and jog clips, by
-## `tests/skin_extent_check.gd`; a rig that splayed, collapsed or failed to stand at its bind pose
-## fails that guard loudly. The current state is 12/12 PASS:
+## THREE rigs ship, and `xbot` deliberately does not.
 ##
-##     readyplayer  0.47x1.77  0.59x1.82  0.52x1.67
-##     soldier      0.85x1.89  0.76x1.99  1.00x1.58
-##     michelle     0.53x1.53  0.62x1.57  0.54x1.39
-##     xbot         0.72x1.71  0.75x1.72  1.29x1.63
+## `xbot` is a stylised balloon-headed android: two untextured surfaces (`Beta_HighLimbsGeoSG2`,
+## `Beta_Joints_MAT`), no facial texture, no clothing geometry. It is a fine rig and it now passes
+## every integrity check, but it is not a human pedestrian and it was being placed in the street
+## population. That is an appearance decision, not an integrity one, and it is recorded here so nobody
+## re-adds it on the strength of the skinng guard alone - the guard proves a rig is intact, not that it
+## is acceptable in this crowd.
 ##
-## What made this possible was fixing what the guard was measuring. The three non-ReadyPlayer rigs
-## were failing because their vertices are authored in a different space from their joints - michelle
-## and xbot in metres against centimetre bones, soldier with its body authored lying down and its arms
-## spread - which `tools/pipeline/convert_skinned.py` now measures per asset instead of assuming. With
-## that corrected, all four render as upright, textured humans. See docs/BLOCKER_REGISTER.md § B-19.
+## The three that ship all have human bodies and readable clothing:
 ##
-## ReadyPlayerMe is still weighted highest because it is the only rig with a modelled face, separate
-## clothing meshes and real base-colour textures. `xbot` is faceless by construction, `soldier` is a
-## full-body suit, and `michelle` is a single-surface body, so they are variety rather than the norm.
-const CHARACTER_MODELS := ["readyplayer", "readyplayer", "soldier", "michelle", "xbot"]
+##     readyplayer  10 surfaces, 7 base-colour textures, modelled head/beard/teeth/eyes, 2 eye bones
+##     soldier      2 textured surfaces, full-body military suit with a visor
+##     michelle     1 textured surface, athletic human body
+##
+## Each one's skinned-vertex extent is checked against the skeleton it is bound to after ten frames of
+## the walk, idle and jog clips by `tests/skin_extent_check.gd`. `xbot` is STILL covered by that check -
+## it stays in the test set so the B-19 space fix stays proven on it and a regression there is caught -
+## but it is not in the crowd. See docs/BLOCKER_REGISTER.md § B-19.
+##
+## Weights: ReadyPlayerMe is doubled because it is the only rig with a modelled face and separate
+## clothing meshes, so two of every four pedestrians have a readable face at close range.
+const CHARACTER_MODELS := ["readyplayer", "readyplayer", "soldier", "michelle"]
 
 static var _model_paths: Dictionary = {}
 
