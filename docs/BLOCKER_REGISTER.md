@@ -481,6 +481,59 @@ unchanged, and was reverted. The shipped bind poses render `readyplayer` correct
 
 ---
 
+## B-21 · `soldier` holds a raised arm through the entire walk cycle · OPEN (rig excluded from crowd)
+
+**The defect.** `soldier`'s upper arms sit at **60-74 degrees** of elevation for the whole `Walk_Loop`
+cycle, against **-10..+9** for `readyplayer` and **-5..+17** for `michelle`. It is not arm swing and it
+is not a bad frame: it is a permanent half-raised arm, visible in
+`docs/evidence/milestone2_visual/shot-arm_posture.png` (left `readyplayer`, middle `soldier`, right
+`michelle`, all three playing `Walk_Loop` at the same instant).
+
+This is a DIFFERENT defect from B-19. B-19 was geometry (the mesh's space did not match the bones');
+this one is animation. The rig passes `SKINEXT` because a raised arm does not violate a body-extent
+bound, which is why a rendered frame was required to find it.
+
+**Measured, not inferred.** Upper-arm elevation per rig over 16 samples of `Walk_Loop`:
+
+```
+readyplayer  -10 .. +9 deg
+soldier      +60 .. +74 deg
+michelle      -5 .. +17 deg
+```
+
+**What is already ruled out.**
+
+1. **Not the joint mapping.** All three rigs map `LeftArm <- upperarm_l` and
+   `LeftForeArm <- lowerarm_l`; `soldier` matches 49/49 joints by role. Checked by dumping `role_map`
+   for each rig.
+2. **Not the retarget conjugation.** Swapping the composition to
+   `tgt_rest * src_rest^-1 * source_local` produced **bit-identical** elevation (60..74 deg), so the
+   delta could not be being computed in the wrong order.
+3. **Not a frame-conversion of the delta.** Converting the delta from the source's rest frame into the
+   target's, as `C * d * C^-1` with `C = A_t^-1 A_s` and with `C = A_t A_s^-1`, made things WORSE on
+   every rig (`readyplayer` went from -10..+9 to -48..-38 and -54..-40), so both forms were reverted.
+   The verified 12/12 converter state is intact.
+
+**What the evidence points at.** `soldier`'s `LeftArm` rest rotation is the **identity** while its
+bones are centimetre-scaled and its body is authored lying down with the arms spread (B-19). The source
+library's `LeftArm` rest is not identity. The `+67 deg` walk-mean offset against `readyplayer`'s `+61`
+suggests the arm rotation is being applied about an axis that differs between the two rigs, i.e. the
+bone's local frame on `soldier` is rolled relative to the library's. The next measurement is the bone
+roll itself (comparing the local X/Z basis of each arm joint against the source library's), not another
+composition experiment.
+
+**Shipped mitigation, and why.** `soldier` is **excluded from `CHARACTER_MODELS`**. Adding a visibly
+broken character to raise the model count is exactly what the acceptance criteria forbid, so the crowd
+ships two genuinely acceptable human rigs rather than three where one salutes. `soldier` remains in
+`tests/skin_extent_check.gd` and the B-17/B-19 audits so its geometry stays measured.
+
+**Related, same change.** `xbot` is also excluded, for a different and simpler reason: it is a
+stylised balloon-headed android with no facial texture and no clothing geometry, so it is not a human
+pedestrian at all. That one is an appearance decision and is asserted by
+`SIMTEST soldier_not_in_crowd_raised_arm` / `xbot_not_in_human_crowd`.
+
+---
+
 ## B-17 · Native animation clips were silently shrinking characters · CLEARED
 
 **Symptom.** `soldier` measured 1.57 m at rest and 1.10 m while playing `Idle`. Every character

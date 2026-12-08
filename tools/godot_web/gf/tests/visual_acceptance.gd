@@ -11,8 +11,11 @@ extends Node
 ##
 ## What it captures:
 ##   * each of the six district entrances, from the player's own camera, after the crowd settles
-##   * a close-up of a real pedestrian in two districts, HUD hidden, so faces, hair and clothing can
+##   * a close-up of a real pedestrian in three districts, HUD hidden, so faces, hair and clothing can
 ##     actually be judged rather than inferred
+##   * a close-up of EACH distinct crowd model, found by model rather than by distance, because a
+##     distance-sampled close-up repeatedly picked ReadyPlayerMe and never showed the other bodies -
+##     which made "the crowd is varied" an assertion instead of something a reviewer could check
 ##   * the overview from the crowd's own vantage, for density
 const DISTRICTS := ["Hearthline", "Glassward", "Violet Mile", "Foundry Reach", "Low Cross",
 	"Breakwater"]
@@ -20,6 +23,10 @@ const DISTRICTS := ["Hearthline", "Glassward", "Violet Mile", "Foundry Reach", "
 ## rasterisation is ~1 fps), but Godot advances physics on wall-clock time, so one pumped frame
 ## advances a second of simulation: this is seconds of settling, not frames of it.
 const SETTLE_FRAMES := 26
+
+## The shipping crowd constant, so this capture can never disagree with what the game puts on the
+## street about which models exist.
+const EntityView = preload("res://sim/entity_view.gd")
 
 var _main: Node = null
 var _world: Node = null
@@ -119,6 +126,27 @@ func _capture_closeups() -> void:
 	for layer in _hud:
 		layer.visible = false
 	var done: Array = []
+	# One close-up PER DISTINCT HUMAN MODEL, then the three district passes as before. The per-model
+	# pass is what makes "the crowd is not a clone city" checkable by eye rather than by assertion.
+	var covered: Array = []
+	for model in _crowd_models():
+		var shot := false
+		for dname in ["Low Cross", "Violet Mile", "Glassward", "Foundry Reach", "Hearthline", "Breakwater"]:
+			var ent: Vector3 = _world.city.district_entrance(dname)
+			_player.global_position = ent + Vector3(0.0, 0.0, 2.0)
+			_director.set_focus(_player)
+			for i in 10:
+				await get_tree().physics_frame
+			var tgt = _nearest_animating(ent, 40.0, done, model)
+			if tgt == null:
+				continue
+			done.append(tgt.get_instance_id())
+			await _shoot_pedestrian(tgt, "model_%s" % model)
+			covered.append(model)
+			shot = true
+			break
+		if not shot:
+			print("VISUAL closeup model=%s NOT FOUND in any district" % model)
 	for dname in ["Violet Mile", "Low Cross", "Hearthline"]:
 		var entrance: Vector3 = _world.city.district_entrance(dname)
 		_player.global_position = entrance + Vector3(0.0, 0.0, 2.0)
@@ -130,27 +158,41 @@ func _capture_closeups() -> void:
 			print("VISUAL closeup %s no animating pedestrian found" % dname)
 			continue
 		done.append(target.get_instance_id())
-		var head: Vector3 = target.global_position + Vector3(0.0, 1.55, 0.0)
-		var cam := Camera3D.new()
-		cam.fov = 45.0
-		_main.add_child(cam)
-		# Slightly to the side and above, so the face is visible rather than the back of the head.
-		cam.global_position = head + Vector3(1.15, 0.28, 1.05)
-		cam.look_at(head, Vector3.UP)
-		cam.current = true
-		for i in 4:
-			await get_tree().physics_frame
+		await _shoot_pedestrian(target, dname.replace(" ", "_"))
+
+
+## Frames one pedestrian's head and shoulders from about 1.5 m and tags the shot as `label`.
+func _shoot_pedestrian(target, label: String) -> void:
+	var head: Vector3 = target.global_position + Vector3(0.0, 1.55, 0.0)
+	var cam := Camera3D.new()
+	cam.fov = 45.0
+	_main.add_child(cam)
+	# Slightly to the side and above, so the face is visible rather than the back of the head.
+	cam.global_position = head + Vector3(1.15, 0.28, 1.05)
+	cam.look_at(head, Vector3.UP)
+	cam.current = true
+	for i in 4:
+		await get_tree().physics_frame
+	await get_tree().process_frame
+	print("VISUAL closeup %s model=%s" % [label,
+		str(target.character.rig.model_name) if target.character != null else "?"])
+	print("SHOT_AT closeup_%s" % label)
+	# Same one-frame-late readback as the district shot: the temporary camera has to stay current for a
+	# few frames after the tag or the frame saved is the player's view.
+	for i in 8:
 		await get_tree().process_frame
-		print("VISUAL closeup %s model=%s" % [dname,
-			str(target.character.rig.model_name) if target.character != null else "?"])
-		print("SHOT_AT closeup_%s" % dname.replace(" ", "_"))
-		# Same one-frame-late readback as the district shot: the temporary camera has to stay current
-		# for a few frames after the tag or the frame saved is the player's view.
-		for i in 8:
-			await get_tree().process_frame
-		cam.queue_free()
-		if _player.camera != null:
-			_player.camera.current = true
+	cam.queue_free()
+	if _player.camera != null:
+		_player.camera.current = true
+
+
+## The models the crowd is actually allowed to use, read from the shipping constant.
+func _crowd_models() -> Array:
+	var seen: Array = []
+	for m in EntityView.CHARACTER_MODELS:
+		if not seen.has(m):
+			seen.append(m)
+	return seen
 
 
 ## Counts views whose primitive placeholder is still DRAWN.
@@ -224,7 +266,12 @@ func _crowd_centroid(near: Vector3, radius: float) -> Vector3:
 	return sum / float(n)
 
 
-func _nearest_animating(origin: Vector3, radius: float, skip: Array):
+## Nearest animating pedestrian, optionally restricted to one model.
+##
+## The restriction exists because crowd VARIATION is a requirement, and a close-up sampled purely by
+## distance repeatedly picked ReadyPlayerMe and never showed the other bodies. A variation claim needs
+## one readable frame per distinct model, not five frames of the most common one.
+func _nearest_animating(origin: Vector3, radius: float, skip: Array, model := ""):
 	var best = null
 	var best_d := radius
 	for id in _director.views:
@@ -232,6 +279,8 @@ func _nearest_animating(origin: Vector3, radius: float, skip: Array):
 		if v.character == null or v.character.level == 2:
 			continue
 		if skip.has(v.get_instance_id()):
+			continue
+		if model != "" and v._char_model != model:
 			continue
 		var d: float = origin.distance_to(v.global_position)
 		if d < best_d:

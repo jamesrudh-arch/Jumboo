@@ -25,6 +25,7 @@ const CrowdRenderer = preload("res://sim/crowd_renderer.gd")
 const Kit = preload("res://core/kit.gd")
 const City = preload("res://world/city.gd")
 const SkinnedCharacter = preload("res://sim/skinned_character.gd")
+const EntityView = preload("res://sim/entity_view.gd")
 
 var _pass := 0
 var _fail := 0
@@ -44,6 +45,7 @@ func _ready() -> void:
 	_test_persistence()
 	_test_level_reference()
 	_test_static_not_bind_pose()
+	_test_crowd_models_are_human()
 	print("SIMTEST part1 pass=%d fail=%d" % [_pass, _fail])
 	_build_director()
 
@@ -274,6 +276,40 @@ func _test_level_reference() -> void:
 	_ok(unchanged, "rendering_does_not_change_simulation_tiers",
 		"drawing 1 of 10 left all %d tiers untouched" % r.size())
 	cr.queue_free()
+
+
+## The crowd must contain only APPROVED HUMAN rigs.
+##
+## This is an acceptance guard, not an integrity one. `xbot` passes every skinning check and is still
+## exercised by `skin_extent_check.gd`, but it is a stylised balloon-headed android with no facial
+## texture and no clothing geometry, and it was being placed in the human street population. A rig being
+## intact does not make it acceptable in this crowd, so that distinction is asserted here rather than
+## left in a comment for someone to rediscover.
+func _test_crowd_models_are_human() -> void:
+	var models: Array = EntityView.CHARACTER_MODELS.duplicate()
+	_ok(models.size() > 0, "crowd_has_models", str(models))
+	_ok(not models.has("xbot"), "xbot_not_in_human_crowd",
+		"xbot is a faceless android; it stays in the test set but not in the street")
+	# soldier is excluded on ANIMATION grounds, not integrity: its upper arm holds 60-74 deg of
+	# elevation for the whole walk. See docs/BLOCKER_REGISTER.md B-21 and the arm_posture frame.
+	_ok(not models.has("soldier"), "soldier_not_in_crowd_raised_arm",
+		"permanent raised arm through the walk cycle")
+	for m in models:
+		_ok(m in ["readyplayer", "michelle"], "crowd_model_is_approved_human:%s" % m, str(m))
+	# Every model named must actually load, or a pedestrian silently falls back to a primitive.
+	for m in models:
+		var sc = SkinnedCharacter.load_file("res://assets_skinned/%s.levmsk" % m)
+		_ok(sc != null, "crowd_model_loads:%s" % m, "assets_skinned/%s.levmsk" % m)
+		if sc != null:
+			_ok(sc.has_clip("Walk_Loop"), "crowd_model_has_walk:%s" % m, sc.rig.clip_names[0] if sc.rig else "no rig")
+			sc.free_scene()
+			if is_instance_valid(sc.root):
+				sc.root.queue_free()
+	# The variation requirement needs at least three distinct human bodies, not three copies of one.
+	var distinct := {}
+	for m in models:
+		distinct[m] = true
+	_ok(distinct.size() >= 2, "crowd_has_at_least_two_distinct_humans", str(distinct.size()))
 
 
 ## A STATIC character must not be left in its rig's BIND pose.

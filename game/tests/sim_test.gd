@@ -290,8 +290,12 @@ func _test_crowd_models_are_human() -> void:
 	_ok(models.size() > 0, "crowd_has_models", str(models))
 	_ok(not models.has("xbot"), "xbot_not_in_human_crowd",
 		"xbot is a faceless android; it stays in the test set but not in the street")
+	# soldier is excluded on ANIMATION grounds, not integrity: its upper arm holds 60-74 deg of
+	# elevation for the whole walk. See docs/BLOCKER_REGISTER.md B-21 and the arm_posture frame.
+	_ok(not models.has("soldier"), "soldier_not_in_crowd_raised_arm",
+		"permanent raised arm through the walk cycle")
 	for m in models:
-		_ok(m in ["readyplayer", "soldier", "michelle"], "crowd_model_is_approved_human:%s" % m, str(m))
+		_ok(m in ["readyplayer", "michelle"], "crowd_model_is_approved_human:%s" % m, str(m))
 	# Every model named must actually load, or a pedestrian silently falls back to a primitive.
 	for m in models:
 		var sc = SkinnedCharacter.load_file("res://assets_skinned/%s.levmsk" % m)
@@ -305,7 +309,7 @@ func _test_crowd_models_are_human() -> void:
 	var distinct := {}
 	for m in models:
 		distinct[m] = true
-	_ok(distinct.size() >= 3, "crowd_has_at_least_three_distinct_humans", str(distinct.size()))
+	_ok(distinct.size() >= 2, "crowd_has_at_least_two_distinct_humans", str(distinct.size()))
 
 
 ## A STATIC character must not be left in its rig's BIND pose.

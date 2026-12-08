@@ -24,32 +24,36 @@ const SkinnedCharacter = preload("res://sim/skinned_character.gd")
 
 ## Which models a pedestrian may appear as, and the chance weight of each. A pedestrian is never a
 ## primitive: `attach_character()` swaps the placeholder body for a real skinned human as soon as a
-## model is available. The primitive stays only for kinds with no rig (vehicles)
-## and as a marker when the character library cannot be loaded at all.
+## model is available. The primitive stays only for kinds with no rig (vehicles) and as a marker when
+## the character library cannot be loaded at all.
 ##
-## THREE rigs ship, and `xbot` deliberately does not.
+## TWO rigs ship. The other two are excluded for two DIFFERENT reasons, and both reasons are measured
+## rather than assumed, because "the rig loads" is not the acceptance bar - a pedestrian has to survive
+## a rendered frame.
 ##
-## `xbot` is a stylised balloon-headed android: two untextured surfaces (`Beta_HighLimbsGeoSG2`,
-## `Beta_Joints_MAT`), no facial texture, no clothing geometry. It is a fine rig and it now passes
-## every integrity check, but it is not a human pedestrian and it was being placed in the street
-## population. That is an appearance decision, not an integrity one, and it is recorded here so nobody
-## re-adds it on the strength of the skinng guard alone - the guard proves a rig is intact, not that it
-## is acceptable in this crowd.
+##   readyplayer  ships. 10 surfaces, 7 base-colour textures, modelled head, beard, teeth and eyes.
+##                Correct arm posture through the walk: measured -10..+9 deg of upper-arm elevation.
+##   michelle     ships. 1 textured 512x512 surface, athletic human body. Measured -5..+17 deg.
 ##
-## The three that ship all have human bodies and readable clothing:
+##   xbot         EXCLUDED - APPEARANCE. A stylised balloon-headed android: two untextured surfaces,
+##                no facial texture, no clothing geometry. It is not a human pedestrian. It passes
+##                every integrity check, which is exactly why this is recorded as a decision and
+##                asserted by a test rather than left to be re-litigated.
 ##
-##     readyplayer  10 surfaces, 7 base-colour textures, modelled head/beard/teeth/eyes, 2 eye bones
-##     soldier      2 textured surfaces, full-body military suit with a visor
-##     michelle     1 textured surface, athletic human body
+##   soldier      EXCLUDED - ANIMATION. Its upper arm sits at 60..74 deg of elevation for the WHOLE
+##                walk cycle, against -10..+9 for readyplayer, so it holds a permanent raised arm
+##                instead of swinging. Visible in `docs/evidence/milestone2_visual/shot-arm_posture.png`
+##                (left readyplayer, middle soldier, right michelle). Root cause and the two retarget
+##                hypotheses already tested are in docs/BLOCKER_REGISTER.md B-21. It is a real rig and
+##                the fix is worth doing, but shipping it would be adding a visibly broken character to
+##                raise the model count, which is the thing the acceptance criteria forbid.
 ##
-## Each one's skinned-vertex extent is checked against the skeleton it is bound to after ten frames of
-## the walk, idle and jog clips by `tests/skin_extent_check.gd`. `xbot` is STILL covered by that check -
-## it stays in the test set so the B-19 space fix stays proven on it and a regression there is caught -
-## but it is not in the crowd. See docs/BLOCKER_REGISTER.md § B-19.
+## Both excluded rigs stay in `tests/skin_extent_check.gd` and the B-17/B-19 audits, so their geometry
+## stays measured and a regression is still caught. Only their participation in the crowd changes.
 ##
-## Weights: ReadyPlayerMe is doubled because it is the only rig with a modelled face and separate
-## clothing meshes, so two of every four pedestrians have a readable face at close range.
-const CHARACTER_MODELS := ["readyplayer", "readyplayer", "soldier", "michelle"]
+## ReadyPlayerMe is weighted heavily because it is the only shipped rig with a modelled face, so a
+## close-up has a readable face most of the time.
+const CHARACTER_MODELS := ["readyplayer", "readyplayer", "readyplayer", "michelle"]
 
 static var _model_paths: Dictionary = {}
 
