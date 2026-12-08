@@ -301,6 +301,20 @@ _FINGER = {
 }
 
 
+## Spine chains are matched EXACTLY, before the substring rules run.
+##
+## Those rules are ordered most-specific-first, but `("spine1", ("spine_01", "spine1", "spine"))`
+## contains the bare fragment "spine", and "spine" is a substring of "spine1" and "spine2". A mixamo
+## rig names its three spine bones `Spine`, `Spine1`, `Spine2`, so ALL THREE matched the first rule and
+## every one of them was driven by the source's `spine_01`. Three destination joints asked for the same
+## source bone, which is a retarget the skeleton cannot satisfy.
+_SPINE_EXACT = {
+    "spine": "spine1", "spine1": "spine2", "spine2": "spine3",
+    "spine_01": "spine1", "spine_02": "spine2", "spine_03": "spine3",
+    "spine01": "spine1", "spine02": "spine2", "spine03": "spine3",
+}
+
+
 def semantic_role(name):
     """Classify a joint name into a semantic role. Returns None if it is not a body joint."""
     n = name.lower()
@@ -309,6 +323,8 @@ def semantic_role(name):
             n = n[len(prefix):]
             break
     n = n.replace(":", "_")
+    if n in _SPINE_EXACT:
+        return _SPINE_EXACT[n]
     for role, frags in _ROLE_RULES:
         for f in frags:
             if f in n:

@@ -375,14 +375,30 @@ them. This makes **M2-CHR-08 (variation) worse**, not better, and that is record
 for the three broken rigs on purpose, so the defect stays visible in every suite run instead of being
 forgotten, and it would fail loudly if `readyplayer` regressed.
 
-**Suspected cause, not yet proven.** Three destination spine joints (`Spine`, `Spine1`, `Spine2`) all
-bind to the SAME source bone, because `role_map()` collapses `spine_01/02/03` to one role and keeps
-only the first. `readyplayer` differs - it is the rig that works. This is a hypothesis with evidence,
-not a diagnosis.
+**Two hypotheses tested and DISPROVEN. Do not repeat them.**
 
-**Minimum action to clear.** Fix the spine-chain mapping in `convert_skinned.py::role_map` (map
-`spine_01/02/03` to three distinct roles), reconvert, and require `SKINEXT RESULT PASS` for all four
-rigs. Then `CHARACTER_MODELS` can be widened and M2-CHR-08 reassessed. No device is needed.
+1. **Duplicate spine binding.** It was real: `_ROLE_RULES` had `("spine1", ("spine_01", "spine1",
+   "spine"))`, and `"spine"` is a substring of `"spine1"`/`"spine2"`, so all three mixamo spine bones
+   matched one rule and all three were driven by the source's `spine_01`. Fixed with exact spine
+   matching, reconverted, re-measured: **extents did not improve** (`soldier` Walk 1.98 -> 1.93 wide).
+   The fix is kept because it is correct, but it was not the cause.
+2. **Retargeting.** Converted all three broken rigs with their NATIVE clips instead
+   (`soldier` Idle/Run/Walk, `michelle` SambaDance, `xbot` agree/headShake/idle/...), so no retarget
+   math ran at all. **Still broken**: `soldier` Run measured 3.94 x 4.36 x 3.03. The defect is in the
+   source assets, not in the retargeting.
+
+**What the evidence now points to, and what to measure next.** The rig that works has a real skeletal
+roll - `LeftArm` rest is rotated 57.65 deg, `LeftUpLeg` 183.78 deg, `Spine` 7.88 deg. The three broken
+rigs have essentially zero roll on the same bones (`soldier`: Hips 180, Spine 0, LeftArm 0; `xbot`:
+all zero). Zero roll is consistent with a bind pose stated in a space whose axes do not match the bone
+chain, which is the same class of inconsistency already recorded for `soldier` (mesh Z-up, skeleton
+Y-up) and for `michelle`/`xbot` (metres against centimetre bones). The next measurement is each rig's
+glTF `inverseBindMatrices` against the joint globals, per joint, to find where they disagree.
+
+**Minimum action to clear.** Rebind those three assets from their authored `inverseBindMatrices` with
+per-joint verification (the blanket switch that was tried earlier made `xbot` separate at the joints,
+so it needs the per-joint check rather than a wholesale swap). Require `SKINEXT RESULT PASS` for all
+four rigs, then widen `CHARACTER_MODELS` and re-assess M2-CHR-08. **No device is needed.**
 
 **Also recorded.** `soldier`'s mesh bind space is Z-up against a Y-up skeleton, and `michelle`/`xbot`
 carry metres against centimetre bones. Switching the bind poses to the glTF-authored
