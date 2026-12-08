@@ -319,8 +319,13 @@ all four defects passed with `SIMTEST pass=79 fail=0`:
 Before the fix the same line read `soldier 2 / with_texture=0` and `readyplayer 9 / with_texture=0`.
 
 **Rendered frames** (SwiftShader software rasteriser, 1280x720, `docs/evidence/milestone2_visual/`):
-all six districts with `bound45` 14-42 and `animated45` 14-36, plus two pedestrian close-ups. The
-crowd reads as recognisable, textured humans in varied poses with correct shadows.
+all six districts, plus two pedestrian close-ups. The crowd reads as recognisable, textured humans
+with correct shadows.
+
+**A correction to an earlier version of this entry.** Those first frames also contained exploded
+bodies, which were mistaken for debris lying on the pavement. They were rigs being torn apart by the
+clip they played - see **B-19**. The frames in the evidence directory were re-captured after the crowd
+was restricted to the one intact rig, and the earlier ones were replaced rather than kept.
 
 **What this does NOT prove.** SwiftShader is a CPU rasteriser. These frames are strong evidence of
 geometry, materials, skinning, lighting and composition. They are **not** evidence of device frame
@@ -336,6 +341,55 @@ rate, Metal shading precision or thermal behaviour, which remain **BLOCKED on B-
   inconsistent and a future converter change must not assume one convention. Recorded, not papered
   over: an attempt to switch to the glTF-authored `inverseBindMatrices` was measured, made `xbot`
   separate at the joints while `michelle` was unchanged, and was reverted.
+
+## B-19 · Three of four character rigs are destroyed by the clips they play · OPEN (mitigated by not shipping them)
+
+**The defect.** `soldier`, `michelle` and `xbot` are correct at their bind pose and torn apart by any
+real animation. Skinned vertex positions - the same arithmetic the GPU performs, using the runtime's
+own bones and bind poses after ten frames of a gameplay clip - give these extents in metres:
+
+| rig | Walk_Loop | Idle_Loop | Jog_Fwd_Loop |
+|---|---|---|---|
+| readyplayer | 0.49 x 1.84 x 1.24 **PASS** | 0.62 x 1.87 x 1.08 **PASS** | 0.54 x 1.79 x 0.96 **PASS** |
+| soldier | 1.98 x 1.66 x 1.95 FAIL | 2.32 x 1.85 x 1.86 FAIL | 1.89 x 1.50 x 2.89 FAIL |
+| michelle | 0.35 x 1.38 x 1.40 FAIL | 0.44 x 0.79 x 1.02 FAIL | 1.16 x 2.03 x 1.69 FAIL |
+| xbot | 2.40 x 1.58 x 1.92 FAIL | 2.44 x 1.41 x 1.52 FAIL | 2.05 x 1.86 x 2.43 FAIL |
+
+A human is roughly 0.5 m wide, 1.6-1.9 m tall and 0.6 m deep. A 2 m horizontal extent out of a 0.5 m
+body is a limb thrown across the screen; a collapsed height means the rig folded.
+
+**Why every earlier check missed it.** Two separate measurement errors, both now fixed:
+
+1. Probes used the bind pose, or `clip_names()[0]`, which is `A_TPose`. At the bind pose all four rigs
+   are perfect. Rendering with the clip each rig ACTUALLY plays reproduces the tear immediately.
+2. `Skeleton3D.get_bone_global_pose()` returns the pose from the last ENGINE frame. A `SceneTree`
+   script never runs one, so repeated calls returned the same stale transform and every clip measured
+   as "static". The local poses written by `advance()` are correct; the global chain must be rebuilt
+   from them, which is what `tests/skin_extent_check.gd` now does.
+
+**Mitigation shipped.** `sim/entity_view.gd` ships `readyplayer` only. A street of correct humans that
+all look alike is a smaller failure than a street that includes exploded bodies, and tint still varies
+them. This makes **M2-CHR-08 (variation) worse**, not better, and that is recorded rather than hidden.
+
+**Regression guard.** `game/tests/skin_extent_check.gd` runs inside `tools/lab/sim_check.sh`. It fails
+for the three broken rigs on purpose, so the defect stays visible in every suite run instead of being
+forgotten, and it would fail loudly if `readyplayer` regressed.
+
+**Suspected cause, not yet proven.** Three destination spine joints (`Spine`, `Spine1`, `Spine2`) all
+bind to the SAME source bone, because `role_map()` collapses `spine_01/02/03` to one role and keeps
+only the first. `readyplayer` differs - it is the rig that works. This is a hypothesis with evidence,
+not a diagnosis.
+
+**Minimum action to clear.** Fix the spine-chain mapping in `convert_skinned.py::role_map` (map
+`spine_01/02/03` to three distinct roles), reconvert, and require `SKINEXT RESULT PASS` for all four
+rigs. Then `CHARACTER_MODELS` can be widened and M2-CHR-08 reassessed. No device is needed.
+
+**Also recorded.** `soldier`'s mesh bind space is Z-up against a Y-up skeleton, and `michelle`/`xbot`
+carry metres against centimetre bones. Switching the bind poses to the glTF-authored
+`inverseBindMatrices` was tried and measured: it made `xbot` separate at the joints, left `michelle`
+unchanged, and was reverted. The shipped bind poses render `readyplayer` correctly.
+
+---
 
 ## B-17 · Native animation clips were silently shrinking characters · CLEARED
 

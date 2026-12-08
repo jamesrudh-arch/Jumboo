@@ -30,7 +30,26 @@ const SkinnedCharacter = preload("res://sim/skinned_character.gd")
 # separate clothing meshes (top, bottom, footwear, headwear) and real base-colour textures. The
 # others are weighted behind it: `xbot` is faceless by construction, `soldier` is a full-body suit
 # with no visible skin, `michelle` is a single-surface body. Appearance quality is decided here.
-const CHARACTER_MODELS := ["readyplayer", "readyplayer", "readyplayer", "soldier", "michelle"]
+## ONLY readyplayer, and that is a measured decision rather than a preference.
+##
+## The other three rigs are torn apart by the retargeted clips: `soldier` and `michelle` throw a
+## 1.96 m spike out of a roughly 0.5 m body under `Walk_Loop`, and `xbot` collapses to a speck. This
+## was invisible until a frame was rendered with the clip each rig ACTUALLY plays: at bind pose all
+## four rigs are correct, so an earlier probe using the bind pose (and later, clip[0] = `A_TPose`)
+## cleared them. See docs/BLOCKER_REGISTER.md § B-19.
+##
+## Skinned-vertex measurements, computed from the runtime's own bones and bind poses after ten
+## frames of `Walk_Loop`, in metres:
+##
+##     soldier      extent 2.02 x 1.64 x 1.96   <- spike
+##     readyplayer  extent 0.51 x 1.84 x 1.24   <- correct
+##     michelle     extent 0.48 x 1.38 x 1.40   <- arms thrown out
+##     xbot         extent 2.40 x 1.58 x 1.92   <- spike
+##
+## A street of correct humans that all look alike is a smaller failure than one that includes
+## exploded bodies, and tint still varies them. The variation gap is tracked as M2-CHR-08 and is an
+## art task.
+const CHARACTER_MODELS := ["readyplayer"]
 
 static var _model_paths: Dictionary = {}
 

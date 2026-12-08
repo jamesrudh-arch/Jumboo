@@ -27,13 +27,14 @@ prove nothing about frame rate, Metal shading precision or thermals on an iPhone
 | ID | Requirement | Status | Evidence |
 |---|---|---|---|
 | M2-CHR-01 | Character rest heights are correct | **PASS** | `B17AUDIT ALL_PASS measured=4/4`: 1.596 / 1.569 / 1.369 / 1.638 m |
-| M2-CHR-02 | All clips actually animate | **PASS** | `B17AUDIT`: 43/43 clips move where the source moves |
-| M2-CHR-03 | Skinned crowd renders as coherent humans | **PASS** | Frames, all districts. The identity-bind-pose defect that produced exploded white shards is fixed |
+| M2-CHR-02 | All clips actually animate | **PASS** | `B17AUDIT`: 43/43 clips move where the source moves. Re-confirmed independently: leg-bone local rotation spans 1.157 rad over 40 frames of `Walk_Loop`, and clip data carries 8 cm of hip translation |
+| M2-CHR-03 | Skinned crowd renders as coherent humans | **PASS** | Frames, all districts, after the crowd was restricted to the one rig that survives animation (B-19). Earlier frames in this milestone contained exploded bodies that had been mistaken for lying debris |
 | M2-CHR-04 | Characters are textured, not flat white | **PASS** | `MATAUDIT` from inside the wasm runtime: soldier 2/2, readyplayer 7/9, michelle 1/1 |
 | M2-CHR-05 | One body per pedestrian, no placeholder overlap | **PASS** | `PLACEHOLDER both=0 prim_only=0` in every district; the duplicate-cylinder render path is fixed |
+| M2-CHR-09 | Every rig shipped in the crowd is intact under real clips | **PASS (by exclusion)** | `SKINEXT`: `readyplayer` PASS on Walk/Idle/Jog. The other three rigs FAIL and are not shipped - see B-19 |
 | M2-CHR-06 | Pedestrians cast shadows | **PASS** | Visible in every district frame |
 | M2-CHR-07 | Faces and clothing read acceptably at close range | **PASS (marginal)** | Two close-ups. Faces are modelled with eyes, teeth and hair; clothing is modelled geometry. Textures are 7/9 slots on `readyplayer`, so some surfaces are flat colour |
-| M2-CHR-08 | Crowd variation is "no clone city" | **FAIL** | Variation is tint plus five model slots only. No hairstyles, no clothing geometry, no body builds, no accessories. Requires art work, not engineering |
+| M2-CHR-08 | Crowd variation is "no clone city" | **FAIL** | Now a SINGLE model plus tint. Three of the five model slots were removed because those rigs are broken under animation (B-19), so this requirement is further from met than it was, and is recorded that way. Requires the retarget fix plus art work |
 
 ## 3. Rendering infrastructure
 
@@ -66,13 +67,34 @@ prove nothing about frame rate, Metal shading precision or thermals on an iPhone
 
 ## 6. What remains for 100% Milestone 2 acceptance
 
-Four items, and only one of them is blocked on hardware.
+Four items. One needs code, one needs Xcode, two need a phone.
 
-1. **`M2-CHR-08` — crowd variation. FAIL.** Art work: more model variants, or modular wardrobe.
-   No device needed. This is the largest genuine gap.
-2. **`M2-DEV-03` — committed iOS export preset. FAIL.** Cannot be validated without Xcode.
-3. **`M2-RND-04/05/06` — device FPS, draw calls, thermals. BLOCKED.** Requires one iPhone and the
-   procedure already written.
+1. **`M2-CHR-08` — crowd variation. FAIL.** Two things, in order:
+   a. **B-19**, the retarget defect that forced the crowd down to one rig. Suspected cause identified:
+      `role_map()` binds all three destination spine joints to the same source bone. Fix, reconvert,
+      require `SKINEXT RESULT PASS` on all four rigs. **No device needed.**
+   b. Art work: more model variants or modular wardrobe. **No device needed.**
+2. **`M2-DEV-03` — committed iOS export preset. FAIL.** Cannot be validated without Xcode, so an
+   untested preset would be a claim rather than a deliverable. Deliberately not committed.
+3. **`M2-RND-04/05/06` — device FPS, draw calls, thermals. BLOCKED.** One iPhone and the procedure
+   already written (`docs/DEVICE_TEST_PLAN.md`).
 4. **`M2-DEV-01` — the build running on hardware. UNVERIFIED.** Same dependency as 3.
 
 Everything else in this matrix is PASS with evidence attached.
+
+---
+
+## 7. What this milestone found that every previous report missed
+
+Four defects, each of which passed `SIMTEST pass=79 fail=0` and every other headless check:
+
+| defect | how it hid | how it was found |
+|---|---|---|
+| identity bind poses | tests assert poses are written, never that a vertex lands anywhere | first rendered frame: white shards |
+| JPEG textures | desktop decodes JPEG; the wasm build has no JPEG codec at all | runtime `MATAUDIT` reporting `with_texture=0` |
+| duplicate crowd body | invisible while both render paths were textureless | first textured frame: a cylinder at every pair of feet |
+| three broken rigs | probes used the bind pose or `A_TPose`; `get_bone_global_pose()` is stale under the dummy renderer | rendering each rig playing the clip it actually plays |
+
+The common cause is worth stating plainly: a test suite that never rasterises a pixel can certify a
+game that renders catastrophically wrong. The visual capture rig built in this phase is what closes
+that hole, and it is now the gate for every visual claim.
