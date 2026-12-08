@@ -171,14 +171,14 @@ func _topup_population() -> void:
 	# the hardware improves.
 	# Capacity is what the machine can pay for; saturation is how busy the world is meant to be right
 	# now. Their product is the population target. Neither term is a population figure.
-	var capacity := float(maxi(retention_allowance(), balance.peak_held))
-	var sat_c: float = config.saturation_of("characters")
-	var sat_v: float = config.saturation_of("vehicles")
-	var sat_a: float = config.saturation_of("animals")
-	capacity = capacity * maxf(maxf(sat_c, sat_v), sat_a)
-	var cap_chars := int(floor(capacity * sat_c * wc / wsum)) if wc > 0.0 else 0
-	var cap_veh := int(floor(capacity * sat_v * wv / wsum)) if wv > 0.0 else 0
-	var cap_ani := int(floor(capacity * sat_a * wa / wsum)) if wa > 0.0 else 0
+	# The THREE target counts are the single definition of how big the world should be, divided by
+	# kind. `_district_target()` and `_maybe_regrow()` both read this rather than recomputing it: a
+	# second derivation is a second answer, and the two had already drifted (one applied `sat_c`
+	# alone where this applies `max(sat_c, sat_v, sat_a)`, a factor of 4 apart).
+	var caps: Dictionary = population_caps()
+	var cap_chars: int = int(caps["characters"])
+	var cap_veh: int = int(caps["vehicles"])
+	var cap_ani: int = int(caps["animals"])
 	# One record per unit of district weight, scaled by the world's demand weight. This is a
 	# *density of intent* computed from configuration weights and is deliberately generous: the
 	# governor is what keeps the frame cost down, not this loop. Largest-remainder rounding keeps
@@ -219,6 +219,43 @@ func _topup_population() -> void:
 	_topup_factions()
 	balance.peak_held = maxi(balance.peak_held, registry.size())
 	stats["peak_population"] = maxi(int(stats["peak_population"]), registry.size())
+
+
+## How many of each kind the world should hold right now. THE definition; nothing else derives a
+## population figure independently.
+##
+## Capacity is what the machine can pay for, saturation is how busy the world is meant to be right
+## now, and the demand weights decide the mix. Their product is the target. None of the three terms
+## is a population figure, so no constant can become a ceiling.
+##
+## `peak_held` is a floor on capacity and not on the target. Those are different things: capacity is
+## what the device has demonstrated it can pay for, and it must not collapse because the world was
+## measured while quiet; the TARGET is demand, and a quiet world must be genuinely quiet. Folding
+## the peak into the target made a demand cut a no-op, because the target could never fall below the
+## population that already existed.
+func population_caps() -> Dictionary:
+	var wc: float = maxf(0.0, float(config.world_demand.get("characters", 1.0)))
+	var wv: float = maxf(0.0, float(config.world_demand.get("vehicles", 0.35)))
+	var wa: float = maxf(0.0, float(config.world_demand.get("animals", 0.12)))
+	var wsum: float = maxf(0.0001, wc + wv + wa)
+	var capacity := float(retention_allowance())
+	var sat_c: float = config.saturation_of("characters")
+	var sat_v: float = config.saturation_of("vehicles")
+	var sat_a: float = config.saturation_of("animals")
+	capacity *= maxf(maxf(sat_c, sat_v), sat_a)
+	var n_chars := int(floor(capacity * sat_c * wc / wsum)) if wc > 0.0 else 0
+	var n_veh := int(floor(capacity * sat_v * wv / wsum)) if wv > 0.0 else 0
+	var n_ani := int(floor(capacity * sat_a * wa / wsum)) if wa > 0.0 else 0
+	# `world` is the SUM of the three, not `capacity` itself. The registry holds all three kinds, so
+	# comparing it against capacity compared a mixed count against a figure that allowed for no mix at
+	# all: with characters at 25% demand the parts came to 733 while `world` still read 992, and growth
+	# therefore believed a world of 604 records was only 61% full when it was already at target.
+	return {
+		"characters": n_chars,
+		"vehicles": n_veh,
+		"animals": n_ani,
+		"world": n_chars + n_veh + n_ani,
+	}
 
 
 ## Proportional apportionment of `world_total` to one district's weight. Rounded to nearest, and a
@@ -460,34 +497,40 @@ func _physics_process(delta: float) -> void:
 ## Recomputes tiers from the governor and applies them to whatever is bound.
 func _replans() -> void:
 	var origin := _focus_pos()
-	var candidates: Array = []
-	for e in registry.all():
-		var d := origin.distance_to(e.position)
-		if d > ACTIVE_RADIUS:
-			continue
-		candidates.append({"id": e.id, "kind": e.kind, "distance": d})
-	_plan = governor.plan(candidates)
+	var all: Array = registry.all()
+	var n := all.size()
+	var ids := PackedStringArray()
+	var kinds := PackedInt32Array()
+	var dists := PackedFloat64Array()
+	ids.resize(n)
+	kinds.resize(n)
+	dists.resize(n)
+	# Parallel arrays instead of an Array of Dictionaries: the dictionary version constructed one
+	# Variant dictionary per entity every plan tick, which profiling put at most of the 8.8 ms this
+	# function cost at ~1,000 records against a 5 ms budget.
+	for i in n:
+		var e = all[i]
+		var d: float = origin.distance_to(e.position)
+		ids[i] = e.id
+		kinds[i] = e.kind
+		dists[i] = d if d <= ACTIVE_RADIUS else ACTIVE_RADIUS + 1.0
+	_plan = governor.plan_fast(ids, kinds, dists)
 	stats["plans"] = int(stats["plans"]) + 1
-	for id in _plan["tiers"]:
-		var e = registry.get_entity(id)
-		if e == null:
-			continue
-		var t: int = _plan["tiers"][id]
+	# Apply by index. Entities beyond the active radius are DORMANT: still registered, still
+	# persistent, not costing a physics body.
+	var tiers: PackedInt32Array = _plan["tiers"]
+	var changed_full := 0
+	for i in n:
+		var e = all[i]
+		var t: int = tiers[i] if dists[i] <= ACTIVE_RADIUS else Kind.Tier.DORMANT
 		if e.tier != t:
 			e.tier = t
-			if views.has(id):
-				(views[id] as EntityView).set_tier(t)
-	# Anything outside the active radius is DORMANT: still registered, still persistent, not costing
-	# a physics body.
-	for e in registry.all():
-		if not _plan["tiers"].has(e.id):
-			if e.tier != Kind.Tier.DORMANT:
-				e.tier = Kind.Tier.DORMANT
-				if views.has(e.id):
-					(views[e.id] as EntityView).set_tier(Kind.Tier.DORMANT)
-	var full := int(_plan["FULL"])
-	if full > int(stats["peak_full"]):
-		stats["peak_full"] = full
+			if views.has(e.id):
+				(views[e.id] as EntityView).set_tier(t)
+		if t == Kind.Tier.FULL:
+			changed_full += 1
+	if changed_full > int(stats["peak_full"]):
+		stats["peak_full"] = changed_full
 
 
 ## Binds pooled views to entities that are in an active tier but have no body yet, and releases

@@ -70,6 +70,54 @@ async function main() {
 
   Module.initConfig({ canvas, canvasResizePolicy: 2 });
 
+  // ---- PACK ROUTE ----
+  // Files can reach the engine two ways. The per-file route below mirrors the project into the wasm
+  // filesystem one HTTP request at a time; that was written when the project was 16 scripts, and at
+  // ~6,400 files it is tens of thousands of requests and the browser dies long before the scene
+  // boots. `?pack=1` places the single .pck instead and boots it with --main-pack, which is how the
+  // engine is meant to receive a project.
+  if (params.get('pack') === '1') {
+    const pckName = params.get('pck') || 'game.pck';
+    const res = await fetch(location.origin + '/' + pckName);
+    if (!res.ok) { B('PCK-404 ' + pckName); window.__failed = true; return; }
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    B('PCK bytes=' + bytes.length);
+    Module.copyToFS('/game.pck', bytes);
+    B('PCK copied');
+    let frameFn0 = null;
+    const origGet0 = WebAssembly.Table.prototype.get;
+    WebAssembly.Table.prototype.get = function (i) {
+      const fn = origGet0.call(this, i);
+      if (typeof fn === 'function' && !frameFn0) frameFn0 = fn;
+      return fn;
+    };
+    Module.callMain(['--main-pack', '/game.pck', '--path', '/']);
+    WebAssembly.Table.prototype.get = origGet0;
+    B('callMain-returned frameFn=' + (frameFn0 ? 'yes' : 'no'));
+    let pumped = 0;
+    const deadline0 = Date.now() + SECONDS * 1000;
+    while (pumped < FRAMES && Date.now() < deadline0) {
+      try { frameFn0 && frameFn0(); } catch (e) { B('FRAMEERR ' + e.message); break; }
+      pumped++;
+      await sleep(1);
+    }
+    B('pumped-' + pumped);
+    const shots0 = Number(params.get('shots') || 0);
+    for (let s = 1; s <= shots0; s++) {
+      await sleep(SHOT_INTERVAL * 1000);
+      for (let k = 0; k < 3; k++) { try { frameFn0 && frameFn0(); } catch (e) {} }
+      try {
+        const data = canvas.toDataURL('image/png');
+        await fetch('/shot?n=' + s, { method: 'POST', body: data });
+        B('shot-' + s + ' bytes=' + data.length);
+      } catch (e) { B('shot-fail ' + e.message); }
+    }
+    B('harness-done');
+    window.__done = true;
+    document.title = 'DONE ' + pumped;
+    return;
+  }
+
   // ---- place the project into the engine's virtual filesystem ----
   const manifest = await (await fetch(location.origin + '/files.json')).json();
   let count = 0;

@@ -60,7 +60,14 @@ func retention_allowance() -> int:
 	# willing to simulate, and it does not oscillate.
 	peak_admitted = maxi(peak_admitted, int(director._plan.get("admitted", 0)))
 	var admitted := maxi(projected, peak_admitted)
-	return int(maxf(64.0, float(admitted) * director.PRESSURE_DEPTH))
+	# The high-water mark is part of the RETENTION ceiling, not a separate floor applied somewhere
+	# else. It used to be applied by the growth path only, so growth filled towards
+	# `max(allowance, peak_held)` while relief deleted back down to `allowance`: measured after a
+	# teleport, the registry fell 848 -> 580 while the four districts away from the player dropped to
+	# 38-71 pedestrians against targets of 75-124. Repair kept re-creating records that relief kept
+	# deleting, and the districts never refilled. One capacity number, used by both directions.
+	var ceiling := int(maxf(64.0, float(admitted) * director.PRESSURE_DEPTH))
+	return maxi(ceiling, peak_held)
 
 
 func _relieve_pressure() -> void:
@@ -187,8 +194,9 @@ func _ensure_districts() -> void:
 		if want <= 0:
 			continue
 		var cap: int = director.DISTRICT_REPAIR_PER_PASS
-		while director.registry.views.district_count(dname) < want and repaired < cap:
-			var have: int = director.registry.views.district_count(dname)
+		while director.registry.views.district_kind_count(dname, Kind.Kind.PEDESTRIAN) < want \
+				and repaired < cap:
+			var have: int = director.registry.views.district_kind_count(dname, Kind.Kind.PEDESTRIAN)
 			var seed_i: int = director.registry.size() + have
 			if director.registry.size() < peak_held:
 				var pos: Vector3 = director._district_point(dname, seed_i)
@@ -221,7 +229,8 @@ func _rehome_into(dname: String, seed_i: int) -> bool:
 		if other == dname:
 			continue
 		var target: int = maxi(1, _district_target(other))
-		var ratio := float(director.registry.views.district_count(other)) / float(target)
+		var have: int = director.registry.views.district_kind_count(other, Kind.Kind.PEDESTRIAN)
+		var ratio := float(have) / float(target)
 		if ratio > donor_ratio:
 			donor_ratio = ratio
 			donor = other
@@ -242,21 +251,18 @@ func _rehome_into(dname: String, seed_i: int) -> bool:
 
 ## How many pedestrians this district is currently supposed to hold.
 ##
-## Derived exactly as `_topup_population()` derives it, so there is one definition of a district's
-## share rather than a second one that can disagree. Shares are taken from the population the world
-## HAS held, not from the current count, because the current count is the thing being repaired.
+## Reads `director.population_caps()` - the one definition of the world's size - and apportions it by
+## district weight. This function has no arithmetic of its own beyond that apportionment, because the
+## first version did: it recomputed capacity with `sat_c` alone where `_topup_population()` used
+## `max(sat_c, sat_v, sat_a)`, and the two answers differed by a factor of four. Shares are taken
+## from the population the world SHOULD hold, not from the current count, because the current count
+## is the thing being repaired.
 func _district_target(dname: String) -> int:
 	var chars_total: float = director.config.total_weight("characters")
 	var w: float = director.config.weight(dname, "characters")
 	if w <= 0.0 or chars_total <= 0.0:
 		return 0
-	var wc: float = maxf(0.0, float(director.config.world_demand.get("characters", 1.0)))
-	var wv: float = maxf(0.0, float(director.config.world_demand.get("vehicles", 0.35)))
-	var wa: float = maxf(0.0, float(director.config.world_demand.get("animals", 0.12)))
-	var wsum: float = maxf(0.0001, wc + wv + wa)
-	var capacity := float(maxi(retention_allowance(), peak_held))
-	capacity *= director.config.saturation_of("characters")
-	var cap_chars := int(floor(capacity * director.config.saturation_of("characters") * wc / wsum))
+	var cap_chars: int = int(director.population_caps()["characters"])
 	return maxi(1, director._apportion(w, chars_total, float(cap_chars)))
 
 
@@ -285,9 +291,13 @@ func _maybe_regrow() -> void:
 	_regrow_tick += 1
 	if _regrow_tick % 8 != 0:
 		return
-	var sat: float = maxf(director.config.saturation_of("characters"),
-		maxf(director.config.saturation_of("vehicles"), director.config.saturation_of("animals")))
-	var target := int(float(retention_allowance()) * sat * director.CONSERVATIVE_GROWTH)
+	# Growth is measured against the WORLD'S OWN TARGET, not against a saturation-scaled capacity.
+	# The difference is not cosmetic: capacity is floored at `peak_held`, so comparing the whole
+	# registry to `capacity * saturation` meant a world that had ever been busy could never be
+	# considered full enough, and a demand cut was undone within a couple of seconds. Measured with
+	# the old expression: at 25% demand every district held ~27x its target (83 records against a
+	# target of 3) and the quiet world was never quiet.
+	var target := int(float(director.population_caps()["world"]) * director.CONSERVATIVE_GROWTH)
 	var have: int = director.registry.size()
 	# Rising demand must be honoured AT ONCE; it is the caller's intent and the world is allowed to
 	# grow into it. Only MEASUREMENT-driven growth is damped, because that is the path that feeds

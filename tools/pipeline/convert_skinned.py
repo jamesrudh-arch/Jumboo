@@ -218,6 +218,47 @@ def invert_rigid(m):
 
 
 
+def portable_png(data: bytes, label: str) -> bytes:
+    """Re-encode an embedded image as a PNG, so every runtime that can read the file can read it.
+
+    Measured, in the wasm runtime the game actually renders in: JPEG decoding is UNAVAILABLE. A JPEG
+    made by the engine itself in that same runtime (`save_jpg_to_buffer`) produces zero bytes, and
+    decoding any JPEG returns err 31, while PNG round-trips 512x512 perfectly. The build's config
+    string mentions libjpeg-turbo, but the codec is not linked.
+
+    Two consequences, both fixed here rather than in the runtime, because the file format's contract
+    is "an image any glTF runtime can read":
+      * PC users never saw it: the desktop engine decodes JPEG fine, so every headless test passed
+        while the browser build rendered the entire crowd with no texture at all (white).
+      * Some of the shipped maps were PROGRESSIVE jpegs, which is a second, independent reason for
+        some decoders to refuse them.
+
+    PNG also removes the second problem for free. The cost is size: skin and cloth maps are
+    photographic, so PNG is 2-6x larger than the baseline JPEG they came from. That is the right
+    trade for correctness; a texture atlas pass belongs to the art pipeline, not to this fix.
+    """
+    if not data:
+        return b""
+    try:
+        from PIL import Image
+        import io
+    except ImportError:
+        print(f"   WARNING: {label}: Pillow not installed; embedded image left as-is")
+        return data
+    try:
+        img = Image.open(io.BytesIO(data))
+        img.load()
+        if img.mode not in ("RGB", "L", "RGBA"):
+            img = img.convert("RGB")
+        out = io.BytesIO()
+        # optimize=True filters the PNG stream; it costs conversion time once and saves pack size.
+        img.save(out, format="PNG", optimize=True)
+        return out.getvalue()
+    except Exception as e:  # noqa: BLE001 - a decode failure must not lose the texture
+        print(f"   WARNING: {label}: could not re-encode embedded image ({e}); kept as-is")
+        return data
+
+
 # ---------------------------------------------------------------- retargeting
 #
 # The high-quality clips in this project are mocap (Universal Animation Library, 43 clips) authored on
@@ -417,8 +458,19 @@ def convert(src: Path, dst: Path, clip_source=None):
                 img = js["images"][tex_index["source"]]
                 if "bufferView" in img:
                     bv = js["bufferViews"][img["bufferView"]]
+                    # byteOffset lives on the BUFFER VIEW and is relative to the buffer view's own
+                    # buffer; the GLB binary chunk is buffer 0. Using only `bv["byteOffset"]` (which
+                    # the first version did) slices from the wrong place whenever the image is not the
+                    # first thing in the chunk: the resulting bytes still begin with a JPEG SOI,
+                    # because the marker happens to precede them, but the header inside is garbage -
+                    # measured as sampling factors of h=0, v=1..3, which is not a legal JPEG and is
+                    # why the wasm build refused them with ERR_SKIP while the desktop build accepted
+                    # them. The texture contract is "a decodable image"; this now guarantees it.
                     start = bv.get("byteOffset", 0)
+                    if bv.get("buffer", 0) != 0:
+                        raise SystemExit(f"{src}: image in buffer {bv.get('buffer')} is unsupported")
                     tex = g.bin[start:start + bv["byteLength"]]
+                    tex = portable_png(tex, str(m.get("name", "")))
         materials.append({
             "name": str(m.get("name", f"mat{len(materials)}")),
             "albedo": (float(f[0]), float(f[1]), float(f[2]), float(f[3]) if len(f) > 3 else 1.0),

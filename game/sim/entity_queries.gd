@@ -41,6 +41,21 @@ func faction_count(faction: String) -> int:
 	return (registry._by_faction.get(faction, []) as Array).size()
 
 
+## How many records of ONE kind a district holds.
+##
+## Needed because a district's population target is expressed in pedestrians, and counting every
+## kind against it made a district short of PEOPLE look full of them: Foundry Reach held 76
+## pedestrians against a target of 97 but 112 records in total, so the repair pass concluded nothing
+## was missing and left the street half empty.
+func district_kind_count(district: String, kind: int) -> int:
+	var n := 0
+	for id in registry._by_district.get(district, []):
+		var e = registry._records.get(id)
+		if e != null and e.kind == kind:
+			n += 1
+	return n
+
+
 ## All records, in registration order. Used by tests and by the background tick.
 func all() -> Array:
 	return registry._records.values()

@@ -282,8 +282,28 @@ class SkinnedRig extends RefCounted:
 			return
 		skin = Skin.new()
 		skin.resource_name = (model_name if model_name != "" else "char") + "_skin"
+		# Bind poses are the INVERSE of each joint's global REST transform, not identity.
+		#
+		# Godot skins a vertex as `sum(w_i * bone_global_pose_i * bind_pose_i) * v`. The mesh
+		# vertices here are already in model space, i.e. they carry the rest pose, and the skeleton's
+		# rest pose is that same rest pose. With an identity bind pose the rest transform was applied
+		# a SECOND time, so every vertex was displaced by its joint's full rest transform: heads flew
+		# off, limbs stretched into spikes and the whole crowd rendered as white shards. Binding to
+		# inverse(G_rest) makes `G_rest * inverse(G_rest) = I` at rest, so the rest pose is a no-op
+		# and any deviation comes only from the animated pose.
+		#
+		# This was invisible to every headless test because those tests assert that poses are
+		# WRITTEN and that bones move; they never looked at a vertex. It took a rendered frame.
+		var global_rest: Array[Transform3D] = []
+		global_rest.resize(joint_count)
 		for j in joint_count:
-			skin.add_bind(j, Transform3D())
+			var local := Transform3D(
+				Basis(Quaternion(rest_rot[j].x, rest_rot[j].y, rest_rot[j].z, rest_rot[j].w)),
+				rest_trans[j])
+			var p: int = parents[j]
+			global_rest[j] = global_rest[p] * local if p >= 0 and p < joint_count else local
+		for j in joint_count:
+			skin.add_bind(j, global_rest[j].affine_inverse())
 		for si in surfaces.size():
 			var s: Dictionary = surfaces[si]
 			var arr := []
