@@ -8,6 +8,8 @@ extends SceneTree
 ## The threshold is generous on purpose. It is not a style check; it catches a 2 m spike and a
 ## collapsed speck, which are the two failures actually observed.
 const MODELS := ["readyplayer", "soldier", "michelle", "xbot"]
+## Preferred clips, plus a fallback to whatever the rig actually ships, so a rig with a different
+## clip vocabulary is still tested instead of silently reporting NO_CLIP and passing.
 const CLIPS := ["Walk_Loop", "Idle_Loop", "Jog_Fwd_Loop"]
 ## A human is 1.3-2.1 m tall and well under 1.3 m wide through the arms when walking or idling.
 const MAX_WIDTH := 1.35
@@ -23,10 +25,21 @@ func _initialize() -> void:
 			print("SKINEXT %s LOAD_FAILED" % m)
 			fails += 1
 			continue
+		var to_test: Array = []
 		for clip in CLIPS:
-			if not sc.has_clip(clip):
-				print("SKINEXT %s %s NO_CLIP" % [m, clip])
-				continue
+			if sc.has_clip(clip):
+				to_test.append(clip)
+		if to_test.is_empty():
+			var avail: PackedStringArray = sc.clip_names()
+			var picked := 0
+			for nm in avail:
+				if nm.to_lower().contains("tpose") or nm.to_lower().contains("t_pose"):
+					continue
+				to_test.append(nm)
+				picked += 1
+				if picked >= 3:
+					break
+		for clip in to_test:
 			var ext := _extent(sc, clip)
 			var ok: bool = (ext.x <= MAX_WIDTH and ext.y >= MIN_HEIGHT
 				and ext.y <= MAX_HEIGHT and ext.z <= 1.35)

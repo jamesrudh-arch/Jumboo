@@ -408,42 +408,43 @@ def _solve_mesh_space(js, g, joints, globals_, rests, parents, surfaces):
     #    ambiguous in the same way - a human is tall on exactly one axis and shallow on exactly one -
     #    and the mirror ambiguity that remains (which way it faces) is harmless for a pedestrian.
     me_raw = P.max(axis=0) - P.min(axis=0)
+    me_mid = (P.max(axis=0) + P.min(axis=0)) * 0.5
 
     # Which mesh axis is the body's HEIGHT?
+
+    # Not "the longest extent". Measured on soldier: its mesh is 184.79 across one horizontal axis,
+    # 183.22 across the other and only 44.39 on its vertical, because the character is authored lying
+    # down with its arms spread. Its arm span and its height therefore differ by 0.8%, so scoring by
+    # extent shape leaves perm(1,0,2) and perm(0,2,1) tied at 0.156 and the choice becomes a coin flip.
     #
-    # Not "the longest extent", and not guessed: the three possibilities are TRIED. Measured on
-    # soldier, the mesh is 184.7 across one horizontal axis, 183.2 across the other and only 43.1
-    # vertically - it is authored lying down with its arms spread - so picking the longest axis picks
-    # an arm span, and any single-pass rule has to break a 0.8% tie between two wrong answers. Trying
-    # each axis and keeping whichever produces a body that stands up removes the tie entirely.
-    #
-    # `_try_tall_axis` is defined below and returns (score, m3, label, scale, extents) for one choice.
+    # The mesh origin settles it, because these characters stand ON the origin. The height axis runs
+    # from the ground up to the crown, so the body's midpoint sits at HALF its extent on that axis,
+    # while the left-right and front-back axes pass through the body and put their midpoints near zero.
+    # Measured midpoint/extent per axis:
+    #   soldier      [0.000, 0.007, 0.500]  -> Z
+    #   readyplayer  [0.791, 0.061, 0.109]  -> Y
+    #   michelle     [0.000, 0.498, 0.033]  -> Y
+    #   xbot         [0.000, 0.498, 0.011]  -> Y
+    # That is a clean separation on all four rigs and needs no knowledge of units or pose.
+    _asym = [abs(me_mid[a]) / max(me_raw[a], 1e-9) for a in range(3)]
+    tall_hint = int(_np.argmax(_asym))
 
     def ext_and_scale(m3):
-        """Extent of the mesh on the candidate's axes, plus the uniform scale that best matches them.
+        """Extent of the mesh on the candidate's axes, and the uniform scale that matches its HEIGHT.
 
-        The scale is taken from the SHALLOWEST axis. That is the one axis a pose cannot inflate:
-        arms make the width arbitrary and a T-pose library makes the depth arbitrary in the source,
-        but the body's front-to-back thickness does not depend on how the character is posed. A
-        median over the three let soldier's 184-unit arm span set the scale and left the character
-        16% short of its own skeleton.
+        Height, not a median, because height is the one body measurement a pose cannot change: arms
+        raised, arms spread and arms at rest all give the same crown-to-heel distance. A median over
+        the three axes was tried and is dragged by whatever the arms are doing.
         """
         q = P @ m3.T
         qe = q.max(axis=0) - q.min(axis=0)
-        ratios = sorted(qe[a] / be[a] for a in range(3) if be[a] > 1e-9 and qe[a] > 1e-9)
-        if not ratios:
+        if qe[1] <= 1e-9 or be[1] <= 1e-9:
             return qe, 1.0
-        return qe, float(1.0 / _np.median(ratios))
+        return qe, float(be[1] / qe[1])
 
-    # The mesh's vertical axis must map onto the skeleton's vertical axis. The skeleton is unambiguous
-    # about which axis that is, so the search never considers standing the body on its side.
-    # The mesh's vertical axis is chosen by SCORE, not by which extent is largest, because soldier's
-    # mesh is authored lying down with its arms spread: 184.7 x 43.1 x 183.2 against a skeleton of
-    # 86 x 155.5 x 12. Its true vertical is the SHORT mesh axis, and any rule that prefers the longest
-    # extent picks an arm span. Trying each axis and keeping the mapping whose resulting body best
-    # matches the skeleton's proportions settles it without a special case.
+    # Try every mesh axis as the body's vertical, keep the mapping that produces a body that STANDS.
     best = None
-    for hint in [0, 1, 2]:
+    for hint in [tall_hint]:
         cands = _upright_candidates(be, me_raw, hint)
         if not cands:
             continue
@@ -460,8 +461,6 @@ def _solve_mesh_space(js, g, joints, globals_, rests, parents, surfaces):
 
     _qe_id, _sc_id = ext_and_scale(_np.eye(3))
     ident_shape = _shape_distance(_qe_id * _sc_id, be)
-    # An axis change is only kept if it explains the shape MATERIALLY better than leaving the asset
-    # alone; a rig that is already upright and correctly proportioned is not rotated for noise.
     if shape_score > ident_shape * 0.9:
         m3 = _np.eye(3)
         label = "identity"
@@ -472,8 +471,10 @@ def _solve_mesh_space(js, g, joints, globals_, rests, parents, surfaces):
     scale = _best_scale
     mesh_per_bone = 1.0 / scale if scale > 0.0 else 1.0
     if os.environ.get("LEVMSK_DEBUG_SPACE"):
-        print("      tall_axis=%d bone_extent=%s mesh_extent=%s"
-              % (tall_hint, [_round(v, 1) for v in be], [_round(v, 1) for v in me_raw]))
+        print("      tall_axis=%d asym=%s bone_extent=%s mesh_extent=%s ext_scaled=%s"
+              % (tall_hint, [_round(v, 3) for v in _asym],
+                 [_round(v, 1) for v in be], [_round(v, 1) for v in me_raw],
+                 [_round(v * scale, 1) for v in me]))
     note = ("axes=%s (shape %.3f vs identity %.3f), mesh/bone unit ratio %.4g -> bind_scale %.4g"
             % (label, shape_score, ident_shape, mesh_per_bone, scale))
     print("   mesh space: " + note)

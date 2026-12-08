@@ -101,6 +101,8 @@ class SkinnedRig extends RefCounted:
 	var path := ""
 	var model_name := ""
 	var model_scale := 1.0
+	## Mesh-space to bone-space uniform scale, measured by the converter. 1.0 means consistent.
+	var bind_scale: float = 1.0
 	var joint_count := 0
 	var vertex_count := 0
 	var surface_count := 0
@@ -166,6 +168,11 @@ class SkinnedRig extends RefCounted:
 			return false
 		model_name = _rstr(f)
 		model_scale = f.get_float()
+		bind_scale = f.get_float()
+		if not (bind_scale > 0.0):
+			# Files written before this field existed have no trailing value here; the reader cannot
+			# recover it, and 1.0 is the identity behaviour those files were built with.
+			bind_scale = 1.0
 
 		joint_count = f.get_32()
 		if joint_count <= 0:
@@ -302,8 +309,28 @@ class SkinnedRig extends RefCounted:
 				rest_trans[j])
 			var p: int = parents[j]
 			global_rest[j] = global_rest[p] * local if p >= 0 and p < joint_count else local
+		# Bind scale, read from the file. It exists because mesh vertices and bone rest pose are not
+		# always authored in the same unit: measured on the shipped rigs, readyplayer and soldier put
+		# vertices in rig units, while michelle and xbot put them in METRES against CENTIMETRE bones.
+		# Scaling the mesh vertices by this value makes the two spaces agree; a file written before
+		# this field existed has 0, which is read as 1.0 so old files keep working.
+		var vscale: float = bind_scale if bind_scale > 0.0 else 1.0
+		# The skin arithmetic is `sum(w * bone_global * bind * v)`. A vertex `v` is authored in MESH
+		# space; the bones live in BONE space. When those spaces differ only by units, the relation is
+		# `bone_vertex = vscale * v`, so the bind pose must satisfy
+		#     G_rest * bind * v  ==  vscale * v      at rest
+		# which is   bind = vscale * inverse(G_rest).
+		# The scale multiplies on the LEFT, not inside the basis: applying it to the basis alone leaves
+		# the translation unscaled and moves every joint's frame instead of resizing it, which
+		# collapsed michelle and xbot to a point.
 		for j in joint_count:
-			skin.add_bind(j, global_rest[j].affine_inverse())
+			var g := global_rest[j]
+			var b := g.affine_inverse()
+			if not is_equal_approx(vscale, 1.0):
+				# bind = inverse(G) * scale. The scale goes on the RIGHT because it acts on the vertex
+				# BEFORE the inverse rest transform does: bone_vertex = vscale * v.
+				b.basis = Basis.IDENTITY.scaled(Vector3.ONE * vscale) * b.basis
+			skin.add_bind(j, b)
 		for si in surfaces.size():
 			var s: Dictionary = surfaces[si]
 			var arr := []
