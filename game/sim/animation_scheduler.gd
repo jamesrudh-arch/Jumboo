@@ -116,12 +116,29 @@ func update(entries: Array, delta: float) -> Dictionary:
 			_:
 				stats["static"] = int(stats["static"]) + 1
 				stats["skipped"] = int(stats["skipped"]) + 1
+				# A STATIC character writes no poses, but it still has to be GIVEN a clip and its first
+				# pose: the bind pose of every rig here is a T-pose, so a character that was never posed
+				# stands with its arms straight out. It costs one write, once, and is then frozen.
+				_sc_play(sc, float(e.get("speed", 0.0)))
+				if not sc.has_pose():
+					sc.write_first_pose()
+					stats["written"] = int(stats["written"]) + sc.poses_written
 				continue
 		_sc_play(sc, float(e.get("speed", 0.0)))
 		# Phase stagger: only one character in every STRIDE_FRAMES group writes on a given frame.
 		# The group size is the number of phases the caller distributed.
 		var phase: int = int(e.get("phase", 0))
 		var groups: int = int(e.get("groups", 1))
+		# A character that has never written a pose is in the rig's T-pose, so it is advanced before the
+		# stagger can skip it. Measured on the live crowd: 55 characters bound, the stagger letting about
+		# one group through per frame, and not one character had a pose - the whole street stood with its
+		# arms straight out. The stagger spreads the cost of ONGOING animation; it must not withhold a
+		# character's first frame.
+		if not sc.has_pose():
+			sc.advance(delta)
+			jcount += sc.poses_written
+			stats["written"] = int(stats["written"]) + sc.poses_written
+			continue
 		if groups > 1 and (phase + _frame) % groups != 0:
 			stats["skipped"] = int(stats["skipped"]) + 1
 			continue

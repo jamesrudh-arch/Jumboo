@@ -76,6 +76,12 @@ var _time := 0.0
 ## keeps the last pose in between, which at distance is indistinguishable and costs half. STATIC
 ## never writes. Holding a pose is free — the skeleton simply keeps its last transforms.
 var _stride_counter := 0
+## True once this character has written at least one pose for its current clip. A STATIC character is
+## supposed to cost nothing, but it must not be left standing in the rig's BIND pose: the bind pose of
+## every rig in this library is a T-pose with the arms straight out, so a distant pedestrian that never
+## received a pose is visibly a scarecrow rather than a person. Freezing it in the last pose it wrote
+## is free and looks correct.
+var _has_pose := false
 
 
 
@@ -506,6 +512,11 @@ static func _rstr(f: FileAccess) -> String:
 	return f.get_buffer(n).get_string_from_utf8() if n > 0 else ""
 
 
+## The clip this rig should stand in when nothing has scheduled it yet.
+func idle_clip() -> String:
+	return _pick_idle() if rig != null else ""
+
+
 func _pick_idle() -> String:
 	for candidate in ["idle", "Idle", "Idle_Loop", "Idle_Loop_Armature", "parado"]:
 		if rig.clips.has(candidate):
@@ -524,6 +535,7 @@ func play(clip: String) -> void:
 	if current != clip:
 		current = clip
 		_time = 0.0
+		_has_pose = false
 
 
 ## Advances the clock and writes bone poses. `delta` is scaled by the caller's movement speed so the
@@ -538,9 +550,19 @@ func advance(delta: float) -> void:
 		_time = fmod(_time, dur)
 	elif dur > 0.0:
 		_time = minf(_time, dur)
-	_stride_counter += 1
+	# The stride gate counts ADVANCE calls, so it is only advanced when this call can actually write.
+	# Incrementing it unconditionally made the gate self-defeating: every call bumped the counter, so
+	# whether a character ever wrote depended on all the calls it was refused, and with 55 characters
+	# staggered across the crowd not one of them accumulated a pose.
+	if _has_pose:
+		_stride_counter += 1
 	var stride: int = LEVEL_STRIDE[clampi(level, 0, 2)]
-	if _stride_counter % stride != 0:
+	# The first pose a character ever writes must not wait for its stride to come round. A REDUCED
+	# character writes on every other frame, so a character whose phase never divides would stay in the
+	# rig's T-pose indefinitely; measured on the live crowd, 55 characters were bound and NOT ONE had
+	# written a pose, so the whole street stood with its arms out. The stagger exists to spread the cost
+	# of ONGOING animation, not to delay a character's first frame.
+	if _has_pose and stride > 1 and _stride_counter % stride != 0:
 		poses_written = 0
 		return
 	_apply_at(c, _time)
@@ -556,8 +578,13 @@ func advance(delta: float) -> void:
 ## key.
 func _apply_at(c, t: float) -> void:
 	if level == AnimLevel.STATIC:
-		poses_written = 0
-		return
+		# Freeze, but only if a pose was already written. Before the first write the skeleton is in the
+		# rig's bind T-pose, which reads as an outstretched scarecrow at any distance, so the one write
+		# that escapes the freeze is the first one.
+		if _has_pose:
+			poses_written = 0
+			return
+		# fall through: write the frame's pose once, then freeze on later calls
 	var keys: int = c.keys
 	var poses: PackedFloat32Array = c.poses
 	var stride: int = c.stride
@@ -597,6 +624,10 @@ func _apply_at(c, t: float) -> void:
 				poses[off_a + ia + 5], poses[off_a + ia + 6]))
 			written += 1
 	poses_written = written
+	# Any successful write counts, at every level. This was previously set only on the STATIC path, so a
+	# REDUCED character wrote poses every other frame and still reported that it had never been posed.
+	if written > 0:
+		_has_pose = true
 
 
 static func _sample_index(times: PackedFloat32Array, t: float) -> int:
@@ -625,6 +656,22 @@ static func _sample_index(times: PackedFloat32Array, t: float) -> int:
 ## joints.
 func set_anim_level(l: int) -> void:
 	level = clampi(l, 0, 2)
+
+
+## Writes this clip's pose at the current time, ignoring level and stride.
+##
+## Used for a character's very first pose, which must land no matter how it will be scheduled
+## afterwards. A STATIC character then freezes on it; a staggered one continues from it.
+func write_first_pose() -> void:
+	if rig == null or current == "" or not rig.clips.has(current):
+		return
+	_apply_at(rig.clips[current], _time)
+
+
+## Whether this character has ever written a pose for its current clip. A STATIC character needs this
+## once, so that it freezes in a real pose instead of the rig's T-pose bind pose.
+func has_pose() -> bool:
+	return _has_pose
 
 
 ## Cost model: pose writes performed last frame. The scheduler uses this to price each level.

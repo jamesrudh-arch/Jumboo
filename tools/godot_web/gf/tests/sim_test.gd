@@ -24,6 +24,7 @@ const EntityDirector = preload("res://sim/entity_director.gd")
 const CrowdRenderer = preload("res://sim/crowd_renderer.gd")
 const Kit = preload("res://core/kit.gd")
 const City = preload("res://world/city.gd")
+const SkinnedCharacter = preload("res://sim/skinned_character.gd")
 
 var _pass := 0
 var _fail := 0
@@ -42,6 +43,7 @@ func _ready() -> void:
 	_test_crowd_renderer()
 	_test_persistence()
 	_test_level_reference()
+	_test_static_not_bind_pose()
 	print("SIMTEST part1 pass=%d fail=%d" % [_pass, _fail])
 	_build_director()
 
@@ -272,6 +274,64 @@ func _test_level_reference() -> void:
 	_ok(unchanged, "rendering_does_not_change_simulation_tiers",
 		"drawing 1 of 10 left all %d tiers untouched" % r.size())
 	cr.queue_free()
+
+
+## A STATIC character must not be left in its rig's BIND pose.
+##
+## The bind pose of every rig in this library is a T-pose with the arms straight out, so a distant
+## pedestrian that was never given a clip is visibly a scarecrow. STATIC is meant to cost nothing, and
+## this keeps that: the character is given one clip, writes exactly one pose, and then freezes. What is
+## asserted is the shape at the end, not the number of writes.
+func _test_static_not_bind_pose() -> void:
+	var sc = SkinnedCharacter.load_file("res://assets_skinned/readyplayer.levmsk")
+	if sc == null:
+		_ok(false, "static_freeze_rig_loads", "could not load readyplayer")
+		return
+	add_child(sc.root)
+	# Bind pose first: the arms are straight out, so the body is far wider than it is tall.
+	var bind_w := _arm_span(sc)
+	sc.set_anim_level(SkinnedCharacter.AnimLevel.STATIC)
+	sc.play("Walk_Loop")
+	for i in 5:
+		sc.advance(1.0 / 60.0)
+	var frozen_w := _arm_span(sc)
+	_ok(bind_w > 0.9, "static_freeze_bind_pose_is_t_pose",
+		"bind arm span %.2f m, which is the T-pose this test depends on" % bind_w)
+	_ok(frozen_w < bind_w * 0.85, "static_character_frozen_out_of_bind_pose",
+		"arm span went %.2f m -> %.2f m at STATIC" % [bind_w, frozen_w])
+	# And it must actually be frozen: more frames must not move it, or STATIC is not free.
+	var before := _arm_span(sc)
+	for i in 30:
+		sc.advance(1.0 / 60.0)
+	_ok(is_equal_approx(_arm_span(sc), before), "static_character_stays_frozen",
+		"arm span held at %.3f m over 30 more frames" % before)
+	sc.free_scene()
+	if is_instance_valid(sc.root):
+		sc.root.queue_free()
+
+
+## Horizontal spread of the posed body, in metres.
+##
+## Globals are composed here rather than read back with `get_bone_global_pose()`, which is stale under
+## the dummy renderer used by this suite: it returns the transform from before the pose was written.
+func _arm_span(sc) -> float:
+	var sk: Skeleton3D = sc.skeleton
+	var n := sk.get_bone_count()
+	var lo := INF
+	var hi := -INF
+	for j in n:
+		var g := sk.get_bone_pose_position(j)
+		var parent := sk.get_bone_parent(j)
+		var cur := j
+		while parent >= 0 and parent < cur:
+			var pr := sk.get_bone_pose_rotation(parent)
+			var ps := sk.get_bone_pose_scale(parent)
+			g = sk.get_bone_pose_position(parent) + Basis(pr).scaled(ps) * g
+			cur = parent
+			parent = sk.get_bone_parent(parent)
+		lo = minf(lo, g.x)
+		hi = maxf(hi, g.x)
+	return hi - lo
 
 
 # ---------------------------------------------------------------- 7. live director, driver starts
