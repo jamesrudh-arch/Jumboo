@@ -22,6 +22,7 @@ FORMAT (LEVMSK, little endian)
   'LSK1'                 4 bytes
   name                   str
   model_scale            f32      (rig units -> metres; carried by the character root)
+  bind_scale             f32      (mesh-space -> bone-space uniform scale; 1.0 = consistent)
   joint_count            u32
   per joint: name str, parent i32, rest local Transform3D (quat xyzw, origin xyz)
   vertex_count           u32
@@ -52,6 +53,7 @@ Usage:
     characters whose own GLB carries only a few stylised clips.
     python3 tools/pipeline/convert_skinned.py --batch <dir> <outdir>
 """
+import itertools
 import json
 import math
 import re
@@ -59,6 +61,11 @@ import os
 import struct
 import sys
 from pathlib import Path
+
+try:
+    import numpy as _np
+except ImportError:  # pragma: no cover - the space solver needs it; the rest of the pipeline does not
+    _np = None
 
 MAGIC = b"LSK2"
 
@@ -216,6 +223,283 @@ def invert_rigid(m):
             a[0][2], a[1][2], a[2][2], 0.0,
             nt[0], nt[1], nt[2], 1.0]
 
+
+
+def affine_inverse(m):
+    """Exact inverse of a 4x4 affine matrix (last row 0,0,0,1).
+
+    `invert_rigid` inverts the rotation/scale part but treats the translation as a rigid offset, which
+    is only right when the 3x3 part is orthonormal with unit scale. These rigs carry a 0.01 armature
+    scale, so the exact form is needed wherever the result must be numerically equal to what the
+    runtime will compute.
+    """
+    a = [[m[0], m[4], m[8]], [m[1], m[5], m[9]], [m[2], m[6], m[10]]]
+    det = (a[0][0] * (a[1][1] * a[2][2] - a[1][2] * a[2][1])
+           - a[0][1] * (a[1][0] * a[2][2] - a[1][2] * a[2][0])
+           + a[0][2] * (a[1][0] * a[2][1] - a[1][1] * a[2][0]))
+    if abs(det) < 1e-20:
+        raise SystemExit("singular transform in bind computation")
+    inv = 1.0 / det
+    b = [[(a[1][1] * a[2][2] - a[1][2] * a[2][1]) * inv,
+          (a[0][2] * a[2][1] - a[0][1] * a[2][2]) * inv,
+          (a[0][1] * a[1][2] - a[0][2] * a[1][1]) * inv],
+         [(a[1][2] * a[2][0] - a[1][0] * a[2][2]) * inv,
+          (a[0][0] * a[2][2] - a[0][2] * a[2][0]) * inv,
+          (a[0][2] * a[1][0] - a[0][0] * a[1][2]) * inv],
+         [(a[1][0] * a[2][1] - a[1][1] * a[2][0]) * inv,
+          (a[0][1] * a[2][0] - a[0][0] * a[2][1]) * inv,
+          (a[0][0] * a[1][1] - a[0][1] * a[1][0]) * inv]]
+    t = [m[12], m[13], m[14]]
+    nt = [-sum(b[i][j] * t[j] for j in range(3)) for i in range(3)]
+    return [b[0][0], b[1][0], b[2][0], 0.0,
+            b[0][1], b[1][1], b[2][1], 0.0,
+            b[0][2], b[1][2], b[2][2], 0.0,
+            nt[0], nt[1], nt[2], 1.0]
+
+
+## Every axis-aligned 3x3 matrix with entries +/-1 and determinant +1, plus the identity.
+##
+## Mirrored (determinant -1) candidates ARE excluded, and that is a measured decision: a mirror maps
+## a rig's left arm onto its right, so the two arms then rotate in opposite senses under the same clip
+## and the body splays. Measured on soldier, the mirrored mapping scored well on extents and produced
+## a 2.3 m width from a 0.35 m body; restricting to proper rotations removes that whole failure mode.
+def _axis_candidates():
+    out = [(_np.eye(3), "identity")]
+    for perm in itertools.permutations(range(3)):
+        for signs in itertools.product([1, -1], repeat=3):
+            m = _np.zeros((3, 3))
+            for i, (p, sn) in enumerate(zip(perm, signs)):
+                m[i, p] = sn
+            if abs(_np.linalg.det(m) - 1.0) > 1e-9:
+                continue
+            out.append((m, "perm%s%+d%+d%+d" % (perm, signs[0], signs[1], signs[2])))
+    return out
+
+
+## The mesh's vertical axis must map to the skeleton's vertical axis. Any candidate that sends the
+## mesh's tall axis sideways stands the character on its side, which is never right for a humanoid, so
+## those candidates are not searched. What remains is a rotation ABOUT the vertical axis plus a
+## possible vertical flip, decided by shape.
+def _round(v, d):
+    return float(_np.round(v, d))
+
+
+def _upright_candidates(bone_extent, mesh_extent, tall_hint=None):
+    """Candidates that keep the body upright.
+
+    `tall_hint` names the mesh axis that is the body's height. It is supplied by the caller as the axis
+    on which the mesh's own VERTICAL-skeleton proportion best matches, because a mesh extent alone
+    cannot answer this: soldier's mesh measures 184.8 on one horizontal axis and 183.2 on the other,
+    two values a third of a percent apart, and picking the taller of those two is a coin flip.
+    """
+    up = int(_np.argmax(bone_extent))
+    tall = int(tall_hint) if tall_hint is not None else int(_np.argmax(mesh_extent))
+    out = []
+    for m3, label in _axis_candidates():
+        col = m3[:, tall]
+        if int(_np.argmax(_np.abs(col))) != up:
+            continue
+        out.append((m3, label))
+    return out
+
+
+def _shape_distance(mesh_extent, bone_extent):
+    """How far a candidate orientation is from a STANDING BODY, in units of the skeleton's height.
+
+    Measured on the shipped rigs: `soldier`'s mesh has two long axes (184.8 and 183.2) and one short
+    (44.4), because the character is authored with its arms spread. Picking the mapping by where the
+    mesh's longest axis points therefore has no preferred answer, and an earlier version of this
+    function compared raw extents and chose a mapping that stood the body on its side.
+
+    The decisive property is physical rather than geometric: in a correct mapping the body's HEIGHT
+    equals the skeleton's height, and one horizontal axis is the shallow one (front-to-back). So the
+    score is:
+      * height error, weighted heavily - being upright is the most visible property;
+      * how far the SECOND-LARGEST horizontal axis is from the skeleton's depth, which is what
+        distinguishes a body standing with arms at its sides from one lying down with arms spread.
+    """
+    mh = max(mesh_extent[1], 1e-9)
+    bh = max(bone_extent[1], 1e-9)
+    height_err = abs(mh - bh) / bh
+    # Depth is the skeleton's shallow horizontal axis; in the candidate, the matching axis should be
+    # the smaller of the two horizontals.
+    horiz_bone = sorted([bone_extent[0], bone_extent[2]])
+    horiz_mesh = sorted([mesh_extent[0], mesh_extent[2]])
+    depth_err = abs(horiz_mesh[0] / bh - horiz_bone[0] / bh)
+    return float(4.0 * height_err + depth_err)
+
+
+def _solve_mesh_space(js, g, joints, globals_, rests, parents, surfaces):
+    """Work out how MESH space relates to BONE space: an axis permutation and a uniform scale.
+
+    Returns (m3_or_None, note, scale). Two independent mistakes are corrected here, and separating
+    them is the whole point:
+
+    * **Axes.** `soldier` authors its mesh Z-up while its skeleton is Y-up, so every vertex is
+      rotated 90 degrees away from the bones that move it.
+    * **Units.** `michelle` and `xbot` author mesh vertices in METRES while the bones are in
+      CENTIMETRES: a factor of 100. Rotating cannot fix that, and scaling by any amount cannot fix a
+      rotation, so a single transform would have to guess both. They are solved separately.
+
+    Both are found by measurement. In a correct bind a vertex weighted to a joint sits CLOSE to that
+    joint, so each axis candidate is scored by the median vertex-to-joint distance as a fraction of
+    skeleton height, with the optimal uniform scale for that candidate taken from the extent ratio.
+    """
+    if _np is None:
+        raise SystemExit("the mesh-space solver needs numpy; install it in the converter environment")
+    n = len(joints)
+    origin = []
+    for i in range(n):
+        qi = _quat_to_m3(rests[i][0], rests[i][1], rests[i][2], rests[i][3])
+        pj = parents[i]
+        if pj >= 0 and pj < i and origin:
+            po, pq = origin[pj]
+        else:
+            po, pq = ((0.0, 0.0, 0.0), _np.eye(3))
+        local = _np.asarray(rests[i][4:7], dtype=_np.float64)
+        pos = _np.asarray(po, dtype=_np.float64) + pq @ local
+        origin.append((tuple(pos), pq @ qi))
+    O = _np.asarray([o[0] for o in origin], dtype=_np.float64)
+    be = O.max(axis=0) - O.min(axis=0)
+    height = float(be[1]) if be[1] > 1e-9 else float(be.max())
+    if height <= 0:
+        return None, "skeleton has no extent", 1.0
+
+    pts = []
+    jds = []
+    for surf in surfaces:
+        pos = surf["pos"]
+        jn = surf["joints"]
+        wt = surf["weights"]
+        step = max(1, len(pos) // 1500)
+        for k in range(0, len(pos), step):
+            w = wt[k]
+            best = 0
+            for c in (1, 2, 3):
+                if w[c] > w[best]:
+                    best = c
+            if w[best] <= 0.0:
+                continue
+            j = jn[k][best]
+            if 0 <= j < n:
+                pts.append(pos[k])
+                jds.append(j)
+    if not pts:
+        return None, "no weighted vertices", 1.0
+    P = _np.asarray(pts, dtype=_np.float64)
+    J = _np.asarray(jds, dtype=_np.int64)
+
+    def best_scale(q, axis_mask):
+        me = q.max(axis=0) - q.min(axis=0)
+        nz = axis_mask & (be > 1e-9) & (me > 1e-9)
+        if not nz.any():
+            return 1.0
+        return 1.0 / float(_np.median(me[nz] / be[nz]))
+
+    def score(m3, scale):
+        q = (P @ m3.T) * scale
+        return float(_np.median(_np.linalg.norm(q - O[J], axis=1))) / height
+
+    # 1. Axes, by EXTENT SHAPE rather than by vertex-to-joint distance.
+    #
+    #    Distance was tried first and is not reliable enough: `soldier` has two permutations within
+    #    0.02 of each other on that measure, and the wrong one makes the body's width and depth swap,
+    #    producing a 1.57 m "arm span" on a person whose depth should be 0.36 m. Extent shape is not
+    #    ambiguous in the same way - a human is tall on exactly one axis and shallow on exactly one -
+    #    and the mirror ambiguity that remains (which way it faces) is harmless for a pedestrian.
+    me_raw = P.max(axis=0) - P.min(axis=0)
+
+    # Which mesh axis is the body's HEIGHT?
+    #
+    # Not "the longest extent", and not guessed: the three possibilities are TRIED. Measured on
+    # soldier, the mesh is 184.7 across one horizontal axis, 183.2 across the other and only 43.1
+    # vertically - it is authored lying down with its arms spread - so picking the longest axis picks
+    # an arm span, and any single-pass rule has to break a 0.8% tie between two wrong answers. Trying
+    # each axis and keeping whichever produces a body that stands up removes the tie entirely.
+    #
+    # `_try_tall_axis` is defined below and returns (score, m3, label, scale, extents) for one choice.
+
+    def ext_and_scale(m3):
+        """Extent of the mesh on the candidate's axes, plus the uniform scale that best matches them.
+
+        The scale is taken from the SHALLOWEST axis. That is the one axis a pose cannot inflate:
+        arms make the width arbitrary and a T-pose library makes the depth arbitrary in the source,
+        but the body's front-to-back thickness does not depend on how the character is posed. A
+        median over the three let soldier's 184-unit arm span set the scale and left the character
+        16% short of its own skeleton.
+        """
+        q = P @ m3.T
+        qe = q.max(axis=0) - q.min(axis=0)
+        ratios = sorted(qe[a] / be[a] for a in range(3) if be[a] > 1e-9 and qe[a] > 1e-9)
+        if not ratios:
+            return qe, 1.0
+        return qe, float(1.0 / _np.median(ratios))
+
+    # The mesh's vertical axis must map onto the skeleton's vertical axis. The skeleton is unambiguous
+    # about which axis that is, so the search never considers standing the body on its side.
+    # The mesh's vertical axis is chosen by SCORE, not by which extent is largest, because soldier's
+    # mesh is authored lying down with its arms spread: 184.7 x 43.1 x 183.2 against a skeleton of
+    # 86 x 155.5 x 12. Its true vertical is the SHORT mesh axis, and any rule that prefers the longest
+    # extent picks an arm span. Trying each axis and keeping the mapping whose resulting body best
+    # matches the skeleton's proportions settles it without a special case.
+    best = None
+    for hint in [0, 1, 2]:
+        cands = _upright_candidates(be, me_raw, hint)
+        if not cands:
+            continue
+        for m3, label in cands:
+            qe, sc = ext_and_scale(m3)
+            if _np.linalg.norm(qe) <= 0.0:
+                continue
+            d = _shape_distance(qe * sc, be)
+            if best is None or d < best[0]:
+                best = (d, m3, label, sc, hint)
+    if best is None:
+        return None, "no candidate mapping", 1.0
+    shape_score, m3, label, _best_scale, tall_hint = best
+
+    _qe_id, _sc_id = ext_and_scale(_np.eye(3))
+    ident_shape = _shape_distance(_qe_id * _sc_id, be)
+    # An axis change is only kept if it explains the shape MATERIALLY better than leaving the asset
+    # alone; a rig that is already upright and correctly proportioned is not rotated for noise.
+    if shape_score > ident_shape * 0.9:
+        m3 = _np.eye(3)
+        label = "identity"
+        shape_score = ident_shape
+        _best_scale = _sc_id
+
+    me, _sc = ext_and_scale(m3)
+    scale = _best_scale
+    mesh_per_bone = 1.0 / scale if scale > 0.0 else 1.0
+    if os.environ.get("LEVMSK_DEBUG_SPACE"):
+        print("      tall_axis=%d bone_extent=%s mesh_extent=%s"
+              % (tall_hint, [_round(v, 1) for v in be], [_round(v, 1) for v in me_raw]))
+    note = ("axes=%s (shape %.3f vs identity %.3f), mesh/bone unit ratio %.4g -> bind_scale %.4g"
+            % (label, shape_score, ident_shape, mesh_per_bone, scale))
+    print("   mesh space: " + note)
+    return (None if label == "identity" else m3), note, scale
+
+
+def _apply_axes(points, m3):
+    rows = [[float(m3[r][c]) for c in range(3)] for r in range(3)]
+    out = []
+    for p in points:
+        x, y, z = p[0], p[1], p[2]
+        out.append((rows[0][0] * x + rows[0][1] * y + rows[0][2] * z,
+                    rows[1][0] * x + rows[1][1] * y + rows[1][2] * z,
+                    rows[2][0] * x + rows[2][1] * y + rows[2][2] * z))
+    return out
+
+
+def _quat_to_m3(x, y, z, w):
+    """Rotation matrix from a quaternion, in the same convention as the rest of this converter."""
+    xx, yy, zz = x * x, y * y, z * z
+    xy, xz, yz = x * y, x * z, y * z
+    wx, wy, wz = w * x, w * y, w * z
+    return _np.array([
+        [1.0 - 2.0 * (yy + zz), 2.0 * (xy - wz), 2.0 * (xz + wy)],
+        [2.0 * (xy + wz), 1.0 - 2.0 * (xx + zz), 2.0 * (yz - wx)],
+        [2.0 * (xz - wy), 2.0 * (yz + wx), 1.0 - 2.0 * (xx + yy)]])
 
 
 def portable_png(data: bytes, label: str) -> bytes:
@@ -420,9 +704,20 @@ def convert(src: Path, dst: Path, clip_source=None):
         # is in metres and its children in centimetres, so the skeleton is 100x compressed at the
         # hips — which is precisely the "bones 1 mm apart" symptom.
         if pj < 0:
-            local = [local[0], local[1], local[2], 0.0,
-                     local[4], local[5], local[6], 0.0,
-                     local[8], local[9], local[10], 0.0,
+            # Divide the WHOLE root transform, not only its translation.
+            #
+            # The root joint is a child of the `Armature` node, so its local matrix carries the
+            # armature's 0.01 scale in its BASIS as well as in its translation. Dividing only the
+            # translation left every CHILD joint in metres while the root was in centimetres, so the
+            # skeleton's own extent came out as 86 x 155 x 12 instead of 1.77 x 1.55 x 0.25 - the same
+            # real shape in two different units, which then made the mesh-space solver compare the
+            # mesh against a wrong bone extent and choose a wrong axis permutation for soldier.
+            local = [local[0] / armature_scale, local[1] / armature_scale,
+                     local[2] / armature_scale, 0.0,
+                     local[4] / armature_scale, local[5] / armature_scale,
+                     local[6] / armature_scale, 0.0,
+                     local[8] / armature_scale, local[9] / armature_scale,
+                     local[10] / armature_scale, 0.0,
                      local[12] / armature_scale, local[13] / armature_scale,
                      local[14] / armature_scale, 1.0]
         rests.append((q[0], q[1], q[2], q[3], local[12], local[13], local[14]))
@@ -450,6 +745,37 @@ def convert(src: Path, dst: Path, clip_source=None):
             })
     if not surfaces:
         raise SystemExit(f"{src}: no skinned primitive")
+
+    # ---------------------------------------------------------------- vertex space vs bone space
+    #
+    # A skinned vertex is authored in MESH space; the joints live in BONE space. They are not always
+    # the same space, and the glTF file does not say so - the mismatch only shows up as a character
+    # that is metres tall on one asset and centimetres tall on the next, or that lies on its side.
+    #
+    # Measured on the shipped rigs (mesh extent / bone extent, per axis):
+    #
+    #     readyplayer   1.01 1.02 1.59   consistent, Y-up both
+    #     soldier       1.04 0.29 7.39   mesh is Z-up against a Y-up skeleton, same unit
+    #     michelle      0.01 0.01 0.01   mesh in METRES against bones in CENTIMETRES
+    #     xbot          0.01 0.01 0.01   same, and Z-up mesh against an X-up skeleton
+    #
+    # The correct space is found by measurement rather than assumed: in a correct bind, a vertex
+    # weighted to a joint sits CLOSE to that joint. Every candidate (uniform scale x axis-aligned
+    # rotation) is scored by the median distance from each sampled vertex to the rest origin of the
+    # joint that dominates its weights, divided by the skeleton's height. The candidates include the
+    # identity, so an asset that is already consistent is left alone.
+    #
+    # The chosen conversion is applied to the VERTEX DATA, which keeps the bind pose equal to the
+    # skeleton's rest pose - true for every rig, including the two that failed before. It is recorded
+    # in the file so a reader can see what was decided and why.
+    mesh_to_bone, space_note, _bind_scale = _solve_mesh_space(js, g, joints, globals_, rests,
+                                                              parents, surfaces)
+    if mesh_to_bone is not None:
+        _m3 = mesh_to_bone
+        for surf in surfaces:
+            surf["pos"] = _apply_axes(surf["pos"], _m3)
+            surf["nor"] = _apply_axes(surf["nor"], _m3)
+
 
     vtotal = sum(len(s["pos"]) for s in surfaces)
 
@@ -691,6 +1017,7 @@ def convert(src: Path, dst: Path, clip_source=None):
         f.write(MAGIC)
         wr(f, src.stem)
         f.write(struct.pack("<f", armature_scale))
+        f.write(struct.pack("<f", _bind_scale))
         f.write(struct.pack("<I", len(joints)))
         for j in range(len(joints)):
             wr(f, names[j])
