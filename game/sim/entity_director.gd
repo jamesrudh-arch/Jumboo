@@ -655,11 +655,23 @@ func _simulate(delta: float) -> void:
 ## not necessarily simulated this frame.
 func _render(_delta: float) -> void:
 	var origin := _focus_pos()
+	# Pedestrians that already have a rigged character are NOT drawn here.
+	#
+	# This is a second render path for the same entity: a MultiMesh of untextured cylinders. While the
+	# crowd was untextured it was easy to mistake for the intended representation, but with the rigs
+	# working it drew a grey bollard beside every pedestrian - two bodies for one person. Measured:
+	# 1.2 m tall, r=0.28 m, sitting at the pedestrian's feet. The instanced path stays for entities
+	# that have NO rig (vehicles, animals, and any pedestrian whose character failed to attach), which
+	# is exactly the case it was written for.
 	for k in [Kind.Kind.PEDESTRIAN, Kind.Kind.VEHICLE, Kind.Kind.ANIMAL]:
 		var xs: Array[Transform3D] = []
 		for e in registry.all():
 			if e.kind != k:
 				continue
+			if k == Kind.Kind.PEDESTRIAN:
+				var view = views.get(e.id)
+				if view != null and view.character != null:
+					continue
 			var d := origin.distance_to(e.position)
 			if d > CROWD_DRAW_RANGE:
 				continue
@@ -797,10 +809,19 @@ func plan() -> Dictionary:
 	return _plan
 
 
+## Bodies actually drawn this frame: instanced primitives plus rigged characters.
+##
+## The instanced crowds alone stopped being the whole answer once pedestrians got real rigs, because
+## those are drawn by their own MeshInstance3D and never appear in a MultiMesh. Counting only the
+## instanced path would report zero for a district full of rigged people.
 func drawn_total() -> int:
 	var n := 0
 	for k in crowds:
 		n += (crowds[k] as CrowdRenderer).drawn
+	for id in views:
+		var v: EntityView = views[id]
+		if v != null and v.bound and v.character != null:
+			n += 1
 	return n
 
 

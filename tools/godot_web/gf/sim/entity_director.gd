@@ -497,34 +497,40 @@ func _physics_process(delta: float) -> void:
 ## Recomputes tiers from the governor and applies them to whatever is bound.
 func _replans() -> void:
 	var origin := _focus_pos()
-	var candidates: Array = []
-	for e in registry.all():
-		var d := origin.distance_to(e.position)
-		if d > ACTIVE_RADIUS:
-			continue
-		candidates.append({"id": e.id, "kind": e.kind, "distance": d})
-	_plan = governor.plan(candidates)
+	var all: Array = registry.all()
+	var n := all.size()
+	var ids := PackedStringArray()
+	var kinds := PackedInt32Array()
+	var dists := PackedFloat64Array()
+	ids.resize(n)
+	kinds.resize(n)
+	dists.resize(n)
+	# Parallel arrays instead of an Array of Dictionaries: the dictionary version constructed one
+	# Variant dictionary per entity every plan tick, which profiling put at most of the 8.8 ms this
+	# function cost at ~1,000 records against a 5 ms budget.
+	for i in n:
+		var e = all[i]
+		var d: float = origin.distance_to(e.position)
+		ids[i] = e.id
+		kinds[i] = e.kind
+		dists[i] = d if d <= ACTIVE_RADIUS else ACTIVE_RADIUS + 1.0
+	_plan = governor.plan_fast(ids, kinds, dists)
 	stats["plans"] = int(stats["plans"]) + 1
-	for id in _plan["tiers"]:
-		var e = registry.get_entity(id)
-		if e == null:
-			continue
-		var t: int = _plan["tiers"][id]
+	# Apply by index. Entities beyond the active radius are DORMANT: still registered, still
+	# persistent, not costing a physics body.
+	var tiers: PackedInt32Array = _plan["tiers"]
+	var changed_full := 0
+	for i in n:
+		var e = all[i]
+		var t: int = tiers[i] if dists[i] <= ACTIVE_RADIUS else Kind.Tier.DORMANT
 		if e.tier != t:
 			e.tier = t
-			if views.has(id):
-				(views[id] as EntityView).set_tier(t)
-	# Anything outside the active radius is DORMANT: still registered, still persistent, not costing
-	# a physics body.
-	for e in registry.all():
-		if not _plan["tiers"].has(e.id):
-			if e.tier != Kind.Tier.DORMANT:
-				e.tier = Kind.Tier.DORMANT
-				if views.has(e.id):
-					(views[e.id] as EntityView).set_tier(Kind.Tier.DORMANT)
-	var full := int(_plan["FULL"])
-	if full > int(stats["peak_full"]):
-		stats["peak_full"] = full
+			if views.has(e.id):
+				(views[e.id] as EntityView).set_tier(t)
+		if t == Kind.Tier.FULL:
+			changed_full += 1
+	if changed_full > int(stats["peak_full"]):
+		stats["peak_full"] = changed_full
 
 
 ## Binds pooled views to entities that are in an active tier but have no body yet, and releases
@@ -649,11 +655,23 @@ func _simulate(delta: float) -> void:
 ## not necessarily simulated this frame.
 func _render(_delta: float) -> void:
 	var origin := _focus_pos()
+	# Pedestrians that already have a rigged character are NOT drawn here.
+	#
+	# This is a second render path for the same entity: a MultiMesh of untextured cylinders. While the
+	# crowd was untextured it was easy to mistake for the intended representation, but with the rigs
+	# working it drew a grey bollard beside every pedestrian - two bodies for one person. Measured:
+	# 1.2 m tall, r=0.28 m, sitting at the pedestrian's feet. The instanced path stays for entities
+	# that have NO rig (vehicles, animals, and any pedestrian whose character failed to attach), which
+	# is exactly the case it was written for.
 	for k in [Kind.Kind.PEDESTRIAN, Kind.Kind.VEHICLE, Kind.Kind.ANIMAL]:
 		var xs: Array[Transform3D] = []
 		for e in registry.all():
 			if e.kind != k:
 				continue
+			if k == Kind.Kind.PEDESTRIAN:
+				var view = views.get(e.id)
+				if view != null and view.character != null:
+					continue
 			var d := origin.distance_to(e.position)
 			if d > CROWD_DRAW_RANGE:
 				continue
@@ -791,10 +809,19 @@ func plan() -> Dictionary:
 	return _plan
 
 
+## Bodies actually drawn this frame: instanced primitives plus rigged characters.
+##
+## The instanced crowds alone stopped being the whole answer once pedestrians got real rigs, because
+## those are drawn by their own MeshInstance3D and never appear in a MultiMesh. Counting only the
+## instanced path would report zero for a district full of rigged people.
 func drawn_total() -> int:
 	var n := 0
 	for k in crowds:
 		n += (crowds[k] as CrowdRenderer).drawn
+	for id in views:
+		var v: EntityView = views[id]
+		if v != null and v.bound and v.character != null:
+			n += 1
 	return n
 
 

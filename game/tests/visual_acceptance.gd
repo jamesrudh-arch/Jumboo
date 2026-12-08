@@ -91,8 +91,25 @@ func _capture_district(dname: String) -> void:
 	var animated := _count_animated(45.0)
 	_audit_placeholders(dname)
 	print("VISUAL district %s bound45=%d animated45=%d" % [dname, _count_bound(45.0), animated])
+	# LOOK AT THE CROWD, not at whatever the player was facing. A district shot taken from behind the
+	# player's shoulder pointed at a blank wall in Violet Mile and showed no pedestrians at all, which
+	# is worthless as acceptance evidence for "the crowd is present and textured".
+	var look := _crowd_centroid(entrance, 45.0)
+	var cam := Camera3D.new()
+	cam.fov = 60.0
+	_main.add_child(cam)
+	cam.global_position = entrance + Vector3(0.0, 6.5, 0.0) - (look - entrance).normalized() * 14.0
+	cam.look_at(look + Vector3(0.0, 1.0, 0.0), Vector3.UP)
+	cam.current = true
+	await get_tree().process_frame
 	print("SHOT_AT district_%s" % dname.replace(" ", "_"))
-	await get_tree().physics_frame
+	# The harness reads the framebuffer one presented frame late, so the camera must survive several
+	# frames AFTER the tag. Freeing it one frame later captured the restored player view instead.
+	for i in 8:
+		await get_tree().process_frame
+	cam.queue_free()
+	if _player.camera != null:
+		_player.camera.current = true
 
 
 ## A pedestrian close-up. The HUD is hidden and a temporary camera is placed a couple of metres from
@@ -127,7 +144,10 @@ func _capture_closeups() -> void:
 		print("VISUAL closeup %s model=%s" % [dname,
 			str(target.character.rig.model_name) if target.character != null else "?"])
 		print("SHOT_AT closeup_%s" % dname.replace(" ", "_"))
-		await get_tree().physics_frame
+		# Same one-frame-late readback as the district shot: the temporary camera has to stay current
+		# for a few frames after the tag or the frame saved is the player's view.
+		for i in 8:
+			await get_tree().process_frame
 		cam.queue_free()
 		if _player.camera != null:
 			_player.camera.current = true
@@ -184,6 +204,24 @@ func _audit_placeholders(dname: String) -> void:
 			v.model_for(String(v.entity_id)),
 			str(v._body_mesh.visible) if v._body_mesh != null else "none"])
 
+
+
+## Average position of animate pedestrians within `radius` of `near`. The district camera needs an
+## aim point; without one it framed a wall.
+func _crowd_centroid(near: Vector3, radius: float) -> Vector3:
+	var sum := Vector3.ZERO
+	var n := 0
+	for id in _director.views:
+		var v = _director.views[id]
+		if v == null or not v.bound or v.kind != 0:
+			continue
+		if near.distance_to(v.global_position) > radius:
+			continue
+		sum += v.global_position
+		n += 1
+	if n == 0:
+		return near + Vector3(0.0, 0.0, -10.0)
+	return sum / float(n)
 
 
 func _nearest_animating(origin: Vector3, radius: float, skip: Array):

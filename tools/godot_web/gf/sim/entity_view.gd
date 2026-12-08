@@ -181,7 +181,7 @@ func attach_character(model: String) -> bool:
 		return false
 	var sc = SkinnedCharacter.load_file(path)
 	if sc == null:
-		push_warning("CHARFAIL %s" % path)
+		push_warning("LEVMSK: could not attach character '%s'" % path)
 		_model_paths[path] = false
 		return false
 	_model_paths[path] = true
