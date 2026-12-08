@@ -387,7 +387,16 @@ forgotten, and it would fail loudly if `readyplayer` regressed.
    math ran at all. **Still broken**: `soldier` Run measured 3.94 x 4.36 x 3.03. The defect is in the
    source assets, not in the retargeting.
 
-**What the evidence now points to, and what to measure next.** The rig that works has a real skeletal
+3. **Bind poses.** Compared each rig's authored `inverseBindMatrices` against the inverse of its
+   joint globals, per joint. `readyplayer` agrees exactly (worst 0.0000). `michelle` and `xbot` agree
+   to 0.0001 - their matrices carry a x100 scale, which is the metres-against-centimetres mismatch
+   already known, and they are self-consistent. Only **`soldier` is inconsistent**: all 49 of 49
+   bind matrices disagree, worst error **100.0 at the hips**. So a wrong bind pose explains `soldier`
+   and does NOT explain `michelle`/`xbot`. Do not "fix" all four by swapping bind matrices.
+
+**What the evidence now points to, and what to measure next.** For `michelle` and `xbot` the bind
+pose is provably right, so the defect must be in the POSE space - how a clip's joint rotations compose
+with the rest pose. The rig that works has a real skeletal
 roll - `LeftArm` rest is rotated 57.65 deg, `LeftUpLeg` 183.78 deg, `Spine` 7.88 deg. The three broken
 rigs have essentially zero roll on the same bones (`soldier`: Hips 180, Spine 0, LeftArm 0; `xbot`:
 all zero). Zero roll is consistent with a bind pose stated in a space whose axes do not match the bone
