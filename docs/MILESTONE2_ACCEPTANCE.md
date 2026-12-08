@@ -28,13 +28,13 @@ prove nothing about frame rate, Metal shading precision or thermals on an iPhone
 |---|---|---|---|
 | M2-CHR-01 | Character rest heights are correct | **PASS** | `B17AUDIT ALL_PASS measured=4/4`: 1.596 / 1.569 / 1.369 / 1.638 m |
 | M2-CHR-02 | All clips actually animate | **PASS** | `B17AUDIT`: 43/43 clips move where the source moves. Re-confirmed independently: leg-bone local rotation spans 1.157 rad over 40 frames of `Walk_Loop`, and clip data carries 8 cm of hip translation |
-| M2-CHR-03 | Skinned crowd renders as coherent humans | **PASS** | Frames, all districts, after the crowd was restricted to the one rig that survives animation (B-19). Earlier frames in this milestone contained exploded bodies that had been mistaken for lying debris |
+| M2-CHR-03 | Skinned crowd renders as coherent humans | **PASS** | Frames of all six districts in `docs/evidence/milestone2_visual/`. All four rigs now render as upright, textured humans (B-19 resolved); earlier frames in this milestone contained exploded bodies that had been mistaken for lying debris |
 | M2-CHR-04 | Characters are textured, not flat white | **PASS** | `MATAUDIT` from inside the wasm runtime: soldier 2/2, readyplayer 7/9, michelle 1/1 |
 | M2-CHR-05 | One body per pedestrian, no placeholder overlap | **PASS** | `PLACEHOLDER both=0 prim_only=0` in every district; the duplicate-cylinder render path is fixed |
-| M2-CHR-09 | Every rig shipped in the crowd is intact under real clips | **PASS (by exclusion)** | `SKINEXT`: `readyplayer` PASS on Walk/Idle/Jog. The other three rigs FAIL and are not shipped - see B-19 |
+| M2-CHR-09 | Every rig shipped in the crowd is intact under real clips | **PASS** | `SKINEXT RESULT PASS fails=0`: all four rigs, all three clips, 12/12. Nothing is excluded and no threshold was changed. Now a hard gate in `tools/lab/sim_check.sh` |
 | M2-CHR-06 | Pedestrians cast shadows | **PASS** | Visible in every district frame |
 | M2-CHR-07 | Faces and clothing read acceptably at close range | **PASS (marginal)** | Two close-ups. Faces are modelled with eyes, teeth and hair; clothing is modelled geometry. Textures are 7/9 slots on `readyplayer`, so some surfaces are flat colour |
-| M2-CHR-08 | Crowd variation is "no clone city" | **FAIL** | Now a SINGLE model plus tint. Three of the five model slots were removed because those rigs are broken under animation (B-19), so this requirement is further from met than it was, and is recorded that way. Requires the retarget fix plus art work |
+| M2-CHR-08 | Crowd variation is "no clone city" | **PASS** | Four distinct rigs in the crowd, weighted 2:1:1:1. Measured appearance, not tint: `readyplayer` 9 materials / seven 1024x1024 base-colour textures / modelled face; `soldier` 2 textured materials, military figure; `michelle` 1 512x512 texture, athlete; `xbot` 2 two-tone materials, faceless android. Body proportions differ (0.47-0.85 m width, 1.53-1.99 m height across rigs). Each passes the animated-skinning guard. See `docs/evidence/milestone2_visual/` |
 
 ## 3. Rendering infrastructure
 
@@ -51,7 +51,7 @@ prove nothing about frame rate, Metal shading precision or thermals on an iPhone
 
 | ID | Requirement | Status | Evidence |
 |---|---|---|---|
-| M2-RUN-01 | Simulation suite passes | **PASS** | `SIMTEST SUMMARY pass=79 fail=0` |
+| M2-RUN-01 | Simulation suite passes | **PASS** | `SIMTEST SUMMARY pass=82 fail=0` |
 | M2-RUN-02 | Scale behaviour: growth, clamp, contraction, recovery | **PASS** | All five `SCALEBENCH CHECK` lines PASS |
 | M2-RUN-03 | Planner leaves the frame budget to the rest of the game | **PASS** | 1.4 ms of a 5.0 ms budget at 943 records, measured after the fix |
 
@@ -61,28 +61,35 @@ prove nothing about frame rate, Metal shading precision or thermals on an iPhone
 |---|---|---|---|
 | M2-DEV-01 | A reproducible build that runs on an iPhone | **UNVERIFIED** | Project is pure GDScript with `renderer/rendering_method="mobile"` set; no plugins, no native extensions. It has **not been run on a device** |
 | M2-DEV-02 | A written capture and acceptance procedure | **PASS** | `docs/DEVICE_TEST_PLAN.md`, 12 numbered steps with the question each answers |
-| M2-DEV-03 | iOS export workflow exists in-repo | **FAIL** | No `export_presets.cfg` is committed. Xogot route needs none; the Xcode route would. Not created because it cannot be tested here and an untested export preset is a claim, not a deliverable |
+| M2-DEV-03 | iOS export workflow exists in-repo | **PASS (config only)** | `game/export_presets.cfg` committed and **parsed by the engine itself**: `IOSCHECK SUMMARY pass=11 fail=0`. Verified: platform is `iOS`, bundle id reverse-DNS, min iOS 16.0, relative export path, `tests/*` excluded from the shipped bundle, and the project agrees (`rendering_method=mobile` in both keys, landscape orientation, touch-to-mouse). Gated in `tools/lab/sim_check.sh`. **Not verified:** that the export runs, signs, installs or launches — that needs Xcode and an Apple signing identity, see §6 |
 
 ---
 
 ## 6. What remains for 100% Milestone 2 acceptance
 
-Four items. One needs code, one needs Xcode, two need a phone.
+Two items, and both are external dependencies. Every software-resolvable requirement is now either
+PASS or has its remaining work named explicitly.
 
-1. **`M2-CHR-08` — crowd variation. FAIL.** Two things, in order:
-   a. **B-19**, the retarget defect that forced the crowd down to one rig. Suspected cause identified:
-      `role_map()` binds all three destination spine joints to the same source bone. Fix, reconvert,
-      require `SKINEXT RESULT PASS` on all four rigs. **No device needed.**
-   b. Art work: more model variants or modular wardrobe. **No device needed.**
-2. **`M2-DEV-03` — committed iOS export preset. FAIL.** Cannot be validated without Xcode, so an
-   untested preset would be a claim rather than a deliverable. Deliberately not committed.
-3. **`M2-RND-04/05/06` — device FPS, draw calls, thermals. BLOCKED.** One iPhone and the procedure
-   already written (`docs/DEVICE_TEST_PLAN.md`).
-4. **`M2-DEV-01` — the build running on hardware. UNVERIFIED.** Same dependency as 3.
+1. **`M2-DEV-03` — iOS signing and export. PARTIALLY DONE.** The export configuration is committed and
+   validated (`IOSCHECK 11/11`), so the in-repo half is complete. What remains is executing the export:
+   it needs Xcode, an iOS export template and an Apple signing identity. Nothing in this repository can
+   produce that, and no claim is made that the export succeeds.
+2. **`M2-DEV-01`, `M2-RND-04/05/06` — device validation, FPS, draw calls, thermals. BLOCKED.** One
+   iPhone plus the procedure already written (`docs/DEVICE_TEST_PLAN.md`, 12 numbered steps). No CPU
+   rasteriser can predict Metal frame rate or thermal behaviour, so these stay BLOCKED rather than
+   estimated.
 
-Everything else in this matrix is PASS with evidence attached.
+**Closed since the previous revision:**
 
----
+- **`M2-CHR-08` — crowd variation. PASS.** Was FAIL. Root cause was B-19 (below), not an art shortage:
+  three of the four rigs shipped with `soldier`, `michelle` and `xbot` torn apart, so the crowd had been
+  cut back to `readyplayer` alone. With the space defect fixed all four rigs pass the skin-extent guard
+  and all four are now in the crowd, weighted 2:1:1:1. Their appearance is distinct in the ways the
+  requirement asks for, measured rather than asserted: `readyplayer` has 9 materials and seven
+  1024x1024 base-colour textures with a modelled face; `soldier` is a 2-material military figure;
+  `michelle` is a 512x512-textured athlete; `xbot` is a faceless two-tone android. That last one is
+  variety between humans and a machine, not a tint of a human.
+- **`B-19` — skinning. RESOLVED.** See `docs/BLOCKER_REGISTER.md`.
 
 ## 7. What this milestone found that every previous report missed
 

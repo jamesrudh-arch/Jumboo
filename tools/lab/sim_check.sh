@@ -32,10 +32,18 @@ fi
 SKIN=$(timeout 300 "$GODOT" --headless --path "$(pwd)/game" --script tests/skin_extent_check.gd 2>&1)
 echo "$SKIN" | grep -E '^SKINEXT'
 if ! echo "$SKIN" | grep -q 'SKINEXT RESULT PASS'; then
-  # soldier/michelle/xbot are known-broken and deliberately not shipped; the crowd uses readyplayer
-  # only. They are reported here so the defect stays visible instead of being forgotten.
-  echo "RIG INTEGRITY: known-broken rigs present (see docs/BLOCKER_REGISTER.md B-19);" \
-       "the crowd ships readyplayer only and it PASSES"
+  # Every rig in the library is shipping, so a failing rig is a shipping defect, not a note.
+  echo "RIG INTEGRITY: FAIL - a rig that ships does not hold human proportions under animation"
+  echo "             see docs/BLOCKER_REGISTER.md B-19"
+  FAIL=1
+fi
+# iOS export readiness: the preset must exist and agree with the project. This proves the
+# configuration only - it cannot export, sign or run on a device, and does not claim to.
+IOS=$(timeout 300 "$GODOT" --headless --path "$(pwd)/game" --script tests/ios_export_check.gd 2>&1)
+echo "$IOS" | grep -E '^IOSCHECK'
+if ! echo "$IOS" | grep -q 'IOSCHECK RESULT PASS'; then
+  echo "IOS EXPORT CONFIG: FAIL"
+  FAIL=1
 fi
 echo "SIM CHECK: $([ "$FAIL" -eq 0 ] && echo PASS || echo FAIL)"
 exit $FAIL

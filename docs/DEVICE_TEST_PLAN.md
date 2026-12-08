@@ -30,8 +30,15 @@ Cite this file's step numbers in any report. Do not write "verified on device" f
 **Route B — Godot on a macOS host + Xcode.**
 
 1. Open `game/project.godot` in the Godot 4.7 editor and install the iOS export template.
-2. *Project → Export → Add… → iOS*, then *Export Project* and build with Xcode.
-3. The project requires no plugins and no native extensions; it is pure GDScript plus the converted
+2. `game/export_presets.cfg` is already committed, so the iOS preset appears without re-creating it.
+   It is configured for `com.leverage.cindercity`, minimum iOS 16.0, landscape, and it excludes
+   `tests/*` from the shipped bundle. Verified by `tests/ios_export_check.gd` (`IOSCHECK 11/11`), which
+   checks that the file parses and agrees with `project.godot`. **That check does not export, sign or
+   install anything.**
+3. Before exporting, put your Apple team ID in `application/app_store_team_id` (it is deliberately
+   empty — a signing identity is not something this repository can supply or fabricate).
+4. *Project → Export → Export Project*, then build with Xcode.
+5. The project requires no plugins and no native extensions; it is pure GDScript plus the converted
    `.levmsk` assets under `game/assets_skinned/`.
 
 ---
@@ -78,8 +85,11 @@ Everything here was verified in this repository and does not need repeating on d
 - Crowd population and animation counts per district (`CROWDTEST`, floor 24 animated).
 - Skinning, materials and textures render correctly — see `docs/evidence/milestone2_visual/`, which
   contains real engine frames of all six districts and two close-ups.
-- Simulation cost stays inside its budget under load (`SIMTEST pass=79 fail=0`, `SCALEBENCH` all PASS).
-- All four character rigs are textured and animate (`MATAUDIT`, runtime self-report).
+- Simulation cost stays inside its budget under load (`SIMTEST pass=82 fail=0`, `SCALEBENCH` all PASS).
+- **All four character rigs are intact under real clips** (`SKINEXT RESULT PASS fails=0`, 12/12: four
+  rigs x walk/idle/jog), are textured, and stand out of their bind pose. This was the last substantive
+  visual blocker and it is closed, so step 8 below should now show four differently-built pedestrians
+  rather than one model repeated.
 
 **What device testing adds, and nothing else does:** whether the same frames appear on Metal, at what
 frame rate, and whether the phone stays cool and stable.

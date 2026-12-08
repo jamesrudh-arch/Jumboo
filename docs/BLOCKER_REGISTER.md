@@ -342,7 +342,7 @@ rate, Metal shading precision or thermal behaviour, which remain **BLOCKED on B-
   over: an attempt to switch to the glTF-authored `inverseBindMatrices` was measured, made `xbot`
   separate at the joints while `michelle` was unchanged, and was reverted.
 
-## B-19 · Three of four character rigs are destroyed by the clips they play · OPEN (mitigated by not shipping them)
+## B-19 · Three of four character rigs are destroyed by the clips they play · **RESOLVED (2026-11-27)**
 
 **The defect.** `soldier`, `michelle` and `xbot` are correct at their bind pose and torn apart by any
 real animation. Skinned vertex positions - the same arithmetic the GPU performs, using the runtime's
@@ -367,9 +367,10 @@ body is a limb thrown across the screen; a collapsed height means the rig folded
    as "static". The local poses written by `advance()` are correct; the global chain must be rebuilt
    from them, which is what `tests/skin_extent_check.gd` now does.
 
-**Mitigation shipped.** `sim/entity_view.gd` ships `readyplayer` only. A street of correct humans that
-all look alike is a smaller failure than a street that includes exploded bodies, and tint still varies
-them. This makes **M2-CHR-08 (variation) worse**, not better, and that is recorded rather than hidden.
+**Historic mitigation, now retired.** While this was open, `sim/entity_view.gd` shipped `readyplayer`
+only, on the grounds that a street of correct humans that all look alike beats a street containing
+exploded bodies. That was recorded at the time as making **M2-CHR-08 worse**, and it did. All four rigs
+ship again now that the defect is resolved; see the Resolution section below.
 
 **Regression guard.** `game/tests/skin_extent_check.gd` runs inside `tools/lab/sim_check.sh`. It fails
 for the three broken rigs on purpose, so the defect stays visible in every suite run instead of being
@@ -404,10 +405,74 @@ chain, which is the same class of inconsistency already recorded for `soldier` (
 Y-up) and for `michelle`/`xbot` (metres against centimetre bones). The next measurement is each rig's
 glTF `inverseBindMatrices` against the joint globals, per joint, to find where they disagree.
 
-**Minimum action to clear.** Rebind those three assets from their authored `inverseBindMatrices` with
-per-joint verification (the blanket switch that was tried earlier made `xbot` separate at the joints,
-so it needs the per-joint check rather than a wholesale swap). Require `SKINEXT RESULT PASS` for all
-four rigs, then widen `CHARACTER_MODELS` and re-assess M2-CHR-08. **No device is needed.**
+### Resolution — the mesh's vertex space is not the skeleton's bone space
+
+A skinned vertex is authored in the space of the MESH; the joints live in the space of the SKELETON.
+Three of the four rigs disagree, and they disagree in two different ways:
+
+| rig | relation | measured |
+|---|---|---|
+| readyplayer | consistent | ratio 1.025 |
+| soldier | **axis mismatch** — body authored lying down, arms spread | mesh 184.79 x 44.39 x 183.22 vs bones 86 x 155.5 x 12 |
+| michelle | **unit mismatch** — metres against centimetres | ratio 0.01056 |
+| xbot | **unit mismatch** plus an axis swap | ratio 0.01016 |
+
+Two independent defects had to be fixed together; fixing either alone made the measurements worse.
+
+1. **The root-joint normalisation divided only the root's TRANSLATION** by the armature scale, leaving
+   every child joint in a different unit from its parent. The skeleton's own extent read
+   `86 x 155 x 12` instead of `1.77 x 1.55 x 0.25` — a correct shape computed in two units at once.
+   That poisoned every later comparison, which is why the space solver kept selecting a wrong axis
+   mapping. Fixed by dividing the whole root local matrix.
+
+2. **Nothing made the bind pose consistent with the vertices.** The converter now measures the
+   mesh/bone relation per asset — an axis permutation and a uniform scale — and writes it as
+   `_bind_scale`. The runtime binds with `bind = inverse(rest) * scale`, so `bone_global * bind` is a
+   uniform `vscale` at rest and only the animated deviation shows.
+
+**Choosing the axis permutation.** Extent shape cannot decide it for `soldier`: its arm span (184.79)
+and height (183.22) differ by 0.8%, so two candidates scored 0.156 and 0.158 and the higher one swapped
+width with depth, splaying the body to 3 m. The mesh ORIGIN decides it, because these characters stand
+on the origin: the height axis runs from the ground to the crown, so the body's midpoint sits at half
+its extent on that axis, while the other two axes pass through the body and put their midpoints near
+zero. Measured midpoint/extent per axis — clean separation, from the mesh alone, with no units, no pose
+and no per-asset special case:
+
+```
+soldier      [0.000, 0.009, 0.500]  -> Z
+readyplayer  [0.791, 0.061, 0.109]  -> Y
+michelle     [0.001, 0.498, 0.033]  -> Y
+xbot         [0.000, 0.498, 0.055]  -> Y
+```
+
+**Result.** `SKINEXT RESULT PASS fails=0`, all four rigs, all three clips. Nothing is excluded and
+`MAX_WIDTH=1.35` / `MIN_HEIGHT=1.2` / `MAX_HEIGHT=2.15` are unchanged:
+
+```
+readyplayer  0.47x1.77  0.59x1.82  0.52x1.67
+soldier      0.85x1.89  0.76x1.99  1.00x1.58
+michelle     0.53x1.53  0.62x1.57  0.54x1.39
+xbot         0.72x1.71  0.75x1.72  1.29x1.63
+```
+
+`soldier`'s rest pose went from `1.81 x 0.42` (lying down) to `1.54 x 1.54 x 0.35`. All four rigs now
+ship in the crowd, which is what closes **M2-CHR-08**. The three earlier disproofs still stand and were
+not repeated.
+
+### Second defect found while verifying this in a rendered frame: the street stood in its bind T-pose
+
+Unrelated to the rigs — four separate causes in the crowd's animation scheduling: STATIC returned
+before writing anything, the phase stagger skipped `advance()` entirely, `advance()` advanced its
+stride counter even on calls it refused, and `_has_pose` was set only on the STATIC path. Measured on
+the live crowd before the fix: 55 characters bound, `anim_written=0`, every one T-posed. Now
+`anim_written=116`. A guard (`static_character_frozen_out_of_bind_pose`) fails the suite if it returns.
+
+### Methodological defect worth recording
+
+The visual capture harness loads `tools/godot_web/game.pck`, which had been built hours before these
+fixes. Street frames captured before that was noticed were testing stale code — the T-poses were real,
+but the four-rig change had not been in the build at all. Any change to `game/` must be followed by
+`sync_web_assets.mjs` **and** `build_pack.mjs` before a capture means anything.
 
 **Also recorded.** `soldier`'s mesh bind space is Z-up against a Y-up skeleton, and `michelle`/`xbot`
 carry metres against centimetre bones. Switching the bind poses to the glTF-authored
