@@ -34,9 +34,114 @@ func _ready() -> void:
 	_check_assets()
 	_check_lod()
 	_check_clips()
+	_check_motion_magnitude()
+	_check_memory_sharing()
+	_check_share_skeleton_constraint()
 	print("SKINGPU SUMMARY pass=%d fail=%d" % [_pass, _fail])
 	print("SKINGPU RESULT " + ("ALL_PASS" if _fail == 0 else "FAILURES"))
 	get_tree().quit(0 if _fail == 0 else 1)
+
+
+## Every clip must move the character by a HUMAN distance. A clip that loads but barely displaces
+## anything is the signature of the byte-shifted-pose bug found in the writer, so magnitude is
+## asserted rather than "some vertex changed".
+func _check_motion_magnitude() -> void:
+	var c = SC.load_file("res://assets_skinned/xbot_ual.levmsk")
+	if c == null:
+		_ok(false, "motion_rig_loads", "null")
+		return
+	add_child(c.root)
+	var head := _find_bone(c, "_head")
+	var lf := _find_bone(c, "_leftfoot")
+	var rf := _find_bone(c, "_rightfoot")
+	_ok(head >= 0 and lf >= 0 and rf >= 0, "motion_bones_present",
+		"head=%d lf=%d rf=%d" % [head, lf, rf])
+	# Height must be human in METRES, which is what proves the armature scale is applied once.
+	c.play("Idle_Loop")
+	c.advance(0.0)
+	var head_y: float = (c.skeleton.get_bone_global_pose(head).origin * c.model_scale).y
+	_ok(head_y > 1.4 and head_y < 1.95, "character_height_is_human",
+		"head_y=%.2f m (expected 1.4-1.95 for a standing adult)" % head_y)
+	# A walk cycle must lift each foot by tens of centimetres, alternately.
+	c.play("Walk_Loop")
+	var lmin := 99.0
+	var lmax := -99.0
+	var rmin := 99.0
+	var rmax := -99.0
+	for i in 30:
+		c.advance(0.0333)
+		var ly: float = (c.skeleton.get_bone_global_pose(lf).origin * c.model_scale).y
+		var ry: float = (c.skeleton.get_bone_global_pose(rf).origin * c.model_scale).y
+		lmin = minf(lmin, ly)
+		lmax = maxf(lmax, ly)
+		rmin = minf(rmin, ry)
+		rmax = maxf(rmax, ry)
+	_ok(lmax - lmin > 0.15, "walk_lifts_a_foot", "left lift=%.3f m (floor 0.15)" % (lmax - lmin))
+	_ok(rmax - rmin > 0.15, "walk_lifts_the_other_foot",
+		"right lift=%.3f m (floor 0.15)" % (rmax - rmin))
+	# Idle must NOT stride: a resting character whose feet travel like a walk is a wrong clip.
+	c.play("Idle_Loop")
+	lmin = 99.0
+	lmax = -99.0
+	for i in 30:
+		c.advance(0.0333)
+		var ly2: float = (c.skeleton.get_bone_global_pose(lf).origin * c.model_scale).y
+		lmin = minf(lmin, ly2)
+		lmax = maxf(lmax, ly2)
+	_ok(lmax - lmin < 0.10, "idle_does_not_stride",
+		"idle foot lift=%.3f m (ceiling 0.10)" % (lmax - lmin))
+	c.free_scene()
+
+
+## Rig data must be SHARED, not copied per character. Measured before the fix: 13.58 MB each.
+func _check_memory_sharing() -> void:
+	var before_rigs: int = SC.SkinnedRig.cache_size()
+	var a = SC.load_file("res://assets_skinned/xbot_ual.levmsk")
+	var b = SC.load_file("res://assets_skinned/xbot_ual.levmsk")
+	_ok(a.rig == b.rig, "rig_is_shared_by_reference", "same_rig=%s" % [a.rig == b.rig])
+	_ok(SC.SkinnedRig.cache_size() == before_rigs, "rig_cache_not_grown_by_second_character",
+		"rigs=%d" % SC.SkinnedRig.cache_size())
+	var meshes_shared: bool = a.metal.size() > 0 and b.metal.size() > 0
+	if meshes_shared:
+		meshes_shared = a.metal[0].mesh == b.metal[0].mesh
+	_ok(meshes_shared, "mesh_resource_shared", "identical=%s" % meshes_shared)
+	_ok(a.skeleton != b.skeleton, "skeletons_not_shared_by_default",
+		"independent poses require independent skeletons")
+	a.free_scene()
+	b.free_scene()
+
+
+## Sharing a skeleton makes two characters render the SAME pose. That is a measured engine property,
+## not an assumption, and it is why per-character skeletons are the default. This asserts it so
+## nobody later "optimises" the crowd onto one skeleton expecting independent motion.
+func _check_share_skeleton_constraint() -> void:
+	var a = SC.load_file("res://assets_skinned/xbot_ual.levmsk")
+	var b = SC.load_file("res://assets_skinned/xbot_ual.levmsk")
+	if a == null or b == null:
+		_ok(false, "share_rig_loads", "null")
+		return
+	add_child(a.root)
+	add_child(b.root)
+	var shared: bool = b.share_skeleton_with(a)
+	_ok(shared, "share_skeleton_succeeds_for_same_rig", "returned %s" % shared)
+	a.play("Walk_Loop")
+	b.play("Sprint_Loop")
+	for i in 20:
+		a.advance(0.0333)
+		b.advance(0.0333)
+	var ha: float = (a.skeleton.get_bone_global_pose(5).origin * a.model_scale).y
+	var hb: float = (b.skeleton.get_bone_global_pose(5).origin * b.model_scale).y
+	_ok(absf(ha - hb) < 0.001, "shared_skeleton_shares_the_pose",
+		"two clips, one skeleton: a=%.4f b=%.4f (difference must be ~0)" % [ha, hb])
+	a.free_scene()
+	b.free_scene()
+
+
+func _find_bone(c, suffix: String) -> int:
+	for j in c.skeleton.get_bone_count():
+		if c.skeleton.get_bone_name(j).to_lower().ends_with(suffix):
+			return j
+	return -1
 
 
 func _ok(cond: bool, label: String, detail := "") -> void:

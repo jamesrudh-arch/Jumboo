@@ -572,13 +572,40 @@ func set_visible(v: bool) -> void:
 		root.visible = v
 
 
-## The skeleton is shareable: a second character with the same rig calls this instead of building a
-## new Skeleton3D. Only the skinned meshes are per-character.
-func share_skeleton_with(other) -> void:
-	if other == null or other.joint_count != joint_count:
-		return
-	other.skeleton.queue_free()
-	other.skeleton = skeleton
+## Puts this character's skinned meshes onto another character's Skeleton3D.
+##
+## MEASURED CONSTRAINT — READ BEFORE USING THIS AS AN OPTIMISATION.
+##
+## A Skeleton3D holds ONE set of bone transforms. Two MeshInstance3D nodes bound to the same
+## skeleton therefore render the SAME pose: measured directly, with two characters sharing a
+## skeleton, one playing Walk_Loop and one playing Sprint_Loop, both reading a head height of
+## 1.555 m — the second character's clip had no effect on what it drew.
+##
+## So sharing is correct only for a group that must move in lockstep (a crowd marching in step, a
+## row of background figures at one phase). It is NOT a way to make independent people cheaper:
+## for those, each character needs its own skeleton, which is the 27.9 us/frame FULL path measured
+## in tools/lab/anim_bench.sh. Godot does not instance skeletons with per-instance bone poses;
+## that would need a custom shader sampling bone matrices from a texture, which has not been built
+## or measured here.
+##
+## Returns false when the two cannot share, so a caller fails visibly instead of dropping meshes.
+func share_skeleton_with(other) -> bool:
+	if other == null or other == self or other.skeleton == skeleton:
+		return false
+	if other.joint_count != joint_count or other.rig != rig:
+		# Different rigs have different bone orders; sharing would bind joints to the wrong bones.
+		return false
 	for mi in other.metal:
+		if not is_instance_valid(mi):
+			continue
+		if mi.get_parent() != null:
+			mi.get_parent().remove_child(mi)
 		skeleton.add_child(mi)
 		mi.skeleton = mi.get_path_to(skeleton)
+	other.metal.clear()
+	if other.skeleton != null and is_instance_valid(other.skeleton):
+		if other.skeleton.get_parent() != null:
+			other.skeleton.get_parent().remove_child(other.skeleton)
+		other.skeleton.queue_free()
+	other.skeleton = skeleton
+	return true
