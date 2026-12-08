@@ -123,7 +123,28 @@ alone with 700–800 joints and 710 FACS blendshapes. Community figures put groo
 
 ---
 
-## B-10 · No rendered engine frame · OPEN (root cause now exact)
+## B-10 · No rendered engine frame · CLEARED (frames captured; route recorded)
+
+**Cleared on this branch.** Frames of the game now exist: six districts plus pedestrian close-ups at
+1280x720, in `docs/evidence/milestone2_visual/`, captured from the live wasm build.
+
+**The route, because the earlier conclusion was that none existed.** This project already ships a
+Godot 4.7.2 wasm32 export under `tools/godot_web/`. It had never produced a frame for three
+environmental reasons, each now fixed: the bundled Chromium could not load `libnss3`
+(`/tmp/chromium-libs/lib`), the harness had no beacon/shot endpoints, and the project was mirrored
+into the engine's virtual filesystem one HTTP request per file. `tools/lab/visual_capture.mjs` drives
+the page and takes `canvas.toDataURL()` **after the engine presents a frame**, so the pixels are the
+engine's own WebGL2 output, not a mock-up.
+
+**Its limit, stated once.** There is no hardware GPU: this is SwiftShader, a CPU rasteriser. It proves
+appearance and proves nothing about device frame rate. Performance claims stay with B-02.
+
+**What is still not rendered or not claimed.** No mobile-resolution frame and no Metal frame exists.
+Draw-call counts and FPS on an iPhone are unmeasured and unclaimed.
+
+---
+
+## B-10 (superseded record) · The display-server analysis that explained the earlier failures
 
 **Original cause, as recorded.** Rendering needs either a native GL driver (absent: `libGL.so.1` not
 present, no Mesa, no Xvfb, and `deb.debian.org` is blocked so nothing can be installed) or a Godot
@@ -162,7 +183,9 @@ done and adds nothing by itself (recorded in `docs/NATIVE_ENGINE.md` §6). The m
 X11/xkbcommon headers, or a display server that exposes a RenderingDevice headlessly. Both need a
 package source: there are no apt indices and no reachable `.deb` mirror.
 
-**State.** No frame of this game has been rasterised here. No FPS is measured or claimed anywhere.
+**State of the superseded record.** The analysis above remains correct about the NATIVE build: it
+exposes only the headless display server, so SwiftShader through the Vulkan loader has no
+window/swapchain path. It stopped being the blocker once the wasm route was used instead.
 Because the cause is a specific missing display-server dependency rather than an absent GPU, this
 blocker no longer excuses the rendering, VFX and visual-verification backlog by default: everything
 that can be verified without pixels (geometry, collision, budgets, animation playback, load cost) is
@@ -263,49 +286,56 @@ real GPU is unmeasured — B-02 (no device) applies.
 
 ---
 
-## B-16 · Skinned crowd path shipped; character ART is still the blocker · PARTLY CLEARED
+## B-16 · Character ART is unverifiable without pixels · CLEARED (appearance), B-02 for performance
 
-**What changed.** `sim/skinned_character.gd` + `sim/animation_scheduler.gd` now give the crowd real
-GPU-skinned humans with retargeted mocap, replacing the "skeleton on a capsule" placeholder on the
-pedestrian path. This clears the *engineering* half of B-15: `Skeleton3D` + `Skin` + `ARRAY_BONES`
-with direct pose writes, measured at 27.9 µs/frame (FULL, 67 joints), 8.0 µs (REDUCED) and 0.8 µs
-(STATIC), against 622–857 µs for the CPU path on the same rig — roughly 200x cheaper.
+**What was wrong, and how it was found.** Every claim below was invisible to the headless test suite,
+which asserts that poses are written and that bones move. None of these tests looks at a pixel, and
+all four defects passed with `SIMTEST pass=79 fail=0`:
 
-**Measured, this build, this machine, headless (`tools/lab/anim_bench.sh`):**
+1. **Skinning.** `skin.add_bind(j, Transform3D())`. A Godot skin transforms a vertex as
+   `bone_global_pose * bind_pose`; with an identity bind pose, a mesh whose vertices already carry the
+   rest pose had each joint's rest transform applied a *second* time. Heads detached, limbs stretched
+   into spikes, and the whole crowd rendered as white shards. Fixed by binding `inverse(global rest)`.
+2. **Textures (format).** The wasm runtime the game actually renders in has **no JPEG codec at all**.
+   Measured inside that runtime: `save_jpg_to_buffer()` returns **0 bytes** and
+   `load_jpg_from_buffer()` returns **err 31**, while a PNG round-trips at 512x512. The desktop engine
+   decodes the same files 2/2 and 9/9, which is why nobody saw it. `convert_skinned.py` now emits PNG.
+3. **Textures (corrupt slicing).** The converter ignored `bufferView.byteOffset`, so images were
+   sliced from the wrong offset; the bytes still began with a JPEG SOI, so the corruption was only
+   visible in the SOF marker (progressive `SOF2`, and sampling factors of `h=0`).
+4. **Duplicate body.** The instanced crowd MultiMesh drew a 1.2 m grey cylinder beside every
+   pedestrian *in addition to* the rigged character - two render paths for one entity. Invisible while
+   both were textureless; obvious the moment the rigs worked.
 
-| characters | avg µs/frame | p95 | dense writes (no scheduler) | memory |
-|---|---|---|---|---|
-| 1 | 12.2 | 34 | 26.7 | 14.0 MB total |
-| 8 | 69.8 | 113 | 214.7 | 14.6 MB total |
-| 16 | 132.2 | 172 | 430.9 | 15.7 MB total |
-| 24 | 211.2 | 291 | 681.6 | 17.5 MB total |
-| 32 | 254.0 | 312 | 838.4 | 19.8 MB total |
-| 48 | 390.2 | 469 | 1280.0 | 21.6 MB total |
+**Evidence, from inside the wasm runtime** (`MATAUDIT`, printed by `tests/visual_acceptance.gd`):
 
-Marginal memory per additional character of the same model: **0.07–0.08 MB**. The first version of the
-loader cost 13.58 MB per character because it re-parsed the file and boxed every pose as a
-`Transform3D`; rigs are now shared and packed.
+| model | materials | with_texture | first map |
+|---|---|---|---|
+| soldier | 2 | **2** | 1024x1024 |
+| readyplayer | 9 | **7** | 1024x1024 |
+| michelle | 1 | **1** | 512x512 |
+| xbot | 2 | 0 | - (ships no textures, by design) |
 
-**Acceptance scenario measured.** 24 characters all inside 45 m: 302 µs/frame average, p95 489 µs,
-8 at FULL and 16 at REDUCED, none STATIC — 1.8% of a 16.6 ms frame. That is the P5 cost criterion
-met on the animation side.
+Before the fix the same line read `soldier 2 / with_texture=0` and `readyplayer 9 / with_texture=0`.
 
-**What this does NOT clear.**
+**Rendered frames** (SwiftShader software rasteriser, 1280x720, `docs/evidence/milestone2_visual/`):
+all six districts with `bound45` 14-42 and `animated45` 14-36, plus two pedestrian close-ups. The
+crowd reads as recognisable, textured humans in varied poses with correct shadows.
 
-1. **No visual evidence at all.** The renderer here is the dummy backend. No frame is rasterised, so
-   no screenshot, no proportions check, no face, no clothing, no skin shading, no shadow, no
-   silhouette judgement exists. Every visual criterion in Milestone 2 remains **UNVERIFIED**.
-2. **No device, therefore no GPU skinning figure.** Vertex-transform cost on Metal is unmeasured.
-   B-02 stands.
-3. **The art is better than it was, and still unproven.** Every rig was reconverted so that NATIVE
-   clips are no longer used (see the animation note below), and the crowd now draws `readyplayer`
-   first: it has a modelled face, eyes, teeth and beard, separate clothing meshes and real
-   base-colour textures (8 of 10 texture slots filled). `soldier` carries 2 of 2. The models
-   therefore no longer *look* like the faceless placeholders described above — but that judgement is
-   being made from a substance table, not from a pixel, so it is not an acceptance claim.
-   **Still the top remaining blocker, and still an asset/visual problem, not an engineering one.**
-4. **Variation is tint and model choice only.** No hairstyles, no clothing geometry, no body builds,
-   no accessories. Five model slots and a colour hash is not "no clone city".
+**What this does NOT prove.** SwiftShader is a CPU rasteriser. These frames are strong evidence of
+geometry, materials, skinning, lighting and composition. They are **not** evidence of device frame
+rate, Metal shading precision or thermal behaviour, which remain **BLOCKED on B-02**.
+
+**Still not met, correctly attributed to art and to canon, not to this bug fix:**
+- `readyplayer` carries 7 of 9 texture slots; `soldier` 2 of 2. Normal and roughness maps are
+  deliberately not extracted (a shader and cost question, unmeasured on target).
+- Variation is tint plus five model slots. There are no hairstyles, clothing geometry, body builds or
+  accessories, so "no clone city" is **not** met.
+- `soldier`'s bind-space AABB is Z-up while its skeleton is Y-up, and `michelle`/`xbot` carry metres
+  against centimetre bones. The shipped bind poses render correctly, but the assets are internally
+  inconsistent and a future converter change must not assume one convention. Recorded, not papered
+  over: an attempt to switch to the glTF-authored `inverseBindMatrices` was measured, made `xbot`
+  separate at the joints while `michelle` was unchanged, and was reverted.
 
 ## B-17 · Native animation clips were silently shrinking characters · CLEARED
 

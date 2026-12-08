@@ -1,0 +1,78 @@
+harness-start
+factory-imported
+factory-resolved
+vfs-files 162
+P Godot Engine v4.7.2.stable.custom_build.8388370f0 (2026-08-25 15:56:39 UTC) - https://godotengine.org
+P OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+P Build configuration: Emscripten 4.0.14, single-threaded, no GDExtension support.
+P VISUAL start
+P BOOT engine=4.7.2-stable (custom_build)
+P BOOT renderer=mobile
+P BOOT viewport=(1280.0, 720.0)
+P INPUT actions installed
+P CITY roads laid=7 (boundaries: x=+-225,+-75 z=-150,0,150)
+P CITY districts=6 buildings=47 roads=7 lights=24 emissive_only=72 tris=8766 colliders=204
+P CITY lighting posts=96 heads=96 real_lights=24
+P LEVEL warehouse assets=69 failed=0 triangles=26834 interactables=10
+P POP config districts=6 factions=3 demand={ "characters": 1.0, "vehicles": 0.35, "animals": 0.12 } sim_share=0.30
+P POP placed population=165 districts=6
+P NPCS population=165 pedestrians=108 simulated_views=0 (no MAX_NPCS: governed by cost)
+P WORLD districts=6 buildings=47 omni=40 directional=1 tris=43510 nodes=1921 colliders=220 trimmed=0
+P ACTOR marcus model tris=1166 height=1.89 joints=19 clips=10
+P ACTOR marcus clips acenar, andar, apontar, comemorar, correr, empurrar, parado, pular, sentar, torcer
+P ACTOR marcus ready
+P CAMERA third-person ready
+P HUD ready
+P MISSION 01 armed
+P BOOT scene_ready children=6
+P BOOT frames=0 ok
+P OBJECTIVE 0 Wake up.
+P VISUAL ready districts=6 hud_layers=1
+P MATAUDIT soldier materials=2 with_texture=2 first=1024x1024 albedo=(0.8, 0.8, 0.8, 1.0)
+P MATAUDIT readyplayer materials=9 with_texture=7 first=1024x1024 albedo=(1.0, 1.0, 1.0, 1.0)
+P MATAUDIT michelle materials=1 with_texture=1 first=512x512 albedo=(1.0, 1.0, 1.0, 1.0)
+P MATAUDIT xbot materials=2 with_texture=0 first= albedo=(0.3333, 0.1245, 0.101, 1.0)
+callMain-returned frameFn=yes
+P PLACEHOLDER Hearthline char_only=33 both=0 prim_only=0 neither=0
+P PLACEHOLDER Hearthline models={ "soldier:char": 8, "michelle:PRIM": 4, "soldier:PRIM": 4, "readyplayer:PRIM": 9, "readyplayer:char": 18, "michelle:char": 7 }
+P VISUAL district Hearthline bound45=14 animated45=14
+P SHOT_AT district_Hearthline
+SHOT saved district_Hearthline
+P BOOT frames=60
+P OBJECTIVE 1 Answer the phone.
+P PLACEHOLDER Glassward char_only=54 both=0 prim_only=0 neither=0
+P PLACEHOLDER Glassward models={ "soldier:char": 9, "michelle:PRIM": 6, "soldier:PRIM": 5, "readyplayer:PRIM": 11, "readyplayer:char": 33, "michelle:char": 12 }
+P VISUAL district Glassward bound45=27 animated45=26
+P SHOT_AT district_Glassward
+SHOT saved district_Glassward
+P BOOT frames=180 scene_ok=true
+P PLACEHOLDER Violet Mile char_only=57 both=0 prim_only=0 neither=0
+P PLACEHOLDER Violet Mile models={ "soldier:char": 10, "michelle:PRIM": 7, "readyplayer:char": 35, "michelle:char": 12, "readyplayer:PRIM": 11, "soldier:PRIM": 2 }
+P VISUAL district Violet Mile bound45=29 animated45=22
+P SHOT_AT district_Violet_Mile
+SHOT saved district_Violet_Mile
+P POP calibrate FULL us/entity=50.77 over 5923 entity-frames (90 frames, 300.7 ms total)
+P PLACEHOLDER Foundry Reach char_only=36 both=0 prim_only=0 neither=0
+P PLACEHOLDER Foundry Reach models={ "michelle:PRIM": 2, "readyplayer:PRIM": 11, "readyplayer:char": 21, "michelle:char": 8, "soldier:char": 7, "soldier:PRIM": 2 }
+P VISUAL district Foundry Reach bound45=42 animated45=36
+P SHOT_AT district_Foundry_Reach
+SHOT saved district_Foundry_Reach
+P PLACEHOLDER Low Cross char_only=22 both=0 prim_only=0 neither=0
+P PLACEHOLDER Low Cross models={ "michelle:PRIM": 2, "readyplayer:PRIM": 8, "soldier:PRIM": 2, "readyplayer:char": 14, "michelle:char": 4, "soldier:char": 4 }
+P VISUAL district Low Cross bound45=24 animated45=22
+P SHOT_AT district_Low_Cross
+SHOT saved district_Low_Cross
+P PLACEHOLDER Breakwater char_only=27 both=0 prim_only=0 neither=0
+P PLACEHOLDER Breakwater models={ "michelle:PRIM": 8, "readyplayer:PRIM": 19, "soldier:PRIM": 6, "michelle:char": 5, "readyplayer:char": 17, "soldier:char": 5 }
+P VISUAL district Breakwater bound45=29 animated45=27
+P SHOT_AT district_Breakwater
+SHOT saved district_Breakwater
+P VISUAL closeup Violet Mile model=soldier
+P SHOT_AT closeup_Violet_Mile
+SHOT saved closeup_Violet_Mile
+P VISUAL closeup Low Cross model=michelle
+P SHOT_AT closeup_Low_Cross
+SHOT saved closeup_Low_Cross
+P VISUAL closeup Hearthline no animating pedestrian found
+P VISUAL DONE
+E AbortError: Unable to load a worklet's module.
