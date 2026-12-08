@@ -3,7 +3,7 @@
 Every status is **PASS / FAIL / BLOCKED / UNVERIFIED**, and every status carries the evidence that
 justifies it or the exact evidence that is missing. No status here is an opinion.
 
-**Commit of record:** see the branch head named in the report accompanying this file.
+**Commit of record:** `f79a73a` on `arena/ebb627c6-jumboo`.
 
 **The single most important line in this document:** the visual requirements are **PASS on appearance
 and BLOCKED on performance**. The frames in `docs/evidence/milestone2_visual/` come from a CPU
