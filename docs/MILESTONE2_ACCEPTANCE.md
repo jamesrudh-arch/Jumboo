@@ -16,8 +16,8 @@ prove nothing about frame rate, Metal shading precision or thermals on an iPhone
 
 | ID | Requirement | Status | Evidence |
 |---|---|---|---|
-| M2-POP-01 | Crowd populates all six districts | **PASS** | `VISUAL district` for all six: Hearthline 14, Glassward 27, Violet Mile 29, Foundry Reach 42, Low Cross 24, Breakwater 29 bound within 45 m |
-| M2-POP-02 | Animated crowd meets a floor of 24 | **PASS** | `CROWDTEST ALL_PASS`: Hearthline 102, Glassward 75, Violet Mile 113, Foundry Reach 73, Low Cross 135, Breakwater 47 animated (floor 24) |
+| M2-POP-01 | Crowd populates all six districts | **PASS** | `VISUAL district` for all six: Hearthline 14, Glassward 27, Violet Mile 29, Foundry Reach 55, Low Cross 40, Breakwater 25 bound within 45 m |
+| M2-POP-02 | Animated crowd meets a floor of 24 | **PASS** | `CROWDTEST ALL_PASS` re-run with all four rigs live: Hearthline 90, Glassward 78, Violet Mile 118, Foundry Reach 98, Low Cross 123, Breakwater 48 animated (floor 24, worst-case sample 48). `anim_us` 641-1639. The floor and the 0.8 recovery factor are unchanged |
 | M2-POP-03 | District density is district-specific, not uniform | **PASS** | `SIMTEST heavier_district_denser`: Glassward > Hearthline; re-measured this build |
 | M2-POP-04 | Population survives demand pressure without starvation | **PASS** | `B18AUDIT ALL_PASS`: settled 606, after_travel 606, demand_spike 874, demand_collapse 96, recovered 781 (0.96-0.98 of target) |
 | M2-POP-05 | Simulation cost stays inside its own budget under load | **PASS** | `SCALEBENCH sim_within_budget PASS`. This was **FAILING** at the start of this phase: the tier planner cost 8.8 ms at ~1,000 records against a 5 ms budget. Now 1.4 ms after replacing the sort and the per-candidate dictionaries |
