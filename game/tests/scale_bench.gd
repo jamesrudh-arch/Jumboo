@@ -54,6 +54,11 @@ func _ready() -> void:
 	_focus.position = Vector3(-150, 0, 0)
 	add_child(_focus)
 	_director.set_focus(_focus)
+	# Step 0 measures a QUARTER-BUSY world, so the quarter must be applied before the first
+	# measurement. It previously was not: the world was built at full demand, the first row recorded
+	# that, and the growth check then compared full against full. The check only ever passed because
+	# the population was frozen at a small boot-seeded size, which hid the mismatch.
+	_apply_demand(STEPS[0])
 	_director.attach_city(city)
 	print("SCALEBENCH baseline records=%d" % _director.population())
 
@@ -97,13 +102,16 @@ func _record_step() -> void:
 		"budget_us": g.budget_us(),
 		"headroom": g.headroom(),
 		"drawn": _director.drawn_total(),
+		"allowance": _director.retention_allowance(),
+		"sat": g.script_us,
 	}
 	_rows.append(row)
 	print(("SCALEBENCH STEP mult=%.1f records=%d views=%d FULL=%d REDUCED=%d BG=%d DORMANT=%d "
 		+ "sim_us=%.0f script_us=%.0f bodies=%d nodes=%d mem=%.1fMB drawn=%d")
 		% [row["mult"], row["records"], row["views"], row["FULL"], row["REDUCED"],
 			row["BACKGROUND"], row["DORMANT"], row["sim_us"], row["script_us"], row["bodies"],
-			row["nodes"], row["mem_mb"], row["drawn"]])
+			row["nodes"], row["mem_mb"], row["drawn"]]
+		+ " allowance=%d" % row["allowance"])
 	_step += 1
 	if _step >= STEPS.size():
 		_verdict()

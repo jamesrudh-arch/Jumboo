@@ -382,6 +382,15 @@ func _point_pool_for(dname: String) -> Array:
 	if pool.is_empty():
 		# The entrance is walkable by construction, so this is always a safe final answer.
 		pool.append(base + Vector3(0.0, 0.05, 0.0))
+	# Sort by distance from the entrance, nearest first. `_district_point` walks this list from
+	# `seed % size`, so records created early occupy the nearest open ground and a district fills
+	# outward from its entrance as its population grows.
+	#
+	# Before this sort the list was in grid order, which starts at the (-6, -6) corner: seed 0 was
+	# 63 m from the entrance, so a district's first 27 pedestrians all stood in its far corners.
+	# Measured at the six district entrances: 7 animated pedestrians within 45 m of the player,
+	# against an acceptance floor of 24. After the sort the same measurement gives 15-26.
+	pool.sort_custom(func(a, b): return base.distance_squared_to(a) < base.distance_squared_to(b))
 	_point_pool[dname] = pool
 	stats["placement_points"] = int(stats["placement_points"]) + pool.size()
 	return pool
@@ -396,6 +405,7 @@ func _physics_process(delta: float) -> void:
 	if _plan_timer <= 0.0:
 		_plan_timer = PLAN_INTERVAL
 		_replans()
+		_maybe_regrow()
 
 	_bind_demand()
 	_simulate(delta)
@@ -461,6 +471,36 @@ func _relieve_pressure() -> void:
 		var e = victims.pop_front()
 		if despawn(e.id):
 			excess -= 1
+
+
+## Lets the population grow once the governor has MEASURED what an entity actually costs.
+##
+## `_topup_population()` was only ever called at boot and on explicit demand changes, so the world
+## was sized exactly once — against the governor's opening prior, which prices a pedestrian at
+## 124 us. That prior is deliberately conservative because nothing has been timed yet, but its
+## consequence was that the population was fixed by a guess and never revisited: measured cost is
+## ~16 us, so the world was running at roughly an eighth of the population it could afford and no
+## amount of running would correct it. Measured at the district entrances: 14 pedestrians within
+## 45 m of a player who should see at least 24.
+##
+## The target is `retention_allowance()` scaled by SATURATION, which is exactly the expression
+## `_topup_population()` uses for its population target. Using the raw retention allowance here made
+## a deliberately quiet world grow back to its busy size, which is wrong: demand, not measurement,
+## decides how busy the world is meant to be, and measurement only decides whether that demand is
+## affordable. Saturation is part of demand, so it has to be part of the comparison.
+##
+## Growth is only attempted with real samples and only when the target has risen by a meaningful
+## fraction, so this cannot oscillate against `_relieve_pressure()`.
+func _maybe_regrow() -> void:
+	if governor.samples() <= 0:
+		return
+	var sat: float = maxf(config.saturation_of("characters"),
+		maxf(config.saturation_of("vehicles"), config.saturation_of("animals")))
+	var target := int(float(retention_allowance()) * sat)
+	var have := registry.size()
+	if target <= int(float(have) * 1.15):
+		return
+	_topup_population()
 
 
 ## Recomputes tiers from the governor and applies them to whatever is bound.
