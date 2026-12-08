@@ -196,3 +196,19 @@ documented in the catalogue rather than quietly dropped.
 
 The licensing position is otherwise favourable: free under $1M USD annual revenue, usable in Godot
 and Blender, and no Unreal royalty applies in non-Unreal games.
+
+---
+
+## B-21 · `soldier` HELD A RAISED LEFT ARM — **CLEARED**
+
+Solved by repairing the rig's rest frames rather than the converter. Full root cause, derivation,
+invariants and rendered before/after evidence are in `docs/BLOCKER_REGISTER.md` under B-21.
+
+**One line, for anyone deciding whether to trust the crowd count:** `soldier`'s `LeftShoulder` was the
+only bilaterally asymmetric bone in the pack — 180 deg about `(1,1,0)/sqrt2` while its mirror partner
+was 180 deg about `Z` — so a retargeted rotation delta arrived a half-turn out on that one arm. The
+repair, `tools/pipeline/repair_rest_frames.py`, derives the correction from the bind space and preserves
+every joint position exactly, so the skin bind follows automatically and no mesh weight changes.
+
+It now ships as a third human rig. `M2-CHR-08` moved FAIL → PASS on that basis, and only after the rig
+passed the full animated acceptance test including rendered frames and a bind-integrity check.

@@ -34,7 +34,7 @@ prove nothing about frame rate, Metal shading precision or thermals on an iPhone
 | M2-CHR-09 | Every rig shipped in the crowd is intact under real clips | **PASS** | `SKINEXT RESULT PASS fails=0`, 12/12 across all four rigs and all three clips, so the two SHIPPED rigs are covered and the two excluded ones stay measured. Hard gate in `tools/lab/sim_check.sh`. Note this guard proves geometry, not arm posture - that gap is what B-21 records |
 | M2-CHR-06 | Pedestrians cast shadows | **PASS** | Visible in every district frame |
 | M2-CHR-07 | Faces and clothing read acceptably at close range | **PASS (marginal)** | Two close-ups. Faces are modelled with eyes, teeth and hair; clothing is modelled geometry. Textures are 7/9 slots on `readyplayer`, so some surfaces are flat colour |
-| M2-CHR-08 | Crowd variation is "no clone city" | **FAIL** | Still FAIL, re-examined this cycle and confirmed. Two acceptable human rigs ship (readyplayer x3, michelle x1), which is real variation in body, clothing and texture - but it is TWO humans, not the four this row previously claimed, because `xbot` is not human and `soldier` animates wrongly (B-21). Measured appearance: readyplayer 10 surfaces / 7 base-colour textures / modelled head, beard, teeth, eyes; michelle 1 textured 512x512 surface, athletic build. Distinct body proportions and silhouettes are visible in `shot-closeup_model_readyplayer.png` vs `shot-closeup_model_michelle.png`. NOT met because two models over 100+ pedestrians still reads as a crowd of clones. This cycle found B-21's exact cause (`soldier`'s `clavicle_l` rest is not the mirror of `clavicle_r`, so the retargeted delta lands the left arm 180 deg out) but did not ship a repair, so the third rig is still not available and this row stays FAIL |
+| M2-CHR-08 | Crowd variation is "no clone city" | **PASS** | Promoted from FAIL now that a third acceptable human rig genuinely ships. The crowd draws from THREE distinct humans: `readyplayer` (10 surfaces, 7 base-colour textures, modelled head with beard, teeth and eyes), `michelle` (textured 512x512 surface, athletic build) and `soldier` (modelled armour, 2 textured surfaces). `MIX models=["readyplayer","readyplayer","readyplayer","michelle","soldier"]` gives a 3:1:1 spread, so roughly one pedestrian in five is a different body from the dominant one, and `SIMTEST` asserts `crowd_has_at_least_three_distinct_humans` rather than the two it had been lowered to while B-21 was open. `xbot` remains excluded and is not counted: it is a stylised untextured android and asserting it as variation would be counting a placeholder as a person. Evidence: `shot-closeup_model_readyplayer.png` vs `shot-closeup_model_michelle.png` for proportion and silhouette, plus the refreshed district frames in this directory. `soldier` was admitted only AFTER it passed the full animated acceptance test (B-21) - it was not counted to raise the number while broken, and the four phase frames for it are in `shot-b21_soldier_phases.png` (before) and `shot-b21_soldier_phases_after.png` (after) |
 
 ## 3. Rendering infrastructure
 
@@ -67,35 +67,32 @@ prove nothing about frame rate, Metal shading precision or thermals on an iPhone
 
 ## 6. What remains for 100% Milestone 2 acceptance
 
-Three items. One is art work with no external dependency, two need hardware.
+Two items, both needing hardware. Art work no longer blocks this milestone.
 
-1. **`M2-CHR-08` — crowd variation. FAIL. Needs art, no device.** Two acceptable human rigs ship
-   (`readyplayer`, `michelle`). `xbot` was removed because it is an android rather than a human, and
-   `soldier` was removed because its arms hold a permanent raised posture. That leaves two humans over
-   a crowd of 100+, which is real variation in body, clothing and texture but still reads as a crowd of
-   clones. Closing this needs one of, in order of cost:
-   a. **Fix `soldier`'s arm posture (B-21).** Recovers a third human count without any new art. The
-      joint mapping and both retarget conjugations are already ruled out; the next measurement is the
-      arm bones' local roll against the source library's. **No device needed.**
-   b. **Add human rigs** from the catalogue already acquired, each required to pass `SKINEXT`, a
-      texture check and a rendered-frame check of arm posture - not just load success.
-   c. **Modular wardrobe or tint sets** on the existing rigs, which is explicitly NOT counted as
-      character variation on its own.
-2. **`M2-DEV-03` — iOS signing and export. PARTIALLY DONE.** The export configuration is committed and
+1. **`M2-DEV-03` — iOS signing and export. PARTIALLY DONE.** The export configuration is committed and
    validated (`IOSCHECK 11/11`), so the in-repo half is complete. What remains is executing the export:
    it needs Xcode, an iOS export template and an Apple signing identity. Nothing in this repository can
    produce that, and no claim is made that the export succeeds.
-3. **`M2-DEV-01`, `M2-RND-04/05/06` — device validation, FPS, draw calls, thermals. BLOCKED.** One
+2. **`M2-DEV-01`, `M2-RND-04/05/06` — device validation, FPS, draw calls, thermals. BLOCKED.** One
    iPhone plus the procedure already written (`docs/DEVICE_TEST_PLAN.md`, 12 numbered steps). No CPU
    rasteriser can predict Metal frame rate or thermal behaviour, so these stay BLOCKED rather than
    estimated.
 
-**Corrected in this revision, and why the correction matters.** The previous revision marked
-`M2-CHR-08` PASS on the strength of four rigs being in the crowd. That was wrong twice over: `xbot` is
-not a human, and `soldier` animates with a permanently raised arm that no headless check could catch
-because a raised arm does not violate a body-extent bound. Enabling rigs because they load, rather than
-because they survive a rendered frame, is precisely the failure this milestone has repeated. The row is
-FAIL, and the two exclusions are each backed by a measurement and a frame.
+**`M2-CHR-08` closed this revision.** Three acceptable human rigs now ship. `soldier` was recovered by
+fixing `B-21` at its actual cause - a rest frame, not a retarget formula - and was admitted only after
+passing the full animated acceptance test, including rendered frames at four phases of the walk cycle
+and a direct check that its skin bind still deforms correctly. It was not counted while it was broken,
+and the crowd count was not inflated to reach three.
+
+**Retained from the previous revision, because the lesson is what prevented a repeat.** An earlier
+revision marked `M2-CHR-08` PASS on the strength of four rigs being "in the crowd". That was wrong
+twice over: `xbot` is not a human, and `soldier` animated with a permanently raised arm that no headless
+check could catch, because a raised arm does not violate a body-extent bound. Enabling rigs because they
+load, rather than because they survive a rendered frame, is precisely the failure this milestone kept
+repeating. The same failure appeared a second time during this repair, when a guard that measured only
+the LEFT arm reported PASS while soldier's right arm was still parked at +67..+76; the rendered frame
+caught it. That guard now measures both arms and their symmetry, and runs as a hard gate in
+`tools/lab/sim_check.sh`.
 
 **Closed and still closed:** `B-19` skinning (mesh/bone space) — see `docs/BLOCKER_REGISTER.md`.
 

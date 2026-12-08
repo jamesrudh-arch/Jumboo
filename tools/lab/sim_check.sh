@@ -37,6 +37,17 @@ if ! echo "$SKIN" | grep -q 'SKINEXT RESULT PASS'; then
   echo "             see docs/BLOCKER_REGISTER.md B-19"
   FAIL=1
 fi
+# Arm posture: SKINEXT proves a rig holds human proportions, but a permanently raised arm does not
+# violate any extent bound - which is exactly how B-21 shipped. This measures upper-arm elevation over
+# the walk cycle for BOTH arms, plus their symmetry. Soldier's left arm was parked 180 deg out by an
+# asymmetric shoulder rest frame; this is the guard that catches it if it ever comes back.
+ARM=$(timeout 300 "$GODOT" --headless --path "$(pwd)/game" --script tests/b21_arm_check.gd 2>&1)
+echo "$ARM" | grep -E '^B21'
+if ! echo "$ARM" | grep -q 'B21 RESULT PASS'; then
+  echo "ARM POSTURE: FAIL - a shipping rig does not swing its arms naturally through the walk cycle"
+  echo "             see docs/BLOCKER_REGISTER.md B-21"
+  FAIL=1
+fi
 # iOS export readiness: the preset must exist and agree with the project. This proves the
 # configuration only - it cannot export, sign or run on a device, and does not claim to.
 IOS=$(timeout 300 "$GODOT" --headless --path "$(pwd)/game" --script tests/ios_export_check.gd 2>&1)

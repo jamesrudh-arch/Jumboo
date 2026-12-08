@@ -481,33 +481,16 @@ unchanged, and was reverted. The shipped bind poses render `readyplayer` correct
 
 ---
 
-## B-21 · `soldier` holds a raised LEFT arm through the entire walk cycle · OPEN (rig excluded from crowd)
+## B-21 · `soldier` held a raised LEFT arm through the entire walk cycle · CLEARED
 
-**The defect, stated precisely.** `soldier`'s **left** upper arm sits at **+60..+75 degrees** of
-elevation for the whole `Walk_Loop` cycle. Its **right** arm is correct at **-69..-62 degrees**, so the
-rig is not "saluting" symmetrically: the two arms disagree with each other by **133 degrees of mean
-elevation**. A permanent raised arm is visible in
-`docs/evidence/milestone2_visual/shot-arm_posture.png` (left `readyplayer`, middle `soldier`, right
-`michelle`, all three playing `Walk_Loop` at the same instant).
+**The defect as it stood.** `soldier`'s **left** upper arm sat at **+60..+75 degrees** of elevation for
+the whole `Walk_Loop` cycle while its **right** arm was correct at **-69..-62**, a **133 degree**
+disagreement between the two arms. `soldier` was excluded from the shipping crowd for it; the crowd
+shipped two human rigs instead of three.
 
-This is a DIFFERENT defect from B-19. B-19 was geometry (the mesh's space did not match the bones');
-this one is animation. The rig passes `SKINEXT` because a raised arm does not violate a body-extent
-bound, which is why a rendered frame was required to find it.
-
-**Measured, not inferred.** Upper-arm elevation, 24 samples of `Walk_Loop`, per arm:
-
-```
-rig           LEFT            RIGHT           L/R mean asymmetry
-readyplayer   -10 .. +9       -10 .. +9        0 deg
-soldier       +60 .. +75      -69 .. -62     133 deg   <<< defect
-michelle       -6 .. +17       -6 .. +16        0 deg
-xbot          -69 .. -45      -66 .. -46        0 deg
-```
-
-**Root cause, found and measured.** The retarget copies a bone's rotation **delta** and re-applies it
-in the target's own local frame. That is only sound when the two rigs orient that bone the same way,
-and `soldier` is the one rig in the pack where one bone's local frame is not the mirror of its
-partner's. Comparing every bone against its own mirror image, `|L - mirror(R)|` per rig:
+**Root cause, measured.** `soldier.glb` is bilaterally symmetric in bone POSITIONS but not in bone
+ORIENTATIONS. Scanning every mirrored pair (`|L - mirror(R)|`, where 1.414 is the maximum possible and
+0.0 is identical):
 
 ```
 rig           clavicle       arm            forearm
@@ -518,82 +501,111 @@ xbot          0.000          0.000          0.000
 soldier       1.414  <<<     0.000          0.000
 ```
 
-`1.414` is the maximum possible separation for a unit quaternion, i.e. a 180 degree disagreement.
-`soldier`'s `clavicle_l` rest is `(0.707, 0.707, 0, 0)` — 180 degrees about the `(1,1,0)/sqrt2`
-diagonal — while its `clavicle_r` rest is `(0, 0, 0.707, 0.707)` — 180 degrees about `Z`. Those two
-are not mirror images, so the left shoulder's local basis is rotated 180 degrees relative to the
-mirror-built right one. Every downstream bone inherits it: `soldier`'s arm-chain rest frames are 179
-degrees from the library's, in the plane of the `(X+Z)` diagonal. A delta authored for the library
-therefore swings the left arm the wrong way round, which lands it up and stays there. The right chain
-is correctly mirrored, which is why that arm has been fine all along.
+`mixamorig:LeftShoulder` is the **only** bone in the entire pack whose rest frame is not the mirror of
+its partner's. Its rest local rotation was `(0.707, 0.707, 0, 0)` - 180 deg about the `(1,1,0)/sqrt2`
+diagonal - while `mixamorig:RightShoulder` was `(0, 0, 0.707, 0.707)` - 180 deg about `Z`. Both legs
+measured 0.000, confirming the rig is upright and sane everywhere else.
 
-**What is now ruled out, with the measurement that rules it out.**
+That half-turn is invisible at rest: the shoulder's *global* orientation was still the intended one,
+which is why the rig always rendered correctly in bind pose. It only bites when a retarget copies a
+rotation **delta** and re-applies it in the target's own local frame - the delta arrives rotated by a
+half-turn on that one arm. Every bone below it inherits the defect, which is why 17 pairs measured
+asymmetric while only one bone originated it.
 
-1. **Not the joint mapping.** All four rigs map `LeftArm <- upperarm_l`, `LeftForeArm <- lowerarm_l`,
-   `RightArm <- upperarm_r`, `RightForeArm <- lowerarm_r`. Verified by dumping `role_map` per rig.
-2. **Not the asset's animation.** `soldier.glb` carries native `Idle`/`Run`/`Walk`/`TPose` clips.
-   Converting it with **no clip library at all** (no retargeting anywhere) and playing its own `Walk`
-   gives a correct, naturally swinging arm at **-22 .. +27 deg**. The asset animates fine; the
-   retarget is what breaks it.
-3. **Not bone roll.** Soldier's arm-chain rest frames differ from the library's by 179.3 degrees about
-   `(0.707, -0.006, 0.707)` — the `(X+Z)` diagonal, **not** the bone's own axis. A roll would be an
-   axis of `(0,1,0)`. The roll hypothesis that earlier drafts of this entry advanced is **disproven**;
-   the real asymmetry is in the clavicle, one bone above the arm.
-4. **Not the composition order.** `tgt_rest * (src_rest^-1 * src_local)` versus
-   `(tgt_rest * src_rest^-1) * src_local` both give the same curve.
-5. **Not `get_bone_global_pose()`.** Under the dummy renderer that call returns a stale value that
-   never changes as the pose is written; a probe built on it reported a constant elevation for every
-   phase and produced a false PASS. All figures in this entry come from manual parent-before-child
-   composition of the pose transforms.
+**The repair.** `tools/pipeline/repair_rest_frames.py`, run as a pre-processing step on the acquired
+asset. It does not touch the converter, which remains byte-identical to `8bdbe89`.
 
-**Correction to an earlier claim in this entry.** An earlier version of this document said a global
-rest-frame correction "was attempted and made things worse on every rig". That attempt built its
-correction matrix from `convert_skinned.global_matrix()`, whose quaternion convention is the
-**transpose** of the textbook one, so the matrices it composed were wrong and the angles it reported
-(including a "180 degrees about local `Z`" on `soldier`) do not exist. Redone in plain quaternion
-space the numbers are as given above. The correction is not disproven; it is simply not yet applied.
+The script re-expresses the offending bone in the rig's own conforming (right-side) convention:
 
-**Repair attempts this cycle, and why they are NOT shipped.** Every one of these was converted on a
-scratch copy, measured with the engine, and then reverted. The verified converter at `8bdbe89` is
-untouched.
+    q_left' = mirror(q_right)
 
-| attempt | soldier LEFT | soldier RIGHT | other rigs | verdict |
-|---|---|---|---|---|
-| baseline (`8bdbe89`) | +60..+75 | -69..-62 | unchanged | shipped |
-| per-bone `C*d*C^-1`, all bones | +65..+70 | +65..+70 | readyplayer and michelle both broke, dropped to -69/-71 | rejected |
-| `C*d*C^-1` on arm chain only | +45..+63 | +46..+72 | readyplayer -55..-37 | rejected |
-| 180 deg about local Y on arm bones | -71..-65 | +67..+76 | others bit-identical | rejected: swaps sides |
-| repair `clavicle_l` from mirrored `clavicle_r` | +45..+63 | +47..+73 | - | rejected |
-| world-orientation transfer | +65..+70 | +65..+70 | - | rejected |
+and carries the change through that bone's subtree, compensating each descendant's translation so that
+**every joint keeps its rest position exactly** while its rest orientation becomes `D * old`, with `D`
+**derived** from the bind space rather than assumed:
 
-The pattern is consistent and is the reason none of these ship: the left arm can be brought down, but
-only by putting the right arm up, or by damaging `readyplayer`/`michelle`. A local-frame conjugation
-redistributes the error between the two arms because the left chain's frame defect is inherited by
-everything under it, including the parts the delta is then applied to. Fixing it correctly means
-handling the clavicle frame itself rather than conjugating the delta downstream of it, and that is not
-yet done.
+    D = (parent_rest * mirror(q_right)) * (old_left_global)^-1  =  180.0000 deg about world (1,0,0)
 
-**Shipped mitigation, and why.** `soldier` is **excluded from `CHARACTER_MODELS`**. Adding a visibly
-broken character to raise the model count is exactly what the acceptance criteria forbid, so the crowd
-ships two genuinely acceptable human rigs rather than three where one arm stays up. `soldier` remains
-in `tests/skin_extent_check.gd` and the B-17/B-19 audits so its geometry stays measured.
+Three invariants are asserted before the file is written, and the script refuses to write if any fails:
 
-**Evidence from the current build.** `game/tests/phase_probe.tscn`, captured from the `game.pck` rebuilt
-at this commit: `docs/evidence/milestone2_visual/shot-b21_soldier_phases.png` shows `soldier` at
-`Walk_Loop` phases 0 / 0.25 / 0.5 / 0.75 with **both arms held high in every phase**; the matching
-`shot-b21_readyplayer_phases.png` and `shot-b21_michelle_phases.png` show both reference rigs with arms
-low and swinging. The rendered frame and the numeric guard agree, and both say the rig is still broken.
+```
+subtree position drift        1.42e-14   (must be 0)
+subtree orientation           2.78e-16   (must be 0 = exactly D * old)
+outside subtree drift         pos 0.00  ori 0.00   (must be 0)
+asymmetric bones remaining    0
+```
 
-**New regression guard.** `game/tests/b21_arm_check.gd` measures upper-arm elevation over every walk
-clip for every rig on disk and asserts **both arms separately** plus their symmetry. The earlier
-version of this investigation measured only the left arm; that is exactly how a half-fixed rig would
-have passed. The guard currently reports `B21 RESULT FAIL fails=2` (soldier LEFT raised, soldier L/R
-asymmetry 133 deg), which is the honest state and must stay failing until the rig genuinely walks.
+The script is **idempotent** (a second run reports "already symmetric - nothing to do") and
+**conservative** (it refuses a rig with more than one independent asymmetric root, or one whose pair
+does not share a parent). It also rewrites the GLB's `inverseBindMatrices` so the file stays
+self-consistent for any consumer; the runtime here never reads them, but leaving them stale would be
+wrong.
 
-**Related, same change.** `xbot` is also excluded, for a different and simpler reason: it is a
-stylised balloon-headed android with no facial texture and no clothing geometry, so it is not a human
-pedestrian at all. That one is an appearance decision and is asserted by
-`SIMTEST soldier_not_in_crowd_raised_arm` / `xbot_not_in_human_crowd`.
+**Why the skin is safe, which the brief specifically asked about.** Correcting a bone's quaternion is
+only safe if the bind follows it, and here it provably does. Mesh vertices are authored in model space
+and the runtime binds each bone to `inverse(bone_rest_global)`, recomputed from the same rest data the
+script writes. Because every joint position is preserved bit-exactly, the bind changes only in the way
+that matches the new orientation. Measured directly in the engine, the no-op condition
+`bone_global_pose * bind == uniform scale` holds on **all 49 soldier bones** after the repair, exactly
+as it did before:
+
+```
+BIND soldier   bones=49  max|column-length mismatch|=0.0000  max|shear|=0.0000  max|translation|=0.0000
+```
+
+**Engine validation (the rendered result agrees with the numbers).**
+
+```
+                 BEFORE                      AFTER
+soldier LEFT     +60..+75  mean +67          -69..-64  mean -66
+soldier RIGHT    -69..-62  mean -65          -69..-62  mean -65
+L/R asymmetry    133 deg                     1 deg
+```
+
+The rig's own authored clips are **bit-identical before and after** the repair, which shows the fix
+changed only the frame convention and nothing about the animation the artist made:
+
+```
+                    original asset            repaired asset
+Idle   LEFT/RIGHT   -6..-4  / -40..-39        -6..-4  / -40..-39
+Run    LEFT/RIGHT   -66..+21 / -55..+47       -66..+21 / -55..+47
+Walk   LEFT/RIGHT   -25..+28 / -23..+25       -25..+28 / -23..+25
+```
+
+(`Idle`'s left/right asymmetry is the author's own posing, present identically in both.)
+
+Rendered evidence, both captured from a `game.pck` rebuilt at the commit of record:
+- `shot-b21_soldier_phases.png` - BEFORE, front, four phases: arms raised in every phase.
+- `shot-b21_soldier_phases_after.png` - AFTER, three-quarter, four phases: arms at his sides,
+  swinging through the cycle. The three-quarter angle is deliberate: a fore-aft swing is invisible
+  from directly in front, because the hands travel toward and away from the camera.
+- `shot-b21_readyplayer_threeq_after.png` / `shot-b21_michelle_threeq_after.png` - the reference rigs
+  at the same camera. These two PNGs are **byte-identical** to the captures taken before the repair,
+  which is the strongest available statement that the accepted rigs were not disturbed.
+
+**Rejected before the repair was found**, all measured and reverted, all preserved here so they are not
+retried - see the previous revision of this entry in git history for the full table. In short: six
+variants of conjugating the retargeted delta (`C*d*C^-1`, `C^-1*d*C`, a 180 deg roll about the bone's
+local Y, world-orientation transfer, restricted to the arm chain, and repairing the clavicle quaternion
+in isolation) each either moved the error from the left arm to the right or broke
+`readyplayer`/`michelle`. They all failed for the same reason: conjugating the delta **downstream** of
+the defect redistributes the error instead of removing it. The defect is in the rest frame itself, so
+the repair belongs there.
+
+The correction to two earlier claims still stands and is why this took as long as it did:
+- **Bone roll was never the cause.** Soldier's arm frames differ from the library's by 179.3 deg about
+  `(0.707, -0.006, 0.707)`, the `(X+Z)` diagonal, not the bone axis. `michelle` is the rig whose
+  discrepancy is genuine roll.
+- **An earlier "frame correction regressed everything" result was invalid.** It built its correction
+  from `convert_skinned.global_matrix()`, whose quaternion convention is the **transpose** of the
+  textbook one, so the matrices it composed were wrong and the angles it reported - including a
+  "180 deg about local Z" - do not exist. Everything above is computed in plain quaternion space, and
+  reproduces the engine's own global positions to 1e-14.
+
+**Guards.** `game/tests/b21_arm_check.gd` measures upper-arm elevation over the walk cycle for **both**
+arms plus their symmetry, and now runs inside `tools/lab/sim_check.sh` as a hard gate. `SIMTEST
+soldier_in_crowd_after_b21_repair` asserts soldier stays in the crowd, and
+`crowd_has_at_least_three_distinct_humans` was restored from 2 to 3. `xbot` remains excluded on
+appearance grounds and its guard is unchanged.
 
 ---
 

@@ -290,12 +290,16 @@ func _test_crowd_models_are_human() -> void:
 	_ok(models.size() > 0, "crowd_has_models", str(models))
 	_ok(not models.has("xbot"), "xbot_not_in_human_crowd",
 		"xbot is a faceless android; it stays in the test set but not in the street")
-	# soldier is excluded on ANIMATION grounds, not integrity: its upper arm holds 60-74 deg of
-	# elevation for the whole walk. See docs/BLOCKER_REGISTER.md B-21 and the arm_posture frame.
-	_ok(not models.has("soldier"), "soldier_not_in_crowd_raised_arm",
-		"permanent raised arm through the walk cycle")
+	# soldier WAS excluded on ANIMATION grounds, not integrity: its left upper arm held 60-75 deg of
+	# elevation for the whole walk. See docs/BLOCKER_REGISTER.md B-21.
+	# B-21 is RESOLVED: soldier's asymmetric left-shoulder rest frame was repaired at the asset level
+	# (tools/pipeline/repair_rest_frames.py) and both its arms now walk correctly. It is a shipped rig
+	# again, so the guard that used to demand its exclusion now demands its INCLUSION - otherwise a
+	# future change could quietly drop it back out and the crowd would regress to two humans unnoticed.
+	_ok(models.has("soldier"), "soldier_in_crowd_after_b21_repair",
+		"expected soldier in CHARACTER_MODELS once its arm posture was repaired")
 	for m in models:
-		_ok(m in ["readyplayer", "michelle"], "crowd_model_is_approved_human:%s" % m, str(m))
+		_ok(m in ["readyplayer", "michelle", "soldier"], "crowd_model_is_approved_human:%s" % m, str(m))
 	# Every model named must actually load, or a pedestrian silently falls back to a primitive.
 	for m in models:
 		var sc = SkinnedCharacter.load_file("res://assets_skinned/%s.levmsk" % m)
@@ -306,10 +310,13 @@ func _test_crowd_models_are_human() -> void:
 			if is_instance_valid(sc.root):
 				sc.root.queue_free()
 	# The variation requirement needs at least three distinct human bodies, not three copies of one.
+	# Restored to 3 now that soldier is a genuinely acceptable third rig: lowering this to 2 was a
+	# consequence of the B-21 defect, and leaving it at 2 would let the crowd silently lose the third
+	# human again.
 	var distinct := {}
 	for m in models:
 		distinct[m] = true
-	_ok(distinct.size() >= 2, "crowd_has_at_least_two_distinct_humans", str(distinct.size()))
+	_ok(distinct.size() >= 3, "crowd_has_at_least_three_distinct_humans", str(distinct.size()))
 
 
 ## A STATIC character must not be left in its rig's BIND pose.

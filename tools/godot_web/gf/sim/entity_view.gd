@@ -40,20 +40,24 @@ const SkinnedCharacter = preload("res://sim/skinned_character.gd")
 ##                every integrity check, which is exactly why this is recorded as a decision and
 ##                asserted by a test rather than left to be re-litigated.
 ##
-##   soldier      EXCLUDED - ANIMATION. Its upper arm sits at 60..74 deg of elevation for the WHOLE
-##                walk cycle, against -10..+9 for readyplayer, so it holds a permanent raised arm
-##                instead of swinging. Visible in `docs/evidence/milestone2_visual/shot-arm_posture.png`
-##                (left readyplayer, middle soldier, right michelle). Root cause and the two retarget
-##                hypotheses already tested are in docs/BLOCKER_REGISTER.md B-21. It is a real rig and
-##                the fix is worth doing, but shipping it would be adding a visibly broken character to
-##                raise the model count, which is the thing the acceptance criteria forbid.
+##   soldier      INCLUDED - ANIMATION IS NOW CORRECT. It previously held its left upper arm at
+##                60..75 deg of elevation for the whole walk cycle instead of swinging. B-21: its
+##                `LeftShoulder` rest frame was the only bilaterally asymmetric bone in the pack -
+##                180 deg about the (1,1,0)/sqrt2 diagonal while its right partner was 180 deg about Z,
+##                so the retargeted rotation delta arrived a half-turn out on that one arm. The rest
+##                frame is repaired at the asset level by `tools/pipeline/repair_rest_frames.py`, which
+##                derives the correction from the bind space and preserves every joint position
+##                exactly, so the skin bind follows automatically. Both arms now measure -69..-62 with
+##                1 deg of left/right asymmetry. Rendered evidence:
+##                `docs/evidence/milestone2_visual/shot-b21_soldier_phases.png` (before) and
+##                `shot-b21_soldier_phases_after.png` (after).
 ##
-## Both excluded rigs stay in `tests/skin_extent_check.gd` and the B-17/B-19 audits, so their geometry
+## The one excluded rig stays in `tests/skin_extent_check.gd` and the B-17/B-19 audits, so their geometry
 ## stays measured and a regression is still caught. Only their participation in the crowd changes.
 ##
 ## ReadyPlayerMe is weighted heavily because it is the only shipped rig with a modelled face, so a
 ## close-up has a readable face most of the time.
-const CHARACTER_MODELS := ["readyplayer", "readyplayer", "readyplayer", "michelle"]
+const CHARACTER_MODELS := ["readyplayer", "readyplayer", "readyplayer", "michelle", "soldier"]
 
 static var _model_paths: Dictionary = {}
 
