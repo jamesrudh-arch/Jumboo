@@ -73,32 +73,46 @@ REQUIREMENTS = [
     ("W-11", "world", "Day/night cycle",
      "SPEC", "", [], "Two night HDRIs acquired; no cycle implemented."),
     ("W-12", "world", "Population density, crowds, traffic",
-     "PARTIAL", "game/sim/entity_director.gd", ["game/sim/entity_director.gd"],
-     "Population architecture implemented and measured (SIMTEST 79/79, SCALEBENCH 165->860 records). "
-     "Pedestrian density is real. Traffic and animals exist as instanced entities without driving "
-     "or behaviour. Crowd rendering is unmeasured (no GPU). Pedestrians are now GPU-skinned and "
-     "animated: 24 inside 45 m cost 302 us/frame (anim_bench), marginal 0.07 MB each. The ART is "
-     "placeholder (faceless xbot, untextured soldier/michelle), so visual realism is UNVERIFIED."),
+     "PARTIAL",
+     "game/sim/entity_director.gd + population_balance.gd + entity_registry.gd",
+     ["game/sim/entity_director.gd", "game/sim/population_balance.gd",
+      "game/sim/entity_registry.gd", "game/tests/crowd_acceptance.gd",
+      "tools/lab/crowd_check.sh"],
+     "Population architecture implemented and measured (SIMTEST 79/79). Capacity, pressure and "
+     "district balance live in population_balance.gd; the registry owns identity. DENSITY IS GATED: "
+     "tools/verify.sh stage 11 stands the player at all six district entrances and requires >=24 "
+     "animated characters within 45 m in every one (measured 55-118 typical, floor 24, not "
+     "lowered). Traffic and animals exist as instanced entities without driving or behaviour. Crowd "
+     "rendering is unmeasured (no GPU). Pedestrians are GPU-skinned and animated: 24 inside 45 m "
+     "cost ~190-210 us/frame (anim_bench), marginal 0.07 MB each. Visual realism is UNVERIFIED "
+     "(B-16): no frame has ever been rasterised here."),
     ("C-10", "characters", "Skinned crowd rendering and animation system",
      "PARTIAL", "game/sim/skinned_character.gd + animation_scheduler.gd",
      ["game/sim/skinned_character.gd", "game/sim/animation_scheduler.gd",
       "game/tests/skin_gpu_test.gd", "game/tests/anim_bench.gd"],
      "GPU skinning (Skeleton3D + Skin + ARRAY_BONES) with direct pose writes: 27.9 us FULL / 8.0 us "
      "REDUCED / 0.8 us STATIC per 67-joint character, against 622-857 us CPU. 43 UAL mocap clips "
-     "retargeted by semantic role (65/67 joints). Animation LOD is distance-based and independent of "
-     "simulation tier, with phase staggering. 24 dense characters = 302 us/frame. VERIFIED: loading, "
-     "binding, pose propagation, clip distinctness, LOD ordering, memory, leak freedom. UNVERIFIED: "
-     "everything visual (dummy renderer) and GPU skinning cost on a device."),
+     "retargeted by semantic role onto ALL FOUR rigs (65/67, 49/49, 65/65, 65/67 joints). Native "
+     "clips on these rigs are unusable and were silently shrinking characters (B-17: soldier played "
+     "at 1.10 m instead of 1.57 m); retargeting fixed it and every rig now holds its rest height "
+     "under every clip. Animation LOD is distance-based and independent of simulation tier, with "
+     "phase staggering. 24 dense characters ~190-210 us/frame. VERIFIED: loading, binding, pose "
+     "propagation, clip distinctness, LOD ordering, memory, leak freedom, rest height and foot lift "
+     "under clips. UNVERIFIED: everything visual (dummy renderer) and GPU skinning cost on a "
+     "device."),
     ("C-11", "characters", "Visual realism: anatomy, faces, hair, clothing, materials",
      "SPEC", "", [],
      "NOT IMPLEMENTED as art. Existing rigs are placeholder quality: xbot has a faceless head, "
      "soldier/michelle are untextured, multidao is 1.2k tris with painted flat faces. No modelled "
      "hair, no clothing geometry, no face features. This is the top Milestone 2 blocker (B-16)."),
     ("C-12", "characters", "Appearance variation: build, face, hair, clothing, palette",
-     "PARTIAL", "game/sim/entity_view.gd::model_for/tint_for", ["game/sim/entity_view.gd"],
+     "PARTIAL", "game/sim/entity_view.gd::CHARACTER_MODELS/model_for/tint_for",
+     ["game/sim/entity_view.gd"],
      "Model choice and colour tint are derived from a stable hash of the entity id, so appearance is "
-     "persistent across bind/release. That is 5 model slots and a tint: no body builds, hairstyles, "
-     "clothing sets or accessories, so it does not meet the no-clone-city bar."),
+     "persistent across bind/release. The crowd now draws readyplayer first (modelled face, eyes, "
+     "teeth, beard, separate clothing meshes, 8/10 texture slots) rather than the faceless xbot. "
+     "Still 5 model slots and a tint: no body builds, hairstyles, clothing sets or accessories, so "
+     "it does not meet the no-clone-city bar. Visual effect UNVERIFIED (no frame)."),
     ("W-13", "world", "Environmental storytelling and destruction",
      "SPEC", "", [], "No destruction system."),
 

@@ -297,14 +297,77 @@ met on the animation side.
    silhouette judgement exists. Every visual criterion in Milestone 2 remains **UNVERIFIED**.
 2. **No device, therefore no GPU skinning figure.** Vertex-transform cost on Metal is unmeasured.
    B-02 stands.
-3. **The art is not good enough.** `xbot` is 49,112 tris with a *faceless* head; `soldier` and
-   `michelle` are similarly untextured; `readyplayer` is 15,817 tris from only 120 vertices with no
-   clips. The library's `multidao` set is 1,166–1,702 tris with painted flat faces. None of these is
-   a convincing human being, so the animation system currently animates placeholder art very
-   efficiently. **This is the top remaining blocker for Milestone 2 and it is an asset problem, not
-   an engineering one.**
+3. **The art is better than it was, and still unproven.** Every rig was reconverted so that NATIVE
+   clips are no longer used (see the animation note below), and the crowd now draws `readyplayer`
+   first: it has a modelled face, eyes, teeth and beard, separate clothing meshes and real
+   base-colour textures (8 of 10 texture slots filled). `soldier` carries 2 of 2. The models
+   therefore no longer *look* like the faceless placeholders described above — but that judgement is
+   being made from a substance table, not from a pixel, so it is not an acceptance claim.
+   **Still the top remaining blocker, and still an asset/visual problem, not an engineering one.**
 4. **Variation is tint and model choice only.** No hairstyles, no clothing geometry, no body builds,
    no accessories. Five model slots and a colour hash is not "no clone city".
+
+## B-17 · Native animation clips were silently shrinking characters · CLEARED
+
+**Symptom.** `soldier` measured 1.57 m at rest and 1.10 m while playing `Idle`. Every character
+using native clips was being scaled down mid-animation, and the foot-lift measurement read 0.000.
+
+**Cause.** These are non-Unreal rigs. `soldier`'s own clips animate a bone span of **610 rig units
+(6.1 m)** on a 1.06 m hips skeleton, so the clip translations are in a different space from the bind
+pose. Playing them is not a scale bug in the loader; the data is simply not compatible.
+
+**Fix.** Every model is converted with `--clips .../animation_library/UAL1_Standard.glb`, i.e. the
+Unreal-standard clip set is retargeted onto each rig (65/67, 49/49, 65/65, 65/67 joints matched, 43
+clips each). After retargeting all four rigs hold their rest height under every clip: xbot 1.60 m,
+soldier 1.57 m, michelle 1.37 m, readyplayer 1.64 m, with walk foot lift 0.15–0.19 m and sprint lift
+0.54–0.87 m. **Always pass `--clips` with the UAL1 set when converting**; native clips are unusable
+on these rigs and must not be "repaired".
+
+## B-18 · Crowd density was measured, not guaranteed, and one district measured EMPTY · CLEARED
+
+**Symptom.** The P5 gate (≥24 animated within 45 m) failed intermittently. Repeated identical runs
+produced Violet Mile 22 and Violet Mile 126, Breakwater 17 and Breakwater 50. Worse, six successive
+sweeps of the real game each produced exactly ONE district measuring **zero** bound and zero
+animated within 45 m — a different district each time — while the registry held 500–800 records.
+
+**Not a measurement artefact.** Standing at Violet Mile with 496 records alive, **none** were in
+Violet Mile. The district had been emptied and nothing refilled it.
+
+**Three causes, all in the director's balance logic:**
+
+1. `retention_allowance()` was pumped up by a recent peak population, so a demand change on a busy
+   world created hundreds of records and then the allowance fell back; `_relieve_pressure()` then
+   deleted the excess **furthest from the player first**. The player is only ever in one district, so
+   the other five were always at the top of the eviction order and were drained first.
+2. The growth test compared one registry-wide count against one registry-wide target, so "the world
+   has enough people" was true while a district had none. No code path ever put them back.
+3. `relieve` ran after `regrow` on the same tick, so anything the repair added while the world was
+   full was deleted immediately, and the repair was blocked from running at all at the high-water
+   mark.
+
+**Fix.** Pressure is now spread across districts: each removal takes one record from whichever
+district is furthest **over its own target**, recomputed per removal (distance from the player is
+only a tie-break *within* a district). A district repair pass puts back anyone a district is short
+of, and when the world is at its high-water mark it moves an unbound record instead of creating one,
+via `entity_registry.move_to_district()`, so the record count does not move. Measured after the fix:
+36 consecutive district measurements across six sweeps, minimum **28**, typical 40–120. The floor of
+24 was not lowered and the gate no longer needs a retry.
+
+**Also fixed here.** Damping measurement-driven growth (`CONSERVATIVE_GROWTH 0.6`, a `% 8` cadence
+and a demand epoch so caller-driven growth is still immediate) took view releases from **170+ to
+3–14** over the same span, and capacity is now a high-water mark (`peak_held`, `peak_admitted`)
+rather than a per-tick reading, which removed the population hunt.
+
+**Residual risk, stated.** The population still settles by tracking a measured per-character cost,
+so the figure moves between runs. In the gate the median of a settle window is gated and the worst
+sample is printed, so a district that only sometimes reaches the floor stays visible. See B-02 for
+why no frame can be shown.
+
+**Evidence that the fix holds, not just that the gate passes.** The gate was temporarily given a
+best-of-three retry while the defect was live. After the fix, **12 consecutive single sweeps passed**
+(4 interactive + an 8-run background streak), with the worst single district measurement across them
+at 28 and typical 40–120. The retry has therefore been REMOVED and stage 11 gates one sweep
+directly: a retry would have hidden exactly the bug it was hiding before.
 
 **Not a blocker (measured, so no longer open).** Foot sliding is addressed by selecting clips from
 measured ground speed; whether the stride matches at every speed is unverified without rendering.

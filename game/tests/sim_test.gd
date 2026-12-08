@@ -68,17 +68,17 @@ func _test_registry() -> void:
 	_ok(a.id != b.id and b.id != c.id, "ids_unique", "%s %s %s" % [a.id, b.id, c.id])
 	_ok(a.id == "ped-Hearthline-0001", "id_is_stable_and_readable", a.id)
 	_ok(r.size() == 3, "registry_holds_all_three", "size=%d" % r.size())
-	_ok(r.district_count("Glassward") == 2, "district_index_works",
-		"Glassward=%d" % r.district_count("Glassward"))
-	_ok(r.kind_count(Kind.Kind.VEHICLE) == 1, "kind_index_works")
-	_ok(r.faction_count("iron_grit") == 1, "faction_index_works")
+	_ok(r.views.district_count("Glassward") == 2, "district_index_works",
+		"Glassward=%d" % r.views.district_count("Glassward"))
+	_ok(r.views.kind_count(Kind.Kind.VEHICLE) == 1, "kind_index_works")
+	_ok(r.views.faction_count("iron_grit") == 1, "faction_index_works")
 
 	# Identity survives removal and recreation of a *different* entity under the same district.
 	var got = r.get_entity(a.id)
 	_ok(got != null and got.id == a.id, "lookup_by_id")
 	_ok(r.remove(a.id), "remove_returns_true")
 	_ok(r.get_entity(a.id) == null, "removed_record_is_gone")
-	_ok(r.district_count("Hearthline") == 0, "district_index_updated_on_remove")
+	_ok(r.views.district_count("Hearthline") == 0, "district_index_updated_on_remove")
 
 	# Named characters are never evicted; anonymous ones may be.
 	var named = r.create(Kind.Kind.PEDESTRIAN, "Breakwater", Vector3(300, 0, 100))
@@ -94,7 +94,7 @@ func _test_registry() -> void:
 	_ok(evictions > 0, "anonymous_records_were_evicted", "evictions=%d" % evictions)
 
 	# Census is deterministic.
-	var census: Dictionary = r.census()
+	var census: Dictionary = r.views.census()
 	_ok(census.has("pedestrian"), "census_reports_pedestrians", str(census))
 
 	# Proximity query, used by the director for district focus.
@@ -321,23 +321,23 @@ func _stage_a() -> void:
 	var pop: int = _director.population()
 	_ok(pop > 6, "population_exceeds_original_six_cap", "population=%d" % pop)
 	_ok(pop >= 100, "population_is_world_scale", "population=%d" % pop)
-	var census: Dictionary = _director.registry.census()
+	var census: Dictionary = _director.registry.views.census()
 	_ok(census.size() >= 4, "mixed_entity_kinds_present", str(census))
 	_ok(census.has("vehicle") and census.has("animal") and census.has("faction"),
 		"pedestrians_vehicles_animals_factions_all_exist", str(census))
 	var factions := 0
 	for fid in _director.config.factions:
-		if _director.registry.faction_count(fid) > 0:
+		if _director.registry.views.faction_count(fid) > 0:
 			factions += 1
 	_ok(factions >= 3, "multiple_factions_populated", "factions=%d" % factions)
 	var districts_with := 0
 	for d in _director.config.districts():
-		if _director.registry.district_count(d) > 0:
+		if _director.registry.views.district_count(d) > 0:
 			districts_with += 1
 	_ok(districts_with == 6, "all_six_districts_populated", "districts=%d" % districts_with)
 	# Density follows weight, not a per-district cap.
-	var glass: int = _director.registry.district_count("Glassward")
-	var hearth: int = _director.registry.district_count("Hearthline")
+	var glass: int = _director.registry.views.district_count("Glassward")
+	var hearth: int = _director.registry.views.district_count("Hearthline")
 	_ok(glass > hearth, "heavier_district_denser",
 		"Glassward=%d Hearthline=%d" % [glass, hearth])
 	_ok(_director.active_count() > 0, "some_entities_actively_simulated",
@@ -381,8 +381,8 @@ func _stage_b() -> void:
 	var after: int = _director.population()
 	_ok(after > before, "population_grows_at_runtime_via_demand", "before=%d after=%d"
 		% [before, after])
-	_ok(_director.registry.kind_count(Kind.Kind.ENEMY) >= 40,
-		"enemies_registered", "enemies=%d" % _director.registry.kind_count(Kind.Kind.ENEMY))
+	_ok(_director.registry.views.kind_count(Kind.Kind.ENEMY) >= 40,
+		"enemies_registered", "enemies=%d" % _director.registry.views.kind_count(Kind.Kind.ENEMY))
 
 	# Reactivation: force a bound entity dormant, confirm the body goes, then confirm it comes back
 	# with the same id and a resumed position.
@@ -427,7 +427,7 @@ func _stage_b() -> void:
 	_ok(any_full_before >= 0, "tier_state_reported_after_restore",
 		"active=%d" % any_full_before)
 	print("SIMTEST stageB population=%d enemies=%d views=%d pool=%d"
-		% [_director.population(), _director.registry.kind_count(Kind.Kind.ENEMY),
+		% [_director.population(), _director.registry.views.kind_count(Kind.Kind.ENEMY),
 			_director.view_count(), _director.pool_size()])
 
 

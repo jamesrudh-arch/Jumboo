@@ -49,7 +49,7 @@ extends RefCounted
 ## Skeleton3D keeps its transforms until they are changed).
 enum AnimLevel { FULL, REDUCED, STATIC }
 
-const MAGIC := "LSK1"
+const MAGIC := "LSK2"
 const VERSION := 1
 ## Frames between pose writes at each level, indexed by AnimLevel.
 const LEVEL_STRIDE := [1, 2, 1 << 30]
@@ -125,6 +125,10 @@ class SkinnedRig extends RefCounted:
 	## One material per surface, built once. Textured models keep their own albedo; untextured ones get
 	## a neutral skin base that the per-character tint modulates.
 	var materials: Array = []
+	## Built once per rig and shared by every character: mesh, skin, materials and textures.
+	var mats: Array = []
+	var textures: Array = []
+	var materials_built := false
 	## Joint indices written at REDUCED: everything except the fingers.
 	var reduced_joints: PackedInt32Array = PackedInt32Array()
 
@@ -213,8 +217,34 @@ class SkinnedRig extends RefCounted:
 			for v in icount:
 				idx[v] = f.get_32()
 			var base := f.get_32()
+			var mat_index := f.get_32()
 			surfaces.append({"name": sname, "pos": pos, "nor": nor, "uv": uv, "idx": idx,
-				"base": base})
+				"base": base, "material": mat_index})
+
+		# Materials: albedo, roughness/metallic and the embedded base-colour texture, if any.
+		for mi2 in f.get_32():
+			var mname: String = _rstr(f)
+			var albedo := Color(f.get_float(), f.get_float(), f.get_float(), f.get_float())
+			var rough := f.get_float()
+			var metal := f.get_float()
+			var tex_len := f.get_32()
+			var img := Image.new()
+			if tex_len > 0:
+				var raw := f.get_buffer(tex_len)
+				var err := ERR_FILE_UNRECOGNIZED
+				# glTF embeds either PNG or JPEG; the magic bytes say which, and falling back to
+				# both is cheaper than threading the mime type through the file.
+				if raw.size() >= 8 and raw[0] == 0x89 and raw[1] == 0x50:
+					err = img.load_png_from_buffer(raw)
+				else:
+					err = img.load_jpg_from_buffer(raw)
+				if err != OK:
+					push_warning("LEVMSK: texture '%s' failed to decode (%d)" % [mname, err])
+					img = null
+			else:
+				img = null
+			materials.append({"name": mname, "albedo": albedo, "roughness": rough,
+				"metallic": metal, "image": img})
 
 		var stride := joint_count * 7
 		for ci in f.get_32():
@@ -275,24 +305,33 @@ class SkinnedRig extends RefCounted:
 				continue
 			ameshes.append(am)
 
-	## Builds a standard-material per surface. The Mobile renderer wants simple, cheap materials, so
-	## these are unshaded-free StandardMaterial3D with vertex colour driven tinting rather than a
-	## custom shader. `vertex_color_use_as_albedo` lets one shared material serve every variant: the
-	## per-character colour lives in the MeshInstance3D's instance shader parameter instead of a copy
-	## of the material, which is what keeps variation free.
+	## Builds one StandardMaterial3D per declared material.
+	##
+	## Textures are decoded once here and shared by every character wearing this rig, which is what
+	## keeps a crowd of the same model affordable. Before this, every character rendered as a flat
+	## neutral mannequin because the converter dropped the embedded base-colour maps: the art was in
+	## the source files and simply was not being carried through.
+	##
+	## Only base colour is applied. Normal and roughness maps would need a shader path whose cost on
+	## the target renderer has not been measured, so they are not claimed.
 	func build_materials() -> void:
-		if materials.size() > 0:
+		if materials_built:
 			return
-		for s in surfaces:
-			var m := StandardMaterial3D.new()
-			m.resource_name = "%s_%s" % [model_name, s["name"]]
-			m.albedo_color = Color(0.78, 0.72, 0.68)
-			m.roughness = 0.72
-			m.metallic = 0.0
-			m.vertex_color_use_as_albedo = true
-			# A crowd must not be a row of mirrors. Low specular keeps clothes reading as cloth.
-			m.metallic_specular = 0.25
-			materials.append(m)
+		materials_built = true
+		for m in materials:
+			var mat := StandardMaterial3D.new()
+			mat.resource_name = "%s_%s" % [model_name, m["name"]]
+			mat.albedo_color = m["albedo"]
+			mat.roughness = clampf(float(m["roughness"]), 0.0, 1.0)
+			mat.metallic = clampf(float(m["metallic"]), 0.0, 1.0)
+			# A crowd must not read as a row of mirrors. Cloth and skin are both dielectric; keeping
+			# specular low is what stops the whole street looking lacquered.
+			mat.metallic_specular = 0.25
+			if m["image"] != null and (m["image"] as Image).get_width() > 2:
+				var tex := ImageTexture.create_from_image(m["image"])
+				mat.albedo_texture = tex
+				textures.append(tex)
+			mats.append(mat)
 
 	func _build_reduced_set() -> void:
 		var finger_words := ["thumb", "index", "middle", "ring", "pinky"]
@@ -385,13 +424,21 @@ func _make_scene() -> void:
 		var mi := MeshInstance3D.new()
 		mi.name = String(s["name"])
 		mi.mesh = am
-		# Per-character colour via a duplicated material. The MESH, SKIN and all vertex data stay
-		# shared — this duplicates one small material resource per surface, which is the cheap half.
-		# `set_instance_shader_parameter` would avoid the duplicate but only works with a ShaderMaterial,
-		# and a custom shader here would cost more than the copy.
-		var mat: StandardMaterial3D = rig.materials[si].duplicate()
-		mat.albedo_color = rig.materials[si].albedo_color * tint
-		mi.material_override = mat
+		# Material: the rig's own material is used directly when the character is untinted, and a
+		# duplicate only when a tint is set. The TEXTURE is always the shared ImageTexture, so 40
+		# characters of one model hold one decoded image between them.
+		var base_mat: StandardMaterial3D = null
+		var mat_index: int = int(s.get("material", -1))
+		if mat_index >= 0 and mat_index < rig.mats.size():
+			base_mat = rig.mats[mat_index]
+		if base_mat == null:
+			mi.material_override = null
+		elif tint == Color(1, 1, 1, 1):
+			mi.material_override = base_mat
+		else:
+			var mat: StandardMaterial3D = base_mat.duplicate()
+			mat.albedo_color = base_mat.albedo_color * tint
+			mi.material_override = mat
 		# A character is a solid object: it must cast a shadow or it reads as a decal on the pavement.
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		mi.skin = rig.skin

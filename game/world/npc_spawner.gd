@@ -53,7 +53,7 @@ func _ready() -> void:
 		push_warning("npc_spawner: no population director supplied; pedestrians are owned by it")
 		return
 	print("NPCS population=%d pedestrians=%d simulated_views=%d (no MAX_NPCS: governed by cost)"
-		% [director.population(), director.registry.kind_count(Kind.Kind.PEDESTRIAN),
+		% [director.population(), director.registry.views.kind_count(Kind.Kind.PEDESTRIAN),
 			director.view_count()])
 
 
@@ -68,4 +68,4 @@ func total_waypoints_reached() -> int:
 
 ## Number of pedestrian records, simulated or not. Distinct from `npcs.size()`, which counts bodies.
 func pedestrian_records() -> int:
-	return director.registry.kind_count(Kind.Kind.PEDESTRIAN) if director != null else 0
+	return director.registry.views.kind_count(Kind.Kind.PEDESTRIAN) if director != null else 0

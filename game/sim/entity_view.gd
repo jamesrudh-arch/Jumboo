@@ -26,7 +26,11 @@ const SkinnedCharacter = preload("res://sim/skinned_character.gd")
 ## primitive: `attach_character()` swaps the placeholder body for a real skinned human as soon as a
 ## model is available. The primitive stays only for kinds with no rig (vehicles)
 ## and as a marker when the character library cannot be loaded at all.
-const CHARACTER_MODELS := ["xbot_ual", "xbot_ual", "xbot_ual", "soldier", "michelle"]
+# ReadyPlayerMe first: it is the only rig in the library with a modelled face (eyes, teeth, beard),
+# separate clothing meshes (top, bottom, footwear, headwear) and real base-colour textures. The
+# others are weighted behind it: `xbot` is faceless by construction, `soldier` is a full-body suit
+# with no visible skin, `michelle` is a single-surface body. Appearance quality is decided here.
+const CHARACTER_MODELS := ["readyplayer", "readyplayer", "readyplayer", "soldier", "michelle"]
 
 static var _model_paths: Dictionary = {}
 

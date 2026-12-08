@@ -34,6 +34,7 @@ const PopulationConfig = preload("res://sim/population_config.gd")
 const EntityView = preload("res://sim/entity_view.gd")
 const CrowdRenderer = preload("res://sim/crowd_renderer.gd")
 const AnimationScheduler = preload("res://sim/animation_scheduler.gd")
+const PopulationBalance = preload("res://sim/population_balance.gd")
 
 ## How often tiering is recomputed (seconds). Per frame is wasteful; per half second is responsive
 ## enough that a hitch is visible as a demotion within a few frames of the next plan.
@@ -48,9 +49,20 @@ const PRESSURE_DEPTH := 4.0
 ## reachability* radius, not a population cap: entities beyond it are still real, still registered,
 ## and are simulated as DORMANT/BACKGROUND with their state intact.
 const ACTIVE_RADIUS := 320.0
+## Growth commits to only this fraction of the measured affordable population, so the population
+## settles slightly BELOW what the last measurement says is affordable and stops oscillating
+## against `_relieve_pressure()`. Shrinking is not damped: a world that turns out too expensive
+## must give ground immediately.
+const CONSERVATIVE_GROWTH := 0.6
+## Records the district repair pass may create per planning tick. Small: the repair is a background
+## correctness measure, not a bulk spawn, and a district fills within a couple of seconds.
+const DISTRICT_REPAIR_PER_PASS := 24
 ## MultiMesh draw distances for the instanced crowd path.
 const CROWD_DRAW_RANGE := 260.0
 
+## Capacity, pressure and district balance. Owns the retention ceiling, the eviction order and the
+## district repair pass; the director holds it and calls it, it never runs on its own schedule.
+var balance = null
 var registry = EntityRegistry.new()
 var governor = BudgetGovernor.new()
 var anim = AnimationScheduler.new()
@@ -62,7 +74,7 @@ var focus: Node3D = null
 var stats := {
 	"spawned": 0, "despawned": 0, "reactivated": 0, "released": 0, "views_built": 0,
 	"view_reuse": 0, "plans": 0, "peak_population": 0, "peak_full": 0, "bind_frames": 0,
-	"evictions": 0, "draws": 0, "placement_points": 0,
+	"evictions": 0, "draws": 0, "placement_points": 0, "district_repairs": 0, "rehomed": 0,
 	"anim_full": 0, "anim_reduced": 0, "anim_static": 0, "anim_written": 0,
 	"anim_us": 0.0, "anim_chars": 0,
 }
@@ -72,6 +84,12 @@ var crowds: Dictionary = {}                 # kind -> CrowdRenderer
 var views: Dictionary = {}                  # entity id -> EntityView  (currently bound)
 var _pool: Array = []                       # idle views, reusable
 var _point_pool: Dictionary = {}            # district -> Array[Vector3] of verified open ground
+var _regrow_tick := 0
+## Bumped whenever a caller changes demand, so `_maybe_regrow()` can tell caller-driven growth (owed
+## immediately) from measurement-driven growth (damped, see CONSERVATIVE_GROWTH).
+var _district_tick := 0
+## High-water mark of entities the governor has been willing to simulate. Capacity is a peak, not a
+## per-tick reading, so the population target does not hunt with the plan timer.
 var _plan_timer := 0.0
 var _plan: Dictionary = {}
 var _last_plan_report := 0.0
@@ -87,6 +105,7 @@ var _persist_timer := 0.0
 
 
 func _ready() -> void:
+	balance = PopulationBalance.new(self)
 	name = "Population"
 	views_root = Node3D.new()
 	views_root.name = "Views"
@@ -112,6 +131,13 @@ func attach_city(p_city: Node3D) -> void:
 
 func set_focus(node: Node3D) -> void:
 	focus = node
+
+
+## The retention ceiling in records. Delegated: the balance module owns capacity and pressure.
+func retention_allowance() -> int:
+	if balance == null:
+		balance = PopulationBalance.new(self)
+	return balance.retention_allowance()
 
 
 func _focus_pos() -> Vector3:
@@ -145,7 +171,7 @@ func _topup_population() -> void:
 	# the hardware improves.
 	# Capacity is what the machine can pay for; saturation is how busy the world is meant to be right
 	# now. Their product is the population target. Neither term is a population figure.
-	var capacity := float(retention_allowance())
+	var capacity := float(maxi(retention_allowance(), balance.peak_held))
 	var sat_c: float = config.saturation_of("characters")
 	var sat_v: float = config.saturation_of("vehicles")
 	var sat_a: float = config.saturation_of("animals")
@@ -191,6 +217,7 @@ func _topup_population() -> void:
 			a.route = _district_route(dname, i + 2000)
 			a.speed = 0.8 + fmod(float(i) * 0.2, 0.8)
 	_topup_factions()
+	balance.peak_held = maxi(balance.peak_held, registry.size())
 	stats["peak_population"] = maxi(int(stats["peak_population"]), registry.size())
 
 
@@ -229,7 +256,7 @@ func _topup_factions() -> void:
 
 func _count_kind_in(dname: String, kind: int) -> int:
 	var n := 0
-	for id in registry.district_ids(dname):
+	for id in registry.views.district_ids(dname):
 		var e = registry.get_entity(id)
 		if e != null and e.kind == kind:
 			n += 1
@@ -238,7 +265,7 @@ func _count_kind_in(dname: String, kind: int) -> int:
 
 func _thin_faction(fid: String, dname: String, target: int) -> void:
 	var mine: Array = []
-	for id in registry.faction_ids(fid):
+	for id in registry.views.faction_ids(fid):
 		var e = registry.get_entity(id)
 		if e != null and e.district == dname and not e.named:
 			mine.append(id)
@@ -248,7 +275,7 @@ func _thin_faction(fid: String, dname: String, target: int) -> void:
 
 func _count_faction_in(fid: String, dname: String) -> int:
 	var n := 0
-	for id in registry.faction_ids(fid):
+	for id in registry.views.faction_ids(fid):
 		var e = registry.get_entity(id)
 		if e != null and e.district == dname:
 			n += 1
@@ -266,6 +293,7 @@ func set_district_weight(dname: String, kind: String, w: float) -> void:
 	if not config.district_demand.has(dname):
 		config.district_demand[dname] = {}
 	(config.district_demand[dname] as Dictionary)[kind] = maxf(0.0, w)
+	balance.demand_epoch += 1
 	_topup_population()
 
 
@@ -273,6 +301,7 @@ func set_district_weight(dname: String, kind: String, w: float) -> void:
 ## requested population, and the governor decides how much of that request is affordable.
 func set_world_demand(kind: String, w: float) -> void:
 	config.world_demand[kind] = maxf(0.0, w)
+	balance.demand_epoch += 1
 	_topup_population()
 
 
@@ -285,6 +314,7 @@ func spawn_now(kind: int, district: String, pos: Vector3, faction := "", named :
 	var e = registry.create(kind, district, pos, faction)
 	e.named = named
 	e.route = _district_route(district, registry.size())
+	balance.peak_held = maxi(balance.peak_held, registry.size())
 	stats["peak_population"] = maxi(int(stats["peak_population"]), registry.size())
 	return e
 
@@ -305,7 +335,7 @@ func despawn(id: String) -> bool:
 ## Thins a district down to a target count, least valuable first. Used by world events and by the
 ## distribution pass when a weight is lowered. Never removes named characters.
 func thin_district(dname: String, kind: int, target: int) -> int:
-	var ids: Array = registry.district_ids(dname)
+	var ids: Array = registry.views.district_ids(dname)
 	var mine: Array = []
 	for id in ids:
 		var e = registry.get_entity(id)
@@ -405,14 +435,17 @@ func _physics_process(delta: float) -> void:
 	if _plan_timer <= 0.0:
 		_plan_timer = PLAN_INTERVAL
 		_replans()
-		_maybe_regrow()
+		balance._maybe_regrow()
+		_district_tick += 1
+		if _district_tick % 4 == 0:
+			balance._ensure_districts()
 
 	_bind_demand()
 	_simulate(delta)
 	_animate(delta)
 	_render(delta)
 	_commit_positions(delta)
-	_relieve_pressure()
+	balance._relieve_pressure()
 
 	_persist_timer -= delta
 	if _persist_timer <= 0.0:
@@ -422,85 +455,6 @@ func _physics_process(delta: float) -> void:
 	_calibration_pass()
 
 
-## Record pressure relief.
-##
-## Simulation cost is bounded by the governor, but a registry that grows without any limit would
-## eventually be a memory problem. The bound here is **derived, not configured**: the number of
-## records the world may retain is a multiple of the number of entities the governor can currently
-## admit. On a device that admits 40 entities, retention is 4 x 40 records; on one that admits 400,
-## 4 x 400. Nothing is a fixed number, so a faster machine can hold a bigger world and a slower
-## one holds a smaller world, both without a source change.
-##
-## The multiple is depth headroom: dormant records are what make the population persistent, so the
-## registry keeps several times more than it simulates. Only anonymous records are ever evicted.
-
-## Records the world may retain, derived from what the governor can measure it can afford.
-##
-## "Admitted" is the count the governor believes it can simulate from the current budget and the
-## measured cost per entity. Retention is a multiple of that, because dormant records are what make
-## the population persistent and cheap. Nothing here is a constant: change the device, the budget or
-## the measured cost, and the allowance moves with it.
-func retention_allowance() -> int:
-	var per: float = governor.cost_of(Kind.Kind.PEDESTRIAN, Kind.Tier.FULL)
-	var projected := int(governor.budget_us() / maxf(1.0, per))
-	var admitted := maxi(projected, int(_plan.get("admitted", 0)))
-	return int(maxf(64.0, float(admitted) * PRESSURE_DEPTH))
-
-
-func _relieve_pressure() -> void:
-	var allowance := retention_allowance()
-	if registry.size() <= allowance:
-		return
-	var victims: Array = []
-	for e in registry.all():
-		if e.named:
-			continue
-		# Cheapest first, then furthest, so pressure never takes the player's neighbours.
-		victims.append(e)
-	if victims.is_empty():
-		return
-	var origin := _focus_pos()
-	victims.sort_custom(func(a, b):
-		if a.tier != b.tier:
-			return a.tier > b.tier
-		if a.alive != b.alive:
-			return not a.alive
-		return origin.distance_squared_to(a.position) > origin.distance_squared_to(b.position))
-	var excess := registry.size() - allowance
-	while excess > 0 and not victims.is_empty():
-		var e = victims.pop_front()
-		if despawn(e.id):
-			excess -= 1
-
-
-## Lets the population grow once the governor has MEASURED what an entity actually costs.
-##
-## `_topup_population()` was only ever called at boot and on explicit demand changes, so the world
-## was sized exactly once — against the governor's opening prior, which prices a pedestrian at
-## 124 us. That prior is deliberately conservative because nothing has been timed yet, but its
-## consequence was that the population was fixed by a guess and never revisited: measured cost is
-## ~16 us, so the world was running at roughly an eighth of the population it could afford and no
-## amount of running would correct it. Measured at the district entrances: 14 pedestrians within
-## 45 m of a player who should see at least 24.
-##
-## The target is `retention_allowance()` scaled by SATURATION, which is exactly the expression
-## `_topup_population()` uses for its population target. Using the raw retention allowance here made
-## a deliberately quiet world grow back to its busy size, which is wrong: demand, not measurement,
-## decides how busy the world is meant to be, and measurement only decides whether that demand is
-## affordable. Saturation is part of demand, so it has to be part of the comparison.
-##
-## Growth is only attempted with real samples and only when the target has risen by a meaningful
-## fraction, so this cannot oscillate against `_relieve_pressure()`.
-func _maybe_regrow() -> void:
-	if governor.samples() <= 0:
-		return
-	var sat: float = maxf(config.saturation_of("characters"),
-		maxf(config.saturation_of("vehicles"), config.saturation_of("animals")))
-	var target := int(float(retention_allowance()) * sat)
-	var have := registry.size()
-	if target <= int(float(have) * 1.15):
-		return
-	_topup_population()
 
 
 ## Recomputes tiers from the governor and applies them to whatever is bound.
@@ -808,7 +762,7 @@ func drawn_total() -> int:
 
 
 func report() -> String:
-	var tc := registry.tiers()
+	var tc: Dictionary = registry._views().tiers()
 	return ("POP population=%d bound=%d pool=%d tiers(FULL=%d REDUCED=%d BG=%d DORMANT=%d) "
 		+ "drawn=%d census=%s") % [registry.size(), views.size(), _pool.size(), tc["FULL"],
-		tc["REDUCED"], tc["BACKGROUND"], tc["DORMANT"], drawn_total(), str(registry.census())]
+		tc["REDUCED"], tc["BACKGROUND"], tc["DORMANT"], drawn_total(), str(registry._views().census())]

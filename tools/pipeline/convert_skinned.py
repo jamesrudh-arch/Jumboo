@@ -21,6 +21,7 @@ FORMAT (LEVMSK, little endian)
 ------------------------------
   'LSK1'                 4 bytes
   name                   str
+  model_scale            f32      (rig units -> metres; carried by the character root)
   joint_count            u32
   per joint: name str, parent i32, rest local Transform3D (quat xyzw, origin xyz)
   vertex_count           u32
@@ -28,10 +29,16 @@ FORMAT (LEVMSK, little endian)
   weights                vertex_count*4 f32
   surface_count          u32
   per surface: name str, vcount u32, icount u32, positions, normals, uvs,
-               indices u32, bone_index_base u32
+               indices u32, bone_index_base u32, material_index u32
+  material_count         u32
+  per material: name str, albedo r g b a (baseColorFactor), base colour texture bytes
+               u32 length + payload (0 = none), roughness f32, metallic f32
   clip_count             u32
   per clip: name str, duration f32, key_count u32, loop u8
-            per key: time f32, joint_count * (quat xyzw + origin xyz)
+            times: key_count f32  (all timestamps first, then all poses: the reader does
+                                   two bulk reads, and interleaving them silently shifted
+                                   every clip by four bytes per key)
+            poses: key_count * joint_count * 7 f32 (quat xyzw + origin xyz)
 
 Rest transforms are stored LOCAL and relative to the parent, because that is what
 `Skeleton3D.set_bone_rest` expects. The glTF gives global rest transforms; the conversion is done once
@@ -53,7 +60,7 @@ import struct
 import sys
 from pathlib import Path
 
-MAGIC = b"LSK1"
+MAGIC = b"LSK2"
 
 # Bones the runtime drives directly. Fingers and toes are kept: they cost nothing on the GPU and are
 # what separates a convincing hand from a mitten at close range.
@@ -382,11 +389,44 @@ def convert(src: Path, dst: Path, clip_source=None):
                 "name": f"{mesh.get('name', 'mesh')}_{pi}",
                 "pos": pos, "nor": nrm, "uv": uv, "idx": idx,
                 "joints": jn, "weights": wt,
+                "material": int(prim.get("material", -1)),
             })
     if not surfaces:
         raise SystemExit(f"{src}: no skinned primitive")
 
     vtotal = sum(len(s["pos"]) for s in surfaces)
+
+    # ---- materials: albedo and the embedded base-colour texture
+    #
+    # These GLBs carry their art in textures, and the first version of this converter dropped them on
+    # the floor, which is why every character rendered as a flat neutral mannequin. Each material's
+    # baseColorFactor and (if present) baseColorTexture are carried into the file; the runtime turns
+    # them into a StandardMaterial3D with an ImageTexture.
+    #
+    # Only the BASE COLOUR map is extracted. Normal and roughness maps would need a shader change and
+    # have not been measured for cost on the target renderer, so they are deliberately not claimed.
+    materials = []
+    for m in js.get("materials", []):
+        pbr = m.get("pbrMetallicRoughness", {})
+        f = pbr.get("baseColorFactor") or [1.0, 1.0, 1.0, 1.0]
+        tex = b""
+        bct = pbr.get("baseColorTexture")
+        if bct is not None:
+            tex_index = js["textures"][bct["index"]]
+            if "source" in tex_index:
+                img = js["images"][tex_index["source"]]
+                if "bufferView" in img:
+                    bv = js["bufferViews"][img["bufferView"]]
+                    start = bv.get("byteOffset", 0)
+                    tex = g.bin[start:start + bv["byteLength"]]
+        materials.append({
+            "name": str(m.get("name", f"mat{len(materials)}")),
+            "albedo": (float(f[0]), float(f[1]), float(f[2]), float(f[3]) if len(f) > 3 else 1.0),
+            "tex": tex,
+            "roughness": float(pbr.get("roughnessFactor", 0.8)),
+            "metallic": float(pbr.get("metallicFactor", 0.0)),
+        })
+    tex_bytes = sum(len(m["tex"]) for m in materials)
 
     # ---- animation: bake every channel to per-joint local transforms at fixed sample rate
     clips = []
@@ -529,8 +569,18 @@ def convert(src: Path, dst: Path, clip_source=None):
                         else:
                             q = (v[0], v[1], v[2], v[3])
                     if "translation" in c and not retargeted:
+                        # Rest + the clip's own delta from its first sample, never the raw channel
+                        # value. A clip's translation channel is a LOCAL offset, and these libraries
+                        # do not all author it in the same space as the bind pose: writing the raw
+                        # value collapsed entire characters onto the floor (measured: soldier's head
+                        # at 0.05 m instead of 1.57 m) because the pelvis channel read ~0 while its
+                        # rest offset is a metre. Rest plus delta keeps the skeleton's shape and
+                        # still applies whatever motion the clip actually contains.
                         v = sample(c["translation"], t)
-                        tr = (v[0], v[1], v[2])
+                        base_t = c["translation"]["v"][0]
+                        tr = (rests[j][4] + (v[0] - base_t[0]),
+                              rests[j][5] + (v[1] - base_t[1]),
+                              rests[j][6] + (v[2] - base_t[2]))
                     elif "translation" in c and retargeted and j == root_target:
                         # The pelvis carries a walk cycle's vertical bob and forward stride. Without
                         # it a retargeted character marches in place: legs swing, the body never
@@ -598,8 +648,17 @@ def convert(src: Path, dst: Path, clip_source=None):
                 f.write(struct.pack("<2f", u[0], 1.0 - u[1]))
             for i in s["idx"]:
                 f.write(struct.pack("<I", i))
-            f.write(struct.pack("<I", base))
+            f.write(struct.pack("<II", base, s["material"]))
             base += len(s["pos"])
+        f.write(struct.pack("<I", len(materials)))
+        for m in materials:
+            wr(f, m["name"])
+            f.write(struct.pack("<4f", *m["albedo"]))
+            f.write(struct.pack("<f", m["roughness"]))
+            f.write(struct.pack("<f", m["metallic"]))
+            f.write(struct.pack("<I", len(m["tex"])))
+            if m["tex"]:
+                f.write(m["tex"])
         f.write(struct.pack("<I", len(clips)))
         for c in clips:
             wr(f, c["name"])
@@ -622,7 +681,8 @@ def convert(src: Path, dst: Path, clip_source=None):
           f"clips={len(clips)} {size/1024:.0f}KB")
     for c in clips:
         print(f"   clip {c['name']:28s} {c['duration']:5.2f}s keys={len(c['keys'])} loop={c['loop']}")
-    print(f"   model_scale={armature_scale:.4f} retargeted={retargeted}")
+    print(f"   model_scale={armature_scale:.4f} retargeted={retargeted} "
+          f"materials={len(materials)} textures={tex_bytes / 1024:.0f}KB")
     return True
 
 

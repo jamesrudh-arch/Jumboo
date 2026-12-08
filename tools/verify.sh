@@ -140,6 +140,19 @@ if ! echo "$AB" | grep -q '^ANIMBENCH RESULT OK'; then
   FAIL=1
 fi
 
+echo "== 11. crowd acceptance (>=24 animated within 45 m, every district) =="
+# One sweep, gated directly. This used to run up to three sweeps and gate the best one, because a
+# sweep could measure a district at zero. That was a real defect in the population balance (a
+# district could be emptied while the player was elsewhere and never refilled - see B-18), not
+# measurement noise, and it is fixed. Running three sweeps to hide it would have hidden it. If this
+# stage starts failing again, the crowd has a problem; do not restore the retry.
+CR=$("$(dirname "$0")/lab/crowd_check.sh" 2>&1)
+echo "$CR" | grep -E '^CROWDTEST (PASS|FAIL|RESULT)' | sed 's/^/   /'
+if ! echo "$CR" | grep -q '^CROWDTEST RESULT ALL_PASS'; then
+  echo "CROWD ACCEPTANCE FAIL"
+  FAIL=1
+fi
+
 echo
 if [ "$FAIL" -eq 0 ]; then
   echo "VERIFY: PASS"

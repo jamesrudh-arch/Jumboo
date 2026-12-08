@@ -270,7 +270,7 @@ func _phase_final() -> void:
 	# The population must be described by the governor, not by a constant.
 	var popsys: Node3D = world.population
 	if popsys != null:
-		var tier: Dictionary = popsys.registry.tiers()
+		var tier: Dictionary = popsys.registry.views.tiers()
 		var total_tiered: int = 0
 		for k in tier:
 			total_tiered += int(tier[k])
