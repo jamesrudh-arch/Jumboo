@@ -1,0 +1,330 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/mission_runtime.gd" id="1_runtime"]
+[ext_resource type="Script" path="res://scripts/player_controller.gd" id="2_player"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="3_hud"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="4_interact"]
+[ext_resource type="Script" path="res://scripts/district_builder.gd" id="5_district"]
+[ext_resource type="Script" path="res://scripts/mission_controller.gd" id="6_mission"]
+[ext_resource type="Script" path="res://scripts/dialogue_ui.gd" id="7_dialogue"]
+[ext_resource type="Script" path="res://scripts/audio_director.gd" id="8_audio"]
+[ext_resource type="Script" path="res://scripts/touch_controls.gd" id="9_touch"]
+[ext_resource type="Script" path="res://scripts/enemy.gd" id="10_enemy"]
+[ext_resource type="Script" path="res://scripts/npc.gd" id="11_npc"]
+[ext_resource type="PackedScene" path="res://assets/models/marcus_animated.glb" id="12_marcus"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule_body"]
+radius = 0.32
+height = 1.8
+
+[sub_resource type="CapsuleShape3D" id="Capsule_enemy"]
+radius = 0.34
+height = 1.8
+
+[sub_resource type="CapsuleShape3D" id="Capsule_npc"]
+radius = 0.32
+height = 1.8
+
+[sub_resource type="Environment" id="Env_night"]
+background_mode = 1
+background_color = Color(0.02, 0.03, 0.05, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.30, 0.36, 0.48, 1)
+ambient_light_energy = 0.45
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.08, 0.10, 0.14, 1)
+fog_density = 0.012
+
+[node name="Ashfield" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_night")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.87, -0.32, 0.37, 0, 0.76, 0.65, -0.49, -0.56, 0.66, 0, 20, 0)
+light_color = Color(0.62, 0.71, 0.95, 1)
+light_energy = 0.42
+shadow_enabled = true
+
+[node name="District" type="Node3D" parent="." groups=["district"]]
+script = ExtResource("5_district")
+
+[node name="MissionRuntime" type="Node" parent="." groups=["mission_runtime"]]
+script = ExtResource("1_runtime")
+
+[node name="Mission" type="Node" parent="." groups=["mission_controller"]]
+script = ExtResource("6_mission")
+
+[node name="Audio" type="Node" parent="." groups=["audio_director"]]
+script = ExtResource("8_audio")
+
+[node name="Player" type="CharacterBody3D" parent="." groups=["player"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0.6, 6.0)
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("2_player")
+
+[node name="Collision" type="CollisionShape3D" parent="Player"]
+shape = SubResource("Capsule_body")
+
+[node name="Model" type="Node3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9, 0)
+[node name="Marcus" parent="Player/Model" instance=ExtResource("12_marcus")]
+
+[node name="CameraPivot" type="Node3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.30, 4.2)
+fov = 70.0
+current = true
+far = 400.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+
+[node name="NPC_Mags" type="CharacterBody3D" parent="." groups=["interactable", "npc"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.0, 9.4)
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("11_npc")
+npc_name = "Mags"
+dialogue_key = "talk_mags"
+
+[node name="Collision" type="CollisionShape3D" parent="NPC_Mags"]
+shape = SubResource("Capsule_npc")
+
+[node name="Model" type="Node3D" parent="NPC_Mags"]
+[node name="Body" parent="NPC_Mags/Model" instance=ExtResource("12_marcus")]
+
+[node name="NPC_Calloway" type="CharacterBody3D" parent="." groups=["interactable", "npc"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.0, -14.0)
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("11_npc")
+npc_name = "Calloway"
+dialogue_key = "talk_calloway"
+
+[node name="Collision" type="CollisionShape3D" parent="NPC_Calloway"]
+shape = SubResource("Capsule_npc")
+
+[node name="Model" type="Node3D" parent="NPC_Calloway"]
+[node name="Body" parent="NPC_Calloway/Model" instance=ExtResource("12_marcus")]
+
+[node name="Interact_Latch" type="Node3D" parent="." groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.4, 8.2)
+script = ExtResource("4_interact")
+prompt_text = "Examine the forced window latch"
+mission_number = 1
+objective_index = 0
+reveals_flag = "found_latch"
+evidence_id = "m01_latch"
+world_event = "found_latch"
+
+[node name="Interact_Drawers" type="Node3D" parent="." groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0.8, 10.6)
+script = ExtResource("4_interact")
+prompt_text = "Search the open drawers"
+mission_number = 1
+objective_index = 0
+reveals_flag = "found_drawers"
+evidence_id = "m01_drawers"
+world_event = "found_drawers"
+
+[node name="Interact_Phone" type="Node3D" parent="." groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.85, 10.9)
+script = ExtResource("4_interact")
+prompt_text = "Take the still-charging phone"
+mission_number = 1
+objective_index = 0
+reveals_flag = "found_phone"
+evidence_id = "m01_phone"
+world_event = "found_phone"
+
+[node name="Interact_Receipt" type="Node3D" parent="." groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.1, 7.2)
+script = ExtResource("4_interact")
+prompt_text = "Read the delivery receipt"
+mission_number = 1
+objective_index = 0
+reveals_flag = "found_receipt"
+evidence_id = "m01_receipt"
+world_event = "found_receipt"
+
+[node name="Trace_Print_0" type="Node3D" parent="." groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0.1, 4.2)
+script = ExtResource("4_interact")
+prompt_text = "Trace the footprints"
+mission_number = 1
+objective_index = 1
+once_only = false
+world_event = "footprint"
+
+[node name="Trace_Print_1" type="Node3D" parent="." groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.1, 2.6)
+script = ExtResource("4_interact")
+prompt_text = "Trace the footprints"
+mission_number = 1
+objective_index = 1
+once_only = false
+world_event = "footprint"
+
+[node name="Trace_Print_2" type="Node3D" parent="." groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.1, 0.9)
+script = ExtResource("4_interact")
+prompt_text = "Trace the footprints"
+mission_number = 1
+objective_index = 1
+once_only = false
+world_event = "footprint"
+
+[node name="FlatDoor" type="Node3D" parent="." groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.0, 1.1, -30.0)
+script = ExtResource("4_interact")
+prompt_text = "Enter the collection flat"
+mission_number = 1
+objective_index = 3
+world_event = "reach_flat"
+
+[node name="Enforcer_1" type="CharacterBody3D" parent="." groups=["enemy"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0.0, -6.0)
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("10_enemy")
+aggression = 0.3
+
+[node name="Collision" type="CollisionShape3D" parent="Enforcer_1"]
+shape = SubResource("Capsule_enemy")
+
+[node name="Model" type="Node3D" parent="Enforcer_1"]
+[node name="Body" parent="Enforcer_1/Model" instance=ExtResource("12_marcus")]
+
+[node name="Enforcer_2" type="CharacterBody3D" parent="." groups=["enemy"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0.0, -18.0)
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("10_enemy")
+aggression = 0.4
+
+[node name="Collision" type="CollisionShape3D" parent="Enforcer_2"]
+shape = SubResource("Capsule_enemy")
+
+[node name="Model" type="Node3D" parent="Enforcer_2"]
+[node name="Body" parent="Enforcer_2/Model" instance=ExtResource("12_marcus")]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("3_hud")
+
+[node name="Root" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="ObjectivePanel" type="PanelContainer" parent="HUD/Root"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 500.0
+offset_bottom = 216.0
+
+[node name="VBox" type="VBoxContainer" parent="HUD/Root/ObjectivePanel"]
+
+[node name="MissionTitle" type="Label" parent="HUD/Root/ObjectivePanel/VBox"]
+text = "MISSION 01"
+
+[node name="ObjectiveList" type="RichTextLabel" parent="HUD/Root/ObjectivePanel/VBox"]
+custom_minimum_size = Vector2(450, 150)
+bbcode_enabled = true
+fit_content = true
+
+[node name="EvidencePanel" type="PanelContainer" parent="HUD/Root"]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -264.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 70.0
+grow_horizontal = 0
+
+[node name="Evidence" type="Label" parent="HUD/Root/EvidencePanel"]
+text = "EVIDENCE  0 / 0"
+horizontal_alignment = 1
+
+[node name="HealthPanel" type="PanelContainer" parent="HUD/Root"]
+layout_mode = 0
+anchor_left = 0.0
+anchor_right = 0.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -80.0
+offset_right = 320.0
+offset_bottom = -24.0
+
+[node name="Health" type="Label" parent="HUD/Root/HealthPanel"]
+text = "HEALTH  100"
+horizontal_alignment = 0
+
+[node name="PromptPanel" type="PanelContainer" parent="HUD/Root"]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -210.0
+offset_top = 130.0
+offset_right = 210.0
+offset_bottom = 180.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Prompt" type="Label" parent="HUD/Root/PromptPanel"]
+text = ""
+horizontal_alignment = 1
+
+[node name="Dialogue" type="CanvasLayer" parent="."]
+script = ExtResource("7_dialogue")
+
+[node name="Root" type="Control" parent="Dialogue"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="DialoguePanel" type="PanelContainer" parent="Dialogue/Root"]
+layout_mode = 0
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -480.0
+offset_top = -300.0
+offset_right = 480.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="VBox" type="VBoxContainer" parent="Dialogue/Root/DialoguePanel"]
+
+[node name="Speaker" type="Label" parent="Dialogue/Root/DialoguePanel/VBox"]
+text = ""
+
+[node name="Line" type="Label" parent="Dialogue/Root/DialoguePanel/VBox"]
+text = ""
+autowrap_mode = 3
+
+[node name="Choices" type="VBoxContainer" parent="Dialogue/Root/DialoguePanel/VBox"]
+
+[node name="Hint" type="Label" parent="Dialogue/Root/DialoguePanel/VBox"]
+text = ""
+horizontal_alignment = 2
+
+[node name="Touch" type="CanvasLayer" parent="."]
+script = ExtResource("9_touch")

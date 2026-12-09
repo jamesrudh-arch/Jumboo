@@ -1,0 +1,32 @@
+{
+  "ashfield": [
+    {
+      "name": "ashfield_street",
+      "bytes": 79112,
+      "verts": 768,
+      "tris": 1194,
+      "objects": 1
+    },
+    {
+      "name": "ashfield_buildings",
+      "bytes": 854504,
+      "verts": 8040,
+      "tris": 12448,
+      "objects": 1
+    },
+    {
+      "name": "ashfield_interiors",
+      "bytes": 254160,
+      "verts": 1842,
+      "tris": 3456,
+      "objects": 1
+    },
+    {
+      "name": "ashfield_props",
+      "bytes": 264040,
+      "verts": 2436,
+      "tris": 4180,
+      "objects": 1
+    }
+  ]
+}

@@ -1,16 +1,28 @@
 extends CanvasLayer
-## HUD for the M01 vertical slice: objective list, interaction prompt and a passive evidence count.
+## HUD: mission objectives, evidence count, health, interaction prompt.
 ##
-## The objective list is not hardcoded - it is read from the mission runtime, which derives it from the
-## V10 dossier. If the specification changes, the HUD follows without an edit here.
+## Reads from the mission controller and the player rather than holding its own copy of the mission state,
+## so there is exactly one authority for progress. The objective wording is taken from V10's four authored
+## clauses for M01, via the controller's `objective_label`.
 
-@onready var objective_label: RichTextLabel = $Root/ObjectivePanel/VBox/ObjectiveList
+@onready var objective_label: RichTextLabel = scroll_label()
 @onready var prompt_label: Label = $Root/PromptPanel/Prompt
-@onready var title_label: Label = $Root/ObjectivePanel/VBox/MissionTitle
+@onready var title_label: Label = title_label_node()
 @onready var evidence_label: Label = $Root/EvidencePanel/Evidence
+@onready var health_label: Label = $Root/HealthPanel/Health
 
 var runtime = null
 var player = null
+var mission = null
+var _done: Array = []
+
+
+func scroll_label() -> RichTextLabel:
+	return $Root/ObjectivePanel/VBox/ObjectiveList
+
+
+func title_label_node() -> Label:
+	return $Root/ObjectivePanel/VBox/MissionTitle
 
 
 func _ready() -> void:
@@ -20,36 +32,69 @@ func _ready() -> void:
 	for n in get_tree().get_nodes_in_group("player"):
 		player = n
 		break
+	for n in get_tree().get_nodes_in_group("mission_controller"):
+		mission = n
+		break
+
 	prompt_label.text = ""
-	if player and player.has_signal("interact_available"):
-		player.interact_available.connect(_on_focus)
-		player.interact_cleared.connect(_on_blur)
-		player.interact_pressed.connect(_on_press)
-	if runtime:
-		if runtime.has_signal("objective_completed"):
-			runtime.objective_completed.connect(func(_m, _i): _refresh())
-		if runtime.has_signal("mission_completed"):
-			runtime.mission_completed.connect(func(_m): _refresh())
+	if player:
+		if player.has_signal("interact_available"):
+			player.interact_available.connect(_on_focus)
+			player.interact_cleared.connect(_on_blur)
+			player.interact_pressed.connect(_on_press)
+		if player.has_signal("damaged"):
+			player.damaged.connect(_on_damaged)
+		if player.has_signal("attack_swung"):
+			player.attack_swung.connect(_on_swing)
+	if mission:
+		if mission.has_signal("objective_done"):
+			mission.objective_done.connect(_on_objective)
+		if mission.has_signal("phase_changed"):
+			mission.phase_changed.connect(func(_p): _refresh())
+	_refresh()
+
+
+func _on_objective(index: int) -> void:
+	if index not in _done:
+		_done.append(index)
 	_refresh()
 
 
 func _refresh() -> void:
-	if runtime == null:
-		return
-	var mnum: int = 1
-	var m: Dictionary = runtime.mission(mnum)
-	if m.is_empty():
-		return
-	title_label.text = "MISSION %02d  %s" % [mnum, String(m.get("title", ""))]
+	title_label.text = "MISSION 01  ·  THE EMPTY ROOM"
+	var objs := 4
 	var lines: Array[String] = []
-	var objs: Array = runtime.objectives_for(mnum)
-	var done: Array = runtime.objectives.get(mnum, [])
-	for i in objs.size():
-		var tick := "[x]" if i < done.size() and done[i] else "[ ]"
-		var col := "#6f8f6f" if i < done.size() and done[i] else "#d8d2c4"
-		lines.append("[color=%s]%s %s[/color]" % [col, tick, _escape(String(objs[i]))])
+	for i in objs:
+		var label := ""
+		if mission and mission.has_method("objective_label"):
+			label = String(mission.objective_label(i))
+		var done := _done.has(i)
+		var tick := "[x]" if done else "[ ]"
+		var col := "#7fa87f" if done else "#d8d2c4"
+		lines.append("[color=%s]%s %s[/color]" % [col, tick, _escape(label)])
 	objective_label.text = "\n".join(lines)
-	evidence_label.text = "EVIDENCE  %d / %d" % [_evidence_count(), objs.size()]
+	evidence_label.text = "EVIDENCE  %d / %d" % [_evidence_count(), objs]
+	_update_health()
+
+
+func _update_health() -> void:
+	if player and player.has_method("health"):
+		var h: int = player.health()
+		health_label.text = "HEALTH  %d" % h
+		if h < 35:
+			health_label.modulate = Color(1.0, 0.45, 0.42)
+		else:
+			health_label.modulate = Color(1, 1, 1)
+
+
+func _on_damaged(_amount: int, _remaining: int) -> void:
+	_update_health()
+
+
+func _on_swing() -> void:
+	# A short prompt flash makes the swing legible even without an animation viewer.
+	if prompt_label.text == "":
+		prompt_label.text = "·"
 
 
 func _evidence_count() -> int:
@@ -62,8 +107,9 @@ func _evidence_count() -> int:
 
 func _on_focus(target: Node3D) -> void:
 	var txt := "Inspect"
-	if target.get("prompt_text") != null:
-		txt = String(target.get("prompt_text"))
+	var p = target.get("prompt_text")
+	if p != null and String(p) != "":
+		txt = String(p)
 	prompt_label.text = "[E]  " + txt
 
 
@@ -72,9 +118,13 @@ func _on_blur() -> void:
 
 
 func _on_press(target: Node3D) -> void:
-	if target.has_method("interact"):
+	if target and target.has_method("interact"):
 		target.interact(player)
 	_refresh()
+
+
+func _process(_delta: float) -> void:
+	_update_health()
 
 
 func _escape(s: String) -> String:

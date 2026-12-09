@@ -1,4 +1,5 @@
 extends CharacterBody3D
+## (combat additions below)
 ## Third-person player controller for Marcus.
 ##
 ## Built to serve V10's stated gameplay verbs directly, because the mission dossiers name them repeatedly:
@@ -13,6 +14,14 @@ extends CharacterBody3D
 @export var jump_velocity := 4.4
 @export var mouse_sensitivity := 0.0032
 @export var interact_distance := 2.4
+
+const Combat = preload("res://scripts/combat.gd")
+
+signal attack_swung()
+signal damaged(amount: int, remaining: int)
+
+var _fight = null
+var _attack_anim_t := 0.0
 
 @onready var camera_pivot: Node3D = get_node_or_null("../CameraPivot")
 @onready var model: Node3D = get_node_or_null("Model")
@@ -30,8 +39,19 @@ var can_move := true
 
 
 func _ready() -> void:
+	add_to_group("player")
 	if model:
 		_anim = _find_anim(model)
+	_fight = Combat.Fighter.new(self, {
+		"on_attack_start": func(): _on_attack_start(),
+		"on_hit": func(a, dmg, rng, arc): _resolve_attack(a, dmg, rng, arc),
+		"on_damaged": func(amount, hp): _on_damaged(amount, hp),
+		"on_died": func(): _on_died(),
+	})
+	_fight.max_health = 100
+	_fight.health = 100
+	_fight.damage = 22
+	add_child(_fight)
 
 
 func _find_anim(n: Node) -> AnimationPlayer:
@@ -42,6 +62,15 @@ func _find_anim(n: Node) -> AnimationPlayer:
 		if r:
 			return r
 	return null
+
+
+## Applied every frame from the touch layer; desktop uses mouse motion instead.
+func apply_look(delta_px: Vector2) -> void:
+	if camera_pivot:
+		camera_pivot.rotate_y(-delta_px.x * mouse_sensitivity * 1.6)
+	if camera:
+		camera.rotate_x(-delta_px.y * mouse_sensitivity * 1.6)
+		camera.rotation.x = clampf(camera.rotation.x, -1.2, 0.7)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -58,9 +87,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if event.is_action_pressed("interact") and _focused:
 		emit_signal("interact_pressed", _focused)
+	if event.is_action_pressed("attack") and _fight and _fight.can_attack():
+		_fight.start_attack()
 
 
 func _physics_process(delta: float) -> void:
+	if _attack_anim_t > 0.0:
+		_attack_anim_t -= delta
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 
@@ -115,7 +148,15 @@ func _update_focus() -> void:
 		if not (n is Node3D):
 			continue
 		var d := global_position.distance_to((n as Node3D).global_position)
-		if d < best_d:
+		if d > best_d:
+			continue
+		# Respect each target's own reach, so an NPC can be spoken to before you are inside it.
+		if n.has_method("can_interact") and not n.can_interact():
+			continue
+		var r := interact_distance
+		if n.get("interact_range") != null:
+			r = float(n.get("interact_range"))
+		if d <= r:
 			best_d = d
 			best = n
 	if best != _focused:
@@ -128,3 +169,47 @@ func _update_focus() -> void:
 
 func current_focus() -> Node3D:
 	return _focused
+
+
+# ------------------------------------------------------------------ combat
+
+func fighter():
+	return _fight
+
+
+func health() -> int:
+	return _fight.health if _fight else 0
+
+
+func _on_attack_start() -> void:
+	_attack_anim_t = 0.30
+	if _anim and _anim.has_animation("Attack"):
+		_anim.play("Attack")
+	emit_signal("attack_swung")
+
+
+## Sweeps every enemy in the facing arc. Resolving on the attacker side keeps one authority for what
+## counts as a hit, which is what the enemy's own damage path assumes.
+func _resolve_attack(attacker: Node, dmg: int, rng: float, arc: float) -> void:
+	var facing := -global_transform.basis.z
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if not (e is Node3D):
+			continue
+		if not Combat.in_arc(self, facing, e as Node3D, rng, arc):
+			continue
+		if e.has_method("receive_hit"):
+			e.receive_hit(self)
+
+
+func _on_damaged(amount: int, hp: int) -> void:
+	emit_signal("damaged", amount, hp)
+	# A brief camera shake makes a hit legible without a full animation set.
+	if camera:
+		var tw := create_tween()
+		tw.tween_property(camera, "h_offset", 0.10, 0.04)
+		tw.tween_property(camera, "h_offset", 0.0, 0.10)
+
+
+func _on_died() -> void:
+	can_move = false
+	set_physics_process(false)

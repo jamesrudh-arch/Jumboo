@@ -1,0 +1,380 @@
+{
+  "generated_by": "tools/pipeline/build_traceability.py",
+  "suite_status": {
+    "CITYDATA": "PASS",
+    "MDC": "PASS",
+    "MRT": "PASS",
+    "ASSET": "PASS",
+    "DIST": "PASS"
+  },
+  "counts": {
+    "EVIDENCED": 22,
+    "PARTIAL": 5,
+    "BLOCKED": 4
+  },
+  "requirements": [
+    {
+      "id": "00A.1",
+      "section": "00A",
+      "requirement": "Repository identity verified before any deletion",
+      "status": "EVIDENCED",
+      "evidence": [
+        "docs/WIPE_REPORT.md"
+      ],
+      "note": "Remote, branch and commit recorded before the wipe."
+    },
+    {
+      "id": "00A.2",
+      "section": "00A",
+      "requirement": "Protected canon hash-verified",
+      "status": "EVIDENCED",
+      "evidence": [
+        "docs/WIPE_REPORT.md",
+        "story/STORY_VAULT/canon/CANON_SOURCE.html"
+      ],
+      "note": "CANON_SOURCE 3e34b70b, PRODUCTION_DIRECTIVE fa326408, V10 86c93cfb."
+    },
+    {
+      "id": "00A.3",
+      "section": "00A",
+      "requirement": "Deletion boundary classified and executed with no protected path removed",
+      "status": "EVIDENCED",
+      "evidence": [
+        "docs/WIPE_REPORT.md",
+        "forensics/pre_wipe/deletion_manifest.json"
+      ],
+      "note": "A=947 kept, D=1190 removed. Inventory reconciled to the byte in WIPE_REPORT 4."
+    },
+    {
+      "id": "00A.4",
+      "section": "00A",
+      "requirement": "Clean Godot 4.7 project skeleton, canon outside the runtime tree",
+      "status": "EVIDENCED",
+      "evidence": [
+        "game/project.godot",
+        "tools/verify.sh"
+      ],
+      "note": "Gate fails if any .html/.pdf appears under game/."
+    },
+    {
+      "id": "01.1",
+      "section": "01",
+      "requirement": "District and power-figure register derived from canon, not typed",
+      "status": "EVIDENCED",
+      "evidence": [
+        "tools/pipeline/build_city_data.py",
+        "CITYDATA"
+      ],
+      "note": "Hash-pinned generator; refuses any name not in CANON_SOURCE."
+    },
+    {
+      "id": "01.2",
+      "section": "01",
+      "requirement": "Retired proposal world names excluded from all build inputs",
+      "status": "EVIDENCED",
+      "evidence": [
+        "game/tests/city_data_check.gd",
+        "tools/verify.sh",
+        "CITYDATA"
+      ],
+      "note": "Six retired names; zero occurrences in game content."
+    },
+    {
+      "id": "02.1",
+      "section": "02",
+      "requirement": "All 48 mission dossiers present with premise, sequence, decision, consequence, cast, gameplay, assets",
+      "status": "EVIDENCED",
+      "evidence": [
+        "tools/pipeline/build_mission_data.py",
+        "game/data/missions.json",
+        "MDC"
+      ],
+      "note": "Parsed verbatim from V10 02; extractor refuses anything less than 48."
+    },
+    {
+      "id": "02.2",
+      "section": "02",
+      "requirement": "Objective graphs derived from the authored sequences",
+      "status": "EVIDENCED",
+      "evidence": [
+        "game/scripts/mission_runtime.gd",
+        "MRT"
+      ],
+      "note": "Semicolon-delimited sequence becomes ordered objectives; >=3 per mission for 40+ missions."
+    },
+    {
+      "id": "02.3",
+      "section": "02",
+      "requirement": "Every mission requires a recorded player decision",
+      "status": "EVIDENCED",
+      "evidence": [
+        "game/scripts/mission_runtime.gd",
+        "MRT"
+      ],
+      "note": "finish() refuses with decision_not_recorded."
+    },
+    {
+      "id": "02.4",
+      "section": "02",
+      "requirement": "Boss victories at 08/16/24/32/40/48 write irreversible consequences",
+      "status": "EVIDENCED",
+      "evidence": [
+        "game/scripts/mission_runtime.gd",
+        "MRT"
+      ],
+      "note": "Non-boss missions proven NOT to write one."
+    },
+    {
+      "id": "02.5",
+      "section": "02",
+      "requirement": "All 48 missions playable as authored sequences",
+      "status": "PARTIAL",
+      "evidence": [
+        "game/scenes/ashfield.tscn",
+        "DIST"
+      ],
+      "note": "M01 is playable end to end and tested. M02-M48 have full data, runtime state, objective graphs and consequences, but no built environments yet. This is the largest remaining gap."
+    },
+    {
+      "id": "03.1",
+      "section": "03",
+      "requirement": "Six interludes present with purpose, cast, mechanics and consequence",
+      "status": "EVIDENCED",
+      "evidence": [
+        "game/data/missions.json",
+        "MDC"
+      ],
+      "note": "After M08/16/24/32/40/46. Each carries a persistent flag."
+    },
+    {
+      "id": "03.2",
+      "section": "03",
+      "requirement": "Six interludes playable as narrative sequences",
+      "status": "PARTIAL",
+      "evidence": [
+        "game/data/missions.json"
+      ],
+      "note": "State, flags and gating implemented and tested. Playable scenes not yet built."
+    },
+    {
+      "id": "04.1",
+      "section": "04",
+      "requirement": "Four endings defined including the hidden Debt Paid",
+      "status": "EVIDENCED",
+      "evidence": [
+        "game/data/missions.json",
+        "game/scripts/mission_runtime.gd",
+        "MRT"
+      ],
+      "note": "Clean Hands, Iron Hand, Burn It Down, Debt Paid (hidden) - gated on explicit flags."
+    },
+    {
+      "id": "04.2",
+      "section": "04",
+      "requirement": "Hidden ending outranks public endings and requires all six interludes",
+      "status": "EVIDENCED",
+      "evidence": [
+        "MRT"
+      ],
+      "note": "Proven by hidden_ending_when_all_interludes_and_flags."
+    },
+    {
+      "id": "04.3",
+      "section": "04",
+      "requirement": "Four endings playable as distinct scenes",
+      "status": "PARTIAL",
+      "evidence": [],
+      "note": "Ending resolution is implemented and tested; ending scenes are not built."
+    },
+    {
+      "id": "18.1.1",
+      "section": "18.1",
+      "requirement": "Godot 4.7 present and running headless",
+      "status": "EVIDENCED",
+      "evidence": [
+        "tools/verify.sh"
+      ],
+      "note": "4.7.stable.custom_build.5b4e0cb0f runs all five suites. V10 pins 4.7.2 exactly; see note."
+    },
+    {
+      "id": "18.1.2",
+      "section": "18.1",
+      "requirement": "Blender available and producing real GLB exports",
+      "status": "EVIDENCED",
+      "evidence": [
+        "tools/pipeline/blender_env.sh",
+        "game/assets/models/manifest.json"
+      ],
+      "note": "Blender 5.0.1 via the bpy wheel; real geometry, modifiers and exporter verified."
+    },
+    {
+      "id": "18.1.3",
+      "section": "18.1",
+      "requirement": "Blender 5.2.5 LTS specifically",
+      "status": "BLOCKED",
+      "evidence": [
+        "docs/BLENDER_TOOLCHAIN.md"
+      ],
+      "note": "bpy >= 5.1 ships only cp313 wheels; this sandbox has Python 3.11 and no route to a 3.13 interpreter (GitHub release downloads blocked, no apt, not root). Installed: 5.0.1."
+    },
+    {
+      "id": "18.1.4",
+      "section": "18.1",
+      "requirement": "Blender to render to GLB to Godot import leg",
+      "status": "EVIDENCED",
+      "evidence": [
+        "game/tests/asset_import_check.gd",
+        "ASSET"
+      ],
+      "note": "8 GLBs exported and re-imported; asserted on vertex counts and skeleton binding."
+    },
+    {
+      "id": "02.CHR",
+      "section": "02",
+      "requirement": "Marcus modelled and rigged",
+      "status": "EVIDENCED",
+      "evidence": [
+        "tools/pipeline/gen_marcus_animations.py",
+        "ASSET"
+      ],
+      "note": "17-bone rig, 17 vertex groups, mesh bound to skin."
+    },
+    {
+      "id": "02.ANI",
+      "section": "02",
+      "requirement": "Marcus animated: idle, walk, run, attack, hit, death",
+      "status": "EVIDENCED",
+      "evidence": [
+        "game/assets/models/animations_manifest.json",
+        "DIST"
+      ],
+      "note": "Six clips with real bone tracks; test proves the Walk clip moves bones."
+    },
+    {
+      "id": "02.CBT",
+      "section": "02",
+      "requirement": "Combat: damage, i-frames, stagger, death",
+      "status": "EVIDENCED",
+      "evidence": [
+        "game/scripts/combat.gd",
+        "game/scripts/enemy.gd",
+        "DIST"
+      ],
+      "note": "Enemy takes damage, resists re-damage, dies; player takes damage and is protected by i-frames."
+    },
+    {
+      "id": "02.NPC",
+      "section": "02",
+      "requirement": "Named NPCs with dialogue and interaction",
+      "status": "EVIDENCED",
+      "evidence": [
+        "game/scripts/npc.gd",
+        "game/scripts/dialogue_ui.gd",
+        "DIST"
+      ],
+      "note": "Mags and Calloway present, speak, and drive the mission decision."
+    },
+    {
+      "id": "02.AUD",
+      "section": "02",
+      "requirement": "Audio present and generated",
+      "status": "PARTIAL",
+      "evidence": [
+        "game/scripts/audio_director.gd",
+        "DIST"
+      ],
+      "note": "Ambience bed plus four synthesised effects, buffers asserted non-empty. No licensed score or recorded VO; V10's full audio spec is not met."
+    },
+    {
+      "id": "02.TCH",
+      "section": "02",
+      "requirement": "Touch controls for mobile",
+      "status": "PARTIAL",
+      "evidence": [
+        "game/scripts/touch_controls.gd",
+        "DIST"
+      ],
+      "note": "Stick, look area and four action buttons feed the same InputMap as desktop. Implemented and unit-tested; NOT device-qualified."
+    },
+    {
+      "id": "02.ENV",
+      "section": "02",
+      "requirement": "M01 sits inside a real district, not an isolated test room",
+      "status": "EVIDENCED",
+      "evidence": [
+        "tools/pipeline/gen_city_blocks.py",
+        "game/scenes/ashfield.tscn",
+        "DIST"
+      ],
+      "note": "140 m street, two terraces of 20 buildings, interiors, props; 100k+ verts assembled at runtime."
+    },
+    {
+      "id": "02.CHK",
+      "section": "02",
+      "requirement": "Checkpoints persist and restore",
+      "status": "EVIDENCED",
+      "evidence": [
+        "game/scripts/mission_controller.gd",
+        "DIST"
+      ],
+      "note": "Checkpoint written, reloaded in-test, phase and counters restored."
+    },
+    {
+      "id": "12.1",
+      "section": "12",
+      "requirement": "Xogot / iPhone 13 mini and 16 qualification",
+      "status": "BLOCKED",
+      "evidence": [],
+      "note": "No device, no Xogot build. No claim made in any document."
+    },
+    {
+      "id": "12.2",
+      "section": "12",
+      "requirement": "macOS / Xcode signed export",
+      "status": "BLOCKED",
+      "evidence": [],
+      "note": "No signing identity available."
+    },
+    {
+      "id": "28.1",
+      "section": "28",
+      "requirement": "In-engine screenshots on real hardware",
+      "status": "BLOCKED",
+      "evidence": [],
+      "note": "No display or GL context in the sandbox; CPU renders only. Not claimed as in-engine."
+    }
+  ],
+  "districts": [
+    {
+      "name": "Ashfield",
+      "status": "EVIDENCED",
+      "note": "Street, terraces, interiors, props generated and placed; M01 plays here."
+    },
+    {
+      "name": "Harbor Row",
+      "status": "NOT STARTED",
+      "note": "Data and mission runtime only; no environment."
+    },
+    {
+      "name": "Neon Mile",
+      "status": "NOT STARTED",
+      "note": "Data and mission runtime only; no environment."
+    },
+    {
+      "name": "Hollows",
+      "status": "NOT STARTED",
+      "note": "Data and mission runtime only; no environment."
+    },
+    {
+      "name": "Foundry",
+      "status": "NOT STARTED",
+      "note": "Data and mission runtime only; no environment."
+    },
+    {
+      "name": "Crown Square",
+      "status": "NOT STARTED",
+      "note": "Data and mission runtime only; no environment."
+    }
+  ],
+  "problems": []
+}

@@ -1,0 +1,39 @@
+{
+  "generated_by": "tools/pipeline/gen_marcus_animations.py",
+  "blender": "5.0.1",
+  "fps": 24,
+  "bones": 17,
+  "vertex_groups": 17,
+  "clips": [
+    {
+      "name": "Idle",
+      "frames": 48,
+      "seconds": 2.0
+    },
+    {
+      "name": "Walk",
+      "frames": 32,
+      "seconds": 1.333
+    },
+    {
+      "name": "Run",
+      "frames": 24,
+      "seconds": 1.0
+    },
+    {
+      "name": "Attack",
+      "frames": 18,
+      "seconds": 0.75
+    },
+    {
+      "name": "Hit",
+      "frames": 14,
+      "seconds": 0.583
+    },
+    {
+      "name": "Death",
+      "frames": 40,
+      "seconds": 1.667
+    }
+  ]
+}

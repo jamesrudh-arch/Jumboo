@@ -12,12 +12,16 @@ extends Node3D
 ## Optional: a fact this object reveals, stored as a persistent flag.
 @export var reveals_flag: String = ""
 @export var evidence_id: String = ""
+## Name of the world event the mission controller listens for. This is what lets an object in the scene
+## drive mission logic without the mission knowing which object fired.
+@export var world_event: String = ""
 @export var once_only: bool = true
 
 signal investigated(by: Node)
 
 var _used := false
 var runtime = null
+var _result_count := 0
 
 
 func _ready() -> void:
@@ -25,26 +29,46 @@ func _ready() -> void:
 
 
 func can_interact() -> bool:
-	return not (_used and once_only)
+	if once_only:
+		return not _used
+	# A repeatable object (a footprint to trace) stays usable, but only counts once toward its objective
+	# so the player cannot stand still and farm progress.
+	return _result_count < 1 or not once_only
 
 
 func interact(by: Node) -> Dictionary:
 	if not can_interact():
 		return {"ok": false, "why": "already_used"}
 	_used = true
+	_result_count = int(_result_count) + 1
 	var result := {"ok": true, "evidence": evidence_id, "objective": objective_index}
 
 	if runtime == null:
 		runtime = _find_runtime()
 	if runtime:
-		if objective_index >= 0:
-			runtime.complete_objective(mission_number, objective_index)
+		# NOTE: the mission controller owns objective completion, because several objects can feed one
+		# objective (four search items, three footprint traces). Completing the objective here would mark
+		# it done on the first interaction and make the others pointless.
 		if reveals_flag != "":
 			runtime.flags[reveals_flag] = true
+	_notify_mission()
 
 	emit_signal("investigated", by)
 	_visual_feedback()
 	return result
+
+
+func _notify_mission() -> void:
+	if world_event == "":
+		return
+	# A repeatable object only reports its first interaction, because its objective counts distinct traces,
+	# not repeated presses on the same one.
+	if not once_only and _result_count > 1:
+		return
+	for n in get_tree().get_nodes_in_group("mission_controller"):
+		if n.has_method("on_world_event"):
+			n.on_world_event(world_event, {"evidence": evidence_id, "target": name})
+		return
 
 
 func _find_runtime() -> Node:

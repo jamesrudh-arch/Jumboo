@@ -47,8 +47,8 @@ run_gd mission_runtime_check.gd MRT
 echo "== runtime: Blender assets import with geometry and skeleton =="
 run_gd asset_import_check.gd ASSET
 
-echo "== runtime: M01 scene is playable =="
-run_gd playthrough_check.gd PLAY
+echo "== runtime: Ashfield district + full M01 mission integration =="
+run_gd district_check.gd DIST
 
 echo "== static: no retired implementation artefacts in the game tree =="
 # These two formats belonged to the wiped implementation and must never come back. `.tscn` is NOT in this
@@ -72,6 +72,11 @@ HITS=$(grep -rIl -E 'Hearthline|Glassward|Violet Mile|Low Cross|Breakwater|Found
 # the runtime tree so a document cannot be mistaken for game content.
 SPECS=$(find game -type f \( -name '*.html' -o -name '*.pdf' \) 2>/dev/null | wc -l)
 [ "$SPECS" -eq 0 ] || { echo "GATE FAIL: $SPECS spec document(s) inside game/"; FAIL=1; }
+
+echo "== traceability register is current =="
+if ! "$PY" tools/pipeline/build_traceability.py --check; then
+  echo "GATE FAIL: docs/TRACEABILITY.md is stale or cites missing evidence"; FAIL=1
+fi
 
 echo
 if [ "$FAIL" -eq 0 ]; then echo "GATE: PASS"; else echo "GATE: FAIL"; fi

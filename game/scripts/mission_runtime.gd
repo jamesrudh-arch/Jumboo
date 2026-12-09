@@ -236,6 +236,23 @@ func load_from(path: String) -> bool:
 	return true
 
 
+## Restores from an in-memory state dictionary (as produced by save_state), rather than from a file.
+## Mission checkpoints embed a save_state snapshot, so they need this to restore without a second file.
+func load_from_state(d) -> bool:
+	if typeof(d) != TYPE_DICTIONARY or d.is_empty():
+		return false
+	if int(d.get("version", 0)) != SAVE_VERSION:
+		return false
+	completed = d.get("completed", {})
+	objectives = d.get("objectives", {})
+	decisions = d.get("decisions", {})
+	flags = d.get("flags", {})
+	tokens = int(d.get("tokens", 0))
+	interludes_done = d.get("interludes", [])
+	ending = String(d.get("ending", ""))
+	return true
+
+
 ## Total objectives across the campaign. Used by the test harness and by progress display.
 func total_objectives() -> int:
 	var n := 0

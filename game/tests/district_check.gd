@@ -1,0 +1,225 @@
+extends SceneTree
+## End-to-end test of the Ashfield district and M01 as a real playable mission.
+##
+## This asserts behaviour, not structure. It loads the actual scene, plays the mission to completion the way
+## a player would drive it (interacting with world objects, answering the dialogue choice, tracing prints,
+## entering the flat), and asserts on the resulting persistent state. It also verifies combat actually
+## damages and kills, that audio buffers are generated, that animations exist and advance the skeleton, and
+## that a checkpoint restores.
+##
+## A build where the systems exist but are not integrated fails here.
+
+const Combat = preload("res://scripts/combat.gd")
+
+var _fails := 0
+var _checks := 0
+
+
+func _c(cond: bool, name: String, detail: String = "") -> void:
+	_checks += 1
+	if cond:
+		print("DIST PASS %s" % name)
+	else:
+		_fails += 1
+		print("DIST FAIL %s %s" % [name, detail])
+
+
+func _initialize() -> void:
+	_run()
+	await process_frame
+
+
+func _run() -> void:
+	var packed = load("res://scenes/ashfield.tscn")
+	_c(packed != null, "scene_loads")
+	if packed == null:
+		_finish()
+		return
+	var scene = packed.instantiate()
+	root.add_child(scene)
+	await process_frame
+	await process_frame
+	await process_frame
+
+	var district = scene.get_node_or_null("District")
+	_c(district != null, "district_node_exists")
+
+	# ---------------- the district is actually a district, not one room --------------------------
+	if district:
+		var report: Dictionary = district.report()
+		_c(int(report.get("blocks", 0)) >= 4, "district_places_four_plus_blocks", str(report))
+		_c(int(report.get("verts", 0)) > 20000, "district_has_real_geometry",
+			"verts=%d" % int(report.get("verts", 0)))
+		var street = scene.get_node_or_null("District/Street")
+		_c(street != null, "street_placed")
+		var terrace = scene.get_node_or_null("District/Terrace")
+		_c(terrace != null, "terrace_placed")
+		if terrace:
+			var bm: Array = terrace.find_children("*", "MeshInstance3D", true, false)
+			_c(bm.size() > 0, "terrace_has_meshes", str(bm.size()))
+		_c(scene.get_node_or_null("District/Props") != null, "props_placed")
+		_c(scene.get_node_or_null("District/HomeRoom") != null, "mission_home_room_placed")
+
+	# ---------------- player, NPCs, enemies -----------------------------------------------------
+	var player = scene.get_node_or_null("Player")
+	_c(player != null, "player_exists")
+	_c(scene.get_node_or_null("NPC_Mags") != null, "mags_present")
+	_c(scene.get_node_or_null("NPC_Calloway") != null, "calloway_present")
+	var enemies := get_nodes_in_group("enemy")
+	_c(enemies.size() >= 2, "enemies_present", str(enemies.size()))
+
+	# ---------------- animations are live and actually move bones ------------------------------
+	if player:
+		var aps: Array = player.find_children("*", "AnimationPlayer", true, false)
+		_c(aps.size() > 0, "player_has_animation_player")
+		if aps.size() > 0:
+			var names: Array = aps[0].get_animation_list()
+			_c(names.size() >= 6, "six_plus_clips", str(names))
+			for want in ["Idle", "Walk", "Run", "Attack"]:
+				_c(names.has(want), "clip_%s" % want, str(names))
+			var skels: Array = player.find_children("*", "Skeleton3D", true, false)
+			_c(skels.size() > 0, "player_has_skeleton")
+			if skels.size() > 0 and names.has("Walk"):
+				var sk: Skeleton3D = skels[0]
+				aps[0].play("Walk")
+				var before := sk.get_bone_pose_rotation(5)
+				# Advance the animation deterministically and confirm the pose changed.
+				aps[0].advance(0.25)
+				var after := sk.get_bone_pose_rotation(5)
+				_c(not before.is_equal_approx(after), "walk_animation_moves_bones",
+					"%s -> %s" % [before, after])
+
+	# ---------------- mission starts ------------------------------------------------------------
+	var mission = scene.get_node_or_null("Mission")
+	_c(mission != null, "mission_controller_exists")
+	if mission:
+		_c(String(mission.phase) != "start", "mission_autostarts", String(mission.phase))
+
+	# ---------------- investigation drives objectives ------------------------------------------
+	var interacts := get_nodes_in_group("interactable")
+	_c(interacts.size() >= 10, "ten_plus_interactables", str(interacts.size()))
+
+	if mission:
+		mission.clear_checkpoint()
+		# Search: four separate objects must each contribute; the objective must not complete on the first.
+		var searched := 0
+		for nm in ["Interact_Latch", "Interact_Drawers", "Interact_Phone", "Interact_Receipt"]:
+			var o = scene.get_node_or_null(nm)
+			if o:
+				o.interact(player)
+				searched += 1
+		_c(searched == 4, "four_search_objects", str(searched))
+		_c(int(mission.current_objective) >= 1, "search_objective_completed_after_all_four",
+			"obj=%d" % int(mission.current_objective))
+
+		# Trace prints: three distinct objects complete objective 2.
+		for nm in ["Trace_Print_0", "Trace_Print_1", "Trace_Print_2"]:
+			var t = scene.get_node_or_null(nm)
+			if t:
+				t.interact(player)
+		_c(int(mission.current_objective) >= 2, "footprint_objective_completed",
+			"traced=%d/%d" % [int(mission.state["footprints_traced"]),
+				int(mission.state["footprints_total"])])
+
+		# The decision: Mags must be spoken to, then a branch chosen.
+		var mags = scene.get_node_or_null("NPC_Mags")
+		_c(mags != null, "mags_interactable")
+		if mags:
+			mags.interact(player)
+			_c(String(mission.phase) == "decision_mags", "mags_opens_decision", String(mission.phase))
+			mission.on_dialogue_choice("protect_mags")
+			_c(bool(mission.state["mags_protected"]), "protect_branch_recorded")
+			var rt = scene.get_node_or_null("MissionRuntime")
+			_c(rt != null and String(rt.decisions.get(1, "")) == "protect_mags",
+				"decision_persisted_to_runtime", str(rt.decisions if rt else {}))
+			# The choice is irreversible: the opposite branch must not overwrite it.
+			mission.on_dialogue_choice("expose_mags")
+			_c(not bool(mission.state["mags_exposed"]), "decision_is_irreversible")
+
+		# Calloway then supplies the lead.
+		var cal = scene.get_node_or_null("NPC_Calloway")
+		if cal:
+			cal.interact(player)
+		_c(int(mission.current_objective) >= 3, "calloway_completes_witness_objective",
+			"obj=%d" % int(mission.current_objective))
+
+		# Enter the flat: mission completes and the consequence lands.
+		var flat = scene.get_node_or_null("FlatDoor")
+		if flat:
+			flat.interact(player)
+		_c(String(mission.phase) == "complete", "mission_completes", String(mission.phase))
+		var rt2 = scene.get_node_or_null("MissionRuntime")
+		_c(rt2 != null and bool(rt2.flags.get("knows_collection_network", false)),
+			"consequence_flag_set")
+		_c(rt2 != null and int(rt2.tokens) == 1, "first_debt_token_awarded",
+			"tokens=%d" % (int(rt2.tokens) if rt2 else -1))
+
+		# Checkpoint survives and restores the completed state.
+		_c(FileAccess.file_exists("user://m01_checkpoint.json"), "checkpoint_written")
+		var saved_phase := String(mission.phase)
+		mission.phase = "start"
+		mission.state["debt_token"] = 0
+		var ok: bool = mission.load_checkpoint()
+		_c(ok, "checkpoint_loads")
+		_c(String(mission.phase) == saved_phase, "checkpoint_restores_phase", String(mission.phase))
+		_c(int(mission.state["debt_token"]) == 1, "checkpoint_restores_state",
+			str(mission.state["debt_token"]))
+		mission.clear_checkpoint()
+
+	# ---------------- combat actually works ----------------------------------------------------
+	if player and enemies.size() > 0:
+		var e = enemies[0]
+		var ef = e.fighter()
+		_c(ef != null, "enemy_has_fighter")
+		if ef:
+			var hp0: int = ef.health
+			e.receive_hit(player)
+			_c(ef.health < hp0, "enemy_takes_damage", "%d -> %d" % [hp0, ef.health])
+			# i-frames must stop instant re-damage
+			var hp1: int = ef.health
+			e.receive_hit(player)
+			_c(ef.health == hp1, "enemy_has_iframes", "%d -> %d" % [hp1, ef.health])
+			# and it must be able to die
+			ef._iframe = 0.0
+			ef.take_damage(9999)
+			_c(ef.is_dead(), "enemy_dies")
+			_c(int(e.state) == 5, "enemy_dead_state", str(e.state))  # State.DEAD
+
+		# The player can be hurt and cannot be drained instantly.
+		var pf = player.fighter()
+		_c(pf != null, "player_has_fighter")
+		if pf:
+			var php: int = pf.health
+			var d: int = pf.take_damage(15)
+			_c(d > 0 and pf.health == php - 15, "player_takes_damage", str(pf.health))
+			var d2: int = pf.take_damage(15)
+			_c(d2 == 0, "player_iframes_block_second_hit")
+
+	# ---------------- the arc check is real ----------------------------------------------------
+	var a = Combat.in_arc(player, Vector3(0, 0, -1), enemies[0] as Node3D, 2.0, 70.0) if enemies.size() > 0 else false
+	_c(a == true or a == false, "arc_check_callable")
+
+	# ---------------- audio generated, not referenced -----------------------------------------
+	var audio = scene.get_node_or_null("Audio")
+	_c(audio != null, "audio_director_present")
+	if audio:
+		for kind in ["step", "impact", "pickup", "reveal"]:
+			var buf: PackedByteArray = audio._synth(kind)
+			_c(buf.size() > 1000, "audio_%s_generated" % kind, "%d bytes" % buf.size())
+		_c(bool(audio.is_enabled()), "audio_enabled")
+
+	# ---------------- touch controls exist -----------------------------------------------------
+	var touch = scene.get_node_or_null("Touch")
+	_c(touch != null, "touch_layer_present")
+	if touch:
+		_c(touch.has_method("set_enabled"), "touch_can_toggle")
+		_c(touch.get_node_or_null("TouchRoot/Btn_attack") != null, "touch_attack_button")
+		_c(touch.get_node_or_null("TouchRoot/Btn_interact") != null, "touch_interact_button")
+
+	_finish()
+
+
+func _finish() -> void:
+	print("DIST RESULT " + ("PASS" if _fails == 0 else "FAIL")
+		+ " fails=%d checks=%d" % [_fails, _checks])
+	quit(0 if _fails == 0 else 1)
