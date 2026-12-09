@@ -91,9 +91,16 @@ agree with anything. Where the earlier report was wrong, the error is named rath
 
 `after.json` records **ignored = 7**, not 0. That is not an error in the wipe: the inventory was taken
 *before* the final residue sweep. The 7 entries were `tools/godot_web/files.json`, five `__pycache__/*.pyc`
-files and `tools/verify.crowd.log`; they were then deleted, and `git ls-files --others --ignored
---exclude-standard` now returns **0**. `after.json` is left exactly as captured, because editing an
-evidence file to make a later claim tidier would destroy its value.
+files and `tools/verify.crowd.log`; they were then deleted, and at the point the baseline was committed
+`git ls-files --others --ignored --exclude-standard` returned **0**. `after.json` is left exactly as
+captured, because editing an evidence file to make a later claim tidier would destroy its value.
+
+**The ignored count is 30 as of commit `f521ab7`, and none of it is old residual.** The rebuild then
+created Godot's own generated state: 21 entries under `game/.godot/` (import cache and editor state) and 9
+`*.uid` files beside the new scripts and tests. Both are machine-generated on import, both are ignored by
+`.gitignore`, and both belong to the *new* implementation. Nothing from the wiped build survived. A future
+reader seeing "ignored = 30" should read it as regeneration, not as an incomplete wipe; the discriminating
+test is that every one of the 30 is under `game/` and was produced by this rebuild.
 
 ### 4.2 Every one of the 14,688 ignored entries, by category
 
