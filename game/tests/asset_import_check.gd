@@ -8,8 +8,7 @@ extends SceneTree
 const EXPECTED := {
 	"res://assets/models/m01_room.glb": {"min_verts": 100, "skinned": false},
 	"res://assets/models/m01_yard.glb": {"min_verts": 80, "skinned": false},
-	"res://assets/models/marcus.glb": {"min_verts": 300, "skinned": false},
-	"res://assets/models/marcus_rigged.glb": {"min_verts": 300, "skinned": true},
+	"res://assets/models/marcus_animated.glb": {"min_verts": 300, "skinned": true},
 }
 
 var _fails := 0
