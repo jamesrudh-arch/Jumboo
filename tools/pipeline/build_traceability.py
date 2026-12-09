@@ -39,6 +39,7 @@ SUITES = {
     "MRT": ("game/tests/mission_runtime_check.gd", "MRT RESULT PASS"),
     "ASSET": ("game/tests/asset_import_check.gd", "ASSET RESULT PASS"),
     "DIST": ("game/tests/district_check.gd", "DIST RESULT PASS"),
+    "TOUR": ("game/tests/district_tour_check.gd", "TOUR RESULT PASS"),
 }
 
 # requirement id, V10 section, statement, status, evidence (files + suite tokens), notes
@@ -139,7 +140,12 @@ REQUIREMENTS = [
     # ---- environment
     ("02.ENV", "02", "M01 sits inside a real district, not an isolated test room",
      "EVIDENCED", ["tools/pipeline/gen_city_blocks.py", "game/scenes/ashfield.tscn", "DIST"],
-     "140 m street, two terraces of 20 buildings, interiors, props; 100k+ verts assembled at runtime."),
+     "140 m street, two terraces of ~20 buildings, interiors, props."),
+    ("02.ENV6", "02", "All six districts generated with distinct built form",
+     "EVIDENCED", ["tools/pipeline/gen_city_blocks.py", "game/scripts/district_loader.gd", "TOUR"],
+     "Each district has its own palette and structural profile (cranes, signage, balconies, chimneys, "
+     "glass towers). 114 checks: blocks present, geometry assembled, acts and power figures correct, "
+     "48 missions covered exactly once."),
     ("02.CHK", "02", "Checkpoints persist and restore",
      "EVIDENCED", ["game/scripts/mission_controller.gd", "DIST"],
      "Checkpoint written, reloaded in-test, phase and counters restored."),
@@ -154,12 +160,12 @@ REQUIREMENTS = [
 ]
 
 DISTRICTS = [
-    ("Ashfield", "02", "EVIDENCED", "Street, terraces, interiors, props generated and placed; M01 plays here."),
-    ("Harbor Row", "02", "NOT STARTED", "Data and mission runtime only; no environment."),
-    ("Neon Mile", "02", "NOT STARTED", "Data and mission runtime only; no environment."),
-    ("Hollows", "02", "NOT STARTED", "Data and mission runtime only; no environment."),
-    ("Foundry", "02", "NOT STARTED", "Data and mission runtime only; no environment."),
-    ("Crown Square", "02", "NOT STARTED", "Data and mission runtime only; no environment."),
+    ("Ashfield", "02", "EVIDENCED", "Street, terraces, interiors, props; M01 plays here end to end."),
+    ("Harbor Row", "02", "PARTIAL", "Generated environment with cranes and containers; no missions built in it yet."),
+    ("Neon Mile", "02", "PARTIAL", "Generated environment with blade signage; no missions built in it yet."),
+    ("Hollows", "02", "PARTIAL", "Generated environment with balconies and tower mass; no missions built in it yet."),
+    ("Foundry", "02", "PARTIAL", "Generated environment with chimneys and pipework; no missions built in it yet."),
+    ("Crown Square", "02", "PARTIAL", "Generated environment with glass towers and colonnades; no missions built in it yet."),
 ]
 
 

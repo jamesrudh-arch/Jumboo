@@ -28,5 +28,155 @@
       "tris": 4180,
       "objects": 1
     }
+  ],
+  "harbor": [
+    {
+      "name": "harbor_street",
+      "bytes": 79088,
+      "verts": 768,
+      "tris": 1194,
+      "objects": 1
+    },
+    {
+      "name": "harbor_buildings",
+      "bytes": 834272,
+      "verts": 7840,
+      "tris": 12136,
+      "objects": 1
+    },
+    {
+      "name": "harbor_interiors",
+      "bytes": 254144,
+      "verts": 1842,
+      "tris": 3456,
+      "objects": 1
+    },
+    {
+      "name": "harbor_props",
+      "bytes": 264028,
+      "verts": 2436,
+      "tris": 4180,
+      "objects": 1
+    }
+  ],
+  "neon": [
+    {
+      "name": "neon_street",
+      "bytes": 79068,
+      "verts": 768,
+      "tris": 1194,
+      "objects": 1
+    },
+    {
+      "name": "neon_buildings",
+      "bytes": 1484032,
+      "verts": 14024,
+      "tris": 21480,
+      "objects": 1
+    },
+    {
+      "name": "neon_interiors",
+      "bytes": 254132,
+      "verts": 1842,
+      "tris": 3456,
+      "objects": 1
+    },
+    {
+      "name": "neon_props",
+      "bytes": 264016,
+      "verts": 2436,
+      "tris": 4180,
+      "objects": 1
+    }
+  ],
+  "hollows": [
+    {
+      "name": "hollows_street",
+      "bytes": 79088,
+      "verts": 768,
+      "tris": 1194,
+      "objects": 1
+    },
+    {
+      "name": "hollows_buildings",
+      "bytes": 1332988,
+      "verts": 12592,
+      "tris": 19220,
+      "objects": 1
+    },
+    {
+      "name": "hollows_interiors",
+      "bytes": 254160,
+      "verts": 1842,
+      "tris": 3456,
+      "objects": 1
+    },
+    {
+      "name": "hollows_props",
+      "bytes": 264024,
+      "verts": 2436,
+      "tris": 4180,
+      "objects": 1
+    }
+  ],
+  "foundry": [
+    {
+      "name": "foundry_street",
+      "bytes": 79072,
+      "verts": 768,
+      "tris": 1194,
+      "objects": 1
+    },
+    {
+      "name": "foundry_buildings",
+      "bytes": 706704,
+      "verts": 6616,
+      "tris": 10464,
+      "objects": 1
+    },
+    {
+      "name": "foundry_interiors",
+      "bytes": 254112,
+      "verts": 1842,
+      "tris": 3456,
+      "objects": 1
+    },
+    {
+      "name": "foundry_props",
+      "bytes": 264020,
+      "verts": 2436,
+      "tris": 4180,
+      "objects": 1
+    }
+  ],
+  "crown": [
+    {
+      "name": "crown_street",
+      "bytes": 79060,
+      "verts": 768,
+      "tris": 1194,
+      "objects": 1
+    },
+    {
+      "name": "crown_buildings",
+      "bytes": 1176704,
+      "verts": 11100,
+      "tris": 17192,
+      "objects": 1
+    },
+    {
+      "name": "crown_interiors",
+      "bytes": 254096,
+      "verts": 1842,
+      "tris": 3456,
+      "objects": 1
+    },
+    {
+      "name": "crown_props",
+      "bytes": 264000,
+      "verts": 2436,
+      "tris": 4180,
+      "objects": 1
+    }
   ]
 }

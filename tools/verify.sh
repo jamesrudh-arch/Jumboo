@@ -50,6 +50,9 @@ run_gd asset_import_check.gd ASSET
 echo "== runtime: Ashfield district + full M01 mission integration =="
 run_gd district_check.gd DIST
 
+echo "== runtime: all six districts load with their acts =="
+run_gd district_tour_check.gd TOUR
+
 echo "== static: no retired implementation artefacts in the game tree =="
 # These two formats belonged to the wiped implementation and must never come back. `.tscn` is NOT in this
 # list any more: the rebuild legitimately authors its own scenes, which are checked for placement below.

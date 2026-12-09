@@ -5,10 +5,11 @@
     "MDC": "PASS",
     "MRT": "PASS",
     "ASSET": "PASS",
-    "DIST": "PASS"
+    "DIST": "PASS",
+    "TOUR": "PASS"
   },
   "counts": {
-    "EVIDENCED": 22,
+    "EVIDENCED": 23,
     "PARTIAL": 5,
     "BLOCKED": 4
   },
@@ -306,7 +307,19 @@
         "game/scenes/ashfield.tscn",
         "DIST"
       ],
-      "note": "140 m street, two terraces of 20 buildings, interiors, props; 100k+ verts assembled at runtime."
+      "note": "140 m street, two terraces of ~20 buildings, interiors, props."
+    },
+    {
+      "id": "02.ENV6",
+      "section": "02",
+      "requirement": "All six districts generated with distinct built form",
+      "status": "EVIDENCED",
+      "evidence": [
+        "tools/pipeline/gen_city_blocks.py",
+        "game/scripts/district_loader.gd",
+        "TOUR"
+      ],
+      "note": "Each district has its own palette and structural profile (cranes, signage, balconies, chimneys, glass towers). 114 checks: blocks present, geometry assembled, acts and power figures correct, 48 missions covered exactly once."
     },
     {
       "id": "02.CHK",
@@ -348,32 +361,32 @@
     {
       "name": "Ashfield",
       "status": "EVIDENCED",
-      "note": "Street, terraces, interiors, props generated and placed; M01 plays here."
+      "note": "Street, terraces, interiors, props; M01 plays here end to end."
     },
     {
       "name": "Harbor Row",
-      "status": "NOT STARTED",
-      "note": "Data and mission runtime only; no environment."
+      "status": "PARTIAL",
+      "note": "Generated environment with cranes and containers; no missions built in it yet."
     },
     {
       "name": "Neon Mile",
-      "status": "NOT STARTED",
-      "note": "Data and mission runtime only; no environment."
+      "status": "PARTIAL",
+      "note": "Generated environment with blade signage; no missions built in it yet."
     },
     {
       "name": "Hollows",
-      "status": "NOT STARTED",
-      "note": "Data and mission runtime only; no environment."
+      "status": "PARTIAL",
+      "note": "Generated environment with balconies and tower mass; no missions built in it yet."
     },
     {
       "name": "Foundry",
-      "status": "NOT STARTED",
-      "note": "Data and mission runtime only; no environment."
+      "status": "PARTIAL",
+      "note": "Generated environment with chimneys and pipework; no missions built in it yet."
     },
     {
       "name": "Crown Square",
-      "status": "NOT STARTED",
-      "note": "Data and mission runtime only; no environment."
+      "status": "PARTIAL",
+      "note": "Generated environment with glass towers and colonnades; no missions built in it yet."
     }
   ],
   "problems": []

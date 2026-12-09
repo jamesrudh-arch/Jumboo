@@ -59,6 +59,106 @@ PALETTES = {
         "interior_floor": ((0.22, 0.19, 0.16, 1.0), 0.90),
         "ceiling": ((0.38, 0.37, 0.35, 1.0), 0.95),
     },
+    # Harbor Row: working docks. Wet timber, container steel, salt-bleached paint, cold blue light.
+    "harbor": {
+        "road":    ((0.050, 0.055, 0.060, 1.0), 0.90),
+        "kerb":    ((0.26, 0.27, 0.27, 1.0), 0.90),
+        "pavement": ((0.21, 0.22, 0.22, 1.0), 0.95),
+        "brick_a": ((0.20, 0.22, 0.24, 1.0), 0.88),
+        "brick_b": ((0.17, 0.19, 0.21, 1.0), 0.88),
+        "brick_c": ((0.24, 0.26, 0.27, 1.0), 0.88),
+        "concrete": ((0.28, 0.29, 0.29, 1.0), 0.95),
+        "metal":   ((0.32, 0.34, 0.36, 1.0), 0.40),
+        "rust":    ((0.28, 0.17, 0.11, 1.0), 0.85),
+        "glass":   ((0.16, 0.22, 0.28, 1.0), 0.15),
+        "lit":     ((0.72, 0.82, 0.95, 1.0), 0.60),
+        "wood":    ((0.24, 0.19, 0.14, 1.0), 0.88),
+        "paint":   ((0.55, 0.57, 0.55, 1.0), 0.82),
+        "tarp":    ((0.13, 0.17, 0.21, 1.0), 0.95),
+        "interior_wall": ((0.26, 0.27, 0.27, 1.0), 0.95),
+        "interior_floor": ((0.18, 0.16, 0.14, 1.0), 0.90),
+        "ceiling": ((0.30, 0.31, 0.31, 1.0), 0.95),
+    },
+    # Neon Mile: commercial strip. Dark glass, coloured signage light, clean asphalt.
+    "neon": {
+        "road":    ((0.045, 0.045, 0.052, 1.0), 0.88),
+        "kerb":    ((0.32, 0.31, 0.33, 1.0), 0.85),
+        "pavement": ((0.26, 0.25, 0.27, 1.0), 0.90),
+        "brick_a": ((0.17, 0.16, 0.20, 1.0), 0.80),
+        "brick_b": ((0.14, 0.14, 0.18, 1.0), 0.80),
+        "brick_c": ((0.21, 0.19, 0.24, 1.0), 0.80),
+        "concrete": ((0.30, 0.29, 0.33, 1.0), 0.92),
+        "metal":   ((0.40, 0.40, 0.44, 1.0), 0.30),
+        "rust":    ((0.30, 0.16, 0.20, 1.0), 0.80),
+        "glass":   ((0.14, 0.12, 0.24, 1.0), 0.10),
+        "lit":     ((0.95, 0.35, 0.72, 1.0), 0.55),
+        "wood":    ((0.22, 0.17, 0.19, 1.0), 0.85),
+        "paint":   ((0.70, 0.68, 0.72, 1.0), 0.78),
+        "tarp":    ((0.15, 0.13, 0.22, 1.0), 0.92),
+        "interior_wall": ((0.29, 0.27, 0.31, 1.0), 0.93),
+        "interior_floor": ((0.17, 0.15, 0.19, 1.0), 0.88),
+        "ceiling": ((0.34, 0.32, 0.36, 1.0), 0.94),
+    },
+    # Hollows: institutional housing. Stained concrete, dead windows, sodium amber.
+    "hollows": {
+        "road":    ((0.060, 0.058, 0.055, 1.0), 0.94),
+        "kerb":    ((0.29, 0.28, 0.26, 1.0), 0.90),
+        "pavement": ((0.23, 0.22, 0.20, 1.0), 0.95),
+        "brick_a": ((0.25, 0.24, 0.21, 1.0), 0.92),
+        "brick_b": ((0.21, 0.20, 0.18, 1.0), 0.92),
+        "brick_c": ((0.28, 0.27, 0.24, 1.0), 0.92),
+        "concrete": ((0.32, 0.31, 0.28, 1.0), 0.96),
+        "metal":   ((0.30, 0.30, 0.29, 1.0), 0.55),
+        "rust":    ((0.33, 0.22, 0.13, 1.0), 0.90),
+        "glass":   ((0.18, 0.18, 0.17, 1.0), 0.20),
+        "lit":     ((0.92, 0.68, 0.30, 1.0), 0.62),
+        "wood":    ((0.26, 0.21, 0.15, 1.0), 0.90),
+        "paint":   ((0.60, 0.58, 0.50, 1.0), 0.84),
+        "tarp":    ((0.17, 0.18, 0.17, 1.0), 0.96),
+        "interior_wall": ((0.32, 0.31, 0.28, 1.0), 0.96),
+        "interior_floor": ((0.20, 0.18, 0.15, 1.0), 0.92),
+        "ceiling": ((0.36, 0.35, 0.32, 1.0), 0.96),
+    },
+    # Foundry: heavy industry. Soot, furnace orange, bare steel.
+    "foundry": {
+        "road":    ((0.045, 0.042, 0.040, 1.0), 0.95),
+        "kerb":    ((0.24, 0.23, 0.21, 1.0), 0.92),
+        "pavement": ((0.19, 0.18, 0.17, 1.0), 0.96),
+        "brick_a": ((0.20, 0.17, 0.15, 1.0), 0.94),
+        "brick_b": ((0.16, 0.14, 0.13, 1.0), 0.94),
+        "brick_c": ((0.23, 0.20, 0.17, 1.0), 0.94),
+        "concrete": ((0.26, 0.25, 0.23, 1.0), 0.97),
+        "metal":   ((0.28, 0.27, 0.26, 1.0), 0.50),
+        "rust":    ((0.36, 0.19, 0.09, 1.0), 0.92),
+        "glass":   ((0.16, 0.14, 0.12, 1.0), 0.25),
+        "lit":     ((1.00, 0.48, 0.14, 1.0), 0.58),
+        "wood":    ((0.22, 0.18, 0.13, 1.0), 0.92),
+        "paint":   ((0.58, 0.55, 0.44, 1.0), 0.86),
+        "tarp":    ((0.15, 0.14, 0.13, 1.0), 0.96),
+        "interior_wall": ((0.24, 0.22, 0.20, 1.0), 0.97),
+        "interior_floor": ((0.16, 0.14, 0.12, 1.0), 0.94),
+        "ceiling": ((0.22, 0.21, 0.19, 1.0), 0.97),
+    },
+    # Crown Square: the seat of power. Pale stone, glass towers, cold white light.
+    "crown": {
+        "road":    ((0.055, 0.055, 0.060, 1.0), 0.86),
+        "kerb":    ((0.36, 0.35, 0.34, 1.0), 0.82),
+        "pavement": ((0.33, 0.32, 0.31, 1.0), 0.88),
+        "brick_a": ((0.32, 0.31, 0.29, 1.0), 0.82),
+        "brick_b": ((0.28, 0.27, 0.26, 1.0), 0.82),
+        "brick_c": ((0.36, 0.35, 0.33, 1.0), 0.82),
+        "concrete": ((0.40, 0.39, 0.37, 1.0), 0.90),
+        "metal":   ((0.46, 0.46, 0.48, 1.0), 0.25),
+        "rust":    ((0.28, 0.22, 0.18, 1.0), 0.85),
+        "glass":   ((0.20, 0.26, 0.32, 1.0), 0.08),
+        "lit":     ((0.88, 0.94, 1.00, 1.0), 0.50),
+        "wood":    ((0.26, 0.20, 0.15, 1.0), 0.84),
+        "paint":   ((0.76, 0.75, 0.72, 1.0), 0.76),
+        "tarp":    ((0.18, 0.19, 0.21, 1.0), 0.94),
+        "interior_wall": ((0.40, 0.39, 0.37, 1.0), 0.90),
+        "interior_floor": ((0.24, 0.22, 0.20, 1.0), 0.86),
+        "ceiling": ((0.44, 0.43, 0.41, 1.0), 0.92),
+    },
 }
 
 
@@ -159,6 +259,87 @@ def export(path, apply_modifiers=True):
     if magic != b"glTF" or version != 2 or total != size:
         raise SystemExit(f"EXPORT FAIL: {path} bad GLB header")
     return size
+
+
+# District silhouettes. A palette alone makes six recolours of one street; these profiles change the
+# built form so each district is a different place. Consumed by build_buildings().
+PROFILES = {
+    "ashfield": {"height": [8.5, 16.0], "width": [10.0, 14.0], "storeys": 2,
+                 "fire_escape": 0.5, "shopfront": 0.45, "extras": []},
+    "harbor": {"height": [7.0, 22.0], "width": [12.0, 18.0], "storeys": 2,
+               "fire_escape": 0.25, "shopfront": 0.2, "extras": ["crane", "containers"]},
+    "neon": {"height": [12.0, 30.0], "width": [8.0, 14.0], "storeys": 3,
+             "fire_escape": 0.15, "shopfront": 0.85, "extras": ["signage"]},
+    "hollows": {"height": [18.0, 34.0], "width": [14.0, 20.0], "storeys": 4,
+                "fire_escape": 0.7, "shopfront": 0.1, "extras": ["balconies"]},
+    "foundry": {"height": [10.0, 26.0], "width": [16.0, 24.0], "storeys": 2,
+                "fire_escape": 0.3, "shopfront": 0.05, "extras": ["chimney", "pipes"]},
+    "crown": {"height": [20.0, 42.0], "width": [14.0, 22.0], "storeys": 5,
+              "fire_escape": 0.0, "shopfront": 0.3, "extras": ["glass_tower", "plaza"]},
+}
+
+
+def district_extras(m, profile, parts, x, y, w, h, facing, rnd, pf):
+    """Silhouette features that make each district structurally distinct."""
+    ex = profile.get("extras", [])
+    if "crane" in ex and rnd.random() < 0.35:
+        # Dockside gantry crane: two legs, a beam and a hanging hook block.
+        bx = x + facing * 6.0
+        for s2 in (-1, 1):
+            parts.append(box(f"{pf}_craneleg{s2}", (0.5, 0.5, h + 8.0),
+                             (bx, y + s2 * 5.0, (h + 8.0) / 2), m("metal")))
+        parts.append(box(f"{pf}_cranebeam", (9.0, 0.7, 0.7), (bx + facing * 3.0, y, h + 8.2),
+                         m("metal")))
+        parts.append(cyl(f"{pf}_cranecable", 0.06, 5.0, (bx + facing * 6.5, y, h + 5.5),
+                         m("metal"), verts=6))
+        parts.append(box(f"{pf}_cranehook", (0.9, 0.9, 0.7), (bx + facing * 6.5, y, h + 2.9),
+                         m("rust")))
+    if "containers" in ex and rnd.random() < 0.6:
+        for k in range(rnd.randint(1, 3)):
+            parts.append(box(f"{pf}_cont{k}", (2.4, 6.0, 2.6),
+                             (x + facing * 4.0, y + (k - 1) * 6.4, 1.3 + k * 0.0),
+                             m("rust") if k % 2 else m("metal")))
+    if "signage" in ex:
+        # Vertical neon blade sign projecting from the facade, stacked in segments.
+        sx = x + facing * 1.6
+        for k in range(rnd.randint(2, 4)):
+            z = h * 0.45 + k * 1.6
+            parts.append(box(f"{pf}_sign{k}", (0.16, 1.0, 1.3), (sx, y + w * 0.3, z), m("lit")))
+            parts.append(box(f"{pf}_signback{k}", (0.10, 1.1, 1.4), (sx - facing * 0.06,
+                                                                     y + w * 0.3, z), m("metal")))
+    if "balconies" in ex:
+        for st in range(2, max(2, int(h / 3.0))):
+            z = h * st / max(2, int(h / 3.0))
+            parts.append(box(f"{pf}_balc{st}", (1.0, w * 0.7, 0.10),
+                             (x + facing * 0.55, y, z), m("concrete")))
+            parts.append(box(f"{pf}_balcrail{st}", (1.0, 0.06, 0.85),
+                             (x + facing * 1.0, y, z + 0.45), m("metal")))
+    if "chimney" in ex and rnd.random() < 0.5:
+        ch = h + rnd.uniform(6.0, 14.0)
+        parts.append(cyl(f"{pf}_chimney", rnd.uniform(0.9, 1.5), ch,
+                         (x + facing * 6.0, y, ch / 2), m("brick_c"), verts=14))
+        parts.append(cyl(f"{pf}_chimneyband", 1.6, 0.4, (x + facing * 6.0, y, ch * 0.92),
+                         m("metal"), verts=14))
+    if "pipes" in ex:
+        for k in range(3):
+            py = y + (k - 1) * w * 0.3
+            parts.append(cyl(f"{pf}_pipe{k}", 0.16, h, (x + facing * 0.9, py, h / 2),
+                             m("rust"), verts=8))
+    if "glass_tower" in ex and rnd.random() < 0.5:
+        # A setback tower on top: the Crown Square skyline.
+        t = h * 0.55
+        parts.append(box(f"{pf}_tower", (w * 0.55, w * 0.55, t),
+                         (x + facing * 3.0, y, h + t / 2), m("glass")))
+        parts.append(box(f"{pf}_towercap", (w * 0.6, w * 0.6, 0.4),
+                         (x + facing * 3.0, y, h + t), m("concrete")))
+    if "plaza" in ex and rnd.random() < 0.5:
+        # Ground-level colonnade: columns and a lintel in front of the facade.
+        for k in range(4):
+            parts.append(cyl(f"{pf}_col{k}", 0.35, 5.0,
+                             (x + facing * 2.2, y + (k - 1.5) * 2.6, 2.5), m("concrete"),
+                             verts=12))
+        parts.append(box(f"{pf}_colonnade", (2.6, 11.0, 0.5), (x + facing * 2.2, y, 5.2),
+                         m("concrete")))
 
 
 # --------------------------------------------------------------------------- street
@@ -307,9 +488,10 @@ def building_face(m, name_prefix, x, y, depth, height, width, storeys, facing,
     return parts
 
 
-def build_buildings(m, terrace_len=132.0, seed=11):
-    """Two terraces facing each other across the street, with fire escapes and a corner unit."""
+def build_buildings(m, terrace_len=132.0, seed=11, district="ashfield"):
+    """Two terraces facing each other across the street, shaped by the district profile."""
     rnd = random.Random(seed)
+    profile = PROFILES.get(district, PROFILES["ashfield"])
     parts = []
     # Each side: a row of buildings of varied width, height and storey count.
     for side in (-1, 1):
@@ -317,11 +499,11 @@ def build_buildings(m, terrace_len=132.0, seed=11):
         y = -terrace_len / 2
         idx = 0
         while y < terrace_len / 2 - 6:
-            w = rnd.choice([10.0, 12.0, 14.0])
-            h = rnd.choice([8.5, 11.0, 13.5, 16.0])
-            storeys = max(2, int(h / 3.2))
+            w = rnd.uniform(*profile["width"])
+            h = rnd.uniform(*profile["height"])
+            storeys = max(int(profile["storeys"]), int(h / 3.4))
             depth = rnd.choice([9.0, 11.0, 12.5])
-            shop = rnd.random() < 0.45
+            shop = rnd.random() < profile["shopfront"]
             door = rnd.choice([-w * 0.28, 0.0, w * 0.28])
             pf = f"{'L' if side < 0 else 'R'}{idx}"
             parts += building_face(m, pf, x, y + w / 2, depth, h, w, storeys,
@@ -329,7 +511,7 @@ def build_buildings(m, terrace_len=132.0, seed=11):
                                   shopfront=shop, rnd=rnd)
 
             # Fire escape on roughly half the buildings: landings and ladders between storeys.
-            if rnd.random() < 0.5 and storeys >= 3:
+            if rnd.random() < profile["fire_escape"] and storeys >= 3:
                 fx = x + (-1 if side < 0 else 1) * 0.6
                 for s in range(1, storeys):
                     z = h * s / storeys
@@ -341,6 +523,8 @@ def build_buildings(m, terrace_len=132.0, seed=11):
                     parts.append(box(f"{pf}_ladder{s}", (0.5, 0.08, h / storeys),
                                      (fx, y + w / 2 + w * 0.2, z - h / storeys / 2), m("metal"),
                                      rot=(math.radians(18), 0, 0)))
+            district_extras(m, profile, parts, x, y + w / 2, w, h,
+                            (-1 if side < 0 else 1), rnd, pf)
             y += w + 0.6
             idx += 1
 
@@ -504,7 +688,7 @@ def main(argv):
 
     jobs = [
         ("street", lambda: build_street(m)),
-        ("buildings", lambda: build_buildings(m)),
+        ("buildings", lambda: build_buildings(m, district=args.district)),
         ("interiors", lambda: build_interiors(m)),
         ("props", lambda: build_props(m)),
     ]

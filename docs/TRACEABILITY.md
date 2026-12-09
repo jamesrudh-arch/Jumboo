@@ -15,10 +15,10 @@ Statuses: **EVIDENCED** runnable check passes · **PARTIAL** some implemented an
 
 | Status | Count |
 |---|---|
-| EVIDENCED | 22 |
+| EVIDENCED | 23 |
 | PARTIAL | 5 |
 | BLOCKED | 4 |
-| **Total requirements** | **31** |
+| **Total requirements** | **32** |
 
 ## Suite status (last gate run)
 
@@ -29,6 +29,7 @@ Statuses: **EVIDENCED** runnable check passes · **PARTIAL** some implemented an
 | MRT | `game/tests/mission_runtime_check.gd` | **PASS** |
 | ASSET | `game/tests/asset_import_check.gd` | **PASS** |
 | DIST | `game/tests/district_check.gd` | **PASS** |
+| TOUR | `game/tests/district_tour_check.gd` | **PASS** |
 
 ## Requirements
 
@@ -61,6 +62,7 @@ Statuses: **EVIDENCED** runnable check passes · **PARTIAL** some implemented an
 | 02.AUD | 02 | Audio present and generated | **PARTIAL** | `game/scripts/audio_director.gd`, `DIST` |
 | 02.TCH | 02 | Touch controls for mobile | **PARTIAL** | `game/scripts/touch_controls.gd`, `DIST` |
 | 02.ENV | 02 | M01 sits inside a real district, not an isolated test room | **EVIDENCED** | `tools/pipeline/gen_city_blocks.py`, `game/scenes/ashfield.tscn`, `DIST` |
+| 02.ENV6 | 02 | All six districts generated with distinct built form | **EVIDENCED** | `tools/pipeline/gen_city_blocks.py`, `game/scripts/district_loader.gd`, `TOUR` |
 | 02.CHK | 02 | Checkpoints persist and restore | **EVIDENCED** | `game/scripts/mission_controller.gd`, `DIST` |
 | 12.1 | 12 | Xogot / iPhone 13 mini and 16 qualification | **BLOCKED** | — |
 | 12.2 | 12 | macOS / Xcode signed export | **BLOCKED** | — |
@@ -82,10 +84,10 @@ Statuses: **EVIDENCED** runnable check passes · **PARTIAL** some implemented an
 
 | District | Status | Note |
 |---|---|---|
-| Ashfield | **EVIDENCED** | Street, terraces, interiors, props generated and placed; M01 plays here. |
-| Harbor Row | **NOT STARTED** | Data and mission runtime only; no environment. |
-| Neon Mile | **NOT STARTED** | Data and mission runtime only; no environment. |
-| Hollows | **NOT STARTED** | Data and mission runtime only; no environment. |
-| Foundry | **NOT STARTED** | Data and mission runtime only; no environment. |
-| Crown Square | **NOT STARTED** | Data and mission runtime only; no environment. |
+| Ashfield | **EVIDENCED** | Street, terraces, interiors, props; M01 plays here end to end. |
+| Harbor Row | **PARTIAL** | Generated environment with cranes and containers; no missions built in it yet. |
+| Neon Mile | **PARTIAL** | Generated environment with blade signage; no missions built in it yet. |
+| Hollows | **PARTIAL** | Generated environment with balconies and tower mass; no missions built in it yet. |
+| Foundry | **PARTIAL** | Generated environment with chimneys and pipework; no missions built in it yet. |
+| Crown Square | **PARTIAL** | Generated environment with glass towers and colonnades; no missions built in it yet. |
 
