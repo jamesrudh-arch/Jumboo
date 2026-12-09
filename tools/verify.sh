@@ -9,9 +9,12 @@ GODOT="${GODOT_BIN:-godot}"
 PY="${PYTHON_BIN:-python3}"
 FAIL=0
 
-echo "== canon data =="
+echo "== canon + narrative data =="
 if ! "$PY" tools/pipeline/build_city_data.py --check; then
   echo "GATE FAIL: game/data/city.json does not match class-1 canon"; FAIL=1
+fi
+if ! "$PY" tools/pipeline/build_mission_data.py --check; then
+  echo "GATE FAIL: game/data/missions.json has drifted from V10"; FAIL=1
 fi
 
 if ! command -v "$GODOT" >/dev/null 2>&1; then
@@ -19,19 +22,56 @@ if ! command -v "$GODOT" >/dev/null 2>&1; then
   exit 1
 fi
 
+run_gd() {
+  # Runs one headless harness and fails the gate unless its RESULT line says PASS.
+  local script="$1" tag="$2"
+  local out
+  out=$(timeout 400 "$GODOT" --headless --path game --script "res://tests/$script" 2>&1)
+  echo "$out" | grep -E "^(${tag})" | tail -6
+  if ! echo "$out" | grep -q "${tag} RESULT PASS"; then
+    echo "GATE FAIL: $script"
+    echo "$out" | grep -E 'FAIL|ERROR' | head -8
+    FAIL=1
+  fi
+}
+
 echo "== runtime: canon data guard =="
-OUT=$(timeout 300 "$GODOT" --headless --path game --script res://tests/city_data_check.gd 2>&1)
-echo "$OUT" | grep -E '^CITYDATA'
-echo "$OUT" | grep -q 'CITYDATA RESULT PASS' || { echo "GATE FAIL: canon data guard"; FAIL=1; }
+run_gd city_data_check.gd CITYDATA
+
+echo "== runtime: V10 mission register =="
+run_gd mission_data_check.gd MDC
+
+echo "== runtime: mission state machine, decisions, boss consequences, endings =="
+run_gd mission_runtime_check.gd MRT
+
+echo "== runtime: Blender assets import with geometry and skeleton =="
+run_gd asset_import_check.gd ASSET
+
+echo "== runtime: M01 scene is playable =="
+run_gd playthrough_check.gd PLAY
 
 echo "== static: no retired implementation artefacts in the game tree =="
-BAD=$(find game -type f \( -name '*.tscn' -o -name '*.levmsk' -o -name '*.pck' \) 2>/dev/null | wc -l)
-[ "$BAD" -eq 0 ] || { echo "GATE FAIL: $BAD scene/pack/skin artefacts in game/"; FAIL=1; }
-# Scan CONTENT only. tests/ is excluded deliberately: the canon guard has to name the retired
-# districts in order to forbid them, and flagging its own prohibition list would be a false positive.
+# These two formats belonged to the wiped implementation and must never come back. `.tscn` is NOT in this
+# list any more: the rebuild legitimately authors its own scenes, which are checked for placement below.
+BAD=$(find game -type f \( -name '*.levmsk' -o -name '*.pck' \) \
+  -not -path 'game/.godot/*' 2>/dev/null | wc -l)
+[ "$BAD" -eq 0 ] || { echo "GATE FAIL: $BAD legacy skin/pack artefacts in game/"; FAIL=1; }
+
+# Every scene must live under game/scenes/, so a stray scene cannot be dropped anywhere in the tree.
+STRAY=$(find game -type f -name '*.tscn' -not -path 'game/scenes/*' \
+  -not -path 'game/.godot/*' 2>/dev/null | wc -l)
+[ "$STRAY" -eq 0 ] || { echo "GATE FAIL: $STRAY scene(s) outside game/scenes/"; FAIL=1; }
+
+# Scan CONTENT only. tests/ is excluded deliberately: the guards have to name the retired districts in
+# order to forbid them, and flagging their own prohibition list would be a false positive.
 HITS=$(grep -rIl -E 'Hearthline|Glassward|Violet Mile|Low Cross|Breakwater|Foundry Reach' \
   --exclude-dir=tests game/ 2>/dev/null || true)
 [ -z "$HITS" ] || { echo "GATE FAIL: retired district name in game content:"; echo "$HITS"; FAIL=1; }
+
+# The narrative spec and the canon must never be inside the Godot project: V10 00A.4 keeps both outside
+# the runtime tree so a document cannot be mistaken for game content.
+SPECS=$(find game -type f \( -name '*.html' -o -name '*.pdf' \) 2>/dev/null | wc -l)
+[ "$SPECS" -eq 0 ] || { echo "GATE FAIL: $SPECS spec document(s) inside game/"; FAIL=1; }
 
 echo
 if [ "$FAIL" -eq 0 ]; then echo "GATE: PASS"; else echo "GATE: FAIL"; fi

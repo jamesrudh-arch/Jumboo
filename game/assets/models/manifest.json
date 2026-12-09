@@ -1,0 +1,34 @@
+{
+  "generated_by": "tools/pipeline/gen_ashfield_assets.py",
+  "blender": "5.0.1",
+  "assets": [
+    {
+      "name": "m01_room",
+      "bytes": 27720,
+      "verts": 204,
+      "tris": 302,
+      "objects": 1
+    },
+    {
+      "name": "m01_yard",
+      "bytes": 26600,
+      "verts": 212,
+      "tris": 314,
+      "objects": 1
+    },
+    {
+      "name": "marcus",
+      "bytes": 87236,
+      "verts": 610,
+      "tris": 1152,
+      "objects": 1
+    },
+    {
+      "name": "marcus_rigged",
+      "bytes": 139340,
+      "verts": 610,
+      "bones": 17,
+      "vertex_groups": 17
+    }
+  ]
+}

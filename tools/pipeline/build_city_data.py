@@ -1,8 +1,23 @@
 #!/usr/bin/env python3
-"""Derive the authoritative district/mission register from the class-1 canon.
+"""Derive the authoritative district/mission register.
 
-The register is GENERATED, never typed. Every district, power figure and mission number in the rebuild
-comes from `story/STORY_VAULT/canon/CANON_SOURCE.html`, so a typo or an invention is impossible by
+NARRATIVE AUTHORITY, corrected. `CANON_SOURCE.html` is the fixed structural spine: the six districts, the
+six power figures, the betrayal, the revelation and the finale. It is authoritative for *identity and
+continuity* and is what this script reads.
+
+It is NOT the mission source of record. Its 48 mission entries are incomplete placeholders - it fixes the
+mission numbers and titles but not the premise, sequence, objectives, decision, consequence or asset list.
+The binding, self-contained specification is V10
+(`story/STORY_VAULT/inputs/LEVERAGE_CINDER_CITY_ARENA_ALL_IN_ONE_MASTER_DIRECTIVE_V10_IMPLEMENTATION_ENCYCLOPEDIA.html`),
+whose section 02 carries all 48 completed mission dossiers and whose sections 03 and 04 carry the six
+playable interludes and the four endings. Those are extracted by `tools/pipeline/build_mission_data.py`
+into `game/data/missions.json`.
+
+So the split is deliberate and enforced by two separate hash-pinned generators:
+  * this script   -> districts, power figures, mission spine   (from CANON_SOURCE.html)
+  * build_mission  -> premises, objectives, decisions, endings  (from V10)
+
+The register is GENERATED, never typed, from the class-1 canon, so a typo or an invention is impossible by
 construction: if a name is not in the canon source, it cannot reach the game data.
 
 This is also the guard that keeps the retired proposal draft out. The previous implementation shipped
