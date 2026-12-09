@@ -1,0 +1,12 @@
+A|story/STORY_VAULT/canon/|Class-1 canon + production directive, byte-verified
+A|story/STORY_VAULT/inputs/|User-supplied canon inputs, hashes recorded
+A|story/STORY_VAULT/reference/|User-supplied reference images
+A|docs/|Canon registers, blocker register, acceptance matrix and visual evidence
+A|research/|Recovered historical docs, catalogue, licensure evidence
+A|image-search/|Acquired reference material under review, not imported into the game
+A|tools/pipeline/|Asset pipeline incl. the verified converter and rest-frame repair
+A|tools/lab/|Verification harnesses (sim_check, crowd_check, visual capture)
+A|tools/godot_web/{README,blank,boot,enginetest,harness,probe,serve,project,vendor,vendor_gl}|Engine + capture harness that produces runtime evidence
+D|game/|The previous Godot runtime project - old code, scenes, assets, rigs, animations, UI, maps
+D|tools/godot_web/gf/|Generated sync mirror of game/ for the web runner
+D|tools/godot_web/game.pck|Compiled pack built from game/
