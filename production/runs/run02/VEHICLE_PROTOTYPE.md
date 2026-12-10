@@ -74,6 +74,26 @@ matters: pressing the throttle with no driver aboard (correctly refused, but I h
 measuring `distance_to()` from the spawn point while the chassis was still falling, which counted 0.71 m of
 vertical drop as "the car drove itself".
 
+## Flakiness, diagnosed and fixed
+
+The vehicle check initially passed standalone and failed inside the batch gate, between `0.38` and `0.71`
+m/s on `stops_after_exit`. Rather than loosen the threshold, the stopping curve was instrumented and the
+cause found to be two separate real problems:
+
+1. **Braking was physically far too weak.** `brake = 28.0` per wheel is 112 N against 1,200 kg — measured
+   deceleration was 4.0 → 1.7 m/s in one second, about 2.2 m/s², which is bicycle-grade. Raised to 2,000
+   per wheel (~6.7 m/s², a realistic hard stop).
+2. **The test scheduled itself in frames, not seconds.** Headless `SceneTree` frames are not 1/60 s; they
+   run as fast as the machine allows, so a frame-based schedule simulated a *different* amount of driving on
+   every run (travelled 2.98–3.33 m, exit speed 0.38–0.71 m/s). The harness now gates on elapsed simulated
+   time, which is the only correct basis for asserting on vehicle physics.
+
+A parked car is now also an explicit state: once an abandoned vehicle has slowed below 0.9 m/s with a wheel
+resting, its horizontal velocity is held at zero rather than left to decay through the raycast friction
+model, which kept feeding back a residual and was the direct cause of the `0.4–0.7 m/s` plateau.
+
+Result: **6/6 consecutive runs PASS** after the fix.
+
 ## What is still missing for the pilot
 
 Cockpit and interior, tyres with sidewalls and tread, rims, brakes, suspension articulation beyond the

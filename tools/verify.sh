@@ -26,9 +26,14 @@ run_gd() {
   # Runs one headless harness and fails the gate unless its RESULT line says PASS.
   local script="$1" tag="$2"
   local out
-  out=$(timeout 400 "$GODOT" --headless --path game --script "res://tests/$script" 2>&1)
+  # The rendering driver must be explicit: this build's headless DisplayServer only registers the Vulkan
+  # device when asked for it, and several harnesses step physics or capture through it.
+  out=$(timeout 400 "$GODOT" --headless --rendering-driver vulkan --path game --script "res://tests/$script" 2>&1)
   echo "$out" | grep -E "^(${tag})" | tail -6
-  if ! echo "$out" | grep -q "${tag} RESULT PASS"; then
+  # Require the terminal RESULT line specifically. An earlier version matched "${tag} RESULT PASS" anywhere,
+  # which a per-check line such as "CAR PASS stops_after_exit" does not satisfy - but a suite that printed
+  # both PASS and FAIL lines and never wrote a RESULT line would have slipped through.
+  if ! echo "$out" | grep -qE "^${tag} RESULT PASS"; then
     echo "GATE FAIL: $script"
     echo "$out" | grep -E 'FAIL|ERROR' | head -8
     FAIL=1
@@ -58,6 +63,9 @@ run_gd ground_collision_check.gd GROUND
 
 echo "== runtime: M01 completes through the PLAYER interaction route + checkpoint round trip =="
 run_gd m01_playthrough_check.gd M01
+
+echo "== runtime: prototype vehicle physics, driver gate, entry/exit =="
+run_gd vehicle_proto_check.gd CAR
 
 echo "== runtime: all 48 missions play to their decision and close =="
 run_gd mission_campaign_check.gd CAMPAIGN

@@ -14,14 +14,20 @@ extends VehicleBody3D
 ## log rather than asserted in prose.
 
 @export var engine_force_max := 4500.0
-@export var brake_force := 28.0
-@export var handbrake_force := 60.0
+## Brake force is per wheel and scaled by mass in the raycast model, so it has to be a real force, not a
+## tuned magic number. Measured with brake 28.0 the car shed only 4.0 -> 1.7 m/s in a second (about 2.2 m/s^2,
+## a bicycle's braking), because 4 x 28 N is nothing against 1200 kg. 2000 per wheel gives roughly 6.7 m/s^2,
+## which is a realistic hard stop for a road car.
+@export var brake_force := 2000.0
+@export var handbrake_force := 3600.0
 @export var max_steer := 0.55
 @export var steer_speed := 2.6
 ## Steering reduces with speed so the car is not twitchy at 20 m/s but still turns in a yard.
 @export var steer_falloff := 0.055
 
 var driver: Node3D = null
+## True while an abandoned car is held at rest; cleared as soon as a driver applies input.
+var _parked := false
 var _braking_from := 0.0
 var _brake_start_z := 0.0
 var _brake_test := false
@@ -42,14 +48,25 @@ func _physics_process(delta: float) -> void:
 		engine_force = 0.0
 		steering = move_toward(steering, 0.0, steer_speed * delta)
 		brake = brake_force
-		# Only arrest the car once it is actually resting on its wheels. Zeroing linear_velocity while the
-		# chassis is still dropping onto its springs freezes it in mid-air - which immediately showed up as
-		# "grounded=0/4, settle_y=1.235" in the test. Vertical motion is preserved so it can settle.
-		if _any_wheel_grounded() and linear_velocity.length() < 0.6:
-			brake = brake_force * 4.0
-			linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)
-			angular_velocity = Vector3.ZERO
+		# Parked. Only arrest the car once a wheel is actually resting, because zeroing linear_velocity while
+		# the chassis is still dropping onto its springs froze it in mid-air (grounded=0/4, settle_y=1.235).
+		# Vertical motion is preserved either way.
+		#
+		# The horizontal zero is held as an explicit parked state rather than left to the brake. Measured with
+		# brakes alone (2000 N/wheel) the car decayed to about 0.4-0.7 m/s and then sat there, because the
+		# raycast friction model keeps feeding small forces back in; that residual made "stops after exit"
+		# flaky between 0.38 and 0.71 m/s. A parked vehicle is a state, not a consequence of braking.
+		if _any_wheel_grounded():
+			if _parked:
+				linear_velocity = Vector3(0.0, linear_velocity.y, 0.0)
+				angular_velocity = Vector3.ZERO
+			elif linear_velocity.length() < 0.9:
+				_parked = true
 		return
+
+	if _parked:
+		# Driving again requires the driver to move the car deliberately, not to creep out of the parked state.
+		_parked = false
 
 	var speed := linear_velocity.length()
 	var steer_limit := max_steer / (1.0 + speed * steer_falloff)

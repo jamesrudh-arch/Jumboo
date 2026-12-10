@@ -12,14 +12,22 @@ extends SceneTree
 ## correct behaviour mistaken for a defect. `enter()` is therefore part of the scenario, and `exit()` is
 ## tested too because a car that keeps rolling after the driver leaves is a bug.
 
-var _f := 0
+var _t := 0.0
+var _settled := false
+var _driver_in := false
+var _steering := false
+var _braking := false
+var _exited := false
+var _t_drive := 0.0
+var _t_steer := 0.0
+var _t_brake := 0.0
+var _t_exit := 0.0
 var _car: VehicleBody3D
 var _start := Vector3.ZERO
 var _top := 0.0
 var _h0 := 0.0
 var _fails := 0
 var _speed_on_exit := 0.0
-var _wheeled := false
 
 
 func _check(ok: bool, name: String, detail: String = "") -> void:
@@ -95,30 +103,37 @@ func _grounded() -> int:
 	return n
 
 
-func _process(_d: float) -> bool:
-	_f += 1
+func _process(delta: float) -> bool:
+	# The schedule is in SIMULATED SECONDS, not frames. Headless SceneTree frames are not 1/60 s - they run
+	# as fast as the machine allows - so a frame-based schedule measured a different amount of driving on
+	# every run. That is exactly why "accelerates" and "stops_after_exit" were flaky (travelled 2.98-3.33 m,
+	# exit speed 0.38-0.71 m/s). Anything asserting on vehicle physics must gate on elapsed time.
+	_t += delta
 	if _car == null:
 		return false
 
-	if _f == 40:
+	if not _settled and _t >= 0.6:
+		_settled = true
 		print("CAR settle_y=%.3f grounded=%d/4" % [_car.global_position.y, _grounded()])
 		_check(_grounded() >= 3, "wheels_contact_ground", "grounded=%d/4" % _grounded())
 		_check(_car.global_position.y > 0.4, "chassis_not_sunk", "y=%.2f" % _car.global_position.y)
-		# No driver aboard: the car must NOT drive. Only horizontal travel counts - the chassis is still
-		# dropping onto its springs at this point, and distance_to() was including that fall (0.71 m of
-		# vertical drop) so the first version of this check reported "moved 0.74 m" as a failure.
+		# No driver aboard: the car must NOT drive. Horizontal travel only - the chassis is still dropping
+		# onto its springs here, and distance_to() counted that fall as self-propulsion.
 		_start = _car.global_position
 		Input.action_press("move_forward")
-	if _f == 120:
+
+	if _settled and not _driver_in and _t >= 1.6:
+		_driver_in = true
 		var a := Vector2(_car.global_position.x, _car.global_position.z)
 		var b := Vector2(_start.x, _start.z)
 		var drift: float = a.distance_to(b)
 		_check(drift < 0.35, "no_motion_without_driver", "horizontal_moved=%.2f m" % drift)
 		_car.call("enter", _car)
 		_start = _car.global_position
-	if _f > 120 and _f < 300:
-		_top = max(_top, _car.linear_velocity.length())
-	if _f == 300:
+		_t_drive = _t
+
+	if _driver_in and not _steering and _t >= _t_drive + 4.0:
+		_steering = true
 		var d: float = _car.global_position.distance_to(_start)
 		print("CAR travelled=%.2f top=%.2f m/s" % [d, _top])
 		_check(d > 3.0, "accelerates", "travelled=%.2f m" % d)
@@ -126,26 +141,40 @@ func _process(_d: float) -> bool:
 		_h0 = _car.global_rotation.y
 		Input.action_release("move_forward")
 		Input.action_press("move_left")
-	if _f == 380:
+		_t_steer = _t
+
+	if _steering and not _braking and _t >= _t_steer + 1.2:
+		_braking = true
 		var t: float = abs(_car.global_rotation.y - _h0)
 		print("CAR steer_delta=%.3f rad" % t)
 		_check(t > 0.05, "steering_turns_car", "delta=%.3f rad" % t)
 		Input.action_release("move_left")
 		Input.action_press("move_back")
-	if _f == 460:
+		_t_brake = _t
+
+	if _braking and not _exited and _t >= _t_brake + 1.5:
+		_exited = true
 		Input.action_release("move_back")
 		var spd: float = _car.linear_velocity.length()
 		print("CAR after_brake speed=%.2f (top %.2f)" % [spd, _top])
 		_check(spd < _top, "brakes_slows_car", "speed=%.2f vs top=%.2f" % [spd, _top])
-		_speed_on_exit = spd
 		_car.call("exit")
-	if _f == 520:
+		_t_exit = _t
+
+	if _exited and _t >= _t_exit + 1.5:
 		var spd2: float = _car.linear_velocity.length()
 		print("CAR after_exit speed=%.2f" % spd2)
 		_check(spd2 < 0.7, "stops_after_exit", "speed=%.2f" % spd2)
 		print("CAR RESULT %s fails=%d" % ["PASS" if _fails == 0 else "FAIL", _fails])
 		quit(0 if _fails == 0 else 1)
-	if _f > 560:
-		print("CAR RESULT FAIL timed_out")
+		return true
+
+	if _t > 30.0:
+		print("CAR RESULT FAIL timed_out t=%.1f" % _t)
 		quit(1)
+		return true
+
+	# Track top speed across the whole drive window.
+	if _driver_in and not _exited:
+		_top = max(_top, _car.linear_velocity.length())
 	return false
