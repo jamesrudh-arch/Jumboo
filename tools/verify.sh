@@ -69,6 +69,12 @@ else
   echo "GATE NOTE: BLENDER525_PY313 unset; Blender 5.2.5 provision not checked in this run"
 fi
 
+echo "== provenance: every shipped asset hashed and traced to its generator =="
+if ! "$PY" tools/pipeline/build_asset_manifest.py --verify; then
+  echo "GATE FAIL: asset manifest drifted - regenerate with tools/pipeline/build_asset_manifest.py"
+  FAIL=1
+fi
+
 echo "== device route: Godot -> iOS chain (probed early, per V10.3) =="
 bash tools/pipeline/check_ios_route.sh || { echo "GATE FAIL: iOS route probe errored"; FAIL=1; }
 

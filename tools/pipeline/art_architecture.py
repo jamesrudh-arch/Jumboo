@@ -66,6 +66,12 @@ def join(objs, name):
 
 # --------------------------------------------------------------------------- facade helpers
 
+# Convention used by every builder in this module: `facing` is the unit direction from the building
+# toward the street. The mass therefore occupies x - facing*depth, the facade plane sits at x, and detail
+# that should be visible is placed at face_x + facing*offset. Getting this sign wrong does not crash: it
+# silently hides the whole facade inside the building.
+
+
 def windows(m, parts, pf, face_x, facing, y, width, height, storeys,
             ww=0.22, wh=0.42, per_storey=2, lit_chance=0.35, bars=False, rnd=None):
     """Window grid with real reveal depth: glass set back, sill, lintel, optional bars.
@@ -180,7 +186,7 @@ def ashfield_building(m, parts, pf, x, y, depth, height, width, storeys, facing,
     # Ashfield is render over brick: a patched render skin, brick showing at the edges. Choosing between the
     # two materials here rather than always using brick is what gives the terraces a weathered, repaired look.
     brick = m("render") if rnd.random() < 0.62 else m(rnd.choice(["brick_a", "brick_b", "brick_c"]))
-    mass_x = x + facing * depth / 2
+    mass_x = x - facing * depth / 2
     parts.append(box(f"{pf}_mass", (depth, width, height), (mass_x, y, height / 2), brick))
 
     # Render skirt over the ground storey: patched, lighter than the brick above it.
@@ -238,7 +244,7 @@ def ashfield_building(m, parts, pf, x, y, depth, height, width, storeys, facing,
 def harbor_building(m, parts, pf, x, y, depth, height, width, storeys, facing, rnd):
     """Wharf sheds and container stacks. Low, wide, steel, with cargo geometry rather than windows."""
     face_x = x + facing * 0.03
-    mass_x = x + facing * depth / 2
+    mass_x = x - facing * depth / 2
     shell = m(rnd.choice(["brick_a", "brick_b", "concrete"]))
 
     if rnd.random() < 0.45:
@@ -289,7 +295,7 @@ def harbor_building(m, parts, pf, x, y, depth, height, width, storeys, facing, r
 def neon_building(m, parts, pf, x, y, depth, height, width, storeys, facing, rnd):
     """Deep dark-glass shopfronts under saturated blade signs. The facade is a light source."""
     face_x = x + facing * 0.03
-    mass_x = x + facing * depth / 2
+    mass_x = x - facing * depth / 2
     parts.append(box(f"{pf}_mass", (depth, width, height), (mass_x, y, height / 2),
                      m(rnd.choice(["brick_a", "brick_b", "brick_c"]))))
     # Full-height glazing on the lower two storeys.
@@ -330,7 +336,7 @@ def neon_building(m, parts, pf, x, y, depth, height, width, storeys, facing, rnd
 def hollows_building(m, parts, pf, x, y, depth, height, width, storeys, facing, rnd):
     """Long institutional slab. Repetition is the point, but it has to be repetitive on purpose."""
     face_x = x + facing * 0.03
-    mass_x = x + facing * depth / 2
+    mass_x = x - facing * depth / 2
     parts.append(box(f"{pf}_mass", (depth, width, height), (mass_x, y, height / 2),
                      m(rnd.choice(["concrete", "render", "brick_b"]))))
     # Horizontal string courses: every floor line, because slabs are built by the floor.
@@ -373,7 +379,7 @@ def hollows_building(m, parts, pf, x, y, depth, height, width, storeys, facing, 
 def foundry_building(m, parts, pf, x, y, depth, height, width, storeys, facing, rnd):
     """Heavy industrial: brick boiler houses, sawtooth roofs, chimneys, pipe runs, silos."""
     face_x = x + facing * 0.03
-    mass_x = x + facing * depth / 2
+    mass_x = x - facing * depth / 2
     parts.append(box(f"{pf}_mass", (depth, width, height), (mass_x, y, height / 2),
                      m(rnd.choice(["brick_a", "brick_b", "brick_c"]))))
     # Pilasters: industrial brick is articulated into bays by piers.
@@ -416,7 +422,7 @@ def foundry_building(m, parts, pf, x, y, depth, height, width, storeys, facing, 
 def crown_building(m, parts, pf, x, y, depth, height, width, storeys, facing, rnd):
     """Corporate tower: curtain wall with real mullion rhythm, setback podium, clean roof plant."""
     face_x = x + facing * 0.03
-    mass_x = x + facing * depth / 2
+    mass_x = x - facing * depth / 2
     parts.append(box(f"{pf}_mass", (depth, width, height), (mass_x, y, height / 2),
                      m(rnd.choice(["concrete", "render", "brick_a"]))))
     # Curtain wall: full-height glass with an aluminium mullion grid. The grid is the architecture here.
@@ -486,7 +492,10 @@ def build_terrace(m, district, terrace_len=150.0, seed=11, kerb_offset=9.6):
             storeys = max(2, int(h / 3.3))
             depth = rnd.uniform(9.0, 14.0)
             pf = f"{'L' if side < 0 else 'R'}{idx}"
-            facing = -1 if side < 0 else 1
+            # `facing` is the direction from this building toward the street. For the left-hand terrace
+            # (x < 0) that is +X, so facing = -side. The first version had this inverted, which buried every
+            # window, sill and reveal inside the building mass and left each facade a blank plane.
+            facing = -side
             builder(m, parts, pf, x, y + w / 2, depth, h, w, storeys, facing, rnd)
             y += w + rnd.uniform(*env["gap"])
             idx += 1

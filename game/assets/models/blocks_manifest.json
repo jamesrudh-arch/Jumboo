@@ -2,180 +2,180 @@
   "ashfield": [
     {
       "name": "ashfield_street",
-      "bytes": 79112,
+      "bytes": 549548,
       "verts": 768,
       "tris": 1194,
       "objects": 1
     },
     {
       "name": "ashfield_buildings",
-      "bytes": 820216,
-      "verts": 7712,
-      "tris": 11956,
+      "bytes": 2377512,
+      "verts": 13784,
+      "tris": 21356,
       "objects": 1
     },
     {
       "name": "ashfield_interiors",
-      "bytes": 254160,
+      "bytes": 619980,
       "verts": 1842,
       "tris": 3456,
       "objects": 1
     },
     {
       "name": "ashfield_props",
-      "bytes": 264040,
-      "verts": 2436,
-      "tris": 4180,
+      "bytes": 1046016,
+      "verts": 3368,
+      "tris": 5428,
       "objects": 1
     }
   ],
   "harbor": [
     {
       "name": "harbor_street",
-      "bytes": 79088,
+      "bytes": 545036,
       "verts": 768,
       "tris": 1194,
       "objects": 1
     },
     {
       "name": "harbor_buildings",
-      "bytes": 834272,
-      "verts": 7840,
-      "tris": 12136,
+      "bytes": 1534884,
+      "verts": 6356,
+      "tris": 9860,
       "objects": 1
     },
     {
       "name": "harbor_interiors",
-      "bytes": 254144,
+      "bytes": 601656,
       "verts": 1842,
       "tris": 3456,
       "objects": 1
     },
     {
       "name": "harbor_props",
-      "bytes": 264028,
-      "verts": 2436,
-      "tris": 4180,
+      "bytes": 1037052,
+      "verts": 2524,
+      "tris": 4564,
       "objects": 1
     }
   ],
   "neon": [
     {
       "name": "neon_street",
-      "bytes": 79068,
+      "bytes": 585348,
       "verts": 768,
       "tris": 1194,
       "objects": 1
     },
     {
       "name": "neon_buildings",
-      "bytes": 1484032,
-      "verts": 14024,
-      "tris": 21480,
+      "bytes": 2054880,
+      "verts": 11000,
+      "tris": 16968,
       "objects": 1
     },
     {
       "name": "neon_interiors",
-      "bytes": 254132,
+      "bytes": 785772,
       "verts": 1842,
       "tris": 3456,
       "objects": 1
     },
     {
       "name": "neon_props",
-      "bytes": 264016,
-      "verts": 2436,
-      "tris": 4180,
+      "bytes": 965476,
+      "verts": 2336,
+      "tris": 4172,
       "objects": 1
     }
   ],
   "hollows": [
     {
       "name": "hollows_street",
-      "bytes": 79088,
+      "bytes": 555056,
       "verts": 768,
       "tris": 1194,
       "objects": 1
     },
     {
       "name": "hollows_buildings",
-      "bytes": 1332988,
-      "verts": 12592,
-      "tris": 19220,
+      "bytes": 2575816,
+      "verts": 17800,
+      "tris": 27408,
       "objects": 1
     },
     {
       "name": "hollows_interiors",
-      "bytes": 254160,
+      "bytes": 656988,
       "verts": 1842,
       "tris": 3456,
       "objects": 1
     },
     {
       "name": "hollows_props",
-      "bytes": 264024,
-      "verts": 2436,
-      "tris": 4180,
+      "bytes": 978768,
+      "verts": 1360,
+      "tris": 2348,
       "objects": 1
     }
   ],
   "foundry": [
     {
       "name": "foundry_street",
-      "bytes": 79072,
+      "bytes": 550356,
       "verts": 768,
       "tris": 1194,
       "objects": 1
     },
     {
       "name": "foundry_buildings",
-      "bytes": 706704,
-      "verts": 6616,
-      "tris": 10464,
+      "bytes": 1567016,
+      "verts": 5436,
+      "tris": 8916,
       "objects": 1
     },
     {
       "name": "foundry_interiors",
-      "bytes": 254112,
+      "bytes": 640284,
       "verts": 1842,
       "tris": 3456,
       "objects": 1
     },
     {
       "name": "foundry_props",
-      "bytes": 264020,
-      "verts": 2436,
-      "tris": 4180,
+      "bytes": 847140,
+      "verts": 1768,
+      "tris": 3108,
       "objects": 1
     }
   ],
   "crown": [
     {
       "name": "crown_street",
-      "bytes": 79060,
+      "bytes": 579744,
       "verts": 768,
       "tris": 1194,
       "objects": 1
     },
     {
       "name": "crown_buildings",
-      "bytes": 1176704,
-      "verts": 11100,
-      "tris": 17192,
+      "bytes": 1156068,
+      "verts": 4496,
+      "tris": 6920,
       "objects": 1
     },
     {
       "name": "crown_interiors",
-      "bytes": 254096,
+      "bytes": 699408,
       "verts": 1842,
       "tris": 3456,
       "objects": 1
     },
     {
       "name": "crown_props",
-      "bytes": 264000,
-      "verts": 2436,
-      "tris": 4180,
+      "bytes": 1230352,
+      "verts": 3008,
+      "tris": 5332,
       "objects": 1
     }
   ]

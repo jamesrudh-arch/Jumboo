@@ -39,6 +39,7 @@ import art_palettes  # noqa: E402
 import art_architecture  # noqa: E402
 import art_surfaces  # noqa: E402
 import art_props  # noqa: E402
+import art_bake  # noqa: E402
 
 
 # --------------------------------------------------------------------------- palette
@@ -578,21 +579,29 @@ def build_interior_room(m, name, width=7.0, depth=6.5, height=3.0, seed=3, doorw
     return join(parts, f"Interior_{name}")
 
 
-def build_interiors(m):
-    """Three interior variants, so entering different buildings is not always the same room."""
+def build_interiors(m, district="ashfield"):
+    """Three interior variants, exported where the player will walk into them - not in the road.
+
+    An earlier version offset the variants along Y by 20 m and joined them, which put three fully modelled
+    rooms in the middle of the carriageway. Rendered from a street camera they read as a blank wall across
+    the road. They are now parked behind the building line, off the road entirely, so the exported block
+    cannot obstruct the play space even before a scene decides where to place a room.
+    """
     objs = [
         build_interior_room(m, "A", width=7.0, depth=6.5, seed=3),
         build_interior_room(m, "B", width=9.0, depth=7.5, seed=5),
         build_interior_room(m, "C", width=5.5, depth=8.5, seed=8),
     ]
-    # Offset them along +Y so they export as one file without coincident geometry.
     for i, o in enumerate(objs):
-        o.location.y += i * 20.0
+        # +X is behind the right-hand terrace (facades sit at x = +/-9.6, masses extend outward), so 26 m
+        # clears the building, and the Y offsets keep the three variants from overlapping each other.
+        o.location.x += 26.0
+        o.location.y += -30.0 + i * 20.0
     bpy.ops.object.select_all(action="SELECT")
     bpy.context.view_layer.objects.active = objs[0]
     bpy.ops.object.join()
     ob = bpy.context.active_object
-    ob.name = "Ashfield_Interiors"
+    ob.name = f"{district.capitalize()}_Interiors"
     return ob
 
 
@@ -616,6 +625,9 @@ def main(argv):
     ap.add_argument("--out", default="game/assets/models")
     ap.add_argument("--district", default="ashfield")
     ap.add_argument("--only", default=None)
+    ap.add_argument("--bake", action="store_true",
+                    help="bake procedural surfaces to textures so they survive glTF export")
+    ap.add_argument("--bake-size", type=int, default=1024)
     args = ap.parse_args(argv[1:])
 
     m = palette(args.district)
@@ -625,7 +637,7 @@ def main(argv):
     jobs = [
         ("street", lambda: build_street(m)),
         ("buildings", lambda: build_buildings(m, district=args.district)),
-        ("interiors", lambda: build_interiors(m)),
+        ("interiors", lambda: build_interiors(m, district=args.district)),
         ("props", lambda: build_props(m, district=args.district)),
     ]
     for name, fn in jobs:
@@ -633,6 +645,14 @@ def main(argv):
             continue
         reset()
         ob = fn()
+        if args.bake:
+            # Without this the GLB carries no base colour or roughness at all: the glTF exporter cannot
+            # represent a procedural node network and omits the factors instead of approximating them.
+            tex_dir = os.path.join(os.path.dirname(d.rstrip("/")), "textures", args.district)
+            rep = art_bake.bake_block(ob, tex_dir, f"{args.district}_{name}",
+                                      size=args.bake_size, samples=6)
+            baked = [r for r in rep if not r.get("skipped")]
+            print(f"BAKE {args.district}_{name} materials={len(rep)} baked={len(baked)}")
         path = os.path.join(d, f"{args.district}_{name}.glb")
         size = export(path)
         verts = len(ob.data.vertices)

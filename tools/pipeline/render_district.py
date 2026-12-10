@@ -72,27 +72,33 @@ def setup(d, street_len=150.0, samples=64, res=(1280, 720), engine="CYCLES"):
     sc.world = world
     world.use_nodes = True
     bg = world.node_tree.nodes["Background"]
-    bg.inputs[0].default_value = (st["fog"][0] * 1.6, st["fog"][1] * 1.6, st["fog"][2] * 1.8, 1.0)
-    bg.inputs[1].default_value = 0.55
+    bg.inputs[0].default_value = (st["light_colour"][0] * 0.10, st["light_colour"][1] * 0.13,
+                                  st["light_colour"][2] * 0.22, 1.0)
+    bg.inputs[1].default_value = 1.0
 
     # Key: the district's authored moon/sky colour.
     bpy.ops.object.light_add(type="SUN", location=(0, 0, 40))
     sun = bpy.context.object
     sun.data.color = st["light_colour"]
-    sun.data.energy = st["light_energy"] * 5.0
+    sun.data.energy = st["light_energy"] * 7.0
     sun.data.angle = math.radians(3.0)
     sun.rotation_euler = Euler((math.radians(58), math.radians(8), math.radians(-34)))
 
     # Practicals: sodium/LED/mercury pools along the street, at the district's colour and energy.
     pcol = st["practical"]
-    p_energy = st["practical_energy"] * 24.0
+    # Energy is a physical quantity in Cycles: a street lamp is not a stadium floodlight. The first pass
+    # multiplied this by 24, which blew the practicals out until every surface in the district read as one
+    # flat colour - the exact criticism this work exists to fix.
+    p_energy = st["practical_energy"] * 0.85
     for k in range(7):
         y = -street_len / 2 + 14 + k * (street_len / 7.0)
         for side in (-1, 1):
             add_point(f"prac_{side}_{k}", (side * 7.0, y, 6.6), pcol, p_energy, radius=0.5)
 
     # A soft fill from the street so the glow reads on wet ground without flattening the geometry.
-    add_area("fill", (0, 0, 3.0), (0, 0, 1.0), st["practical"], 40.0, size=24.0)
+    # A single soft sky-fill, deliberately weak. Everything below this line is the district's own practicals:
+    # if the fill dominates, the district's authored light colour stops mattering and all six look alike.
+    add_area("fill", (0, -10.0, 6.0), (0, 10.0, 2.0), st["light_colour"], 55.0, size=30.0)
 
     sc.render.engine = engine
     if engine == "CYCLES":
@@ -126,7 +132,10 @@ def setup(d, street_len=150.0, samples=64, res=(1280, 720), engine="CYCLES"):
             nt.nodes.remove(n)
     out = nt.nodes["Material Output"]
     vol = nt.nodes.new("ShaderNodeVolumePrincipled")
-    vol.inputs["Density"].default_value = st["fog_density"] * 0.22
+    # The first pass multiplied by 0.22 over a 190 m fog cube, giving an optical depth around 0.75: every
+    # surface in the district dissolved into one flat tone. 0.045 keeps the practicals reading as light in
+    # air while still letting the material and geometry detail through.
+    vol.inputs["Density"].default_value = st["fog_density"] * 0.045
     vol.inputs["Color"].default_value = (st["fog"][0], st["fog"][1], st["fog"][2], 1.0)
     vol.inputs["Anisotropy"].default_value = 0.35
     nt.links.new(vol.outputs["Volume"], out.inputs["Volume"])
