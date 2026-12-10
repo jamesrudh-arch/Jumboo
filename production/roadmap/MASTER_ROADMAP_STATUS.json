@@ -1,8 +1,8 @@
 {
   "generated_at": "2026-12-10T23:17:06Z",
   "branch": "arena/ebb627c6-jumboo",
-  "head_commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-  "working_tree_dirty": true,
+  "head_commit": "12c37df35f17c60ba9a54bd0b368a66aef547cde",
+  "working_tree_dirty": false,
   "status_vocabulary": [
     "NOT_STARTED",
     "RESEARCHING",
@@ -487,7 +487,7 @@
       "note": "CORRECTED IN RUN 10. Previously PASS. On inspection the city GLBs (ashfield_buildings, ashfield_street, all six districts) export ZERO images and ZERO textures, and their materials carry no baseColorFactor - so every surface renders flat grey regardless of geometry. 620 DIFFUSE/ROUGHNESS PNG files exist on disk and are referenced by nothing. The prior PASS cannot be defended. Remedy: tools/pipeline/material_tiles.py (per-material tiling textures, world-proportional UVs) is proven on the M01 intro set and Marcus; it has NOT yet been applied to the district GLBs. This milestone stays FAIL until it is.",
       "next_action": "",
       "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "commit": "12c37df35f17c60ba9a54bd0b368a66aef547cde",
       "verified_at": "2026-12-10T23:17:06Z"
     },
     {
@@ -888,7 +888,7 @@
       "note": "Runs 08 and 09 PASS. Run 10 implements the opening cinematic: a sealed, surfaced M01 interior (2,016 v) and yard (852 v), Marcus on the real 52-bone / 46-clip rig textured via per-material tiles, nine shots over 46.6 s on a single clock, four motion-driven lights, 11 subtitle cues carrying the M01 canon beats, explicit skip, and a title->intro handoff. opening_check.gd passes 25 checks and is in the gate. OUTSTANDING, so not cleared: no audio of any kind (music/ambience/ring/dialogue), no lip sync, no second on-screen character, and the playable mission still loads the older m01_room.glb rather than the new intro set.",
       "next_action": "Build after cinematics infrastructure.",
       "blocked_on": "audio production (no synthesis capability, no acquired audio assets)",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "commit": "12c37df35f17c60ba9a54bd0b368a66aef547cde",
       "verified_at": "2026-12-10T23:17:06Z"
     },
     {

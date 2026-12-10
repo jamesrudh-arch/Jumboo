@@ -171,3 +171,8 @@ The old texture files remain in `game/assets/models/` and are now flagged in the
 ## 8. Git
 
 Branch `arena/ebb627c6-jumboo`. Commit hash and remote verification recorded in the run register after push.
+
+**Recorded:** commit `12c37df35f17c60ba9a54bd0b368a66aef547cde`
+"LEVERAGE: Run 10 - opening cinematic, Marcus gets the call"
+Pushed `efada33..12c37df` to `origin/arena/ebb627c6-jumboo`; local and remote hashes verified identical
+(27 files, +1,808 lines).
