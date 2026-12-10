@@ -124,9 +124,15 @@ compared to rest.
 - **MPFB2's authored weights were rejected.** They index a topology that is not this `base.obj` (its `Head`
   entry covers 5,505 vertices starting at obj index 0, which is torso). Using them produced metre-long
   spikes. Recorded rather than forced. **OPEN.**
-- **No Godot in-engine render and no device test.** Godot in this sandbox cannot render, so all images here
-  are Cycles renders of the same GLB. R1.6 §1.7 step 8 (iPhone 16 + 13 mini) is **BLOCKED** and desktop is
-  not a substitute.
+- ~~**No Godot in-engine render and no device test.**~~ **CORRECTED 2026-11-27 — the first half of this
+  claim was wrong and is retracted.** Godot *does* render in this sandbox; the earlier verdict "Godot in
+  this sandbox cannot render" was an unproven assumption, not a measured result. It took three fixes
+  (Vulkan implementation, a Godot binary built with rendering drivers, and patched headless DisplayServer
+  registration) — but the engine renders, and the same GLB renders *in Godot*, not only in Cycles. See
+  `docs/evidence/godot/BLENDER_TO_GODOT_CHARACTER.md` and `tools/runtime/SETUP_GODOT_RENDER.md`.
+  **Still open and unchanged:** R1.6 §1.7 step 8 (iPhone 16 + 13 mini) is **BLOCKED** — no physical
+  device — and desktop is not a substitute. Mobile frame budgets are also still unproven because the only
+  available rasteriser is SwiftShader (CPU), so in-engine renders prove *correctness*, not *performance*.
 
 ## 8. Verdict
 
