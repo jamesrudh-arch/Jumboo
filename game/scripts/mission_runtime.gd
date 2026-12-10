@@ -226,9 +226,11 @@ func load_from(path: String) -> bool:
 		push_warning("MissionRuntime: save version %s != %d, refusing" % [
 			str(parsed.get("version")), SAVE_VERSION])
 		return false
-	completed = parsed.get("completed", {})
-	objectives = parsed.get("objectives", {})
-	decisions = parsed.get("decisions", {})
+	# JSON object keys are strings, so a mission-numbered dictionary comes back as {"24": ...}. Re-key to
+	# integers or every later `decisions.has(24)` fails on a save that loaded perfectly well.
+	completed = _int_keys(parsed.get("completed", {}))
+	objectives = _int_keys(parsed.get("objectives", {}))
+	decisions = _int_keys(parsed.get("decisions", {}))
 	flags = parsed.get("flags", {})
 	tokens = int(parsed.get("tokens", 0))
 	interludes_done = parsed.get("interludes", [])
@@ -238,14 +240,27 @@ func load_from(path: String) -> bool:
 
 ## Restores from an in-memory state dictionary (as produced by save_state), rather than from a file.
 ## Mission checkpoints embed a save_state snapshot, so they need this to restore without a second file.
+## Re-keys a JSON round-tripped dictionary to integer keys, and leaves non-numeric keys alone.
+func _int_keys(d) -> Dictionary:
+	var out := {}
+	if typeof(d) != TYPE_DICTIONARY:
+		return out
+	for k in d:
+		var key = k
+		if typeof(k) == TYPE_STRING and String(k).is_valid_int():
+			key = int(k)
+		out[key] = d[k]
+	return out
+
+
 func load_from_state(d) -> bool:
 	if typeof(d) != TYPE_DICTIONARY or d.is_empty():
 		return false
 	if int(d.get("version", 0)) != SAVE_VERSION:
 		return false
-	completed = d.get("completed", {})
-	objectives = d.get("objectives", {})
-	decisions = d.get("decisions", {})
+	completed = _int_keys(d.get("completed", {}))
+	objectives = _int_keys(d.get("objectives", {}))
+	decisions = _int_keys(d.get("decisions", {}))
 	flags = d.get("flags", {})
 	tokens = int(d.get("tokens", 0))
 	interludes_done = d.get("interludes", [])

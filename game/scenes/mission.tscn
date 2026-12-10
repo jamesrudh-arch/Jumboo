@@ -1,0 +1,80 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/mission_runner.gd" id="1_runner"]
+[ext_resource type="Script" path="res://scripts/district_loader.gd" id="2_loader"]
+[ext_resource type="Script" path="res://scripts/mission_runtime.gd" id="3_runtime"]
+[ext_resource type="Script" path="res://scripts/player_controller.gd" id="4_player"]
+[ext_resource type="Script" path="res://scripts/mission_hud.gd" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/audio_director.gd" id="6_audio"]
+[ext_resource type="PackedScene" path="res://assets/models/marcus_animated.glb" id="7_marcus"]
+
+[sub_resource type="CapsuleShape3D" id="Capsule_body"]
+radius = 0.32
+height = 1.8
+
+[sub_resource type="Environment" id="Env_district"]
+background_mode = 1
+background_color = Color(0.02, 0.03, 0.05, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.30, 0.36, 0.48, 1)
+ambient_light_energy = 0.45
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.08, 0.10, 0.14, 1)
+fog_density = 0.012
+
+[node name="MissionScene" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_district")
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.87, -0.32, 0.37, 0, 0.76, 0.65, -0.49, -0.56, 0.66, 0, 20, 0)
+light_color = Color(0.62, 0.71, 0.95, 1)
+light_energy = 0.42
+shadow_enabled = true
+
+[node name="District" type="Node3D" parent="." groups=["district"]]
+script = ExtResource("2_loader")
+district = "ashfield"
+follow_mission = true
+
+[node name="MissionRuntime" type="Node" parent="." groups=["mission_runtime"]]
+script = ExtResource("3_runtime")
+
+[node name="Player" type="CharacterBody3D" parent="." groups=["player"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 18.0)
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("4_player")
+
+[node name="Collision" type="CollisionShape3D" parent="Player"]
+shape = SubResource("Capsule_body")
+
+[node name="Model" type="Node3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9, 0)
+[node name="Marcus" parent="Player/Model" instance=ExtResource("7_marcus")]
+
+[node name="CameraPivot" type="Node3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.30, 4.2)
+fov = 70.0
+current = true
+far = 400.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Ground"]
+
+[node name="HUD" type="CanvasLayer" parent="." groups=["hud", "dialogue_ui"]]
+script = ExtResource("5_hud")
+
+[node name="Audio" type="Node" parent="." groups=["audio_director"]]
+script = ExtResource("6_audio")
+
+[node name="Mission" type="Node" parent="." groups=["mission_controller"]]
+script = ExtResource("1_runner")
+mission_number = 2

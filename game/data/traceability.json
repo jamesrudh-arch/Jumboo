@@ -9,7 +9,7 @@
     "TOUR": "PASS"
   },
   "counts": {
-    "EVIDENCED": 24,
+    "EVIDENCED": 27,
     "PARTIAL": 5,
     "BLOCKED": 5
   },
@@ -207,6 +207,42 @@
         "game/assets/models/manifest.json"
       ],
       "note": "Blender 5.0.1 via the bpy wheel; real geometry, modifiers and exporter verified."
+    },
+    {
+      "id": "02.02.1",
+      "section": "02.02",
+      "requirement": "M02-M48 are playable missions, not data rows",
+      "status": "EVIDENCED",
+      "evidence": [
+        "game/scripts/mission_plan.gd",
+        "game/scripts/mission_runner.gd",
+        "game/scenes/mission.tscn",
+        "game/data/objective_verbs.json",
+        "game/tests/mission_campaign_check.gd"
+      ],
+      "note": "mission_plan.gd compiles every V10 mission from its authored `sequence` into placed world beats; mission_runner.gd builds and runs them. CAMPAIGN check plays all 48: 231 authored objectives, 687 checks, every mission closes."
+    },
+    {
+      "id": "02.02.2",
+      "section": "02.02",
+      "requirement": "Each objective is realised by an implementable interaction",
+      "status": "EVIDENCED",
+      "evidence": [
+        "game/data/objective_verbs.json",
+        "game/tests/mission_campaign_check.gd"
+      ],
+      "note": "All 78 authored leading verbs map onto six archetypes (investigate, traverse, combat, acquire, work, decision). The check asserts every beat's text equals its authored clause and every archetype is exercised by real content."
+    },
+    {
+      "id": "02.02.3",
+      "section": "02.02",
+      "requirement": "Missions happen in their authored district",
+      "status": "EVIDENCED",
+      "evidence": [
+        "game/scripts/district_loader.gd",
+        "game/tests/district_swap_check.gd"
+      ],
+      "note": "district_loader follows the mission's act: M09 loads Harbor Row, M17 Neon Mile, M41 Crown Square, each with 4 blocks and real geometry. SWAP PASS."
     },
     {
       "id": "18.1.3",

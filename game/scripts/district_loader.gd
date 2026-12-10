@@ -24,6 +24,9 @@ const SLUGS := {
 }
 
 @export var district: String = "ashfield"
+## When true, the district loads itself to match whichever mission the controller starts, so one scene
+## hosts all 48 missions in their authored districts.
+@export var follow_mission: bool = false
 
 var _report: Dictionary = {}
 var missions: Array = []
@@ -33,6 +36,25 @@ signal district_ready(report)
 
 func _ready() -> void:
 	load_district(district)
+	if follow_mission:
+		_watch_mission()
+
+
+## Follows the mission controller: a mission's act decides which district is built under it.
+func _watch_mission() -> void:
+	var mc := get_tree().get_first_node_in_group("mission_controller")
+	if mc == null:
+		return
+	if mc.has_signal("mission_started"):
+		mc.mission_started.connect(_on_mission_started)
+
+
+func _on_mission_started(number: int, _title: String) -> void:
+	var plan_script = load("res://scripts/mission_plan.gd")
+	var p = plan_script.new()
+	var want := String(p.district_of(number))
+	if want != district:
+		load_district(want)
 
 
 func load_district(slug: String) -> Dictionary:

@@ -1,0 +1,243 @@
+extends CanvasLayer
+## Player-facing HUD for any mission, built from the mission controller's own data.
+##
+## ashfield.tscn has a hand-built HUD because M01 is the tutorial and its four objectives are known at
+## authoring time. Every other mission's objectives come from the plan, so this HUD asks the controller
+## what the objectives are instead of carrying a copy of them: if the plan changes, the HUD follows, and
+## the player is always reading the same clauses the mission is running.
+##
+## It also owns the dialogue box, because a decision the player cannot see is not a decision. Nothing here
+## is decorative: each panel is wired to a signal the runner emits.
+
+var runner = null
+var runtime = null
+var player = null
+
+var _objective_box: VBoxContainer
+var _title: Label
+var _evidence: Label
+var _health: Label
+var _prompt: Label
+var _speaker: Label
+var _line: Label
+var _choices: VBoxContainer
+var _dialogue_panel: PanelContainer
+var _done: Array = []
+
+signal choice_made(option: String)
+
+
+func _ready() -> void:
+	add_to_group("hud")
+	add_to_group("dialogue_ui")
+	for n in get_tree().get_nodes_in_group("mission_controller"):
+		runner = n
+		break
+	for n in get_tree().get_nodes_in_group("mission_runtime"):
+		runtime = n
+		break
+	for n in get_tree().get_nodes_in_group("player"):
+		player = n
+		break
+	_build()
+	if runner:
+		if runner.has_signal("beat_changed"):
+			runner.beat_changed.connect(_on_beat_changed)
+		if runner.has_signal("objective_done"):
+			runner.objective_done.connect(_on_objective_done)
+		if runner.has_signal("decision_requested"):
+			runner.decision_requested.connect(_on_decision_requested)
+		if runner.has_signal("evidence_taken"):
+			runner.evidence_taken.connect(_on_evidence_taken)
+		if runner.has_signal("dialogue_requested"):
+			runner.dialogue_requested.connect(say)
+	if player:
+		if player.has_signal("interact_available"):
+			player.interact_available.connect(_on_focus)
+			player.interact_cleared.connect(_on_blur)
+			player.interact_pressed.connect(_on_press)
+		if player.has_signal("damaged"):
+			player.damaged.connect(func(_a, _r): _update_health())
+	_refresh()
+
+
+# ------------------------------------------------------------------ construction
+
+func _build() -> void:
+	var root := Control.new()
+	root.name = "Root"
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+
+	# Objectives, top-left.
+	var panel := PanelContainer.new()
+	panel.position = Vector2(24, 24)
+	panel.custom_minimum_size = Vector2(470, 0)
+	root.add_child(panel)
+	var v := VBoxContainer.new()
+	panel.add_child(v)
+	_title = Label.new()
+	_title.text = "MISSION"
+	v.add_child(_title)
+	_objective_box = VBoxContainer.new()
+	v.add_child(_objective_box)
+
+	# Evidence, top-right.
+	_evidence = Label.new()
+	_evidence.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_evidence.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_evidence.position = Vector2(-280, 30)
+	_evidence.custom_minimum_size = Vector2(250, 0)
+	root.add_child(_evidence)
+
+	# Health, bottom-left.
+	_health = Label.new()
+	_health.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_health.position = Vector2(24, -54)
+	root.add_child(_health)
+
+	# Interaction prompt, centre.
+	_prompt = Label.new()
+	_prompt.set_anchors_preset(Control.PRESET_CENTER)
+	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt.position = Vector2(0, 120)
+	_prompt.custom_minimum_size = Vector2(420, 0)
+	root.add_child(_prompt)
+
+	# Dialogue, bottom. Hidden until something is said.
+	_dialogue_panel = PanelContainer.new()
+	_dialogue_panel.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_dialogue_panel.position = Vector2(0, -290)
+	_dialogue_panel.custom_minimum_size = Vector2(0, 220)
+	_dialogue_panel.visible = false
+	root.add_child(_dialogue_panel)
+	var dv := VBoxContainer.new()
+	_dialogue_panel.add_child(dv)
+	_speaker = Label.new()
+	dv.add_child(_speaker)
+	_line = Label.new()
+	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_line.custom_minimum_size = Vector2(900, 0)
+	dv.add_child(_line)
+	_choices = VBoxContainer.new()
+	dv.add_child(_choices)
+
+
+# ------------------------------------------------------------------ refresh
+
+func _refresh() -> void:
+	if runner == null:
+		return
+	_title.text = "MISSION %02d  ·  %s" % [int(runner.mission_number),
+		String(runner.plan.get("title", "")).to_upper()]
+	for c in _objective_box.get_children():
+		c.queue_free()
+	var texts: Array = runner.objective_texts() if runner.has_method("objective_texts") else []
+	for i in texts.size():
+		var l := Label.new()
+		var done: bool = _done.has(i)
+		l.text = ("[x] " if done else "[ ] ") + String(texts[i])
+		l.add_theme_font_size_override("font_size", 13)
+		l.modulate = Color(0.55, 0.72, 0.55) if done else Color(0.85, 0.83, 0.78)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(450, 0)
+		_objective_box.add_child(l)
+	_update_health()
+	_update_evidence()
+
+
+func _update_evidence() -> void:
+	var held: int = runner.evidence.size() if runner else 0
+	var total: int = 0
+	if runner:
+		var Plan = load("res://scripts/mission_plan.gd")
+		total = Plan.new().evidence_ids(runner.plan).size()
+	_evidence.text = "EVIDENCE  %d / %d" % [held, total]
+
+
+func _update_health() -> void:
+	if player and player.has_method("health"):
+		var h: int = player.health()
+		_health.text = "HEALTH  %d" % h
+		_health.modulate = Color(1.0, 0.45, 0.42) if h < 35 else Color(1, 1, 1)
+
+
+func _on_beat_changed(_index: int, text: String, _kind: String) -> void:
+	# The current objective is highlighted by putting it in the prompt line as well as the list, so the
+	# player can always see what they are meant to be doing without reading the whole plan.
+	_prompt.text = "▸ " + text
+	_refresh()
+
+
+func _on_objective_done(index: int) -> void:
+	if index not in _done:
+		_done.append(index)
+	_refresh()
+
+
+func _on_evidence_taken(_id: String, _total: int) -> void:
+	_update_evidence()
+
+
+func _on_focus(target: Node3D) -> void:
+	var txt := "Inspect"
+	var p = target.get("prompt_text")
+	if p != null and String(p) != "":
+		txt = String(p)
+	_prompt.text = "[E]  " + txt
+
+
+func _on_blur() -> void:
+	_prompt.text = ""
+
+
+func _on_press(target: Node3D) -> void:
+	if target and target.has_method("interact"):
+		target.interact(player)
+	_refresh()
+
+
+# ------------------------------------------------------------------ dialogue
+
+## Called by the runner for narration, and by its own `decision_requested` for the authored choice.
+func say(speaker: String, line: String) -> void:
+	_speaker.text = speaker
+	_line.text = line
+	_dialogue_panel.visible = true
+	# Narration clears itself; a decision stays until answered.
+	if _choices.get_child_count() == 0:
+		var tw := create_tween()
+		tw.tween_interval(4.0)
+		tw.tween_callback(func(): _dialogue_panel.visible = false)
+
+
+func ask(speaker: String, line: String, choices: Array) -> void:
+	say(speaker, line)
+	for c in _choices.get_children():
+		c.queue_free()
+	for opt in choices:
+		var b := Button.new()
+		b.text = String(opt.get("text", ""))
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.custom_minimum_size = Vector2(880, 0)
+		var id := String(opt.get("id", ""))
+		b.pressed.connect(func(): _pick(id))
+		_choices.add_child(b)
+
+
+func _on_decision_requested(prompt: String) -> void:
+	ask("Decision", prompt, runner.decision_options() if runner else [])
+
+
+func _pick(option: String) -> void:
+	for c in _choices.get_children():
+		c.queue_free()
+	_dialogue_panel.visible = false
+	emit_signal("choice_made", option)
+	if runner and runner.has_method("choose"):
+		runner.choose(option)
+
+
+func is_active() -> bool:
+	return _dialogue_panel != null and _dialogue_panel.visible

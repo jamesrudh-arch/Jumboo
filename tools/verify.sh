@@ -53,6 +53,12 @@ run_gd district_check.gd DIST
 echo "== runtime: all six districts load with their acts =="
 run_gd district_tour_check.gd TOUR
 
+echo "== runtime: all 48 missions play to their decision and close =="
+run_gd mission_campaign_check.gd CAMPAIGN
+
+echo "== runtime: the district follows the mission's act =="
+run_gd district_swap_check.gd SWAP
+
 echo "== toolchain: Blender 5.2.5 LTS (the version V10 pins) =="
 if [ -n "${BLENDER525_PY313:-}" ]; then
   if ! bash tools/pipeline/blender525.sh --check; then

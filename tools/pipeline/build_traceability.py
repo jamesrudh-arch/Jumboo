@@ -107,6 +107,22 @@ REQUIREMENTS = [
     ("18.1.2", "18.1", "Blender available and producing real GLB exports",
      "EVIDENCED", ["tools/pipeline/blender_env.sh", "game/assets/models/manifest.json"],
      "Blender 5.0.1 via the bpy wheel; real geometry, modifiers and exporter verified."),
+    ("02.02.1", "02.02", "M02-M48 are playable missions, not data rows",
+     "EVIDENCED", ["game/scripts/mission_plan.gd", "game/scripts/mission_runner.gd",
+                   "game/scenes/mission.tscn", "game/data/objective_verbs.json",
+                   "game/tests/mission_campaign_check.gd"],
+     "mission_plan.gd compiles every V10 mission from its authored `sequence` into placed world beats; "
+     "mission_runner.gd builds and runs them. CAMPAIGN check plays all 48: 231 authored objectives, "
+     "687 checks, every mission closes."),
+    ("02.02.2", "02.02", "Each objective is realised by an implementable interaction",
+     "EVIDENCED", ["game/data/objective_verbs.json", "game/tests/mission_campaign_check.gd"],
+     "All 78 authored leading verbs map onto six archetypes (investigate, traverse, combat, acquire, "
+     "work, decision). The check asserts every beat's text equals its authored clause and every "
+     "archetype is exercised by real content."),
+    ("02.02.3", "02.02", "Missions happen in their authored district",
+     "EVIDENCED", ["game/scripts/district_loader.gd", "game/tests/district_swap_check.gd"],
+     "district_loader follows the mission's act: M09 loads Harbor Row, M17 Neon Mile, M41 Crown Square, "
+     "each with 4 blocks and real geometry. SWAP PASS."),
     ("18.1.3", "18.1", "Blender 5.2.5 LTS specifically",
      "EVIDENCED", ["tools/pipeline/blender525.sh", "docs/BLENDER_TOOLCHAIN.md"],
      "Provisioned: CPython 3.13 built from source, zlib/_ctypes compiled against system libs, bpy 5.2.5 "

@@ -15,10 +15,10 @@ Statuses: **EVIDENCED** runnable check passes · **PARTIAL** some implemented an
 
 | Status | Count |
 |---|---|
-| EVIDENCED | 24 |
+| EVIDENCED | 27 |
 | PARTIAL | 5 |
 | BLOCKED | 5 |
-| **Total requirements** | **34** |
+| **Total requirements** | **37** |
 
 ## Suite status (last gate run)
 
@@ -53,6 +53,9 @@ Statuses: **EVIDENCED** runnable check passes · **PARTIAL** some implemented an
 | 04.3 | 04 | Four endings playable as distinct scenes | **PARTIAL** | — |
 | 18.1.1 | 18.1 | Godot 4.7 present and running headless | **EVIDENCED** | `tools/verify.sh` |
 | 18.1.2 | 18.1 | Blender available and producing real GLB exports | **EVIDENCED** | `tools/pipeline/blender_env.sh`, `game/assets/models/manifest.json` |
+| 02.02.1 | 02.02 | M02-M48 are playable missions, not data rows | **EVIDENCED** | `game/scripts/mission_plan.gd`, `game/scripts/mission_runner.gd`, `game/scenes/mission.tscn`, `game/data/objective_verbs.json`, `game/tests/mission_campaign_check.gd` |
+| 02.02.2 | 02.02 | Each objective is realised by an implementable interaction | **EVIDENCED** | `game/data/objective_verbs.json`, `game/tests/mission_campaign_check.gd` |
+| 02.02.3 | 02.02 | Missions happen in their authored district | **EVIDENCED** | `game/scripts/district_loader.gd`, `game/tests/district_swap_check.gd` |
 | 18.1.3 | 18.1 | Blender 5.2.5 LTS specifically | **EVIDENCED** | `tools/pipeline/blender525.sh`, `docs/BLENDER_TOOLCHAIN.md` |
 | 18.1.5 | 18.1 | Blender graphical editor window | **BLOCKED** | `docs/BLENDER_TOOLCHAIN.md` |
 | 18.1.6 | 18.1 | Godot 4.7 graphical editor window | **BLOCKED** | `docs/BLENDER_TOOLCHAIN.md` |
