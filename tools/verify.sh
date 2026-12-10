@@ -69,6 +69,9 @@ else
   echo "GATE NOTE: BLENDER525_PY313 unset; Blender 5.2.5 provision not checked in this run"
 fi
 
+echo "== device route: Godot -> iOS chain (probed early, per V10.3) =="
+bash tools/pipeline/check_ios_route.sh || { echo "GATE FAIL: iOS route probe errored"; FAIL=1; }
+
 echo "== static: no retired implementation artefacts in the game tree =="
 # These two formats belonged to the wiped implementation and must never come back. `.tscn` is NOT in this
 # list any more: the rebuild legitimately authors its own scenes, which are checked for placement below.
