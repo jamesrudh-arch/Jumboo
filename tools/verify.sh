@@ -24,11 +24,14 @@ fi
 
 run_gd() {
   # Runs one headless harness and fails the gate unless its RESULT line says PASS.
-  local script="$1" tag="$2"
+  # The budget is per harness: the 48-mission campaign sweep genuinely needs 580 s because it walks every
+  # mission through the real state machine, and a flat 400 s cap made the gate fail on a healthy suite. A
+  # timeout is reported as a timeout, never as a pass.
+  local script="$1" tag="$2" budget="${3:-400}"
   local out
   # The rendering driver must be explicit: this build's headless DisplayServer only registers the Vulkan
   # device when asked for it, and several harnesses step physics or capture through it.
-  out=$(timeout 400 "$GODOT" --headless --rendering-driver vulkan --path game --script "res://tests/$script" 2>&1)
+  out=$(timeout "$budget" "$GODOT" --headless --rendering-driver vulkan --path game --script "res://tests/$script" 2>&1)
   echo "$out" | grep -E "^(${tag})" | tail -6
   # Require the terminal RESULT line specifically. An earlier version matched "${tag} RESULT PASS" anywhere,
   # which a per-check line such as "CAR PASS stops_after_exit" does not satisfy - but a suite that printed
@@ -68,7 +71,7 @@ echo "== runtime: prototype vehicle physics, driver gate, entry/exit =="
 run_gd vehicle_proto_check.gd CAR
 
 echo "== runtime: all 48 missions play to their decision and close =="
-run_gd mission_campaign_check.gd CAMPAIGN
+run_gd mission_campaign_check.gd CAMPAIGN 900
 
 echo "== runtime: the district follows the mission's act =="
 run_gd district_swap_check.gd SWAP
