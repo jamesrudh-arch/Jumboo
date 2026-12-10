@@ -129,8 +129,8 @@ def milestones():
            "tools/pipeline/art_props.py", "tools/pipeline/art_surfaces.py",
            "tools/pipeline/render_district.py"],
           "bash tools/pipeline/render_districts.sh",
-          "Replaces six recolours of one box with six construction methods; render harness switched "
-          "from Workbench to Cycles so materials are actually visible.",
+          "Six construction methods instead of one box recoloured six times; 620 baked textures; "
+          "all 24 blocks regenerated; Cycles harness inspects the shipped GLB.",
           next_action="Regenerate all 24 blocks, inspect all 6 districts, correct defects."),
         M("P04.2", 4, "In-engine visual benchmark",
           ["V10.2 §6", "V10.3 Phase 04 exit gate"], ["P04.1", "P00.6"], "BLOCKED_EXTERNAL",
