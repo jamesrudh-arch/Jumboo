@@ -9,9 +9,9 @@
     "TOUR": "PASS"
   },
   "counts": {
-    "EVIDENCED": 23,
+    "EVIDENCED": 24,
     "PARTIAL": 5,
-    "BLOCKED": 4
+    "BLOCKED": 5
   },
   "requirements": [
     {
@@ -212,11 +212,32 @@
       "id": "18.1.3",
       "section": "18.1",
       "requirement": "Blender 5.2.5 LTS specifically",
+      "status": "EVIDENCED",
+      "evidence": [
+        "tools/pipeline/blender525.sh",
+        "docs/BLENDER_TOOLCHAIN.md"
+      ],
+      "note": "Provisioned: CPython 3.13 built from source, zlib/_ctypes compiled against system libs, bpy 5.2.5 unpacked. BLENDER525 RESULT PASS (version=5.2.5 LTS addons=8 verts=8->56). Gate step when BLENDER525_PY313 is set."
+    },
+    {
+      "id": "18.1.5",
+      "section": "18.1",
+      "requirement": "Blender graphical editor window",
       "status": "BLOCKED",
       "evidence": [
         "docs/BLENDER_TOOLCHAIN.md"
       ],
-      "note": "bpy >= 5.1 ships only cp313 wheels; this sandbox has Python 3.11 and no route to a 3.13 interpreter (GitHub release downloads blocked, no apt, not root). Installed: 5.0.1."
+      "note": "The bpy wheel has no blender executable (binary_path empty, background=True, wm.window_new() fails). The GUI tarball is on download.blender.org, which is firewalled."
+    },
+    {
+      "id": "18.1.6",
+      "section": "18.1",
+      "requirement": "Godot 4.7 graphical editor window",
+      "status": "BLOCKED",
+      "evidence": [
+        "docs/BLENDER_TOOLCHAIN.md"
+      ],
+      "note": "Available Godot is a custom_build exposing only the headless display driver and no software rasteriser. No X/Wayland server exists anywhere on the filesystem and none is obtainable (deb.debian.org firewalled, CapEff=0, no PyPI/npm package ships one)."
     },
     {
       "id": "18.1.4",

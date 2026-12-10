@@ -53,6 +53,16 @@ run_gd district_check.gd DIST
 echo "== runtime: all six districts load with their acts =="
 run_gd district_tour_check.gd TOUR
 
+echo "== toolchain: Blender 5.2.5 LTS (the version V10 pins) =="
+if [ -n "${BLENDER525_PY313:-}" ]; then
+  if ! bash tools/pipeline/blender525.sh --check; then
+    echo "GATE FAIL: Blender 5.2.5 not operational"; FAIL=1
+  fi
+else
+  # Not an error: the provision is a heavy one-off build. Report UNVERIFIED rather than silently passing.
+  echo "GATE NOTE: BLENDER525_PY313 unset; Blender 5.2.5 provision not checked in this run"
+fi
+
 echo "== static: no retired implementation artefacts in the game tree =="
 # These two formats belonged to the wiped implementation and must never come back. `.tscn` is NOT in this
 # list any more: the rebuild legitimately authors its own scenes, which are checked for placement below.

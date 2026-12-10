@@ -108,9 +108,19 @@ REQUIREMENTS = [
      "EVIDENCED", ["tools/pipeline/blender_env.sh", "game/assets/models/manifest.json"],
      "Blender 5.0.1 via the bpy wheel; real geometry, modifiers and exporter verified."),
     ("18.1.3", "18.1", "Blender 5.2.5 LTS specifically",
+     "EVIDENCED", ["tools/pipeline/blender525.sh", "docs/BLENDER_TOOLCHAIN.md"],
+     "Provisioned: CPython 3.13 built from source, zlib/_ctypes compiled against system libs, bpy 5.2.5 "
+     "unpacked. BLENDER525 RESULT PASS (version=5.2.5 LTS addons=8 verts=8->56). Gate step when "
+     "BLENDER525_PY313 is set."),
+    ("18.1.5", "18.1", "Blender graphical editor window",
      "BLOCKED", ["docs/BLENDER_TOOLCHAIN.md"],
-     "bpy >= 5.1 ships only cp313 wheels; this sandbox has Python 3.11 and no route to a 3.13 "
-     "interpreter (GitHub release downloads blocked, no apt, not root). Installed: 5.0.1."),
+     "The bpy wheel has no blender executable (binary_path empty, background=True, wm.window_new() "
+     "fails). The GUI tarball is on download.blender.org, which is firewalled."),
+    ("18.1.6", "18.1", "Godot 4.7 graphical editor window",
+     "BLOCKED", ["docs/BLENDER_TOOLCHAIN.md"],
+     "Available Godot is a custom_build exposing only the headless display driver and no software "
+     "rasteriser. No X/Wayland server exists anywhere on the filesystem and none is obtainable "
+     "(deb.debian.org firewalled, CapEff=0, no PyPI/npm package ships one)."),
     ("18.1.4", "18.1", "Blender to render to GLB to Godot import leg",
      "EVIDENCED", ["game/tests/asset_import_check.gd", "ASSET"],
      "8 GLBs exported and re-imported; asserted on vertex counts and skeleton binding."),

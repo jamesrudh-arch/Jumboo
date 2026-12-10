@@ -1,6 +1,6 @@
 {
   "generated_by": "tools/pipeline/gen_ashfield_assets.py",
-  "blender": "5.0.1",
+  "blender": "5.2.5 LTS",
   "assets": [
     {
       "name": "m01_room",

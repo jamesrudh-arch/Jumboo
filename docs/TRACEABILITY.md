@@ -15,10 +15,10 @@ Statuses: **EVIDENCED** runnable check passes · **PARTIAL** some implemented an
 
 | Status | Count |
 |---|---|
-| EVIDENCED | 23 |
+| EVIDENCED | 24 |
 | PARTIAL | 5 |
-| BLOCKED | 4 |
-| **Total requirements** | **32** |
+| BLOCKED | 5 |
+| **Total requirements** | **34** |
 
 ## Suite status (last gate run)
 
@@ -53,7 +53,9 @@ Statuses: **EVIDENCED** runnable check passes · **PARTIAL** some implemented an
 | 04.3 | 04 | Four endings playable as distinct scenes | **PARTIAL** | — |
 | 18.1.1 | 18.1 | Godot 4.7 present and running headless | **EVIDENCED** | `tools/verify.sh` |
 | 18.1.2 | 18.1 | Blender available and producing real GLB exports | **EVIDENCED** | `tools/pipeline/blender_env.sh`, `game/assets/models/manifest.json` |
-| 18.1.3 | 18.1 | Blender 5.2.5 LTS specifically | **BLOCKED** | `docs/BLENDER_TOOLCHAIN.md` |
+| 18.1.3 | 18.1 | Blender 5.2.5 LTS specifically | **EVIDENCED** | `tools/pipeline/blender525.sh`, `docs/BLENDER_TOOLCHAIN.md` |
+| 18.1.5 | 18.1 | Blender graphical editor window | **BLOCKED** | `docs/BLENDER_TOOLCHAIN.md` |
+| 18.1.6 | 18.1 | Godot 4.7 graphical editor window | **BLOCKED** | `docs/BLENDER_TOOLCHAIN.md` |
 | 18.1.4 | 18.1 | Blender to render to GLB to Godot import leg | **EVIDENCED** | `game/tests/asset_import_check.gd`, `ASSET` |
 | 02.CHR | 02 | Marcus modelled and rigged | **EVIDENCED** | `tools/pipeline/gen_marcus_animations.py`, `ASSET` |
 | 02.ANI | 02 | Marcus animated: idle, walk, run, attack, hit, death | **EVIDENCED** | `game/assets/models/animations_manifest.json`, `DIST` |
@@ -73,7 +75,8 @@ Statuses: **EVIDENCED** runnable check passes · **PARTIAL** some implemented an
 - **02.5 (PARTIAL)** — M01 is playable end to end and tested. M02-M48 have full data, runtime state, objective graphs and consequences, but no built environments yet. This is the largest remaining gap.
 - **03.2 (PARTIAL)** — State, flags and gating implemented and tested. Playable scenes not yet built.
 - **04.3 (PARTIAL)** — Ending resolution is implemented and tested; ending scenes are not built.
-- **18.1.3 (BLOCKED)** — bpy >= 5.1 ships only cp313 wheels; this sandbox has Python 3.11 and no route to a 3.13 interpreter (GitHub release downloads blocked, no apt, not root). Installed: 5.0.1.
+- **18.1.5 (BLOCKED)** — The bpy wheel has no blender executable (binary_path empty, background=True, wm.window_new() fails). The GUI tarball is on download.blender.org, which is firewalled.
+- **18.1.6 (BLOCKED)** — Available Godot is a custom_build exposing only the headless display driver and no software rasteriser. No X/Wayland server exists anywhere on the filesystem and none is obtainable (deb.debian.org firewalled, CapEff=0, no PyPI/npm package ships one).
 - **02.AUD (PARTIAL)** — Ambience bed plus four synthesised effects, buffers asserted non-empty. No licensed score or recorded VO; V10's full audio spec is not met.
 - **02.TCH (PARTIAL)** — Stick, look area and four action buttons feed the same InputMap as desktop. Implemented and unit-tested; NOT device-qualified.
 - **12.1 (BLOCKED)** — No device, no Xogot build. No claim made in any document.

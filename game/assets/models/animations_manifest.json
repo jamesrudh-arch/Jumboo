@@ -1,6 +1,6 @@
 {
   "generated_by": "tools/pipeline/gen_marcus_animations.py",
-  "blender": "5.0.1",
+  "blender": "5.2.5 LTS",
   "fps": 24,
   "bones": 17,
   "vertex_groups": 17,
