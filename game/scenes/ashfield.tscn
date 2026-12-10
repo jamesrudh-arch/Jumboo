@@ -82,9 +82,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
 
 [node name="CameraArm" type="SpringArm3D" parent="Player/CameraPivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.30, 0)
-spring_length = 4.2
+spring_length = 2.4
 collision_mask = 1
-margin = 0.25
+margin = 0.35
 
 [node name="Camera3D" type="Camera3D" parent="Player/CameraPivot/CameraArm"]
 fov = 70.0

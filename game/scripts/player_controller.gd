@@ -26,6 +26,15 @@ var _attack_anim_t := 0.0
 @onready var camera_pivot: Node3D = get_node_or_null("../CameraPivot")
 @onready var model: Node3D = get_node_or_null("Model")
 @onready var camera: Camera3D = get_node_or_null("../CameraPivot/CameraArm/Camera3D")
+
+## Arena fix: the spring arm must not collide with the player's own capsule. Without this the arm can
+## resolve its length against the player and snap the camera into the character, and inside interiors it
+## punched through the room's rear wall so the camera sat outside the room looking at wall backfaces.
+func _setup_camera_arm() -> void:
+	var arm: SpringArm3D = get_node_or_null("../CameraPivot/CameraArm")
+	if arm:
+		arm.add_excluded_object(get_rid())
+
 # The camera sits at the end of a SpringArm3D so walls and ceilings cannot be clipped through. Pitch is
 # applied to the arm (which rotates the camera about the pivot); the camera itself must stay unrotated or
 # the spring would aim along the wrong axis.
@@ -43,6 +52,7 @@ var can_move := true
 
 
 func _ready() -> void:
+	_setup_camera_arm()
 	add_to_group("player")
 	if model:
 		_anim = _find_anim(model)

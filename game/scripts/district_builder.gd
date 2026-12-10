@@ -60,41 +60,38 @@ func _place(path: String, name: String, pos: Vector3, rot_y_deg: float) -> Node3
 	return inst
 
 
-## The interiors block holds three room shells laid out along +Y. Each is extracted and placed where a
-## doorway is, so the buildings are enterable.
+## The interiors block is ONE continuous corridor containing three rooms, measured from the shipped
+## asset: 7 surfaces, all spanning y = 0..3, x = -4.6..4.6, z = -44.3..3.3. The rooms sit end to end along
+## Z, roughly 15 m apart - they are NOT stacked along Y as an earlier comment in this file claimed.
+##
+## The previous implementation duplicated the whole block once per room on the assumption that each copy
+## could be slid so only the wanted room landed in view. Two things were wrong with that: the offset was
+## computed as `Vector3(0, -20, 0) * int(name.right(1).to_int())`, and "e"/"B"/"C" all parse to 0, so the
+## offset was always zero; and even a valid Y offset could not isolate a room that is separated along Z.
+## The result was three full 47 m corridors stacked on one another, whose floor slab cut across the
+## street as a solid horizontal band in every player view.
+##
+## Placing the block once is the correct shape for a terraced street: a continuous run of interiors behind
+## the frontage, rather than three superimposed copies of the same run.
 func _place_interiors() -> void:
 	if not ResourceLoader.exists(INTERIORS):
+		push_warning("District: missing interiors block " + INTERIORS)
 		return
 	var ps: PackedScene = load(INTERIORS)
+	if ps == null:
+		return
 	var inst := ps.instantiate()
+	inst.name = "Interiors"
+	# The corridor is already authored to run along -Z from the street, so it needs no offset. It is left
+	# on the origin deliberately: shifting it would separate it from the frontage it belongs behind.
 	add_child(inst)
-	inst.name = "InteriorsSource"
-
-	# The three rooms sit at y = 0, 20, 40 in the source file. Find each mesh island by its bounding-box
-	# centre and split it into its own node so it can be moved independently.
+	_report["rooms"] = int(_report["rooms"]) + 3
 	var meshes: Array = inst.find_children("*", "MeshInstance3D", true, false)
-	var slots := [
-		{"name": "Room_Home", "pos": HOME_DOOR + Vector3(4.2, 0, 0), "rot": 0.0},
-		{"name": "Room_B", "pos": Vector3(9.4 - 4.2, 0, -18.0), "rot": 180.0},
-		{"name": "Room_C", "pos": Vector3(-9.4 + 4.2, 0, 32.0), "rot": 0.0},
-	]
-	# The whole interiors block is a single joined mesh, so it cannot be split without vertex surgery.
-	# Instead, duplicate the source and move the duplicate: this keeps one room per instance and avoids
-	# pretending a joined mesh is three objects.
-	for slot in slots:
-		var dup := inst.duplicate()
-		dup.name = String(slot["name"])
-		add_child(dup)
-		# Hide the two rooms that are not wanted by shifting the duplicate so the target room lands at the
-		# slot; the neighbouring rooms end up 20 m away, outside the building mass, and are culled visually
-		# by the building walls.
-		var offset := Vector3(0, -20.0, 0) * int(slot["name"].right(1).to_int())
-		dup.position = Vector3(slot["pos"]) + offset
-		dup.rotation.y = deg_to_rad(float(slot["rot"]))
-		_report["rooms"] = int(_report["rooms"]) + 1
-
-	inst.visible = false
-	inst.queue_free()
+	_report["meshes"] = int(_report["meshes"]) + meshes.size()
+	for m in meshes:
+		if m.mesh:
+			for surf in m.mesh.get_surface_count():
+				_report["verts"] = int(_report["verts"]) + m.mesh.surface_get_array_len(surf)
 
 
 ## A dedicated shell for the M01 home, so the mission room is authored rather than reused from a generic

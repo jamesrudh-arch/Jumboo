@@ -41,3 +41,4 @@ scratch/
 # Downloaded source assets are reacquirable and are not committed; the manifest, measurements and
 # credits that describe them are. See tools/pipeline/acquire.py.
 asset_review/
+.arena/

@@ -46,21 +46,27 @@ func _load_next() -> void:
 	root.add_child(_inst)
 	_frames = 0
 	_min_y = INF
-	# Confirm the ground actually carries a shape, which is the root cause that was missing.
-	var shape := _inst.get_node_or_null("Ground/Shape") as CollisionShape3D
-	if shape == null:
-		print("GROUND FAIL %s has no Ground/Shape node" % SCENES[_idx])
-		_fails += 1
-	elif shape.shape == null:
-		print("GROUND FAIL %s Ground/Shape has no shape assigned" % SCENES[_idx])
-		_fails += 1
-	else:
-		print("GROUND PASS %s shape=%s" % [SCENES[_idx], shape.shape.get_class()])
+	# The shape assertion happens in _process after a frame has passed, NOT here. world_ground.gd builds the
+	# shape in its _ready, and Node lifecycle callbacks run on the first frame after add_child(), not
+	# synchronously. Asserting at this point reported "Ground/Shape has no shape assigned" on ashfield only
+	# - whichever scene happened to be added second had already had a frame - while the player was in fact
+	# standing on a solid floor. That was a false failure caused by test timing, not a game defect.
 
 
 func _process(_d: float) -> bool:
 	if _inst == null:
 		return false
+	if _frames == 1:
+		# Lifecycle callbacks have run by now, so world_ground.gd has had its chance to build the shape.
+		var shape := _inst.get_node_or_null("Ground/Shape") as CollisionShape3D
+		if shape == null:
+			print("GROUND FAIL %s has no Ground/Shape node" % SCENES[_idx])
+			_fails += 1
+		elif shape.shape == null:
+			print("GROUND FAIL %s Ground/Shape has no shape assigned" % SCENES[_idx])
+			_fails += 1
+		else:
+			print("GROUND PASS %s shape=%s" % [SCENES[_idx], shape.shape.get_class()])
 	var p := _inst.get_node_or_null("Player") as CharacterBody3D
 	if p != null:
 		_min_y = min(_min_y, p.global_position.y)

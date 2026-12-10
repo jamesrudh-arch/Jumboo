@@ -30,9 +30,21 @@ signal choice_made(option: String)
 func _ready() -> void:
 	add_to_group("hud")
 	add_to_group("dialogue_ui")
+	# Both mission_runner.gd and mission_controller.gd join the "mission_controller" group, but they do not
+	# share an interface: the M01 controller owns its own objective labels and has no mission_number, plan
+	# or evidence. Taking the first node in the group therefore bound the HUD to a controller that could
+	# not answer it, and _refresh() threw "Invalid access to property or key 'mission_number'". Select on
+	# the actual contract instead, preferring the generic runner when both are present.
+	var fallback = null
 	for n in get_tree().get_nodes_in_group("mission_controller"):
-		runner = n
-		break
+		if "mission_number" in n and "plan" in n:
+			runner = n
+			break
+		elif fallback == null:
+			fallback = n
+	if runner == null and fallback != null and fallback.has_method("objective_label"):
+		# The M01 controller supplies labels and a mission id of its own.
+		runner = fallback
 	for n in get_tree().get_nodes_in_group("mission_runtime"):
 		runtime = n
 		break
@@ -129,8 +141,11 @@ func _build() -> void:
 func _refresh() -> void:
 	if runner == null:
 		return
-	_title.text = "MISSION %02d  ·  %s" % [int(runner.mission_number),
-		String(runner.plan.get("title", "")).to_upper()]
+	var num: int = int(runner.get("mission_number")) if "mission_number" in runner else 1
+	var title := ""
+	if "plan" in runner and runner.plan is Dictionary:
+		title = String(runner.plan.get("title", ""))
+	_title.text = "MISSION %02d  ·  %s" % [num, title.to_upper()]
 	for c in _objective_box.get_children():
 		c.queue_free()
 	var texts: Array = runner.objective_texts() if runner.has_method("objective_texts") else []
@@ -148,9 +163,11 @@ func _refresh() -> void:
 
 
 func _update_evidence() -> void:
-	var held: int = runner.evidence.size() if runner else 0
+	var held: int = 0
+	if runner and "evidence" in runner and runner.evidence is Array:
+		held = runner.evidence.size()
 	var total: int = 0
-	if runner:
+	if runner and "plan" in runner and runner.plan is Dictionary:
 		var Plan = load("res://scripts/mission_plan.gd")
 		total = Plan.new().evidence_ids(runner.plan).size()
 	_evidence.text = "EVIDENCE  %d / %d" % [held, total]

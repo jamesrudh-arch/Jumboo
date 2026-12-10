@@ -53,6 +53,12 @@ run_gd district_check.gd DIST
 echo "== runtime: all six districts load with their acts =="
 run_gd district_tour_check.gd TOUR
 
+echo "== runtime: the floor is solid in every scene and the player stands on it =="
+run_gd ground_collision_check.gd GROUND
+
+echo "== runtime: M01 completes through the PLAYER interaction route + checkpoint round trip =="
+run_gd m01_playthrough_check.gd M01
+
 echo "== runtime: all 48 missions play to their decision and close =="
 run_gd mission_campaign_check.gd CAMPAIGN
 
