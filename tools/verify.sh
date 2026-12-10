@@ -73,6 +73,9 @@ run_gd vehicle_proto_check.gd CAR
 echo "== runtime: all 48 missions play to their decision and close =="
 run_gd mission_campaign_check.gd CAMPAIGN 900
 
+echo "== runtime: the opening cinematic plays its story beats and hands over =="
+run_gd opening_check.gd OPENING
+
 echo "== runtime: the district follows the mission's act =="
 run_gd district_swap_check.gd SWAP
 

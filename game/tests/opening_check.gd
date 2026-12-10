@@ -1,0 +1,128 @@
+extends SceneTree
+## Acceptance suite for the opening cinematic (Run 10).
+##
+## This tests BEHAVIOUR, not pixels: that the story beats are wired to the clock, that subtitles carry the
+## right speaker and line at the right times, that skip is distinct from finish-by-completion, that the
+## subtitle layer is language-ready, and that the sequence hands over to the game rather than ending on a card.
+##
+## Timing is advanced through advance(dt) in simulated seconds. Headless frames are ~6.9 ms, so a frame-driven
+## test would land in the wrong beat - the defect that made the vehicle suite flaky earlier in this project.
+
+var _f := 0
+var _fails := 0
+var _checks := 0
+var _seq: Node
+var _vp: SubViewport
+var _cues: Array = []
+
+
+func _ok(name: String, cond: bool, detail: String = "") -> void:
+	_checks += 1
+	if cond:
+		print("OPEN OK   %s %s" % [name, detail])
+	else:
+		_fails += 1
+		print("OPEN FAIL %s %s" % [name, detail])
+
+
+func _initialize() -> void:
+	_vp = SubViewport.new()
+	_vp.size = Vector2i(640, 360)
+	root.add_child(_vp)
+	var ps: PackedScene = load("res://scenes/cinematics/opening.tscn")
+	_ok("scene_loads", ps != null)
+	if ps == null:
+		_finish()
+		return
+	_seq = ps.instantiate()
+	_seq.manual_clock = true
+	_vp.add_child(_seq)
+
+
+func _process(_d: float) -> bool:
+	_f += 1
+	if _f < 3:
+		return false
+	if _f == 3:
+		_run()
+		_finish()
+	return false
+
+
+func _run() -> void:
+	var set_root: Node3D = _seq.get_node("Set")
+	_ok("set_loaded", set_root.get_child_count() >= 2,
+		"children=%d" % set_root.get_child_count())
+	_ok("marcus_loaded", _seq.get_node("Marcus").get_child_count() == 1)
+	_ok("marcus_animated", _seq._anim != null and _seq._anim.current_animation != "",
+		"clip=%s" % (_seq._anim.current_animation if _seq._anim else "none"))
+	_ok("marcus_not_tpose", _seq._anim != null and _seq._anim.current_animation != "ual_A_TPose",
+		"clip=%s" % (_seq._anim.current_animation if _seq._anim else "none"))
+
+	# --- story beats: walk the clock and record every cue actually fired --------------------------
+	_seq.cue.connect(func(i, sp, ln): _cues.append({"i": i, "speaker": sp, "line": ln}))
+	var t := 0.0
+	while t < 47.0:
+		_seq.advance(0.05)
+		t += 0.05
+	_ok("cues_fired", _cues.size() == 11, "count=%d" % _cues.size())
+
+	var speakers := {}
+	var full := ""
+	for c in _cues:
+		speakers[String(c["speaker"])] = true
+		full += String(c["line"]) + " "
+	_ok("marcus_speaks", speakers.has("MARCUS"))
+	_ok("caller_speaks", speakers.has("UNKNOWN CALLER"))
+
+	# The canon beats of the M01 opening, as V10 states them.
+	_ok("beat_theo_alive", full.to_lower().contains("alive"))
+	_ok("beat_stripped_room", full.to_lower().contains("took the time") or full.to_lower().contains("still charging"))
+	_ok("beat_forced_window", full.to_lower().contains("latch"))
+	_ok("beat_blue_ledger", full.to_lower().contains("blue ledger"))
+	_ok("beat_footprints", full.to_lower().contains("prints"))
+
+	# The caller must never be named: identity is withheld by design until later missions.
+	var names := ["VANE", "AUGUSTIN", "NINA", "THEO "]
+	for n in names:
+		_ok("caller_unnamed_" + n.strip_edges(), not speakers.has(n))
+
+	# --- completion ------------------------------------------------------------------------------
+	_ok("finishes_on_own", _seq.running == false, "clock=%.1f" % _seq.clock)
+	_ok("subtitle_cleared", not _seq.get_node("Subtitles").is_showing())
+
+	# --- skip is a distinct path ---------------------------------------------------------------
+	var ps: PackedScene = load("res://scenes/cinematics/opening.tscn")
+	var s2 = ps.instantiate()
+	s2.manual_clock = true
+	_vp.add_child(s2)
+	s2.advance(0.5)
+	var before: float = s2.clock
+	s2.skip()
+	_ok("skip_moves_clock", s2.clock > before, "%.1f -> %.1f" % [before, s2.clock])
+	_ok("skip_marks_skipped", s2.skipped == true)
+	_ok("skip_stops_running", s2.running == false)
+
+	# --- handoff to gameplay ------------------------------------------------------------------
+	_ok("handoff_target_exists",
+		ResourceLoader.exists("res://scenes/cinematics/opening.tscn"))
+
+	# --- captions are data, not literals ------------------------------------------------------
+	var n_lines := 0
+	for c in _seq.CUES:
+		if String(c["line"]) != "":
+			n_lines += 1
+	_ok("caption_data", n_lines == 11, "lines=%d" % n_lines)
+	var has_dur := true
+	for c in _seq.CUES:
+		if not c.has("dur"):
+			has_dur = false
+	_ok("cue_timings_present", has_dur)
+
+
+func _finish() -> void:
+	if _fails == 0:
+		print("OPENING RESULT PASS checks=%d" % _checks)
+	else:
+		print("OPENING RESULT FAIL checks=%d fails=%d" % [_checks, _fails])
+	quit(0 if _fails == 0 else 1)

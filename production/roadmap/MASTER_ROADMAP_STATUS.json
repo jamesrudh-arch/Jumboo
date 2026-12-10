@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T22:16:11Z",
+  "generated_at": "2026-12-10T23:17:06Z",
   "branch": "arena/ebb627c6-jumboo",
   "head_commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
   "working_tree_dirty": true,
@@ -471,7 +471,7 @@
       "dependencies": [
         "P04.1"
       ],
-      "status": "PASS",
+      "status": "FAIL",
       "tasks": [
         "bake base colour + roughness",
         "verify Godot imports the textures"
@@ -482,13 +482,13 @@
       ],
       "test_command": "bash tools/verify.sh",
       "evidence": "GLB inspection showed base=[] rough=None on every material, so the districts shipped white. Baking to PNG fixed it: TEXPROBE textured_surfaces=4 RESULT PASS through Godot's importer, 620 textures in the manifest.",
-      "defects_open": 0,
+      "defects_open": 1,
       "defects_fixed": 0,
-      "note": "",
+      "note": "CORRECTED IN RUN 10. Previously PASS. On inspection the city GLBs (ashfield_buildings, ashfield_street, all six districts) export ZERO images and ZERO textures, and their materials carry no baseColorFactor - so every surface renders flat grey regardless of geometry. 620 DIFFUSE/ROUGHNESS PNG files exist on disk and are referenced by nothing. The prior PASS cannot be defended. Remedy: tools/pipeline/material_tiles.py (per-material tiling textures, world-proportional UVs) is proven on the M01 intro set and Marcus; it has NOT yet been applied to the district GLBs. This milestone stays FAIL until it is.",
       "next_action": "",
       "blocked_on": "",
       "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
+      "verified_at": "2026-12-10T23:17:06Z"
     },
     {
       "id": "P04.2",
@@ -868,25 +868,28 @@
         "skip/advance"
       ],
       "files_changed": [
-        "tools/pipeline/gen_title_assets.py",
-        "game/assets/title/studio_mark.glb",
-        "game/assets/title/leverage_word.glb",
-        "game/assets/title/cinder_word.glb",
-        "game/scenes/title/title.tscn",
-        "game/scripts/title_sequence.gd",
-        "game/tests/title_capture.gd",
-        "production/runs/run08/ACCEPTANCE_REPORT.md",
-        "production/runs/run09/ACCEPTANCE_REPORT.md"
+        "tools/pipeline/surface_bake.py",
+        "tools/pipeline/material_tiles.py",
+        "tools/pipeline/gen_intro_set.py",
+        "tools/pipeline/texture_character.py",
+        "game/assets/models/m01_room_intro.glb",
+        "game/assets/models/m01_yard_intro.glb",
+        "game/assets/models/marcus_hero.glb",
+        "game/scenes/cinematics/opening.tscn",
+        "game/scripts/opening_cinematic.gd",
+        "game/scripts/cinematic_subtitles.gd",
+        "game/tests/opening_check.gd",
+        "game/tests/opening_capture.gd"
       ],
-      "test_command": "",
+      "test_command": "run_gd opening_check.gd OPENING",
       "evidence": "",
       "defects_open": 0,
       "defects_fixed": 0,
-      "note": "Runs 08 and 09 cleared and committed. Studio mark is real 3D geometry (24,595 v / 37,398 tri) with nine scale/legibility renders; LEVERAGE and CINDER CITY are extruded Anton/Oswald meshes, 3,696 and 7,288 tri, GLBVAL errors=0 warnings=0. Title scene runs a four-phase 16.6 s camera move over the lockup with ember particles and five animated cast behind it. Remaining for this milestone: the ~30 s story cinematic (Marcus, Theo, the call) over real m01_room/m01_yard geometry, plus the audio sting. Run 10 in progress.",
+      "note": "Runs 08 and 09 PASS. Run 10 implements the opening cinematic: a sealed, surfaced M01 interior (2,016 v) and yard (852 v), Marcus on the real 52-bone / 46-clip rig textured via per-material tiles, nine shots over 46.6 s on a single clock, four motion-driven lights, 11 subtitle cues carrying the M01 canon beats, explicit skip, and a title->intro handoff. opening_check.gd passes 25 checks and is in the gate. OUTSTANDING, so not cleared: no audio of any kind (music/ambience/ring/dialogue), no lip sync, no second on-screen character, and the playable mission still loads the older m01_room.glb rather than the new intro set.",
       "next_action": "Build after cinematics infrastructure.",
-      "blocked_on": "",
+      "blocked_on": "audio production (no synthesis capability, no acquired audio assets)",
       "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T22:16:11Z"
+      "verified_at": "2026-12-10T23:17:06Z"
     },
     {
       "id": "P11.1",

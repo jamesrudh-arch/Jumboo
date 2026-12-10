@@ -18,6 +18,13 @@ extends Node3D
 signal phase_advanced(phase: String)
 signal sequence_finished
 
+## The handoff target. V10 fixes the order as studio logo -> LEVERAGE title -> CINDER CITY -> the opening
+## cinematic, so the title's job is not to end on a card and stop; it ends by handing over to the intro.
+## Keeping the path in one constant means the title can be pointed at a different scene (a menu, a chapter
+## select) without editing the sequence logic.
+const NEXT_SCENE := "res://scenes/cinematics/opening.tscn"
+@export var auto_advance := true
+
 const TITLE_DIR := "res://assets/title/"
 const MARCUS := "res://assets/models/marcus_ual.glb"
 
@@ -235,9 +242,21 @@ func advance(dt: float) -> void:
 			finished = true
 			emit_signal("sequence_finished")
 			print("TITLE RESULT finished phases=%d" % PHASES.size())
+			if auto_advance:
+				_go_to_opening()
 			return
 		emit_signal("phase_advanced", String(PHASES[phase_index]["name"]))
 	_apply_phase(phase_index, phase_time / float(phase["duration"]))
+
+
+## Hands over to the opening cinematic. Deferred so the transition never happens inside a physics step or
+## while the phase loop is still unwinding.
+func _go_to_opening() -> void:
+	if not ResourceLoader.exists(NEXT_SCENE):
+		push_warning("Title: next scene missing: " + NEXT_SCENE)
+		return
+	print("TITLE handoff -> ", NEXT_SCENE)
+	get_tree().change_scene_to_file.call_deferred(NEXT_SCENE)
 
 
 ## Each phase drives the geometry, not a texture: scale, rotation and light response carry the transition.

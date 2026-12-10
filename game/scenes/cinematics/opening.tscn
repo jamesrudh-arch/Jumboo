@@ -1,0 +1,97 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/opening_cinematic.gd" id="1_open"]
+[ext_resource type="Script" path="res://scripts/cinematic_subtitles.gd" id="2_subs"]
+
+[sub_resource type="Environment" id="Env_room"]
+background_mode = 1
+background_color = Color(0.012, 0.016, 0.024, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.10, 0.13, 0.20, 1)
+ambient_light_energy = 0.30
+tonemap_mode = 2
+tonemap_exposure = 1.05
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.14
+glow_hdr_threshold = 1.15
+fog_enabled = true
+fog_light_color = Color(0.05, 0.06, 0.09, 1)
+fog_density = 0.010
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.012
+volumetric_fog_albedo = Color(0.55, 0.58, 0.66, 1)
+ssao_enabled = true
+ssao_intensity = 1.3
+ssao_radius = 1.4
+
+[sub_resource type="Environment" id="Env_unused"]
+
+[node name="Opening" type="Node3D"]
+script = ExtResource("1_open")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_room")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 2.05, 5.9)
+fov = 46.0
+near = 0.03
+far = 90.0
+current = true
+
+[node name="Set" type="Node3D" parent="."]
+
+[node name="Marcus" type="Node3D" parent="."]
+
+[node name="BulbLight" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
+rotation = Vector3(-1.5708, 0, 0)
+light_color = Color(1, 0.855, 0.66, 1)
+light_energy = 4.2
+light_indirect_energy = 1.1
+spot_range = 10.0
+spot_angle = 72.0
+spot_attenuation = 1.3
+shadow_enabled = true
+shadow_bias = 0.03
+
+[node name="WindowLight" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 1.85, 0.2)
+rotation = Vector3(-0.35, 1.658, 0)
+light_color = Color(0.62, 0.76, 1, 1)
+light_energy = 7.0
+spot_range = 16.0
+spot_angle = 56.0
+spot_attenuation = 1.05
+shadow_enabled = true
+
+[node name="Fill" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 1.35, -1.6)
+light_color = Color(0.72, 0.78, 0.95, 1)
+light_energy = 1.25
+omni_range = 9.0
+
+[node name="MarcusKey" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.75, 0.55)
+light_color = Color(0.84, 0.89, 1, 1)
+light_energy = 3.4
+omni_range = 6.0
+omni_attenuation = 1.1
+
+[node name="DoorRim" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.92, 1.45, 0.0)
+light_color = Color(0.9, 0.84, 0.72, 1)
+light_energy = 2.0
+omni_range = 4.4
+omni_attenuation = 1.3
+
+[node name="PhoneRingLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 1.09, 2.62)
+light_color = Color(0.55, 0.78, 1, 1)
+light_energy = 0.0
+omni_range = 2.6
+visible = false
+
+[node name="Subtitles" type="CanvasLayer" parent="."]
+script = ExtResource("2_subs")
