@@ -119,7 +119,7 @@ func _on_blur() -> void:
 
 func _on_press(target: Node3D) -> void:
 	if target and target.has_method("interact"):
-		target.interact(player)
+		_route_interaction(target.interact(player))
 	_refresh()
 
 
@@ -129,3 +129,18 @@ func _process(_delta: float) -> void:
 
 func _escape(s: String) -> String:
 	return s.replace("[", "(").replace("]", ")")
+
+## A conversation result carries a mission event key. Discarding it, as the previous version did, made every
+## NPC inert: walking up to Mags and pressing interact returned {"ok": true, "key": "talk_mags"} and nothing
+## consumed it, so the mission's second objective could never be reached by a player even though the
+## controller supported it. Found 2026-11-27 by driving the player interaction route rather than calling
+## mission functions directly.
+func _route_interaction(result: Dictionary) -> void:
+	if not bool(result.get("ok", false)):
+		return
+	var key := String(result.get("key", ""))
+	if key.is_empty():
+		return
+	for n in get_tree().get_nodes_in_group("mission_controller"):
+		if n.has_method("on_world_event"):
+			n.on_world_event(key, result)

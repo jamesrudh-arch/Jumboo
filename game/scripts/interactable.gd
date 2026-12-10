@@ -20,12 +20,17 @@ extends Node3D
 signal investigated(by: Node)
 
 var _used := false
+## Stable per-object identity used for repeatable interactables, so the mission can count DISTINCT sources
+## instead of presses. Without it, one footprint pressed twice satisfied a three-print objective.
+var _interact_id := 0
 var runtime = null
 var _result_count := 0
 
 
 func _ready() -> void:
 	add_to_group("interactable")
+	if _interact_id == 0:
+		_interact_id = int(abs(get_instance_id()) % 100000)
 
 
 func can_interact() -> bool:
@@ -65,9 +70,15 @@ func _notify_mission() -> void:
 	# not repeated presses on the same one.
 	if not once_only and _result_count > 1:
 		return
+	# Repeatable objects report a source-scoped key so the mission can count distinct objects. The exported
+	# `world_event` is never mutated: the mission counts how many objects carry it at startup, and rewriting
+	# it here silently drove that count to zero (which made the footprint objective complete instantly).
+	var key: String = world_event
+	if not once_only:
+		key = "%s:%d" % [world_event, int(_interact_id)]
 	for n in get_tree().get_nodes_in_group("mission_controller"):
 		if n.has_method("on_world_event"):
-			n.on_world_event(world_event, {"evidence": evidence_id, "target": name})
+			n.on_world_event(key, {"evidence": evidence_id, "target": name, "source_id": _interact_id})
 		return
 
 

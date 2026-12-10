@@ -89,3 +89,72 @@ M01 is not yet a measured playthrough and the art baseline is unchanged.
 
 Next eligible milestone: exercise M01 end to end against its canon dossier and record a measured playthrough
 with real interaction results, then continue the district asset work that Run 1's baseline failure demands.
+
+## 6. M01 corrected from "systemically complete" to actually completable by a player
+
+Run 2's earlier section claimed M01 could be driven through its event chain. That was true only when calling
+the mission controller directly. Driving the **player's** route — walking to an object and pressing interact,
+exactly as `hud.gd._on_press` does — exposed two defects that made the mission unfinishable in real play:
+
+1. **NPC results were discarded.** `_on_press` called `target.interact(player)` and threw the returned
+   dictionary away. Greeting Mags returns `{"ok": true, "key": "talk_mags"}`, and the controller listens for
+   exactly that key, but nothing forwarded it. Talking to either witness did nothing, so objective 2 could
+   never be reached. Fixed by routing the result's `key` into `on_world_event` in `hud.gd` and
+   `mission_hud.gd`. **This is the most serious gameplay defect found so far: a full stop on the campaign's
+   first mission, invisible to every data-level test.**
+
+2. **A footprint could be farmed.** Repeatable traces incremented progress on every press, so one print
+   pressed three times satisfied an objective requiring three separate prints. Fixed by emitting a
+   source-scoped key (`footprint:<id>`) and counting **distinct** sources in the controller.
+
+A third consequence was found while fixing (2) and is worth recording as a lesson: the controller counts
+footprint objects at startup by comparing each interactable's **exported** `world_event` to `"footprint"`.
+The first fix mutated that property at runtime, which drove the count to zero and made the objective complete
+instantly. The measurement corrupted the thing it measured. The export is now never mutated.
+
+### Verified, in one clean run from a fresh user-data directory
+
+```
+M01 PASS fresh boot starts at objective 0 / search_home
+M01 PASS world reports 3 footprint traces
+M01 PASS searching four items completes objective 0
+M01 PASS a used object cannot be farmed
+M01 PASS pressing one print three times counts once
+M01 PASS three distinct prints complete objective 1
+M01 PASS talking to Mags reaches the decision
+M01 PASS decision recorded                  (protect_mags)
+M01 PASS protecting Mags sets its consequence
+M01 PASS decision completes objective 2
+M01 PASS all four objectives complete       [true, true, true, true]
+M01 PASS mission recorded complete
+M01 PASS first debt token awarded           tokens=1
+M01 PASS checkpoint file written
+M01 PASS resumed at the saved objective     2 -> 2
+M01 PASS resumed in the saved phase         question_witness -> question_witness
+M01 PASS objective flags restored           [true, true, false, false]
+M01 RESULT PASS checks=19 failures=0
+```
+
+`game/tests/m01_playthrough_check.gd` is the permanent suite (19 checks, both scenarios). It deletes the
+checkpoint first and asserts the authored boot state, because an earlier ad-hoc run left a **completed**
+checkpoint behind and a later run then "passed" by starting at objective 4 and doing nothing. That false pass
+is recorded here deliberately: state leakage between runs is exactly how a suite reports green while the
+thing it tests is broken.
+
+## 7. What this does and does not establish
+
+Established: the mission logic, the four world-event objectives, the two-way decision, the consequence
+system, the debt token, and mid-mission checkpoint persistence all work, driven through the player's own
+interaction route.
+
+**Not established — and this is the honest boundary:**
+- **No human playthrough.** These are scripted interactions at chosen positions, not a person playing. The
+  V10 baseline of 8–10 minutes of meaningful play per mission has **not** been measured; the scripted path
+  takes seconds. Pacing, clarity, frustration and fun are unmeasured and unclaimed.
+- **No combat, stealth, pursuit or traffic involvement** — M01 is an investigation mission, and the systems
+  that missions from M02 onward depend on are still unbuilt.
+- **The protect/expose decision has not been compared for consequence quality.** Only `protect_mags` was
+  driven; `expose_mags` (which raises heat) is unexercised.
+- **Quest markers do not exist.** A player is told four things are out of place but has no marker or compass
+  to find them; discoverability is untested and likely poor.
+- **Art quality is unchanged.** The flat, the street and the character still present the synthetic baseline.

@@ -27,6 +27,8 @@ const OBJECTIVE_KEYS := ["search_home", "reconstruct_route", "question_witness",
 
 var runtime = null
 var current_objective: int = 0
+## Distinct footprint objects already traced, so repeats do not inflate progress.
+var _footprint_sources := {}
 var phase: String = "start"
 
 ## Progress bookkeeping that survives a checkpoint.
@@ -114,12 +116,17 @@ func on_world_event(key: String, payload: Dictionary = {}) -> void:
 			state["found_receipt"] = true
 			_say("Marcus", "Collection flat. Address is three streets over.")
 			_check_search()
-		"footprint":
-			state["footprints_traced"] = int(state["footprints_traced"]) + 1
+		_ when key.begins_with("footprint"):
+			# Count DISTINCT footprint objects. Keys arrive as "footprint:<id>" so pressing the same print
+			# twice cannot satisfy an objective that requires three separate traces.
+			var src: int = int(payload.get("source_id", -1))
+			if not _footprint_sources.has(src):
+				_footprint_sources[src] = true
+				state["footprints_traced"] = int(state["footprints_traced"]) + 1
 			# Objective 1 is "reconstruct the forced-entry route" - the prints. An earlier revision
 			# completed index 2 here, which skipped the witness step and left the mission unable to close.
-			if int(state["footprints_traced"]) >= int(state["footprints_total"]) \
-					and int(state["footprints_total"]) > 0:
+			if int(state["footprints_total"]) > 0 \
+					and int(state["footprints_traced"]) >= int(state["footprints_total"]):
 				_complete(1)
 		"talk_mags":
 			_open_mags_choice()
