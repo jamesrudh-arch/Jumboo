@@ -1,31 +1,34 @@
 extends SceneTree
-## Captures the real game scene from several authored viewpoints, for run evidence.
+## Captures ONE authored view of the real game scene per process.
 ##
-## Two things this gets right that naive captures do not, both learned by producing black or duplicate
-## frames first:
+## Three hard-won constraints shape this tool. All three produced black or duplicated frames first:
 ##
-##  1. CAPTURE THROUGH A SUBVIEWPORT. In this headless Vulkan configuration the ROOT viewport's 3D pass
-##     comes back black. A SubViewport with own_world_3d = true renders the same scene correctly.
-##  2. DISARM THE SCENE'S OWN CAMERA. The scene ships a Camera3D with current = true. It re-claims
-##     "current" when it enters the tree, silently overriding a camera added earlier, so every "view"
-##     comes out as the identical player shot. The scene camera is explicitly stood down first.
+##  1. THE VIEWPORT RENDERS ONCE. In this headless Vulkan configuration a SubViewport draws its first
+##     frame and then stops updating: moving the camera afterwards changes nothing, and every capture is
+##     byte-identical. Measured directly - after moving the camera far away the image diff was exactly
+##     0.00000. So the camera MUST be in place before the first render, and each process captures exactly
+##     one view. Do not loop over views.
+##  2. THE SCENE'S OWN CAMERA WINS. `ashfield.tscn` ships a Camera3D with current = true; it re-claims
+##     "current" when it enters the tree, overriding a camera added before add_child(). It is stood down
+##     explicitly.
+##  3. THE ROOT VIEWPORT IS BLACK. Captures must come from a SubViewport with own_world_3d = true.
 ##
-## Env: CAPTURE_OUT (directory), VIEWS (comma separated: player,room,street,wide)
-## Run: godot --headless --rendering-driver vulkan --path game --script res://../tools/...  (see runner)
+## Env: CAPTURE_OUT (directory), VIEW (player | room | street | wide)
+## Run: GODOT_BIN ... --headless --rendering-driver vulkan --path game --script res://tests/_capture.gd
+
+const VIEWS := {
+	"player": {},
+	"room":   {"pos": Vector3(-4.8, 2.1, 2.6), "look": Vector3(-4.8, 1.25, 6.6)},
+	"street": {"pos": Vector3(3.5, 2.0, 18.0), "look": Vector3(-6.0, 2.0, 2.0)},
+	"wide":   {"pos": Vector3(70.0, 34.0, 46.0), "look": Vector3(14.0, 5.0, -60.0)},
+	"south":  {"pos": Vector3(-1.0, 2.4, 26.0), "look": Vector3(-8.0, 1.6, 2.0)},
+	"roof":   {"pos": Vector3(6.0, 5.0, -4.0), "look": Vector3(-6.0, 2.0, 4.0)},
+}
 
 var _f := 0
 var _vp: SubViewport
-var _inst: Node
-var _cam: Camera3D
-var _views: PackedStringArray = []
 var _out := "/tmp/capture"
-
-const SHOTS := {
-	"player": {"pos": Vector3.ZERO, "use_player_cam": true},
-	"room":   {"pos": Vector3(-4.8, 2.1, 2.6), "look": Vector3(-4.8, 1.25, 6.6)},
-	"street": {"pos": Vector3(3.5, 2.0, 18.0), "look": Vector3(-6.0, 2.0, 2.0)},
-	"wide":   {"pos": Vector3(16.0, 11.0, 30.0), "look": Vector3(-4.0, 3.0, 0.0)},
-}
+var _view := "player"
 
 
 func _initialize() -> void:
@@ -33,10 +36,9 @@ func _initialize() -> void:
 	if _out == "":
 		_out = "/tmp/capture"
 	DirAccess.make_dir_recursive_absolute(_out)
-	var v := OS.get_environment("VIEWS")
-	if v == "":
-		v = "player,room,street,wide"
-	_views = v.split(",", false)
+	_view = OS.get_environment("VIEW")
+	if _view == "":
+		_view = "player"
 
 	_vp = SubViewport.new()
 	_vp.size = Vector2i(1280, 720)
@@ -45,28 +47,26 @@ func _initialize() -> void:
 	root.add_child(_vp)
 
 	var ps: PackedScene = load("res://scenes/ashfield.tscn")
-	_inst = ps.instantiate()
-	_vp.add_child(_inst)
+	var inst: Node = ps.instantiate()
+	_vp.add_child(inst)
 
-	# Stand down every camera that shipped in the scene, so ours is authoritative.
-	for n in _inst.find_children("*", "Camera3D", true, false):
+	for n in inst.find_children("*", "Camera3D", true, false):
 		(n as Camera3D).current = false
 
-	_cam = Camera3D.new()
-	_cam.fov = 70.0
-	_cam.far = 2000.0
-	_vp.add_child(_cam)
-	_cam.current = true
+	var cam := Camera3D.new()
+	cam.fov = 70.0
+	cam.far = 2000.0
+	_vp.add_child(cam)
+	_vp.size = Vector2i(1280, 720)
 
-
-func _apply(view: String) -> void:
-	var spec: Dictionary = SHOTS.get(view, SHOTS["player"])
-	if bool(spec.get("use_player_cam", false)):
-		var pc: Node3D = _inst.get_node_or_null("Player/CameraPivot/CameraArm/Camera3D")
+	var spec: Dictionary = VIEWS.get(_view, {})
+	if spec.is_empty():
+		var pc: Node3D = inst.get_node_or_null("Player/CameraPivot/CameraArm/Camera3D")
 		if pc != null:
-			_cam.global_transform = pc.global_transform
-			return
-	_cam.look_at_from_position(spec["pos"], spec["look"], Vector3.UP)
+			cam.global_transform = pc.global_transform
+	else:
+		cam.look_at_from_position(spec["pos"], spec["look"], Vector3.UP)
+	cam.current = true
 
 
 func _mean(img: Image) -> float:
@@ -82,19 +82,12 @@ func _mean(img: Image) -> float:
 
 func _process(_d: float) -> bool:
 	_f += 1
-	# Give physics and the district builder time, then take one view every 18 frames.
-	if _f < 40:
-		return false
-	var idx := (_f - 40) / 18
-	if (_f - 40) % 18 != 0 or idx >= _views.size():
-		if idx >= _views.size():
-			print("CAPTURE RESULT OK views=%d" % _views.size())
-			quit()
-		return false
-	var view := _views[idx]
-	_apply(view)
-	var img: Image = _vp.get_texture().get_image()
-	var path := "%s/%02d_%s.png" % [_out, idx + 1, view]
-	img.save_png(path)
-	print("CAPTURE %s -> %s mean_luma=%.4f" % [view, path.get_file(), _mean(img)])
+	if _f == 45:
+		var img: Image = _vp.get_texture().get_image()
+		var path := "%s/%s.png" % [_out, _view]
+		img.save_png(path)
+		print("CAPTURE view=%s size=%s mean_luma=%.4f -> %s" % [
+			_view, img.get_size(), _mean(img), path.get_file()])
+		print("CAPTURE RESULT OK")
+		quit()
 	return false

@@ -78,32 +78,49 @@ Produced and verified in-engine runtime evidence, then fixed what the evidence e
 `playtest_ashfield.gd`: `spawn_y=1.399`, `settled_y=1.399`, `on_floor=true`, `vy=0.000`,
 `y_range=1.399..1.399` over 231 frames, walked without falling — **PASS**.
 
-## 4. Capture-path findings (these caused several false "the scene is black" conclusions)
+## 4. Capture-path findings (these caused several false conclusions, mine included)
 
-Recorded because they will be hit again by anyone capturing frames here.
+Recorded because anyone capturing frames here will hit them.
 
-* **The root viewport's 3D pass returns black frames** in this headless configuration. Captures must come
-  from a `SubViewport` with `own_world_3d = true`. This is a capture limitation, **not** a game defect.
-  An earlier conclusion in this session that "district_builder.gd prevents rendering" was an artefact of
-  this and is retracted.
+* **The viewport renders ONE frame and then stops updating.** Measured directly: after moving the camera far
+  away, the image difference was exactly `0.00000`. This is why four supposedly different views came out
+  byte-identical. A capture tool must place the camera before the first render and take **one view per
+  process**.
+* **The root viewport's 3D pass returns black frames.** Captures must use a `SubViewport` with
+  `own_world_3d = true`.
 * **The scene's own `Camera3D` re-claims `current`** when it enters the tree, silently overriding a camera
-  added before `add_child()`. Four "different views" came out byte-identical until the scene cameras were
-  explicitly stood down.
-* A `SpringArm3D` will collide with the player's own capsule unless the body is excluded; this was added to
-  `player_controller.gd`.
+  added before `add_child()`. Scene cameras are now stood down explicitly.
+* **Reading the SubViewport texture in the same frame you change a node's visibility returns the stale
+  frame**, which made every probe diff exactly zero.
+* Hiding the `CanvasLayer` nodes blacks out the capture in this configuration.
+
+**Two of my own intermediate conclusions in this run were wrong and are retracted:**
+
+* *"`district_builder.gd` prevents the scene from rendering."* It does not. That conclusion came from a
+  harness that reparented the `District` node, not from the game.
+* *"`ashfield_street.glb` is 4 vertices / 2 triangles."* It is **2,072 vertices / 1,194 triangles**. I had
+  read only the first of its six primitives. `tools/pipeline/glb_stats.py` now reports whole-file figures
+  and is the only number quoted anywhere in this report.
 
 ## 5. Known open defects
 
-* **A large flat horizontal slab cuts across the street** in every third-person view (visible as the solid
-  band in `evidence/views/03_street.png`). A hide-one-node-at-a-time bisect was inconclusive because the
-  luminance probe was contaminated by the HUD overlay. Ownership is **not yet identified**. Reproduced
-  reliably; **OPEN**.
-* **The in-block camera sits outside the room.** The interior room's rear wall is at z≈9.1 and the spring
-  arm resolves to z=10.2, so the player camera looks at wall backfaces. The boom was shortened to 2.4 m and
+* **The city is a massing blockout, not production architecture.** Measured with
+  `tools/pipeline/glb_stats.py` (`evidence/glb_stats_ashfield.txt`): the whole Ashfield district is
+  2,072 + 41,352 + 10,104 + 7,092 vertices across street, buildings, props and interiors. Buildings average
+  roughly 35 triangles each over 15+ blocks. Vertices/triangles ratios of 1.74–2.05 mean every triangle is
+  disconnected — no welded, shaded surface. The wide view (`evidence/renders/wide.png`) shows the row of
+  blocks; it reads as boxes with window decals, not as a Port Harcourt terrace. This is the concrete form of
+  the standing `FAIL_ASSET_BASELINE`. **OPEN** — the single largest quality gap in the project.
+* **District surfaces are synthetic placeholder atlases**, not researched PBR scans
+  (`docs/evidence/godot/04_district_texture_atlas_synthetic.png`). **OPEN**.
+* **The in-block player camera sits outside the room.** The interior room's rear wall is at z≈9.1 and the
+  spring arm resolves to z=10.2, so the camera looks at wall backfaces. The boom was shortened to 2.4 m and
   the player body excluded from the arm, but the placement still needs a proper fix. **OPEN**.
-* **District textures are synthetic placeholder atlases.** Carried forward from Run 01 as
-  `FAIL_ASSET_BASELINE`; now backed by an extracted atlas image. **OPEN** — needs researched CC0 PBR maps.
-* **No vehicle asset.** See §7.
+* **An unowned flat slab crosses the street** in third-person views. Ownership was not identified: the
+  bisect was invalidated first by the frozen-viewport bug and then by HUD contamination. Repro:
+  `tools/runtime/capture_scene.gd` with `VIEW=street`. **OPEN**.
+* **`mission_campaign_check` exceeds a 300 s timeout** partway through the 48-mission sweep (reaches M24
+  with no failures). It needs either a longer budget in the gate or splitting per district. **OPEN**.
 
 ## 6. Blockers (external, with precise causes)
 
