@@ -1,0 +1,75 @@
+<!doctype html><html><head><meta charset='utf-8'>
+<title>LEVERAGE: CINDER CITY - Master Roadmap Status</title>
+<style>
+body{background:#0d1117;color:#c9d1d9;font:14px ui-monospace,Menlo,monospace;padding:24px}
+h1{font-size:18px;color:#e6edf3} h2{font-size:15px;color:#7ee787;margin-top:28px}
+table{border-collapse:collapse;width:100%;margin-top:10px}
+th,td{border-bottom:1px solid #21262d;padding:6px 8px;text-align:left;vertical-align:top}
+th{color:#8b949e;font-weight:600;font-size:12px;text-transform:uppercase}
+.st{padding:1px 7px;border-radius:10px;font-size:11px;white-space:nowrap}
+.st.pass{background:#12351f;color:#7ee787} .st.fail{background:#3d1418;color:#ff7b72}
+.st.blocked{background:#3a2d10;color:#e3b341} .st.wip{background:#132a44;color:#79c0ff}
+.st.ns{background:#21262d;color:#8b949e} .st.unv{background:#2d2340;color:#d2a8ff}
+.sum{display:flex;gap:22px;flex-wrap:wrap;margin:14px 0 6px}
+.sum div{background:#161b22;border:1px solid #21262d;border-radius:8px;padding:10px 16px}
+.sum b{display:block;font-size:22px;color:#e6edf3}
+small{color:#8b949e}
+</style></head><body>
+<h1>LEVERAGE: CINDER CITY &middot; Master Roadmap Status</h1>
+<small>branch <b>arena/ebb627c6-jumboo</b> &middot; HEAD <code>47590f4fbb33526d423bbb7e269f79da434087dd</code> &middot; generated 2026-12-10T02:28:04Z
+&middot; working tree DIRTY</small>
+<div class='sum'>
+<div><b>40</b>milestones</div>
+<div><b>10</b>PASS</div>
+<div><b>9</b>IN_PROGRESS</div>
+<div><b>7</b>BLOCKED_EXTERNAL</div>
+<div><b>1</b>FAIL</div>
+<div><b>13</b>NOT_STARTED</div>
+<div><b>25.0%</b>verified completion</div>
+</div>
+<table><thead><tr><th>ID</th><th>Phase</th><th>Milestone</th><th>Status</th>
+<th>Requirements</th><th>Blocker / note / next</th></tr></thead><tbody>
+<tr class='pass'><td>P00.1</td><td>0</td><td>Repository baseline recorded</td><td><span class='st pass'>PASS</span></td><td>V10.3 §1, V10.3 §2</td><td></td></tr>
+<tr class='pass'><td>P00.2</td><td>0</td><td>Canon traceability baseline</td><td><span class='st pass'>PASS</span></td><td>V10 §13, V10.1 §13</td><td></td></tr>
+<tr class='pass'><td>P00.3</td><td>0</td><td>Environment capability report</td><td><span class='st pass'>PASS</span></td><td>V10.1 §3, V10.3 Phase 00</td><td>Blender GUI and Godot GUI remain BLOCKED_EXTERNAL - see P00.4/P00.5.</td></tr>
+<tr class='pass'><td>P00.4</td><td>0</td><td>Blender 5.2.5 LTS operational</td><td><span class='st pass'>PASS</span></td><td>V10 §14.2, V10.1 §3</td><td></td></tr>
+<tr class='blocked'><td>P00.5</td><td>0</td><td>Blender graphical editor window</td><td><span class='st blocked'>BLOCKED_EXTERNAL</span></td><td>V10.1 §3 Blender acceptance</td><td>Official Blender GUI tarball (download.blender.org) or a display server.</td></tr>
+<tr class='blocked'><td>P00.6</td><td>0</td><td>Godot 4.7 graphical editor window</td><td><span class='st blocked'>BLOCKED_EXTERNAL</span></td><td>V10.1 §3 Godot acceptance</td><td>A Godot build with an X11/Wayland driver plus a display server.</td></tr>
+<tr class='wip'><td>P01.1</td><td>1</td><td>External resource research</td><td><span class='st wip'>IN_PROGRESS</span></td><td>V10.2 §4, V10.3 Phase 01</td><td>Continue category-by-category; mark unreachable libraries explicitly.</td></tr>
+<tr class='blocked'><td>P01.2</td><td>1</td><td>iOS deployment route established early</td><td><span class='st blocked'>BLOCKED_EXTERNAL</span></td><td>V10.2 device qualification, V10.3 user addendum</td><td>macOS host with Xcode and an Apple Developer signing identity.</td></tr>
+<tr class='pass'><td>P02.1</td><td>2</td><td>Asset provenance register</td><td><span class='st pass'>PASS</span></td><td>V10.2 §4, V10.1 §15</td><td></td></tr>
+<tr class='pass'><td>P03.1</td><td>3</td><td>Reproducible build + gate</td><td><span class='st pass'>PASS</span></td><td>V10.3 Phase 03</td><td></td></tr>
+<tr class='pass'><td>P03.2</td><td>3</td><td>Save architecture with migration</td><td><span class='st pass'>PASS</span></td><td>V10.1 §9, V10.3 Phase 03</td><td></td></tr>
+<tr class='wip'><td>P04.1</td><td>4</td><td>District visual identity (art direction)</td><td><span class='st wip'>IN_PROGRESS</span></td><td>V10.2 §1, V10.3 Phase 04</td><td>Regenerate all 24 blocks, inspect all 6 districts, correct defects.</td></tr>
+<tr class='blocked'><td>P04.2</td><td>4</td><td>In-engine visual benchmark</td><td><span class='st blocked'>BLOCKED_EXTERNAL</span></td><td>V10.2 §6, V10.3 Phase 04 exit gate</td><td>P00.6.</td></tr>
+<tr class='pass'><td>P05.1</td><td>5</td><td>Marcus rig + animation set</td><td><span class='st pass'>PASS</span></td><td>V10 §character, V10.3 Phase 05</td><td></td></tr>
+<tr class='wip'><td>P05.2</td><td>5</td><td>Named cast + civilian/enemy NPC foundations</td><td><span class='st wip'>IN_PROGRESS</span></td><td>V10.3 Phase 05</td><td>Generate distinct character meshes per cast role.</td></tr>
+<tr class='wip'><td>P06.1</td><td>6</td><td>Connected city / navigation</td><td><span class='st wip'>IN_PROGRESS</span></td><td>V10.3 Phase 06</td><td>Districts load; they are not yet connected by a traversable route between them.</td></tr>
+<tr class='wip'><td>P07.1</td><td>7</td><td>Six districts produced (geometry + identity)</td><td><span class='st wip'>IN_PROGRESS</span></td><td>V10.3 Phase 07</td><td>Regenerate with new art modules and re-inspect all six.</td></tr>
+<tr class='wip'><td>P07.2</td><td>7</td><td>Enterable furnished interiors</td><td><span class='st wip'>IN_PROGRESS</span></td><td>V10.3 Phase 07</td><td>Interior shells exist with walls/floor/ceiling/bulb; they are not furnished.</td></tr>
+<tr class='ns'><td>P07.3</td><td>7</td><td>Rooftops, NPC population, traffic, vehicles</td><td><span class='st ns'>NOT_STARTED</span></td><td>V10.3 Phase 07</td><td>Scheduled after Phase 06 navigation.</td></tr>
+<tr class='pass'><td>P08.1</td><td>8</td><td>Mission runtime and campaign</td><td><span class='st pass'>PASS</span></td><td>V10 §mission, V10.3 Phase 11-13</td><td></td></tr>
+<tr class='ns'><td>P08.2</td><td>8</td><td>Five combat disciplines</td><td><span class='st ns'>NOT_STARTED</span></td><td>V10 §combat, V10.3 Phase 08</td><td>combat.gd currently implements one strike path shared by all actors.</td></tr>
+<tr class='wip'><td>P08.3</td><td>8</td><td>Persistent systems: Ledger, Exposure, Heat, Open Line</td><td><span class='st wip'>IN_PROGRESS</span></td><td>V10 §persistence, V10.3 Phase 08</td><td>Implement as first-class systems with UI.</td></tr>
+<tr class='ns'><td>P08.4</td><td>8</td><td>Vehicles, inventory, armory, settings</td><td><span class='st ns'>NOT_STARTED</span></td><td>V10.3 Phase 08</td><td>Scheduled after Phase 06.</td></tr>
+<tr class='ns'><td>P09.1</td><td>9</td><td>Warehouse safehouse</td><td><span class='st ns'>NOT_STARTED</span></td><td>V10.3 Phase 09</td><td>Build after interior production.</td></tr>
+<tr class='ns'><td>P10.1</td><td>10</td><td>Opening: logo, title, cinematic, transition</td><td><span class='st ns'>NOT_STARTED</span></td><td>V10 §10, V10.3 Phase 10</td><td>Build after cinematics infrastructure.</td></tr>
+<tr class='pass'><td>P11.1</td><td>11</td><td>M01 individually authored</td><td><span class='st pass'>PASS</span></td><td>V10.3 Phase 11</td><td></td></tr>
+<tr class='fail'><td>P11.2</td><td>11</td><td>M02-M16 individually authored</td><td><span class='st fail'>FAIL</span></td><td>V10.3 Phase 11, V10.2 no generic templates</td><td>Author per-mission content (cast, dialogue, encounter layout, cinematics) on top of the runtime, starting with M02.</td></tr>
+<tr class='ns'><td>P12.1</td><td>12</td><td>M17-M32 individually authored</td><td><span class='st ns'>NOT_STARTED</span></td><td>V10.3 Phase 12</td><td>After P11.2.</td></tr>
+<tr class='ns'><td>P13.1</td><td>13</td><td>M33-M48 individually authored</td><td><span class='st ns'>NOT_STARTED</span></td><td>V10.3 Phase 13</td><td>After P12.1.</td></tr>
+<tr class='ns'><td>P13.2</td><td>13</td><td>M38 betrayal + unreliable HUD</td><td><span class='st ns'>NOT_STARTED</span></td><td>V10.3 Phase 13 special verification</td><td>After M38 authored.</td></tr>
+<tr class='ns'><td>P13.3</td><td>13</td><td>M46 Theo revelation</td><td><span class='st ns'>NOT_STARTED</span></td><td>V10.3 Phase 13</td><td>After M46 authored.</td></tr>
+<tr class='ns'><td>P13.4</td><td>13</td><td>M48 Vane finale + Theo choice</td><td><span class='st ns'>NOT_STARTED</span></td><td>V10.3 Phase 13</td><td>After M48 authored.</td></tr>
+<tr class='ns'><td>P14.1</td><td>14</td><td>Six playable interludes</td><td><span class='st ns'>NOT_STARTED</span></td><td>V10.3 Phase 14</td><td>Author interlude 1 as a playable scene.</td></tr>
+<tr class='wip'><td>P15.1</td><td>15</td><td>Four reachable endings</td><td><span class='st wip'>IN_PROGRESS</span></td><td>V10 §04 endings, V10.3 Phase 15</td><td>Author ending presentation; blocked on M48 authored (P13.4).</td></tr>
+<tr class='blocked'><td>P16.1</td><td>16</td><td>Audio production</td><td><span class='st blocked'>BLOCKED_EXTERNAL</span></td><td>V10 §7, V10.3 Phase 16</td><td>An audio output device.</td></tr>
+<tr class='wip'><td>P17.1</td><td>17</td><td>UI, input and mobile experience</td><td><span class='st wip'>IN_PROGRESS</span></td><td>V10.3 Phase 17</td><td>Build main menu and pause.</td></tr>
+<tr class='blocked'><td>P17.2</td><td>17</td><td>iPhone 16 + iPhone 13 mini qualification</td><td><span class='st blocked'>BLOCKED_EXTERNAL</span></td><td>V10.1 §8, V10.3 Phase 17</td><td>Physical devices + macOS/Xcode.</td></tr>
+<tr class='ns'><td>P18.1</td><td>18</td><td>Full campaign regression</td><td><span class='st ns'>NOT_STARTED</span></td><td>V10.3 Phase 18</td><td>After campaign phases.</td></tr>
+<tr class='blocked'><td>P19.1</td><td>19</td><td>Performance + device qualification</td><td><span class='st blocked'>BLOCKED_EXTERNAL</span></td><td>V10 §14, V10.3 Phase 19</td><td>Target hardware.</td></tr>
+<tr class='ns'><td>P20.1</td><td>20</td><td>Release candidate verification</td><td><span class='st ns'>NOT_STARTED</span></td><td>V10.3 Phase 20</td><td>Last.</td></tr>
+</tbody></table>
+<p><small>Verified completion counts PASS only. BLOCKED and UNVERIFIED stay in the denominator
+(V10.1 &sect;13).</small></p>
+</body></html>
