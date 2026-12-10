@@ -1,0 +1,151 @@
+extends SceneTree
+## Measures the prototype vehicle controller: suspension, acceleration, steering, braking and entry/exit.
+##
+## This tests PHYSICS AND INTERACTION, not art. The mesh is a CC0 low-poly toy car and this run must never be
+## read as the R1.6 vehicle pilot passing - that requires a production cabin with glass, seats, belts,
+## dashboard, gauges and mirrors, and R1.6 classifies low-poly starter packs as STUDY ONLY.
+##
+## Uses GLTFDocument at runtime so it does not depend on an editor import having run.
+##
+## Note on the controller contract: the car deliberately does not drive without a driver. The first version
+## of this test pressed the throttle with no driver aboard, measured 1.01 m/s, and reported three failures -
+## correct behaviour mistaken for a defect. `enter()` is therefore part of the scenario, and `exit()` is
+## tested too because a car that keeps rolling after the driver leaves is a bug.
+
+var _f := 0
+var _car: VehicleBody3D
+var _start := Vector3.ZERO
+var _top := 0.0
+var _h0 := 0.0
+var _fails := 0
+var _speed_on_exit := 0.0
+var _wheeled := false
+
+
+func _check(ok: bool, name: String, detail: String = "") -> void:
+	if ok:
+		print("CAR PASS %s %s" % [name, detail])
+	else:
+		_fails += 1
+		print("CAR FAIL %s %s" % [name, detail])
+
+
+func _wheel(parent: Node3D, at: Vector3, front: bool) -> void:
+	var w := VehicleWheel3D.new()
+	w.position = at
+	w.use_as_steering = front
+	w.use_as_traction = not front
+	w.wheel_radius = 0.36
+	w.wheel_rest_length = 0.22
+	w.suspension_travel = 0.22
+	w.suspension_stiffness = 42.0
+	w.suspension_max_force = 12000.0
+	w.damping_compression = 1.6
+	w.damping_relaxation = 2.1
+	w.wheel_friction_slip = 2.6
+	parent.add_child(w)
+
+
+func _initialize() -> void:
+	var world := Node3D.new()
+	root.add_child(world)
+	var ground := StaticBody3D.new()
+	var gs := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(600, 1, 600)
+	gs.shape = box
+	ground.add_child(gs)
+	ground.position = Vector3(0, -0.5, 0)
+	world.add_child(ground)
+
+	var doc := GLTFDocument.new()
+	var st := GLTFState.new()
+	var err := doc.append_from_file("res://assets/vehicles/proto_car.glb", st)
+	print("CAR load_err=%d" % err)
+	var model: Node = doc.generate_scene(st) if err == OK else null
+	if model != null:
+		print("CAR model_mesh_instances=%d" % model.find_children("*", "MeshInstance3D", true, false).size())
+
+	_car = VehicleBody3D.new()
+	_car.name = "CarBody"
+	_car.mass = 1200.0
+	_car.set_script(load("res://scripts/vehicle_proto.gd"))
+	_wheel(_car, Vector3(-0.85, -0.25, -1.15), true)
+	_wheel(_car, Vector3(0.85, -0.25, -1.15), true)
+	_wheel(_car, Vector3(-0.85, -0.25, 1.15), false)
+	_wheel(_car, Vector3(0.85, -0.25, 1.15), false)
+	var cs := CollisionShape3D.new()
+	var cb := BoxShape3D.new()
+	cb.size = Vector3(1.9, 0.7, 3.6)
+	cs.shape = cb
+	_car.add_child(cs)
+	_car.position = Vector3(0, 1.3, 0)
+	world.add_child(_car)
+	if model != null:
+		model.name = "CarMesh"
+		_car.add_child(model)
+	_start = _car.global_position
+
+
+func _grounded() -> int:
+	var n := 0
+	for c in _car.get_children():
+		if c is VehicleWheel3D and (c as VehicleWheel3D).is_in_contact():
+			n += 1
+	return n
+
+
+func _process(_d: float) -> bool:
+	_f += 1
+	if _car == null:
+		return false
+
+	if _f == 40:
+		print("CAR settle_y=%.3f grounded=%d/4" % [_car.global_position.y, _grounded()])
+		_check(_grounded() >= 3, "wheels_contact_ground", "grounded=%d/4" % _grounded())
+		_check(_car.global_position.y > 0.4, "chassis_not_sunk", "y=%.2f" % _car.global_position.y)
+		# No driver aboard: the car must NOT drive. Only horizontal travel counts - the chassis is still
+		# dropping onto its springs at this point, and distance_to() was including that fall (0.71 m of
+		# vertical drop) so the first version of this check reported "moved 0.74 m" as a failure.
+		_start = _car.global_position
+		Input.action_press("move_forward")
+	if _f == 120:
+		var a := Vector2(_car.global_position.x, _car.global_position.z)
+		var b := Vector2(_start.x, _start.z)
+		var drift: float = a.distance_to(b)
+		_check(drift < 0.35, "no_motion_without_driver", "horizontal_moved=%.2f m" % drift)
+		_car.call("enter", _car)
+		_start = _car.global_position
+	if _f > 120 and _f < 300:
+		_top = max(_top, _car.linear_velocity.length())
+	if _f == 300:
+		var d: float = _car.global_position.distance_to(_start)
+		print("CAR travelled=%.2f top=%.2f m/s" % [d, _top])
+		_check(d > 3.0, "accelerates", "travelled=%.2f m" % d)
+		_check(_top > 2.0, "reaches_speed", "top=%.2f m/s" % _top)
+		_h0 = _car.global_rotation.y
+		Input.action_release("move_forward")
+		Input.action_press("move_left")
+	if _f == 380:
+		var t: float = abs(_car.global_rotation.y - _h0)
+		print("CAR steer_delta=%.3f rad" % t)
+		_check(t > 0.05, "steering_turns_car", "delta=%.3f rad" % t)
+		Input.action_release("move_left")
+		Input.action_press("move_back")
+	if _f == 460:
+		Input.action_release("move_back")
+		var spd: float = _car.linear_velocity.length()
+		print("CAR after_brake speed=%.2f (top %.2f)" % [spd, _top])
+		_check(spd < _top, "brakes_slows_car", "speed=%.2f vs top=%.2f" % [spd, _top])
+		_speed_on_exit = spd
+		_car.call("exit")
+	if _f == 520:
+		var spd2: float = _car.linear_velocity.length()
+		print("CAR after_exit speed=%.2f" % spd2)
+		_check(spd2 < 0.7, "stops_after_exit", "speed=%.2f" % spd2)
+		print("CAR RESULT %s fails=%d" % ["PASS" if _fails == 0 else "FAIL", _fails])
+		quit(0 if _fails == 0 else 1)
+	if _f > 560:
+		print("CAR RESULT FAIL timed_out")
+		quit(1)
+	return false
