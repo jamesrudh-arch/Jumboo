@@ -25,7 +25,11 @@ var _attack_anim_t := 0.0
 
 @onready var camera_pivot: Node3D = get_node_or_null("../CameraPivot")
 @onready var model: Node3D = get_node_or_null("Model")
-@onready var camera: Camera3D = get_node_or_null("../CameraPivot/Camera3D")
+@onready var camera: Camera3D = get_node_or_null("../CameraPivot/CameraArm/Camera3D")
+# The camera sits at the end of a SpringArm3D so walls and ceilings cannot be clipped through. Pitch is
+# applied to the arm (which rotates the camera about the pivot); the camera itself must stay unrotated or
+# the spring would aim along the wrong axis.
+@onready var camera_arm: SpringArm3D = get_node_or_null("../CameraPivot/CameraArm")
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var _focused: Node3D = null
@@ -68,17 +72,15 @@ func _find_anim(n: Node) -> AnimationPlayer:
 func apply_look(delta_px: Vector2) -> void:
 	if camera_pivot:
 		camera_pivot.rotate_y(-delta_px.x * mouse_sensitivity * 1.6)
-	if camera:
-		camera.rotate_x(-delta_px.y * mouse_sensitivity * 1.6)
-		camera.rotation.x = clampf(camera.rotation.x, -1.2, 0.7)
+	if camera_arm:
+		camera_arm.rotation.x = clampf(camera_arm.rotation.x - delta_px.y * mouse_sensitivity * 1.6, -1.2, 0.7)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and camera_pivot:
 		camera_pivot.rotate_y(-event.relative.x * mouse_sensitivity)
-		if camera:
-			camera.rotate_x(-event.relative.y * mouse_sensitivity)
-			camera.rotation.x = clampf(camera.rotation.x, -1.2, 0.7)
+		if camera_arm:
+			camera_arm.rotation.x = clampf(camera_arm.rotation.x - event.relative.y * mouse_sensitivity, -1.2, 0.7)
 	if event.is_action_pressed("ui_cancel"):
 		# Give the mouse back rather than trapping the player.
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

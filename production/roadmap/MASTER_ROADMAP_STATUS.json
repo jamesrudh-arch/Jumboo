@@ -600,12 +600,12 @@
       ],
       "test_command": "bash tools/verify.sh",
       "evidence": "SWAP PASS: M09 loads Harbor Row, M17 Neon, M41 Crown.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "Districts load; they are not yet connected by a traversable route between them.",
-      "next_action": "Connect districts, add NavMesh, traffic and pedestrian foundations.",
+      "defects_open": 3,
+      "defects_fixed": 2,
+      "note": "Districts load and are now SOLID: district collision is derived at load (7 bodies / 38,648 tris) and physics raycasts hit facades and interiors. They are still not connected by a traversable route, and adjacent-block collision merged into large bodies (roads became unbounded planes), so the layout still reads as separations.",
+      "next_action": "Connect districts with a traversable route; replace runtime-derived collision with authored low-poly proxy GLBs exported from Blender (V10 14.5); add NavMesh, traffic and pedestrian foundations.",
       "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "commit": "3d224ef",
       "verified_at": "2026-12-10T03:45:55Z"
     },
     {
@@ -628,12 +628,12 @@
       ],
       "test_command": "bash tools/verify.sh",
       "evidence": "TOUR PASS 114 checks: 6 districts x 4 blocks, distinct vert counts.",
-      "defects_open": 0,
+      "defects_open": 2,
       "defects_fixed": 0,
-      "note": "",
-      "next_action": "Regenerate with new art modules and re-inspect all six.",
+      "note": "All six districts ship 4 blocks each and import, but every surface still derives from SYNTHETIC texture atlases (pale slabs, black voids) - Run 1 FAIL_ASSET_BASELINE stands. Buildings are massing with window punches, not researched architecture.",
+      "next_action": "Replace synthetic surfaces with researched CC0 PBR sources; rebuild district architecture under the R1.6 R24/R25 asset-first pilots.",
       "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "commit": "3d224ef",
       "verified_at": "2026-12-10T03:45:55Z"
     },
     {
@@ -1172,10 +1172,10 @@
       "evidence": "Mission HUD built; menus, settings and accessibility are not.",
       "defects_open": 0,
       "defects_fixed": 0,
-      "note": "",
-      "next_action": "Build main menu and pause.",
+      "note": "Mission HUD, dialogue layer and touch layer run in-engine. Third-person camera is now a SpringArm3D that pulls in on wall contact. Menus, settings and accessibility are not built.",
+      "next_action": "Build main menu and pause based on the verified in-engine capture path.",
       "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "commit": "3d224ef",
       "verified_at": "2026-12-10T03:45:55Z"
     },
     {

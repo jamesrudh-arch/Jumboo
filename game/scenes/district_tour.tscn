@@ -1,10 +1,11 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/district_loader.gd" id="1_loader"]
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="2_player"]
 [ext_resource type="Script" path="res://scripts/mission_runtime.gd" id="3_runtime"]
 [ext_resource type="PackedScene" path="res://assets/models/marcus_animated.glb" id="4_marcus"]
 [ext_resource type="Script" path="res://scripts/world_ground.gd" id="99_ground"]
+[ext_resource type="Script" path="res://scripts/district_collision.gd" id="98_distcol"]
 
 [sub_resource type="CapsuleShape3D" id="Capsule_body"]
 radius = 0.32
@@ -36,6 +37,9 @@ shadow_enabled = true
 script = ExtResource("1_loader")
 district = "ashfield"
 
+[node name="DistrictCollision" type="Node3D" parent="District"]
+script = ExtResource("98_distcol")
+
 [node name="MissionRuntime" type="Node" parent="." groups=["mission_runtime"]]
 script = ExtResource("3_runtime")
 
@@ -55,8 +59,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9, 0)
 [node name="CameraPivot" type="Node3D" parent="Player"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
 
-[node name="Camera3D" type="Camera3D" parent="Player/CameraPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.30, 4.2)
+[node name="CameraArm" type="SpringArm3D" parent="Player/CameraPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.30, 0)
+spring_length = 4.2
+collision_mask = 1
+margin = 0.25
+
+[node name="Camera3D" type="Camera3D" parent="Player/CameraPivot/CameraArm"]
 fov = 70.0
 current = true
 far = 400.0

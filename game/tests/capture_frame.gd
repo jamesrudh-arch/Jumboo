@@ -39,7 +39,7 @@ func _initialize() -> void:
 		shots.append("m01_hud.png")
 
 	# A closer view of the room from a second angle, to show it is a real 3D space.
-	var cam: Camera3D = scene.get_node_or_null("Player/CameraPivot/Camera3D")
+	var cam: Camera3D = scene.get_node_or_null("Player/CameraPivot/CameraArm/Camera3D")
 	if cam:
 		cam.global_position = Vector3(2.6, 2.2, 3.2)
 		cam.look_at(Vector3(0, 1.0, 0))
