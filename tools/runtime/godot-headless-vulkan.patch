@@ -1,0 +1,69 @@
+--- /tmp/ds_headless.h.bak	2026-12-10 09:45:55.051383837 +0000
++++ /tmp/godot-src-probe/servers/display/display_server_headless.h	2026-12-10 09:45:55.071384083 +0000
+@@ -43,6 +43,13 @@
+ 
+ 	static Vector<String> get_rendering_drivers_func() {
+ 		Vector<String> drivers;
++		// Arena patch: expose the Vulkan driver on the headless display server so a device can be created and
++		// rendered to offscreen targets without an X11 or Wayland compositor. The headless server has no
++		// window, but Godot can render a viewport into a RenderingDevice texture and read it back, which is
++		// exactly what is needed to prove in-engine rendering where no display server exists.
++#ifdef VULKAN_ENABLED
++		drivers.push_back("vulkan");
++#endif
+ 		drivers.push_back("dummy");
+ 		return drivers;
+ 	}
+--- /tmp/ds_headless.cpp.bak	2026-12-10 09:45:55.059383936 +0000
++++ /tmp/godot-src-probe/servers/display/display_server_headless.cpp	2026-12-10 09:47:40.188678873 +0000
+@@ -30,6 +30,10 @@
+ 
+ #include "display_server_headless.h"
+ 
++#include "drivers/vulkan/rendering_context_driver_vulkan.h"
++#include "servers/rendering/rendering_device.h"
++#include "servers/rendering/rendering_server.h"
++
+ #include "core/input/input.h"
+ #include "core/input/input_event.h"
+ #include "servers/display/native_menu.h"
+@@ -37,6 +41,39 @@
+ 
+ DisplayServer *DisplayServerHeadless::create_func(const String &p_rendering_driver, DisplayServerEnums::WindowMode p_mode, DisplayServerEnums::VSyncMode p_vsync_mode, uint32_t p_flags, const Vector2i *p_position, const Vector2i &p_resolution, int p_screen, DisplayServerEnums::Context p_context, int64_t p_parent_window, Error &r_error) {
+ 	r_error = OK;
++#if defined(RD_ENABLED) && defined(VULKAN_ENABLED)
++	// Arena patch: with no display server available, create a Vulkan context anyway. The base
++	// RenderingContextDriverVulkan does not require a surface - surfaces are only needed to present to a
++	// window - so a device can still be created and rendered to offscreen targets.
++	if (p_rendering_driver == "vulkan") {
++		RenderingContextDriverVulkan *ctx = memnew(RenderingContextDriverVulkan);
++		if (ctx->initialize() != OK) {
++			memdelete(ctx);
++			ERR_PRINT("Headless: could not initialize the Vulkan rendering context.");
++			r_error = ERR_CANT_CREATE;
++			return nullptr;
++		}
++		// Create the device against the context with no window: Godot then renders to offscreen render
++		// targets instead of presenting to a surface.
++		RenderingDevice *rd = memnew(RenderingDevice);
++		if (rd->initialize(ctx, DisplayServerEnums::INVALID_WINDOW_ID) != OK) {
++			memdelete(rd);
++			memdelete(ctx);
++			ERR_PRINT("Headless: could not create a Vulkan rendering device.");
++			r_error = ERR_CANT_CREATE;
++			return nullptr;
++		}
++		rd->make_current();
++		RasterizerDummy::make_current();
++		r_error = OK;
++		return memnew(DisplayServerHeadless());
++	}
++#endif
++	if (p_rendering_driver == "vulkan") {
++		ERR_PRINT("Headless: this build has no Vulkan support compiled in.");
++		r_error = ERR_CANT_CREATE;
++		return nullptr;
++	}
+ 	RasterizerDummy::make_current();
+ 	return memnew(DisplayServerHeadless());
+ }
