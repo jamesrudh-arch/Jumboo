@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T03:45:55Z",
+  "generated_at": "2026-12-10T22:16:11Z",
   "branch": "arena/ebb627c6-jumboo",
   "head_commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
   "working_tree_dirty": true,
@@ -859,7 +859,7 @@
       "dependencies": [
         "P08.1"
       ],
-      "status": "NOT_STARTED",
+      "status": "IN_PROGRESS",
       "tasks": [
         "D'YOUNGS logo",
         "title",
@@ -867,16 +867,26 @@
         "30s+ cinematic",
         "skip/advance"
       ],
-      "files_changed": [],
+      "files_changed": [
+        "tools/pipeline/gen_title_assets.py",
+        "game/assets/title/studio_mark.glb",
+        "game/assets/title/leverage_word.glb",
+        "game/assets/title/cinder_word.glb",
+        "game/scenes/title/title.tscn",
+        "game/scripts/title_sequence.gd",
+        "game/tests/title_capture.gd",
+        "production/runs/run08/ACCEPTANCE_REPORT.md",
+        "production/runs/run09/ACCEPTANCE_REPORT.md"
+      ],
       "test_command": "",
       "evidence": "",
       "defects_open": 0,
       "defects_fixed": 0,
-      "note": "",
+      "note": "Runs 08 and 09 cleared and committed. Studio mark is real 3D geometry (24,595 v / 37,398 tri) with nine scale/legibility renders; LEVERAGE and CINDER CITY are extruded Anton/Oswald meshes, 3,696 and 7,288 tri, GLBVAL errors=0 warnings=0. Title scene runs a four-phase 16.6 s camera move over the lockup with ember particles and five animated cast behind it. Remaining for this milestone: the ~30 s story cinematic (Marcus, Theo, the call) over real m01_room/m01_yard geometry, plus the audio sting. Run 10 in progress.",
       "next_action": "Build after cinematics infrastructure.",
       "blocked_on": "",
       "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
+      "verified_at": "2026-12-10T22:16:11Z"
     },
     {
       "id": "P11.1",
