@@ -34,6 +34,12 @@ import sys
 import bpy
 from mathutils import Euler
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import art_palettes  # noqa: E402
+import art_architecture  # noqa: E402
+import art_surfaces  # noqa: E402
+import art_props  # noqa: E402
+
 
 # --------------------------------------------------------------------------- palette
 
@@ -163,32 +169,28 @@ PALETTES = {
 
 
 def palette(district: str):
-    """Material accessor keyed by name.
+    """Material accessor keyed by colour-story name.
 
-    Deliberately resolves through bpy.data every call instead of caching Python references: `reset()`
-    clears the file, which invalidates any held Material pointer (ReferenceError: StructRNA removed).
-    Resolving by name is cheap and survives a reset.
+    Surfaces come from art_surfaces, which gives every family three scales of noise, edge wear and a
+    wetness response. The first generation returned a flat Principled BSDF with one base colour, which is
+    why the rendered districts read as flat-coloured boxes.
+
+    Materials are created **on demand, never cached**. main() calls palette() before reset(), and reset()
+    wipes bpy.data; a table built up front therefore hands back dead pointers
+    (ReferenceError: StructRNA of type Material has been removed). Building inside the return call means
+    every material always belongs to the file that is currently open, and make_surface() reuses an existing
+    material of the same name, so repeated calls are free.
     """
-    p = PALETTES[district]
+    story = art_palettes.get(district)
+    specs = {k: {"name": v["name"], "rgba": v["rgba"], "rough": v["rough"],
+                 "metal": v.get("metal", 0.0), "emission": v.get("emission"),
+                 "emission_strength": v.get("emission_strength", 3.0)}
+             for k, v in story["colours"].items()}
 
     def m(key):
-        if key not in p:
-            raise KeyError(f"palette '{district}' has no key '{key}'")
-        rgba, rough = p[key]
-        return make_mat(f"{district}_{key}", rgba, rough)
-    return m
-
-
-def make_mat(name, rgba, rough, metal=0.0):
-    m = bpy.data.materials.get(name)
-    if m:
-        return m
-    m = bpy.data.materials.new(name)
-    m.use_nodes = True
-    b = m.node_tree.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = rgba
-    b.inputs["Roughness"].default_value = rough
-    b.inputs["Metallic"].default_value = metal
+        if key not in specs:
+            raise KeyError(f"district '{district}' has no surface '{key}'")
+        return art_surfaces.surface_for(key, specs[key])
     return m
 
 
@@ -488,65 +490,38 @@ def building_face(m, name_prefix, x, y, depth, height, width, storeys, facing,
     return parts
 
 
-def build_buildings(m, terrace_len=132.0, seed=11, district="ashfield"):
-    """Two terraces facing each other across the street, shaped by the district profile."""
-    rnd = random.Random(seed)
-    profile = PROFILES.get(district, PROFILES["ashfield"])
-    parts = []
-    # Each side: a row of buildings of varied width, height and storey count.
+def build_buildings(m, terrace_len=150.0, seed=11, district="ashfield"):
+    """The district's own built form, from art_architecture.
+
+    The previous version built one box per plot with two windows stamped on it, in every district. Six of
+    those is one street recoloured six times. art_architecture.BUILDERS holds a different construction for
+    each district: Ashfield's lean-to terraces, Harbor's container stacks and wharf sheds, Neon's glazed
+    shopfronts under blade signs, Hollows' balcony slabs, Foundry's sawtooth factories and chimneys, Crown's
+    curtain-wall towers. The roofline alone identifies the district.
+    """
+    parts, rnd = art_architecture.build_terrace(m, district, terrace_len=terrace_len, seed=seed)
+
+    # Street lamps: the practical light that makes a night street legible. Spaced by the district's own
+    # rhythm rather than a fixed 15.5 m, because a container terminal is not a residential terrace.
+    spacing = {"ashfield": 13.0, "harbor": 19.0, "neon": 11.0,
+               "hollows": 16.0, "foundry": 22.0, "crown": 15.0}[district]
+    lamp_h = {"ashfield": 6.4, "harbor": 8.2, "neon": 5.6,
+              "hollows": 5.0, "foundry": 7.6, "crown": 6.0}[district]
+    n = max(4, int(terrace_len / spacing))
     for side in (-1, 1):
-        x = side * 9.6
-        y = -terrace_len / 2
-        idx = 0
-        while y < terrace_len / 2 - 6:
-            w = rnd.uniform(*profile["width"])
-            h = rnd.uniform(*profile["height"])
-            storeys = max(int(profile["storeys"]), int(h / 3.4))
-            depth = rnd.choice([9.0, 11.0, 12.5])
-            shop = rnd.random() < profile["shopfront"]
-            door = rnd.choice([-w * 0.28, 0.0, w * 0.28])
-            pf = f"{'L' if side < 0 else 'R'}{idx}"
-            parts += building_face(m, pf, x, y + w / 2, depth, h, w, storeys,
-                                  facing=(-1 if side < 0 else 1), door_slot=door,
-                                  shopfront=shop, rnd=rnd)
-
-            # Fire escape on roughly half the buildings: landings and ladders between storeys.
-            if rnd.random() < profile["fire_escape"] and storeys >= 3:
-                fx = x + (-1 if side < 0 else 1) * 0.6
-                for s in range(1, storeys):
-                    z = h * s / storeys
-                    parts.append(box(f"{pf}_landing{s}", (1.1, w * 0.5, 0.08),
-                                     (fx + (-1 if side < 0 else 1) * 0.5, y + w / 2, z), m("metal")))
-                    parts.append(box(f"{pf}_rail{s}", (1.1, 0.06, 0.9),
-                                     (fx + (-1 if side < 0 else 1) * 0.5, y + w / 2 - w * 0.25, z + 0.45),
-                                     m("metal")))
-                    parts.append(box(f"{pf}_ladder{s}", (0.5, 0.08, h / storeys),
-                                     (fx, y + w / 2 + w * 0.2, z - h / storeys / 2), m("metal"),
-                                     rot=(math.radians(18), 0, 0)))
-            district_extras(m, profile, parts, x, y + w / 2, w, h,
-                            (-1 if side < 0 else 1), rnd, pf)
-            y += w + 0.6
-            idx += 1
-
-    # A cross-street building block closing the far end, so the street has a destination.
-    parts.append(box("end_block", (22.0, 13.0, 15.0), (0, -terrace_len / 2 - 5.0, 7.5), m("brick_c")))
-    parts.append(box("end_block_band", (22.4, 13.4, 0.3), (0, -terrace_len / 2 - 5.0, 15.2),
-                     m("concrete")))
-
-    # Street lamps, both sides, staggered.
-    for side in (-1, 1):
-        for k in range(9):
-            yy = -terrace_len / 2 + 7.0 + k * 15.5
+        for k in range(n):
+            yy = -terrace_len / 2 + spacing * 0.6 + k * spacing
             xx = side * 7.4
-            parts.append(cyl(f"lamp_post_{side}_{k}", 0.09, 7.0, (xx, yy, 3.5), m("metal"), verts=10))
-            parts.append(box(f"lamp_arm_{side}_{k}", (1.5, 0.10, 0.10), (xx - side * 0.7, yy, 6.9),
-                             m("metal")))
-            parts.append(box(f"lamp_head_{side}_{k}", (0.62, 0.26, 0.14), (xx - side * 1.35, yy, 6.82),
-                             m("metaL") if False else m("metal")))
-            parts.append(box(f"lamp_glow_{side}_{k}", (0.50, 0.20, 0.05),
-                             (xx - side * 1.35, yy, 6.74), m("lit")))
+            parts.append(cyl(f"lamp_post_{side}_{k}", 0.09, lamp_h, (xx, yy, lamp_h / 2),
+                             m("metal"), verts=10))
+            parts.append(box(f"lamp_arm_{side}_{k}", (1.5, 0.10, 0.10),
+                             (xx - side * 0.7, yy, lamp_h - 0.1), m("metal")))
+            parts.append(box(f"lamp_head_{side}_{k}", (0.62, 0.26, 0.14),
+                             (xx - side * 1.35, yy, lamp_h - 0.18), m("metal")))
+            parts.append(box(f"lamp_glow_{side}_{k}", (0.50, 0.20, 0.06),
+                             (xx - side * 1.35, yy, lamp_h - 0.26), m("lit")))
 
-    return join(parts, "Ashfield_Buildings")
+    return join(parts, f"{district.capitalize()}_Buildings")
 
 
 # --------------------------------------------------------------------------- interiors
@@ -623,54 +598,15 @@ def build_interiors(m):
 
 # --------------------------------------------------------------------------- props
 
-def build_props(m, seed=21):
-    rnd = random.Random(seed)
-    parts = []
-    # Bins, crates, bollards, a dumped mattress, pallets, a chain fence, sacks, a skip.
-    for k in range(10):
-        x = rnd.uniform(-5.0, 5.0)
-        y = -60.0 + k * 13.0 + rnd.uniform(-3, 3)
-        parts.append(cyl(f"bin_{k}", 0.32, 0.95, (x, y, 0.48), m("metal"), verts=12))
-        parts.append(cyl(f"bin_lid_{k}", 0.34, 0.06, (x, y, 0.98), m("metal"), verts=12))
+def build_props(m, seed=21, district="ashfield", length=140.0, width=11.0):
+    """Street furniture, per district.
 
-    for k in range(8):
-        x = rnd.choice([-6.6, 6.6]) + rnd.uniform(-0.4, 0.4)
-        y = -55.0 + k * 15.0
-        parts.append(box(f"crate_{k}", (0.62, 0.62, 0.62), (x, y, 0.31), m("wood"),
-                         rot=(0, 0, math.radians(rnd.uniform(0, 90)))))
-        parts.append(box(f"crate_b_{k}", (0.5, 0.5, 0.5), (x + 0.1, y + 0.2, 0.86), m("wood"),
-                         rot=(0, 0, math.radians(rnd.uniform(0, 90)))))
-
-    for k in range(18):
-        y = -62.0 + k * 7.2
-        for s in (-1, 1):
-            parts.append(cyl(f"bollard_{s}_{k}", 0.09, 1.0, (s * 6.5, y, 0.5), m("metal"), verts=8))
-            parts.append(cyl(f"bollard_cap_{s}_{k}", 0.11, 0.07, (s * 6.5, y, 1.02), m("paint"),
-                             verts=8))
-
-    # A dumped mattress and a skip, the sort of thing that says nobody maintains this street.
-    parts.append(box("mattress", (0.35, 1.9, 1.4), (5.4, 8.0, 0.18), m("tarp"),
-                     rot=(0, 0, math.radians(14))))
-    parts.append(box("skip", (2.2, 4.0, 1.3), (-5.6, 22.0, 0.65), m("rust")))
-    parts.append(box("skip_lip", (2.3, 4.1, 0.12), (-5.6, 22.0, 1.33), m("metal")))
-
-    # Chain-link fence along one side, panels with posts.
-    for k in range(12):
-        y = -66.0 + k * 6.0
-        parts.append(cyl(f"fence_post_{k}", 0.055, 2.1, (8.4, y, 1.05), m("metal"), verts=8))
-        parts.append(box(f"fence_panel_{k}", (0.03, 6.0, 2.0), (8.4, y + 3.0, 1.05), m("metal")))
-        parts.append(box(f"fence_rail_{k}", (0.05, 6.0, 0.06), (8.4, y + 3.0, 2.02), m("metal")))
-
-    # Sacks by a doorway and scattered litter.
-    for k in range(6):
-        parts.append(cyl(f"sack_{k}", 0.24, 0.5, (-6.2 + rnd.uniform(-0.2, 0.2),
-                                                  30.0 + k * 0.55, 0.25), m("tarp"), verts=9))
-    for k in range(20):
-        parts.append(box(f"litter_{k}", (0.10, 0.14, 0.01),
-                         (rnd.uniform(-6, 6), rnd.uniform(-65, 65), 0.02), m("paint"),
-                         rot=(0, 0, math.radians(rnd.uniform(0, 360)))))
-
-    return join(parts, "Ashfield_Props")
+    The previous version put the same bins, bollards, crates and skip on all six streets, which is the
+    props half of the "every district is one street recoloured" problem. art_props.SETS holds a different
+    set for each economy.
+    """
+    parts = art_props.build(m, district, length=length, width=width, seed=seed)
+    return join(parts, f"{district.capitalize()}_Props")
 
 
 # --------------------------------------------------------------------------- main
@@ -690,7 +626,7 @@ def main(argv):
         ("street", lambda: build_street(m)),
         ("buildings", lambda: build_buildings(m, district=args.district)),
         ("interiors", lambda: build_interiors(m)),
-        ("props", lambda: build_props(m)),
+        ("props", lambda: build_props(m, district=args.district)),
     ]
     for name, fn in jobs:
         if args.only and args.only != name:
