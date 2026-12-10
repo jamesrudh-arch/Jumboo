@@ -1,0 +1,76 @@
+{
+  "rigged_glb": "/home/user/Jumboo/game/assets/models/marcus_ual.glb",
+  "clips": {
+    "Idle_Loop": {
+      "found": true,
+      "max_displacement_m": 1.2851,
+      "vertices_moved": 21038,
+      "frame": 35,
+      "frame_range": [
+        0.0,
+        70.0
+      ]
+    },
+    "Walk_Loop": {
+      "found": true,
+      "max_displacement_m": 0.593,
+      "vertices_moved": 20979,
+      "frame": 16,
+      "frame_range": [
+        0.0,
+        32.0
+      ]
+    },
+    "Jog_Fwd_Loop": {
+      "found": true,
+      "max_displacement_m": 1.3245,
+      "vertices_moved": 21019,
+      "frame": 11,
+      "frame_range": [
+        0.0,
+        22.0
+      ]
+    },
+    "Sprint_Loop": {
+      "found": true,
+      "max_displacement_m": 1.1939,
+      "vertices_moved": 21032,
+      "frame": 8,
+      "frame_range": [
+        0.0,
+        16.0
+      ]
+    },
+    "Punch_Cross": {
+      "found": true,
+      "max_displacement_m": 0.714,
+      "vertices_moved": 21034,
+      "frame": 12,
+      "frame_range": [
+        0.0,
+        24.0
+      ]
+    },
+    "Jump_Start": {
+      "found": true,
+      "max_displacement_m": 1.0293,
+      "vertices_moved": 21038,
+      "frame": 16,
+      "frame_range": [
+        0.0,
+        32.0
+      ]
+    }
+  },
+  "actions_available": 46,
+  "deforming_clips": [
+    "Idle_Loop",
+    "Walk_Loop",
+    "Jog_Fwd_Loop",
+    "Sprint_Loop",
+    "Punch_Cross",
+    "Jump_Start"
+  ],
+  "clips_tested": 6,
+  "result": "PASS"
+}

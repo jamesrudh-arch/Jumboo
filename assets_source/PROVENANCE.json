@@ -1,0 +1,177 @@
+[
+  {
+    "repository": "J-Ponzo/gltf-universal-animation-library",
+    "description": "This is the standard FREE version of @Quaternius's Universal Animation Library as distributed at https://quaternius.itch.io/universal-animation-library on 2025-06-10 (with gltf files only to keep the repository as small as possible) ",
+    "licence_spdx": "CC0-1.0",
+    "licence_name": "Creative Commons Zero v1.0 Universal",
+    "licence_file_blob_sha1": "0e259d42c996742e9e3cba14c677129b2c1b6311",
+    "default_branch": "main",
+    "repo_pushed_at": "2025-06-10T18:51:30Z",
+    "note": "Quaternius Universal Animation Library (standard FREE, CC0), glTF build for Godot",
+    "acquired_at": "2026-12-10T05:38:13Z",
+    "files": [
+      {
+        "repository": "J-Ponzo/gltf-universal-animation-library",
+        "source_url": "https://github.com/J-Ponzo/gltf-universal-animation-library/blob/main/LICENSE",
+        "raw_path": "LICENSE",
+        "blob_sha1": "0e259d42c996742e9e3cba14c677129b2c1b6311",
+        "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+        "bytes": 7048,
+        "local": "cc0/quaternius_ual/LICENSE",
+        "verified_against_git_blob": true
+      },
+      {
+        "repository": "J-Ponzo/gltf-universal-animation-library",
+        "source_url": "https://github.com/J-Ponzo/gltf-universal-animation-library/blob/main/README.md",
+        "raw_path": "README.md",
+        "blob_sha1": "a3f34ff7c0cc8ea89e18287188daea504ec3c696",
+        "sha256": "370e6ff244ef43b269f936be7d630a77a3eb7ed8bbc3315ffcae5b327b814fcb",
+        "bytes": 1051,
+        "local": "cc0/quaternius_ual/README.md",
+        "verified_against_git_blob": true
+      },
+      {
+        "repository": "J-Ponzo/gltf-universal-animation-library",
+        "source_url": "https://github.com/J-Ponzo/gltf-universal-animation-library/blob/main/glTF/AnimationLibrary_Godot_Standard.gltf",
+        "raw_path": "glTF/AnimationLibrary_Godot_Standard.gltf",
+        "blob_sha1": "d9e132ad1d41089f8f96488775829d220a4beb05",
+        "sha256": "0ff075c7ad6855c5c2c37a171592ee8f0d6ab2f58259e2be77a9b63dd8027765",
+        "bytes": 2459987,
+        "local": "cc0/quaternius_ual/glTF__AnimationLibrary_Godot_Standard.gltf",
+        "verified_against_git_blob": true
+      },
+      {
+        "repository": "J-Ponzo/gltf-universal-animation-library",
+        "source_url": "https://github.com/J-Ponzo/gltf-universal-animation-library/blob/main/glTF/AnimationLibrary_Godot_Standard.bin",
+        "raw_path": "glTF/AnimationLibrary_Godot_Standard.bin",
+        "blob_sha1": "481652b8b1571b15c254b44f4d9b9f702498f948",
+        "sha256": "6e65377d81558333c4093dbb144a48fd19019343d82b1a3a7992a98ec0e0543c",
+        "bytes": 1587224,
+        "local": "cc0/quaternius_ual/glTF__AnimationLibrary_Godot_Standard.bin",
+        "verified_against_git_blob": true
+      }
+    ]
+  },
+  {
+    "repository": "makehumancommunity/mpfb2",
+    "description": "MPFB2 is a free and open source human generator for Blender",
+    "licence_spdx": "NOASSERTION",
+    "licence_name": "Other",
+    "licence_file_blob_sha1": "",
+    "default_branch": "master",
+    "repo_pushed_at": "2026-12-05T16:33:13Z",
+    "note": "MPFB2 licence split - assets CC0, code GPLv3. Recording separately per R1.6 14.7.",
+    "acquired_at": "2026-12-10T05:38:36Z",
+    "files": [
+      {
+        "repository": "makehumancommunity/mpfb2",
+        "source_url": "https://github.com/makehumancommunity/mpfb2/blob/main/LICENSE.ASSETS.md",
+        "raw_path": "LICENSE.ASSETS.md",
+        "blob_sha1": "f3ede1fc3318f8d794e2cb51924186c62f02f71a",
+        "sha256": "f6089cba01cb570a24712b41ab8a586ccd3cc5ef53dc266ca50b95c288956d2c",
+        "bytes": 6962,
+        "local": "cc0/mpfb2_licences/LICENSE.ASSETS.md",
+        "verified_against_git_blob": true
+      },
+      {
+        "repository": "makehumancommunity/mpfb2",
+        "source_url": "https://github.com/makehumancommunity/mpfb2/blob/main/LICENSE.CODE.md",
+        "raw_path": "LICENSE.CODE.md",
+        "blob_sha1": "85c7c6967647e2e085d7fb803c38695d049bc3e2",
+        "sha256": "26c03bc049c15fc5b9e52d791a06f1a6bc32f89edc8f8c701ab0aadf66e85b82",
+        "bytes": 34940,
+        "local": "cc0/mpfb2_licences/LICENSE.CODE.md",
+        "verified_against_git_blob": true
+      },
+      {
+        "repository": "makehumancommunity/mpfb2",
+        "source_url": "https://github.com/makehumancommunity/mpfb2/blob/main/LICENSE.md",
+        "raw_path": "LICENSE.md",
+        "blob_sha1": "88cf832acc18dd64fd27ff2efb84625718bf2201",
+        "sha256": "5cefb60680cb9efd4550a2e65d719021cfbec9dad3658481d11d48ae863ce04d",
+        "bytes": 3188,
+        "local": "cc0/mpfb2_licences/LICENSE.md",
+        "verified_against_git_blob": true
+      }
+    ]
+  },
+  {
+    "repository": "makehumancommunity/mpfb2",
+    "description": "MPFB2 is a free and open source human generator for Blender",
+    "licence_spdx": "NOASSERTION",
+    "licence_name": "Other",
+    "licence_file_blob_sha1": "",
+    "default_branch": "master",
+    "repo_pushed_at": "2026-12-05T16:33:13Z",
+    "note": "MPFB2 human base mesh, CC0 asset data",
+    "acquired_at": "2026-12-10T05:38:42Z",
+    "files": [
+      {
+        "repository": "makehumancommunity/mpfb2",
+        "source_url": "https://github.com/makehumancommunity/mpfb2/blob/main/src/mpfb/data/3dobjs/base.obj",
+        "raw_path": "src/mpfb/data/3dobjs/base.obj",
+        "blob_sha1": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+        "sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+        "bytes": 1749303,
+        "local": "cc0/mpfb2_base/src__mpfb__data__3dobjs__base.obj",
+        "verified_against_git_blob": true
+      }
+    ]
+  },
+  {
+    "repository": "makehumancommunity/mpfb2",
+    "description": "MPFB2 is a free and open source human generator for Blender",
+    "licence_spdx": "NOASSERTION",
+    "licence_name": "Other",
+    "licence_file_blob_sha1": "",
+    "default_branch": "master",
+    "repo_pushed_at": "2026-12-05T16:33:13Z",
+    "note": "MPFB2 macrodetail target: African male young - the correct base for Marcus (CC0)",
+    "acquired_at": "2026-12-10T05:51:54Z",
+    "files": [
+      {
+        "repository": "makehumancommunity/mpfb2",
+        "source_url": "https://github.com/makehumancommunity/mpfb2/blob/main/src/mpfb/data/targets/macrodetails/african-male-young.target.gz",
+        "raw_path": "src/mpfb/data/targets/macrodetails/african-male-young.target.gz",
+        "blob_sha1": "9766ea5744d25cbe5fac564ec5c2a67c2020d78e",
+        "sha256": "05ed84d6df36e788cdfa8da0be15376850524b960cf2f17f3e592b9cf7d21c85",
+        "bytes": 132860,
+        "local": "cc0/mpfb2_base/src__mpfb__data__targets__macrodetails__african-male-young.target.gz",
+        "verified_against_git_blob": true
+      }
+    ]
+  },
+  {
+    "repository": "makehumancommunity/mpfb2",
+    "description": "MPFB2 is a free and open source human generator for Blender",
+    "licence_spdx": "NOASSERTION",
+    "licence_name": "Other",
+    "licence_file_blob_sha1": "",
+    "default_branch": "master",
+    "repo_pushed_at": "2026-12-05T16:33:13Z",
+    "note": "MPFB2 Mixamo-compatible rig + authored weights for the CC0 base mesh - matches UAL bone naming",
+    "acquired_at": "2026-12-10T07:04:58Z",
+    "files": [
+      {
+        "repository": "makehumancommunity/mpfb2",
+        "source_url": "https://github.com/makehumancommunity/mpfb2/blob/main/src/mpfb/data/rigs/standard/rig.mixamo.json",
+        "raw_path": "src/mpfb/data/rigs/standard/rig.mixamo.json",
+        "blob_sha1": "ca5e729dd484f40acc0d2872ce7bc8c5215575f4",
+        "sha256": "b4e491bacdcae797e53b7692169cf6a160c50fcc1eda5f0982e92fac1561ae56",
+        "bytes": 84107,
+        "local": "cc0/mpfb2_rigs/src__mpfb__data__rigs__standard__rig.mixamo.json",
+        "verified_against_git_blob": true
+      },
+      {
+        "repository": "makehumancommunity/mpfb2",
+        "source_url": "https://github.com/makehumancommunity/mpfb2/blob/main/src/mpfb/data/rigs/standard/weights.mixamo.json",
+        "raw_path": "src/mpfb/data/rigs/standard/weights.mixamo.json",
+        "blob_sha1": "3818f2623d314bb896731a8c72e676c983984438",
+        "sha256": "4561be4d7c0093d70e3dba4fbacbbbb6d66781573779fb12a0509cefa181b8ae",
+        "bytes": 2372203,
+        "local": "cc0/mpfb2_rigs/src__mpfb__data__rigs__standard__weights.mixamo.json",
+        "verified_against_git_blob": true
+      }
+    ]
+  }
+]

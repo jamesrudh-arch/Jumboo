@@ -1,0 +1,18 @@
+GLBVAL game/assets/models/marcus_sourced.glb bytes=848772 v=2.0 errors=0 warnings=0 infos=8
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/0/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/1/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/2/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/3/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/4/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/5/attributes/TEXCOORD_0
+GLBVAL game/assets/models/marcus_sourced_collision.glb bytes=3836 v=2.0 errors=0 warnings=0 infos=1
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/0/attributes/TEXCOORD_0
+GLBVAL game/assets/models/marcus_ual.glb bytes=4040884 v=2.0 errors=0 warnings=1 infos=8
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/0/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/1/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/2/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/3/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/4/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/5/attributes/TEXCOORD_0
+GLBVAL SUMMARY files=3 errors=0 warnings=1
+GLBVAL RESULT PASS

@@ -1,0 +1,18 @@
+{
+  "ual_bones": 53,
+  "ual_actions": 46,
+  "target_bones": 52,
+  "rig_scale": 1.04018,
+  "arm_droop_deg": 45.95,
+  "groups_after_smooth": 52,
+  "skin_method": "bone_distance_on_authored_rig",
+  "bone_pairs": 52,
+  "actions_baked": 46,
+  "output": "/home/user/Jumboo/game/assets/models/marcus_ual.glb",
+  "bytes": 4040884,
+  "glb_ok": true,
+  "export_animations": 46,
+  "export_skins": 1,
+  "export_joints": 52,
+  "result": "PASS"
+}

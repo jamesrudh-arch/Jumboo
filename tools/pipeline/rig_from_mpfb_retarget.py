@@ -1,0 +1,383 @@
+"""Builds Marcus's skeleton from MPFB2's Mixamo rig and retargets the UAL clips onto it.
+
+Why not just use the UAL armature directly: its rest pose is a T-pose while the sourced body is authored
+in an A-pose, so binding the mesh to it and playing a clip tears the shoulders and elbows. MPFB2 publishes
+a Mixamo-convention rig whose joint positions are authored for this exact base mesh, released CC0 - so the
+skeleton matches the body it drives.
+
+The UAL clips are still the animation source (CC0, 46 clips). They are retargeted rather than played
+directly: each source bone's armature-space matrix is rebuilt frame by frame, mapped through a common bone
+map, and baked onto the matching target bone. Only rotations are carried; translation is dropped so the
+character stays on the spot and Godot drives locomotion.
+
+V10 14.7: one canonical humanoid skeleton, clips kept separate from gameplay state.
+"""
+import json
+import os
+import sys
+
+import bpy
+from mathutils import Matrix, Vector
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+BODY_GLB = os.path.join(ROOT, "game/assets/models/marcus_sourced.glb")
+UAL_GLTF = os.path.join(ROOT, "assets_source/cc0/quaternius_ual/glTF__AnimationLibrary_Godot_Standard.gltf")
+UAL_BIN_REF = "AnimationLibrary_Godot_Standard.bin"
+UAL_BIN_LOCAL = os.path.join(ROOT, "assets_source/cc0/quaternius_ual/"
+                                    "glTF__AnimationLibrary_Godot_Standard.bin")
+RIG_JSON = os.path.join(ROOT, "assets_source/cc0/mpfb2_rigs/"
+                               "src__mpfb__data__rigs__standard__rig.mixamo.json")
+OUT_GLB = os.path.join(ROOT, "game/assets/models/marcus_ual.glb")
+REPORT = os.path.join(ROOT, "production/runs/run01/RIG_REPORT.json")
+TARGET_HEIGHT = 1.78
+
+# Target bone name -> UAL bone name.
+UAL_FOR = {
+    "mixamorig:Hips": "DEF-hips",
+    "mixamorig:Spine": "DEF-spine.001",
+    "mixamorig:Spine1": "DEF-spine.002",
+    "mixamorig:Spine2": "DEF-spine.003",
+    "mixamorig:Neck": "DEF-neck",
+    "mixamorig:Head": "DEF-head",
+    "mixamorig:LeftShoulder": "DEF-shoulder.L",
+    "mixamorig:LeftArm": "DEF-upper_arm.L",
+    "mixamorig:LeftForeArm": "DEF-forearm.L",
+    "mixamorig:LeftHand": "DEF-hand.L",
+    "mixamorig:RightShoulder": "DEF-shoulder.R",
+    "mixamorig:RightArm": "DEF-upper_arm.R",
+    "mixamorig:RightForeArm": "DEF-forearm.R",
+    "mixamorig:RightHand": "DEF-hand.R",
+    "mixamorig:LeftUpLeg": "DEF-thigh.L",
+    "mixamorig:LeftLeg": "DEF-shin.L",
+    "mixamorig:LeftFoot": "DEF-foot.L",
+    "mixamorig:LeftToeBase": "DEF-toe.L",
+    "mixamorig:RightUpLeg": "DEF-thigh.R",
+    "mixamorig:RightLeg": "DEF-shin.R",
+    "mixamorig:RightFoot": "DEF-foot.R",
+    "mixamorig:RightToeBase": "DEF-toe.R",
+}
+_FINGERS = {"Index": "f_index", "Middle": "f_middle", "Pinky": "f_pinky",
+            "Ring": "f_ring", "Thumb": "thumb"}
+for _side, _tag in (("Left", ".L"), ("Right", ".R")):
+    for _mix, _ual in _FINGERS.items():
+        for _seg in (1, 2, 3):
+            UAL_FOR[f"mixamorig:{_side}Hand{_mix}{_seg}"] = f"DEF-{_ual}.{_seg:02d}{_tag}"
+
+
+def build_target_rig():
+    """Creates the armature from MPFB2's rig definitions, scaled to the character."""
+    with open(RIG_JSON) as fh:
+        doc = json.load(fh)
+    bones = doc["bones"]
+    tops = [b["tail"]["default_position"][2] for b in bones.values()]
+    zmax = max(tops)
+    zmin = min(b["head"]["default_position"][2] for b in bones.values())
+    scale = TARGET_HEIGHT / (zmax - zmin)
+
+    arm_data = bpy.data.armatures.new("MarcusArmature")
+    arm = bpy.data.objects.new("Marcus_Rig", arm_data)
+    bpy.context.scene.collection.objects.link(arm)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm_data.edit_bones
+    created = {}
+    # Parents can appear after children in the file, so create in a dependency-safe order.
+    pending = dict(bones)
+    while pending:
+        progressed = False
+        for name, d in list(pending.items()):
+            parent = d.get("parent")
+            if parent and parent not in created and parent in bones:
+                continue
+            b = eb.new(name)
+            b.head = Vector(d["head"]["default_position"]) * scale
+            b.tail = Vector(d["tail"]["default_position"]) * scale
+            b.roll = d.get("roll", 0.0)
+            if parent and parent in created:
+                b.parent = created[parent]
+                b.use_connect = bool(d.get("use_connect"))
+            created[name] = b
+            del pending[name]
+            progressed = True
+        if not progressed:
+            for name, d in pending.items():     # orphan guard
+                b = eb.new(name)
+                b.head = Vector(d["head"]["default_position"]) * scale
+                b.tail = Vector(d["tail"]["default_position"]) * scale
+                created[name] = b
+            pending.clear()
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return arm, scale, len(created)
+
+
+def smooth_weights(body, arm, iterations=6):
+    """Diffuses skin weights across connected vertices.
+
+    Nearest-bone weighting assigns each vertex to its closest bone segment independently, which puts
+    neighbouring vertices on completely different bones and tears the surface open when they move apart -
+    the arm and hand were left shredded while the torso, which moves as one, looked fine. Blender's vertex
+    weight smooth operator diffuses weights across topology, so neighbours share influence and the skin
+    stretches instead of separating.
+    """
+    bpy.context.view_layer.objects.active = body
+    bpy.ops.object.select_all(action="DESELECT")
+    body.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    try:
+        bpy.ops.object.vertex_group_smooth(group_select_mode="ALL", factor=0.55,
+                                           repeat=iterations, expand=0.0)
+    except Exception as exc:
+        print(f"RETARGET weight smoothing unavailable: {exc}")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    # Re-normalise after smoothing.
+    for v in body.data.vertices:
+        total = sum(g.weight for g in v.groups)
+        if total > 0 and abs(total - 1.0) > 1e-4:
+            for g in v.groups:
+                body.vertex_groups[g.group].add([v.index], g.weight / total, "REPLACE")
+    body.data.update()
+    return len(body.vertex_groups)
+
+
+def match_apose(arm, body):
+    """Rotates the arm chain down to the mesh's measured A-pose angle and applies it as rest pose."""
+    import math
+    from mathutils import Quaternion, Vector
+    sh = arm.matrix_world @ arm.data.bones["mixamorig:LeftArm"].head_local
+    xs = [(body.matrix_world @ v.co) for v in body.data.vertices]
+    arm_pts = [p for p in xs if p.x > sh.x + 0.02 and p.z > sh.z - 0.40]
+    if not arm_pts:
+        return 0.0
+    far = max(arm_pts, key=lambda p: p.x)
+    drop = math.degrees(math.atan2(sh.z - far.z, far.x - sh.x))
+    print(f"RETARGET mesh arm droop = {drop:.1f} deg")
+
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="POSE")
+    for nm, sign in (("mixamorig:LeftArm", 1.0), ("mixamorig:RightArm", -1.0)):
+        pb = arm.pose.bones[nm]
+        pb.rotation_mode = "QUATERNION"
+        # Rotate about the axis that swings the arm in the frontal plane. In armature space that is Y.
+        world_axis = Vector((0.0, 1.0, 0.0))
+        bone_mat = arm.data.bones[nm].matrix_local.to_3x3()
+        local_axis = bone_mat.inverted() @ world_axis
+        pb.rotation_quaternion = Quaternion(local_axis.normalized(), math.radians(drop) * -sign)
+    bpy.ops.pose.select_all(action="SELECT")
+    bpy.ops.pose.armature_apply(selected=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    after = arm.matrix_world @ arm.data.bones["mixamorig:LeftHand"].tail_local
+    print(f"RETARGET after A-pose match: hand reach x={after.x:.3f} z={after.z:.3f}")
+    return drop
+
+
+def skin_by_distance(body, arm, k=4, power=4.0):
+    for vg in list(body.vertex_groups):
+        body.vertex_groups.remove(vg)
+    bones = [(b.name, arm.matrix_world @ b.head_local, arm.matrix_world @ b.tail_local)
+             for b in arm.data.bones if b.use_deform]
+    groups = {n: body.vertex_groups.new(name=n) for n, _, _ in bones}
+    mw = body.matrix_world
+
+    def seg_dist(p, a, b):
+        ab = b - a
+        L2 = ab.dot(ab)
+        if L2 < 1e-12:
+            return (p - a).length
+        t = max(0.0, min(1.0, (p - a).dot(ab) / L2))
+        return (p - (a + ab * t)).length
+
+    for v in body.data.vertices:
+        p = mw @ v.co
+        ds = sorted(((seg_dist(p, a, b), n) for n, a, b in bones), key=lambda x: x[0])[:k]
+        ws = [(1.0 / (d + 1e-4) ** power, n) for d, n in ds]
+        total = sum(w for w, _ in ws) or 1.0
+        for w, n in ws:
+            groups[n].add([v.index], w / total, "REPLACE")
+    body.data.update()
+    return len(bones)
+
+
+def retarget_actions(target_arm, source_arm):
+    """Bakes every UAL clip onto the target skeleton.
+
+    For each frame and each mapped bone: read the source bone's armature-space rotation, express it relative
+    to the source rest pose, then re-express it on the target's rest pose. That is the standard
+    retargeting identity and it is what makes a T-pose animation drive an A-pose skeleton without tearing.
+    Translation is dropped so locomotion velocity stays a gameplay concern, not an animation one.
+    """
+    pairs = []
+    tnames = {b.name for b in target_arm.data.bones}
+    for t, u in UAL_FOR.items():
+        if t in tnames and u in source_arm.data.bones:
+            pairs.append((t, u))
+    if not pairs:
+        raise SystemExit("RETARGET FAIL: no bone pairs matched")
+    print(f"RETARGET bone pairs={len(pairs)}/{len(UAL_FOR)}")
+
+    # Rest orientations, armature space.
+    rest_src = {u: source_arm.data.bones[u].matrix_local.to_quaternion() for _, u in pairs}
+    rest_tgt = {t: target_arm.data.bones[t].matrix_local.to_quaternion() for t, _ in pairs}
+
+    if not source_arm.animation_data:
+        source_arm.animation_data_create()
+    if not target_arm.animation_data:
+        target_arm.animation_data_create()
+
+    source_actions = [a for a in bpy.data.actions]
+    baked = []
+    for act in source_actions:
+        name = act.name
+        source_arm.animation_data.action = act
+        f0, f1 = act.frame_range
+        n = max(2, int(round(f1 - f0)) + 1)
+        frames = [int(round(f0 + i)) for i in range(n)]
+
+        target_act = bpy.data.actions.new(name=f"ual_{name}")
+        target_act.use_fake_user = True
+        target_arm.animation_data.action = target_act
+
+        # Sample the source once per frame, then write the target's local rotations.
+        samples = []
+        for f in frames:
+            bpy.context.scene.frame_set(f)
+            bpy.context.view_layer.update()
+            row = {}
+            for t, u in pairs:
+                # D = armature-space rotation applied to the source bone, expressed as a delta from its rest
+                # pose. Then the target bone's local rotation is D conjugated into the target's bone space:
+                #     R_t = rest_tgt^-1 * D * rest_tgt
+                # The earlier version wrote rest_tgt^-1 * rest_src^-1 * M, which is the wrong order and
+                # collapsed the whole body into a knot on the floor.
+                m_src = source_arm.pose.bones[u].matrix.to_quaternion()
+                delta = m_src @ rest_src[u].inverted()
+                q = rest_tgt[t].inverted() @ delta @ rest_tgt[t]
+                q.normalize()
+                row[t] = q
+            samples.append((f, row))
+
+        # Blender 5.x actions are layered with slots; fcurves live under a channelbag rather than directly
+        # on the action. fcurve_ensure_for_datablock creates the layer/slot/channelbag chain for a datablock
+        # and returns the curve to write into.
+        for t, _ in pairs:
+            path = f'pose.bones["{t}"].rotation_quaternion'
+            for i in range(4):
+                fc = target_act.fcurve_ensure_for_datablock(
+                    target_arm, path, index=i, group_name=t)
+                fc.keyframe_points.add(len(samples))
+                for k, (f, row) in enumerate(samples):
+                    fc.keyframe_points[k].co = (f, row[t][i])
+                    fc.keyframe_points[k].interpolation = "LINEAR"
+                fc.update()
+        baked.append((name, len(samples)))
+        print(f"RETARGET baked {name}: {len(samples)} frames")
+
+    return pairs, baked
+
+
+def export_rigged(target_arm, body, path):
+    bpy.ops.object.select_all(action="DESELECT")
+    body.select_set(True)
+    target_arm.select_set(True)
+    bpy.context.view_layer.objects.active = target_arm
+    bpy.ops.export_scene.gltf(
+        filepath=path, export_format="GLB", use_selection=True,
+        export_apply=False, export_animations=True, export_animation_mode="ACTIONS",
+        export_skins=True, export_yup=True, export_def_bones=False,
+        export_bake_animation=False,
+    )
+    return os.path.getsize(path)
+
+
+def main():
+    rep = {}
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+    # Source armature + clips.
+    side = os.path.join(os.path.dirname(UAL_GLTF), UAL_BIN_REF)
+    if not os.path.exists(side):
+        import shutil
+        shutil.copyfile(UAL_BIN_LOCAL, side)
+    bpy.ops.import_scene.gltf(filepath=UAL_GLTF)
+    src_arm = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"][0]
+    src_mesh = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    for o in src_mesh:
+        bpy.data.objects.remove(o, do_unlink=True)
+    src_actions = sorted(a.name for a in bpy.data.actions)
+    print(f"RETARGET source bones={len(src_arm.data.bones)} actions={len(src_actions)}")
+    rep["ual_bones"] = len(src_arm.data.bones)
+    rep["ual_actions"] = len(src_actions)
+
+    # Target skeleton from MPFB2's rig.
+    target_arm, rig_scale, n_bones = build_target_rig()
+    print(f"RETARGET target bones={n_bones} scale={rig_scale:.4f}")
+    rep["target_bones"] = n_bones
+    rep["rig_scale"] = round(rig_scale, 5)
+
+    # Character mesh.
+    bpy.ops.import_scene.gltf(filepath=BODY_GLB)
+    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    body = max(meshes, key=lambda o: len(o.data.polygons))
+    print(f"RETARGET mesh polys={len(body.data.polygons)}")
+
+    # Match the rig's rest pose to the mesh's A-pose. The UAL rest pose is a T-pose (arms straight out at
+    # shoulder height, reach 0.79 m) while the sourced body is authored in an A-pose (measured arm droop
+    # 44.6 deg, reach 0.62 m). Binding an A-pose body to a T-pose skeleton leaves the fingertips 0.17 m
+    # past the end of the arm, so side vertices get weighted to the thumb and fly across the scene when a
+    # clip plays. Rotating the whole arm chain down to the body's own angle fixes the binding at the source.
+    drop = match_apose(target_arm, body)
+    rep["arm_droop_deg"] = round(drop, 2)
+
+    groups = skin_by_distance(body, target_arm)
+    smoothed = smooth_weights(body, target_arm, iterations=6)
+    print(f"RETARGET skin groups={groups}")
+    rep["groups_after_smooth"] = smoothed
+
+    bpy.ops.object.select_all(action="DESELECT")
+    body.select_set(True)
+    target_arm.select_set(True)
+    bpy.context.view_layer.objects.active = target_arm
+    bpy.ops.object.parent_set(type="ARMATURE_NAME")
+
+    rep["skin_method"] = "bone_distance_on_authored_rig"
+
+    pairs, baked = retarget_actions(target_arm, src_arm)
+    print(f"RETARGET actions baked={len(baked)}")
+    rep["bone_pairs"] = len(pairs)
+    rep["actions_baked"] = len(baked)
+
+    # Remove the source armature and its clips: only the baked ones ship.
+    bpy.data.objects.remove(src_arm, do_unlink=True)
+    for a in list(bpy.data.actions):
+        if not a.name.startswith("ual_"):
+            bpy.data.actions.remove(a)
+
+    size = export_rigged(target_arm, body, OUT_GLB)
+    import struct
+    with open(OUT_GLB, "rb") as fh:
+        data = fh.read()
+    jlen = struct.unpack("<I", data[12:16])[0]
+    j = json.loads(data[20:20 + jlen])
+    rep["output"] = OUT_GLB
+    rep["bytes"] = size
+    rep["glb_ok"] = data[:4] == b"glTF"
+    rep["export_animations"] = len(j.get("animations", []))
+    rep["export_skins"] = len(j.get("skins", []))
+    rep["export_joints"] = len(j["skins"][0]["joints"]) if j.get("skins") else 0
+    print(f"RETARGET exported {size} B animations={rep['export_animations']} "
+          f"skins={rep['export_skins']} joints={rep['export_joints']}")
+
+    ok = (rep["glb_ok"] and rep["export_skins"] >= 1 and rep["export_animations"] >= 20
+          and rep["export_joints"] >= 40)
+    rep["result"] = "PASS" if ok else "FAIL"
+    os.makedirs(os.path.dirname(REPORT), exist_ok=True)
+    with open(REPORT, "w") as fh:
+        json.dump(rep, fh, indent=2)
+    print("RETARGET RESULT " + rep["result"])
+    print("RETARGET REPORT " + json.dumps(rep))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

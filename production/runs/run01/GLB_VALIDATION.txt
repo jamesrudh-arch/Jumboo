@@ -1,0 +1,68 @@
+GLBVAL game/assets/models/ashfield_buildings.glb bytes=2377512 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/ashfield_interiors.glb bytes=619980 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/ashfield_props.glb bytes=1046016 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/ashfield_street.glb bytes=549548 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/crown_buildings.glb bytes=1156068 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/crown_interiors.glb bytes=699408 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/crown_props.glb bytes=1230352 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/crown_street.glb bytes=579744 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/foundry_buildings.glb bytes=1567016 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/foundry_interiors.glb bytes=640284 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/foundry_props.glb bytes=847140 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/foundry_street.glb bytes=550356 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/harbor_buildings.glb bytes=1534884 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/harbor_interiors.glb bytes=601656 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/harbor_props.glb bytes=1037052 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/harbor_street.glb bytes=545036 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/hollows_buildings.glb bytes=2575816 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/hollows_interiors.glb bytes=656988 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/hollows_props.glb bytes=978768 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/hollows_street.glb bytes=555056 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/m01_room.glb bytes=27720 v=2.0 errors=0 warnings=0 infos=7
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/0/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/1/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/2/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/3/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/4/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/5/attributes/TEXCOORD_0
+GLBVAL game/assets/models/m01_yard.glb bytes=26600 v=2.0 errors=0 warnings=0 infos=5
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/0/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/1/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/2/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/3/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/4/attributes/TEXCOORD_0
+GLBVAL game/assets/models/marcus.glb bytes=87236 v=2.0 errors=0 warnings=0 infos=5
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/0/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/1/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/2/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/3/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/4/attributes/TEXCOORD_0
+GLBVAL game/assets/models/marcus_animated.glb bytes=146476 v=2.0 errors=0 warnings=1 infos=5
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/0/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/1/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/2/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/3/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/4/attributes/TEXCOORD_0
+    WARN: NODE_SKINNED_MESH_NON_ROOT Node with a skinned mesh is not root. Parent transforms will not affect a skinned mesh. @/nodes/17
+GLBVAL game/assets/models/marcus_rigged.glb bytes=139340 v=2.0 errors=0 warnings=1 infos=5
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/0/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/1/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/2/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/3/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/4/attributes/TEXCOORD_0
+    WARN: NODE_SKINNED_MESH_NON_ROOT Node with a skinned mesh is not root. Parent transforms will not affect a skinned mesh. @/nodes/18
+GLBVAL game/assets/models/marcus_sourced.glb bytes=1971072 v=2.0 errors=0 warnings=0 infos=8
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/0/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/1/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/2/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/3/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/4/attributes/TEXCOORD_0
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/5/attributes/TEXCOORD_0
+GLBVAL game/assets/models/marcus_sourced_collision.glb bytes=3836 v=2.0 errors=0 warnings=0 infos=1
+    INFO: UNUSED_OBJECT This object may be unused. @/meshes/0/primitives/0/attributes/TEXCOORD_0
+GLBVAL game/assets/models/neon_buildings.glb bytes=2054880 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/neon_interiors.glb bytes=785772 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/neon_props.glb bytes=965476 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL game/assets/models/neon_street.glb bytes=585348 v=2.0 errors=0 warnings=0 infos=0
+GLBVAL SUMMARY files=31 errors=0 warnings=2
+GLBVAL RESULT PASS
