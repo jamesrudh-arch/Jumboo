@@ -102,7 +102,12 @@ func _place_home_shell() -> void:
 		var ps: PackedScene = load(path)
 		var inst := ps.instantiate()
 		inst.name = "HomeRoom"
-		inst.position = HOME_DOOR + Vector3(4.6, 0, 0)
+		# The M01 room measures 6.15 x 6.43 x 3.0 m from its own AABB, so a placement derived from the door
+		# position put a room-sized solid box down in the middle of the carriageway: HOME_DOOR.x is -9.4 and
+		# adding 4.6 landed it at x = -4.8, inside the 11 m road. Position the room by its own extents so its
+		# street-facing face sits just behind the left-hand facade line (facades at x = -9.6, mass extends
+		# outward to negative X), which is where the mission flat belongs.
+		inst.position = Vector3(-12.9, 0.0, 6.0)
 		add_child(inst)
 		_report["blocks"] = int(_report["blocks"]) + 1
 

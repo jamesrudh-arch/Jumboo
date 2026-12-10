@@ -19,6 +19,7 @@ crossing a district boundary should be able to tell from the roofline alone.
 from __future__ import annotations
 
 import math
+import build_detail
 import random
 
 import bpy
@@ -73,14 +74,32 @@ def join(objs, name):
 
 
 def windows(m, parts, pf, face_x, facing, y, width, height, storeys,
-            ww=0.22, wh=0.42, per_storey=2, lit_chance=0.35, bars=False, rnd=None):
-    """Window grid with real reveal depth: glass set back, sill, lintel, optional bars.
+            ww=0.22, wh=0.42, per_storey=2, lit_chance=0.35, bars=False, rnd=None, mass=None):
+    """Window grid cut as REAL openings through the wall, then lined.
 
-    A window that is a thin quad on the wall surface is the single clearest "unbuilt" tell. Here the
-    opening is fabricated from four elements so light and shadow have something to catch.
+    Why this changed: the previous version assembled a glass quad, sill, lintel and jambs *on the outside*
+    of a solid cube. Nothing was ever cut, so at grazing angles, up close, or lit from behind, the window
+    read as a decal - and there was no hole to see a reveal or a room through. R1.6 calls that a
+    "painted-on feature", and it is the main reason the district measured as a blockout.
+
+    When `mass` (the wall solid) is supplied, each opening is now booleans-cut through it, and the glazing,
+    sill, lintel and bars frame the resulting hole. Pass mass=None to keep the old surface-only behaviour.
     """
     rnd = rnd or random.Random(0)
     storey_h = height / storeys
+    if mass is not None:
+        # Cut every opening in ONE boolean pass: one modifier evaluation instead of 4-6 per building, which
+        # keeps regeneration time sane on a 150 m terrace of 15+ buildings.
+        cutters = []
+        for s in range(storeys):
+            zc = storey_h * (s + 0.52)
+            for w in range(per_storey):
+                wy = y + (w - (per_storey - 1) / 2.0) * width * (0.72 / max(1, per_storey))
+                cutters.append({
+                    "loc": (face_x - facing * 0.30, wy, zc),
+                    "size": (0.75, width * ww, storey_h * wh),
+                })
+        build_detail.punch_openings(mass, cutters)
     for s in range(storeys):
         zc = storey_h * (s + 0.52)
         for w in range(per_storey):
@@ -200,7 +219,8 @@ def ashfield_building(m, parts, pf, x, y, depth, height, width, storeys, facing,
                              (face_x + facing * 0.04, y, height * s / storeys), m("concrete")))
 
     windows(m, parts, pf, face_x, facing, y, width, height, storeys,
-            per_storey=rnd.choice([2, 2, 3]), lit_chance=0.30, bars=True, rnd=rnd)
+            per_storey=rnd.choice([2, 2, 3]), lit_chance=0.30, bars=True, rnd=rnd,
+            mass=parts[0])
 
     shop = rnd.random() < 0.45
     if shop:

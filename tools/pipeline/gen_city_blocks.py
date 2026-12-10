@@ -36,7 +36,8 @@ from mathutils import Euler
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import art_palettes  # noqa: E402
-import art_architecture  # noqa: E402
+import art_architecture
+import build_detail  # noqa: E402
 import art_surfaces  # noqa: E402
 import art_props  # noqa: E402
 import art_bake  # noqa: E402
@@ -392,6 +393,23 @@ def build_street(m, length=140.0, width=11.0, seed=7):
         parts.append(cyl(f"manhole_{k}", 0.34, 0.04, (rnd.uniform(-2, 2), yy, 0.02),
                          m("metal"), verts=14))
 
+    # Street trees and lamps in the verge, so the road is a street and not a corridor between two walls.
+    # Trees are modelled (tapered trunk plus three ico-sphere canopies) rather than billboarded, because the
+    # player walks past them at kerb distance where a billboard falls apart.
+    for s_side in (-1, 1):
+        for k in range(6):
+            yy = -length / 2 + 12.0 + k * 22.0
+            tx = s_side * (width / 2 + 2.5)
+            parts.extend(build_detail.verge_tree(f"tree_{s_side}_{k}", tx, yy,
+                                                  rnd.uniform(0.85, 1.15),
+                                                  m("wood"), m("leaf"), rnd))
+    for s_side in (-1, 1):
+        for k in range(4):
+            yy = -length / 2 + 20.0 + k * 34.0
+            parts.extend(build_detail.flood_lamp(f"lamp_{s_side}_{k}",
+                                                 s_side * (width / 2 + 1.15), yy, 6.2,
+                                                 m("metal"), m("lit"), arm=0.9 * -s_side))
+
     # Puddles: flat patches that catch light and read as wet asphalt.
     for k in range(9):
         px = rnd.uniform(-width / 2 + 0.8, width / 2 - 0.8)
@@ -424,6 +442,52 @@ def building_face(m, name_prefix, x, y, depth, height, width, storeys, facing,
                      (x + facing * depth / 2, y, height / 2), brick))
 
     face_x = x + facing * 0.03   # just outside the facade, toward the street
+
+    # --- REAL APERTURES -------------------------------------------------------------------------------
+    # Everything below replaces the old approach of sticking a thin dark box on a solid wall, which reads
+    # as a painted-on window at any angle. The wall is cut instead, so each opening has a reveal you can
+    # see into and the sky/interior behind it. Cost: the boolean doubles the wall's triangle count, which
+    # glb_stats.py lets us measure against the budget rather than guess.
+    bays = 2 if width < 9.0 else 3
+    storey_h = height / float(storeys)
+    openings = build_detail.window_grid(storeys, height, width, bays, facing, face_x,
+                                        sill=0.95, head=min(2.05, storey_h - 0.45))
+    # Ground-floor opening is a doorway or a shopfront recess, cut separately so it can be wider.
+    if door_slot is not None or shopfront:
+        openings = [o for o in openings if o["loc"][2] > storey_h + 0.2]
+    if openings:
+        build_detail.punch_openings(parts[0], openings)
+
+    # Glazing and sills sit in the holes that were just cut.
+    for s_i in range(storeys):
+        zc = height * (s_i + 0.55) / storeys
+        if (door_slot is not None or shopfront) and s_i == 0:
+            continue
+        for b in range(bays):
+            wy = y + (b - (bays - 1) / 2.0) * (width / float(bays))
+            parts.extend(build_detail.sill_and_reveal(
+                f"{name_prefix}_w{s_i}_{b}", facing, face_x, wy,
+                min(zc, height * (s_i + 1) / storeys - 0.35 - 0.55),
+                max(0.55, width / float(bays) * 0.42), m("glass"), m("concrete")))
+            if rnd.random() < 0.35:
+                parts.append(box(f"{name_prefix}_lit{s_i}_{b}", (0.04, width / float(bays) * 0.34, 0.9),
+                                 (face_x - facing * 0.19, wy, height * (s_i + 0.55) / storeys), m("lit")))
+
+    # Recessed shopfront: cut back into the mass, then glaze it. This is what makes a ground floor read as
+    # a business rather than a decal on a wall.
+    if shopfront:
+        z0 = 0.12
+        z1 = min(2.9, storey_h - 0.5)
+        build_detail.recess_face(parts[0], 0.45, width * 0.80, facing, face_x, y, z0, z1)
+        parts.extend(build_detail.shopfront(f"{name_prefix}_shop", 0.45, width * 0.80, facing,
+                                            face_x, y, z0, z1, m("glass"), m("metal"), m("rust")))
+
+    # Storey bands as projecting string courses rather than thin flush strips.
+    for s_i in range(1, storeys):
+        parts.append(build_detail.string_course(f"{name_prefix}_course{s_i}", width, facing, face_x,
+                                                height * s_i / storeys, m("concrete")))
+    # Damp course at the base.
+    parts.append(build_detail.plinth(f"{name_prefix}_plinth", width, facing, face_x, 0.35, m("concrete")))
     # Floor band lines.
     for s in range(1, storeys):
         z = height * s / storeys
@@ -460,9 +524,10 @@ def building_face(m, name_prefix, x, y, depth, height, width, storeys, facing,
         dw = 1.05
         dh = 2.15
         dy = y + door_slot
-        # recess box pushed into the mass, then frame and step
-        parts.append(box(f"{name_prefix}_door_recess", (0.20, dw, dh),
-                         (face_x + facing * 0.10, dy, dh / 2), m("wood")))
+        # A doorway the player can walk to must be a hole, not a panel. Cut it through and line it.
+        build_detail.doorway(parts[0], f"{name_prefix}_door", facing, face_x, dy, dw, dh, wall_depth=0.6)
+        parts.append(box(f"{name_prefix}_door_leaf", (0.08, dw - 0.14, dh - 0.10),
+                         (face_x + facing * 0.30, dy, dh / 2), m("wood")))
         parts.append(box(f"{name_prefix}_door_frame_l", (0.16, 0.10, dh + 0.12),
                          (face_x + facing * 0.08, dy - dw / 2, (dh + 0.12) / 2), m("concrete")))
         parts.append(box(f"{name_prefix}_door_frame_r", (0.16, 0.10, dh + 0.12),
@@ -482,6 +547,8 @@ def building_face(m, name_prefix, x, y, depth, height, width, storeys, facing,
                           height + 0.55), m("metal")))
     parts.append(cyl(f"{name_prefix}_tank", 0.8, 1.6,
                      (mass_cx + facing * 3.0, y + 2.0, height + 0.8), m("wood"), verts=14))
+    parts.extend(build_detail.roof_ac(f"{name_prefix}_ac", facing, mass_cx, depth,
+                                      y - width * 0.22, height + 0.45, m("metal"), rnd))
 
     # Downpipe on the party wall.
     parts.append(cyl(f"{name_prefix}_pipe", 0.07, height,
