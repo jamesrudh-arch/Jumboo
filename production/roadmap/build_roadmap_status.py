@@ -131,7 +131,15 @@ def milestones():
           "bash tools/pipeline/render_districts.sh",
           "Six construction methods instead of one box recoloured six times; 620 baked textures; "
           "all 24 blocks regenerated; Cycles harness inspects the shipped GLB.",
-          next_action="Regenerate all 24 blocks, inspect all 6 districts, correct defects."),
+          next_action="Furnish interiors; add rooftop traversal."),
+        M("P04.1b", 4, "Surfaces survive export (baked, not just authored)",
+          ["V10.2 §1", "V10.2 §2"], ["P04.1"], "PASS",
+          ["bake base colour + roughness", "verify Godot imports the textures"],
+          ["tools/pipeline/art_bake.py", "tools/pipeline/build_asset_manifest.py"],
+          "bash tools/verify.sh",
+          "GLB inspection showed base=[] rough=None on every material, so the districts shipped white. "
+          "Baking to PNG fixed it: TEXPROBE textured_surfaces=4 RESULT PASS through Godot's importer, "
+          "620 textures in the manifest."),
         M("P04.2", 4, "In-engine visual benchmark",
           ["V10.2 §6", "V10.3 Phase 04 exit gate"], ["P04.1", "P00.6"], "BLOCKED_EXTERNAL",
           ["inspect representative scenes in the running game"],

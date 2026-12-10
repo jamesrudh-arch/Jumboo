@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-10T03:45:36Z",
+  "generated_at": "2026-12-10T03:45:55Z",
   "branch": "arena/ebb627c6-jumboo",
-  "head_commit": "255174941492352e5efb6b94b2f5fb7478451e63",
+  "head_commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
   "working_tree_dirty": true,
   "status_vocabulary": [
     "NOT_STARTED",
@@ -13,16 +13,16 @@
     "PASS"
   ],
   "totals": {
-    "milestones": 40,
-    "passed": 10,
+    "milestones": 41,
+    "passed": 11,
     "by_status": {
-      "PASS": 10,
+      "PASS": 11,
       "BLOCKED_EXTERNAL": 7,
       "IN_PROGRESS": 9,
       "NOT_STARTED": 13,
       "FAIL": 1
     },
-    "verified_completion_pct": 25.0
+    "verified_completion_pct": 26.8
   },
   "phases": {
     "0": [
@@ -46,6 +46,7 @@
     ],
     "4": [
       "P04.1",
+      "P04.1b",
       "P04.2"
     ],
     "5": [
@@ -134,8 +135,8 @@
       "note": "",
       "next_action": "",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P00.2",
@@ -164,8 +165,8 @@
       "note": "",
       "next_action": "",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P00.3",
@@ -193,8 +194,8 @@
       "note": "Blender GUI and Godot GUI remain BLOCKED_EXTERNAL - see P00.4/P00.5.",
       "next_action": "",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P00.4",
@@ -224,8 +225,8 @@
       "note": "",
       "next_action": "",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P00.5",
@@ -249,8 +250,8 @@
       "note": "",
       "next_action": "Re-test if a display server or the official tarball becomes reachable.",
       "blocked_on": "Official Blender GUI tarball (download.blender.org) or a display server.",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P00.6",
@@ -274,8 +275,8 @@
       "note": "",
       "next_action": "Re-test if a display server becomes available.",
       "blocked_on": "A Godot build with an X11/Wayland driver plus a display server.",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P01.1",
@@ -304,8 +305,8 @@
       "note": "",
       "next_action": "Continue category-by-category; mark unreachable libraries explicitly.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P01.2",
@@ -333,8 +334,8 @@
       "note": "",
       "next_action": "Document every step that IS testable here (template presence, export config).",
       "blocked_on": "macOS host with Xcode and an Apple Developer signing identity.",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P02.1",
@@ -363,8 +364,8 @@
       "note": "",
       "next_action": "",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P03.1",
@@ -390,8 +391,8 @@
       "note": "",
       "next_action": "",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P03.2",
@@ -420,8 +421,8 @@
       "note": "",
       "next_action": "",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P04.1",
@@ -454,10 +455,40 @@
       "defects_open": 0,
       "defects_fixed": 0,
       "note": "",
-      "next_action": "Regenerate all 24 blocks, inspect all 6 districts, correct defects.",
+      "next_action": "Furnish interiors; add rooftop traversal.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
+    },
+    {
+      "id": "P04.1b",
+      "phase": 4,
+      "name": "Surfaces survive export (baked, not just authored)",
+      "requirements": [
+        "V10.2 \u00a71",
+        "V10.2 \u00a72"
+      ],
+      "dependencies": [
+        "P04.1"
+      ],
+      "status": "PASS",
+      "tasks": [
+        "bake base colour + roughness",
+        "verify Godot imports the textures"
+      ],
+      "files_changed": [
+        "tools/pipeline/art_bake.py",
+        "tools/pipeline/build_asset_manifest.py"
+      ],
+      "test_command": "bash tools/verify.sh",
+      "evidence": "GLB inspection showed base=[] rough=None on every material, so the districts shipped white. Baking to PNG fixed it: TEXPROBE textured_surfaces=4 RESULT PASS through Godot's importer, 620 textures in the manifest.",
+      "defects_open": 0,
+      "defects_fixed": 0,
+      "note": "",
+      "next_action": "",
+      "blocked_on": "",
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P04.2",
@@ -483,8 +514,8 @@
       "note": "Explicitly NOT counted as in-engine inspection per V10.1 \u00a76.",
       "next_action": "",
       "blocked_on": "P00.6.",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P05.1",
@@ -515,8 +546,8 @@
       "note": "",
       "next_action": "",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P05.2",
@@ -544,8 +575,8 @@
       "note": "",
       "next_action": "Generate distinct character meshes per cast role.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P06.1",
@@ -574,8 +605,8 @@
       "note": "Districts load; they are not yet connected by a traversable route between them.",
       "next_action": "Connect districts, add NavMesh, traffic and pedestrian foundations.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P07.1",
@@ -602,8 +633,8 @@
       "note": "",
       "next_action": "Regenerate with new art modules and re-inspect all six.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P07.2",
@@ -629,8 +660,8 @@
       "note": "Interior shells exist with walls/floor/ceiling/bulb; they are not furnished.",
       "next_action": "Furnish interiors per district.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P07.3",
@@ -657,8 +688,8 @@
       "note": "",
       "next_action": "Scheduled after Phase 06 navigation.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P08.1",
@@ -689,8 +720,8 @@
       "note": "",
       "next_action": "",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P08.2",
@@ -721,8 +752,8 @@
       "note": "combat.gd currently implements one strike path shared by all actors.",
       "next_action": "Implement the five disciplines as distinct move sets with timing windows.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P08.3",
@@ -753,8 +784,8 @@
       "note": "",
       "next_action": "Implement as first-class systems with UI.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P08.4",
@@ -781,8 +812,8 @@
       "note": "",
       "next_action": "Scheduled after Phase 06.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P09.1",
@@ -814,8 +845,8 @@
       "note": "",
       "next_action": "Build after interior production.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P10.1",
@@ -844,8 +875,8 @@
       "note": "",
       "next_action": "Build after cinematics infrastructure.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P11.1",
@@ -874,8 +905,8 @@
       "note": "",
       "next_action": "",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P11.2",
@@ -902,8 +933,8 @@
       "note": "",
       "next_action": "Author per-mission content (cast, dialogue, encounter layout, cinematics) on top of the runtime, starting with M02.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P12.1",
@@ -925,8 +956,8 @@
       "note": "",
       "next_action": "After P11.2.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P13.1",
@@ -948,8 +979,8 @@
       "note": "",
       "next_action": "After P12.1.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P13.2",
@@ -974,8 +1005,8 @@
       "note": "",
       "next_action": "After M38 authored.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P13.3",
@@ -997,8 +1028,8 @@
       "note": "",
       "next_action": "After M46 authored.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P13.4",
@@ -1020,8 +1051,8 @@
       "note": "",
       "next_action": "After M48 authored.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P14.1",
@@ -1047,8 +1078,8 @@
       "note": "",
       "next_action": "Author interlude 1 as a playable scene.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P15.1",
@@ -1077,8 +1108,8 @@
       "note": "",
       "next_action": "Author ending presentation; blocked on M48 authored (P13.4).",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P16.1",
@@ -1111,8 +1142,8 @@
       "note": "Synthesis code exists; V10.1 forbids claiming an audio pass without listening.",
       "next_action": "",
       "blocked_on": "An audio output device.",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P17.1",
@@ -1144,8 +1175,8 @@
       "note": "",
       "next_action": "Build main menu and pause.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P17.2",
@@ -1173,8 +1204,8 @@
       "note": "",
       "next_action": "",
       "blocked_on": "Physical devices + macOS/Xcode.",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P18.1",
@@ -1198,8 +1229,8 @@
       "note": "",
       "next_action": "After campaign phases.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P19.1",
@@ -1226,8 +1257,8 @@
       "note": "A CPU-side headless timing number would not be a frame time and will not be reported as one.",
       "next_action": "",
       "blocked_on": "Target hardware.",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     },
     {
       "id": "P20.1",
@@ -1250,8 +1281,8 @@
       "note": "",
       "next_action": "Last.",
       "blocked_on": "",
-      "commit": "255174941492352e5efb6b94b2f5fb7478451e63",
-      "verified_at": "2026-12-10T03:45:36Z"
+      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+      "verified_at": "2026-12-10T03:45:55Z"
     }
   ],
   "notes": [
