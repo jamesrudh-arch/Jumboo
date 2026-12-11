@@ -95,6 +95,32 @@ if ! "$PY" tools/pipeline/build_asset_manifest.py --verify; then
   FAIL=1
 fi
 
+echo "== district night grade: measured from real in-engine captures =="
+# Structural gates passed happily while every district read as a silhouette (mean grey 32-41/255) and
+# Neon's signage clipped to pure white. Neither is visible in a geometry or texture check, so this gate
+# renders the six districts through the real game scene and measures the pixels. It is skipped with a
+# loud note when no display-independent capture is possible, never silently passed.
+if [ "${SKIP_VIEWPORT_GATE:-0}" = "1" ]; then
+  echo "GATE NOTE: district light gate skipped by SKIP_VIEWPORT_GATE=1"
+else
+  CAP_DIR="${DISTRICT_CAPTURE_DIR:-/tmp/district_captures}"
+  if bash tools/pipeline/capture_districts.sh "$CAP_DIR" >/tmp/capture.log 2>&1; then
+    tail -2 /tmp/capture.log
+    if ! "$PY" tools/pipeline/district_light_gate.py "$CAP_DIR"; then
+      echo "GATE FAIL: district night grade outside acceptance (see numbers above)"
+      FAIL=1
+    fi
+  else
+    tail -8 /tmp/capture.log
+    # A capture failure is a FAILURE, not a note. Rendering works in this environment (proven by the
+    # passing captures), so if the districts do not render then the districts are broken. An earlier
+    # version downgraded this to a note and the gate printed PASS while five of six districts had not
+    # been measured at all. Use SKIP_VIEWPORT_GATE=1 to opt out deliberately, never to hide a failure.
+    echo "GATE FAIL: district captures failed - night grade NOT verified"
+    FAIL=1
+  fi
+fi
+
 echo "== device route: Godot -> iOS chain (probed early, per V10.3) =="
 bash tools/pipeline/check_ios_route.sh || { echo "GATE FAIL: iOS route probe errored"; FAIL=1; }
 

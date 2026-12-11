@@ -150,9 +150,27 @@ def make_surface(name, rgba, rough, metal=0.0,
     if anisotropy > 0.0 and "Anisotropic" in bsdf.inputs:
         bsdf.inputs["Anisotropic"].default_value = anisotropy
     if emission is not None:
-        bsdf.inputs["Emission Color"].default_value = (emission[0], emission[1], emission[2], 1.0)
-        bsdf.inputs["Emission Strength"].default_value = emission_strength
+        # Hue-preserving, capped emission.
+        #
+        # The palettes author a saturated signage colour AND a strength of 3.2-12.0. Blender multiplies them:
+        # Neon's (1.00, 0.26, 0.70) at strength 9 becomes 9.0 / 2.34 / 6.3. Every channel saturates, ACES maps
+        # all three to white, and the district loses its colour even though the palette hue was correct. Neon
+        # rendered as rows of pure-white bars (p99 = 253 on a frame whose mean was 61) with no hue at all.
+        #
+        # Emission is therefore split the way glTF intends: the FACTOR carries normalised hue (peak exactly 1.0)
+        # and the STRENGTH carries brightness, capped at a value the grade can still resolve colour in. 2.2 keeps
+        # signage clearly brighter than its surroundings without clipping the weaker channels to white, which is
+        # what destroyed the hue at 4.0 and above.
+        peak = max(emission[0], emission[1], emission[2], 1e-6)
+        strength = min(MAX_EMISSION, max(0.0, float(emission_strength)))
+        col = (emission[0] / peak, emission[1] / peak, emission[2] / peak)
+        bsdf.inputs["Emission Color"].default_value = (col[0], col[1], col[2], 1.0)
+        bsdf.inputs["Emission Strength"].default_value = strength
     return m
+
+
+# Brightest emission the ACES grade can resolve without clipping every channel to white.
+MAX_EMISSION = 2.2
 
 
 # --------------------------------------------------------------------------- family table
