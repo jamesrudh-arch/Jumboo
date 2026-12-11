@@ -1,8 +1,8 @@
 {
   "generated_at": "2026-11-27T00:00:00Z",
   "branch": "arena/ebb627c6-jumboo",
-  "head_commit": "12c37df35f17c60ba9a54bd0b368a66aef547cde",
-  "working_tree_dirty": true,
+  "head_commit": "416046589489bb7df7c217590bced5404896b0ff",
+  "working_tree_dirty": false,
   "status_vocabulary": [
     "NOT_STARTED",
     "RESEARCHING",
@@ -14,15 +14,11 @@
   ],
   "totals": {
     "milestones": 41,
-    "passed": 11,
-    "by_status": {
-      "PASS": 11,
-      "BLOCKED_EXTERNAL": 7,
-      "IN_PROGRESS": 9,
-      "NOT_STARTED": 13,
-      "FAIL": 1
-    },
-    "verified_completion_pct": 26.8
+    "PASS": 10,
+    "BLOCKED_EXTERNAL": 7,
+    "IN_PROGRESS": 10,
+    "FAIL": 2,
+    "NOT_STARTED": 12
   },
   "phases": {
     "0": [
