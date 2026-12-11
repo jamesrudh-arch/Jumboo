@@ -16,6 +16,7 @@ extends CharacterBody3D
 @export var interact_distance := 2.4
 
 const Combat = preload("res://scripts/combat.gd")
+const AnimResolver = preload("res://scripts/anim_resolver.gd")
 
 signal attack_swung()
 signal damaged(amount: int, remaining: int)
@@ -141,12 +142,19 @@ func _physics_process(delta: float) -> void:
 		var want := atan2(dir.x, dir.z)
 		model.rotation.y = lerp_angle(model.rotation.y, want, 12.0 * delta)
 
-	if _anim and _anim.has_animation("Idle") and _anim.has_animation("Run"):
-		var moving := Vector2(velocity.x, velocity.z).length() > 0.4
-		if moving and _anim.current_animation != "Run":
-			_anim.play("Run")
-		elif not moving and _anim.current_animation != "Idle":
-			_anim.play("Idle")
+	# Resolve through the shared table, not by guessing clip names. The rig's clips are UAL-style
+	# (`ual_Idle_Loop`, `ual_Jog_Fwd_Loop`); asking for "Idle" never matched and left Marcus frozen in
+	# whatever pose the importer picked - the crouched guard stance the owner flagged.
+	if _anim:
+		var speed := Vector2(velocity.x, velocity.z).length()
+		var want := "idle"
+		if speed > 4.6:
+			want = "sprint"
+		elif speed > 0.4:
+			want = "run"
+		var clip := AnimResolver.resolve(_anim, want)
+		if clip != "" and _anim.current_animation != clip:
+			_anim.play(clip)
 
 	_update_focus()
 
@@ -195,8 +203,7 @@ func health() -> int:
 
 func _on_attack_start() -> void:
 	_attack_anim_t = 0.30
-	if _anim and _anim.has_animation("Attack"):
-		_anim.play("Attack")
+	AnimResolver.play(_anim, "attack")
 	emit_signal("attack_swung")
 
 

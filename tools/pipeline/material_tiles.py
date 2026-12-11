@@ -26,6 +26,10 @@ import os
 
 import bpy
 
+# The surface recipes already exist for the intro set; reuse them rather than maintaining two definitions of
+# what concrete looks like.
+from surface_bake import brick, concrete, fabric, wood  # noqa: E402
+
 
 def _probe_plane(kind: str, rgba, registry: dict, size: int = 512):
     """Bake one material's procedural colour onto a plane and return the image."""
@@ -82,8 +86,69 @@ def _probe_plane(kind: str, rgba, registry: dict, size: int = 512):
     return img
 
 
+def _noise_ramp(nt, base, scale, detail=6.0, var=0.30):
+    """Base tone modulated by procedural noise, clipped at 0 so dark families do not go negative."""
+    tex = nt.nodes.new("ShaderNodeTexNoise")
+    tex.inputs["Scale"].default_value = scale
+    tex.inputs["Detail"].default_value = detail
+    tex.inputs["Roughness"].default_value = 0.6
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.30
+    ramp.color_ramp.elements[1].position = 0.76
+    lo = [max(0.0, c * (1.0 - var)) for c in base[:3]]
+    hi = [min(1.0, c * (1.0 + var)) for c in base[:3]]
+    ramp.color_ramp.elements[0].color = (*lo, 1.0)
+    ramp.color_ramp.elements[1].color = (*hi, 1.0)
+    nt.links.new(tex.outputs["Fac"], ramp.inputs["Fac"])
+    return ramp
+
+
+def tile_metal(nt, rgba):
+    """Metal with rust bloom eating through the paint - two scales, one broken-up interface."""
+    rust = _noise_ramp(nt, (0.28, 0.13, 0.06), scale=7.0, detail=7, var=0.55)
+    clean = _noise_ramp(nt, rgba, scale=22.0, detail=5, var=0.20)
+    mask = _noise_ramp(nt, (0.0, 0.0, 0.0), scale=3.5, detail=4, var=1.0)
+    mix = nt.nodes.new("ShaderNodeMixRGB")
+    mix.blend_type = "MIX"
+    nt.links.new(clean.outputs["Color"], mix.inputs["Color1"])
+    nt.links.new(rust.outputs["Color"], mix.inputs["Color2"])
+    # Only the bright end of the mask pulls rust through, so the plate stays mostly its own colour.
+    curve = nt.nodes.new("ShaderNodeValToRGB")
+    curve.color_ramp.elements[0].position = 0.44
+    curve.color_ramp.elements[1].position = 0.72
+    nt.links.new(mask.outputs["Color"], curve.inputs["Fac"])
+    nt.links.new(curve.outputs["Color"], mix.inputs["Fac"])
+    return mix
+
+
+def tile_glass(nt, rgba):
+    """Smudged, streaked glazing: vertical stretch reads as run-off on a window pane."""
+    ramp = _noise_ramp(nt, rgba, scale=9.0, detail=5, var=0.42)
+    # Bias the noise vertically by feeding a scaled vector through the same texture coordinates.
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    mapping = nt.nodes.new("ShaderNodeMapping")
+    mapping.inputs["Scale"].default_value = (2.5, 2.5, 0.18)
+    nt.links.new(coord.outputs["Object"], mapping.inputs["Vector"])
+    for node in nt.nodes:
+        if node.type == "TEX_NOISE" and not node.inputs["Vector"].links:
+            nt.links.new(mapping.outputs["Vector"], node.inputs["Vector"])
+            break
+    return ramp
+
+
+TILE_RECIPES = {
+    "concrete": concrete,
+    "brick": brick,
+    "metal": tile_metal,
+    "wood": wood,
+    "fabric": fabric,
+    "glass": tile_glass,
+}
+
+
 def tile_and_assign(obj, registry: dict, out_dir: str, stem: str, size: int = 512,
-                    recipe_names: dict | None = None, cube_size: float = 0.62):
+                    recipe_names: dict | None = None, cube_size: float = 0.62,
+                    albedo_of=None):
     """One tiling texture per material, world-proportional UVs, repeat wrap."""
     os.makedirs(out_dir, exist_ok=True)
     recipe_names = recipe_names or {}
@@ -107,7 +172,9 @@ def tile_and_assign(obj, registry: dict, out_dir: str, stem: str, size: int = 51
         if bsdf is None:
             continue
         kind = recipe_names.get(m.name, "concrete")
-        base = list(bsdf.inputs["Base Color"].default_value)[:3]
+        # Callers that author colour in a node network must supply the real albedo; the socket value is
+        # Blender's factory grey and bakes every material to the same near-white tile.
+        base = list(albedo_of(m))[:3] if albedo_of else list(bsdf.inputs["Base Color"].default_value)[:3]
 
         key = "%s_%s" % (kind, "_".join("%.2f" % c for c in base))
         img = cache.get(key)

@@ -10,6 +10,8 @@ extends CharacterBody3D
 @export var interact_range := 2.6
 @export var faces_player := true
 
+const AnimResolver = preload("res://scripts/anim_resolver.gd")
+
 var _model: Node3D = null
 var _anim: AnimationPlayer = null
 var _talked := false
@@ -27,8 +29,8 @@ func _ready() -> void:
 	for n in get_tree().get_nodes_in_group("player"):
 		_player = n
 		break
-	if _anim and _anim.has_animation("Idle"):
-		_anim.play("Idle")
+	# UAL clip names; "Idle" alone never matched, so NPCs stood in a crouched guard stance.
+	AnimResolver.play(_anim, "idle")
 
 
 func _find_anim(n: Node) -> AnimationPlayer:

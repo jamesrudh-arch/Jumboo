@@ -41,6 +41,7 @@ import build_detail  # noqa: E402
 import art_surfaces  # noqa: E402
 import art_props  # noqa: E402
 import art_bake  # noqa: E402
+import district_tiles  # noqa: E402
 
 
 # --------------------------------------------------------------------------- palette
@@ -695,6 +696,12 @@ def main(argv):
     ap.add_argument("--bake", action="store_true",
                     help="bake procedural surfaces to textures so they survive glTF export")
     ap.add_argument("--bake-size", type=int, default=1024)
+    ap.add_argument("--tile", action="store_true",
+                    help="export with per-material TILING textures (world-proportional UVs) instead of a "
+                         "whole-block atlas; the atlas path is retained only for comparison")
+    ap.add_argument("--tile-size", type=int, default=1024)
+    ap.add_argument("--cube-size", type=float, default=0.85,
+                    help="metres per UV tile; smaller = finer texel density")
     args = ap.parse_args(argv[1:])
 
     m = palette(args.district)
@@ -712,6 +719,13 @@ def main(argv):
             continue
         reset()
         ob = fn()
+        if args.tile:
+            tex_dir = os.path.join(os.path.dirname(d.rstrip("/")), "textures", args.district)
+            rep = district_tiles.tile_block(ob, tex_dir, f"{args.district}_{name}",
+                                           size=args.tile_size, cube_size=args.cube_size)
+            for r in rep:
+                print("TILEMAT %-14s recipe=%-9s img=%s tiled=%s emissive=%s" %
+                      (r["material"], r["recipe"], r["image"], r["tiled"], r["emissive"]))
         if args.bake:
             # Without this the GLB carries no base colour or roughness at all: the glTF exporter cannot
             # represent a procedural node network and omits the factors instead of approximating them.

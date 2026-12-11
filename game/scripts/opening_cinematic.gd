@@ -113,6 +113,15 @@ func _build_shots() -> Dictionary:
 const SHOT_ORDER := ["establish", "door", "room", "window", "phone", "phone_low",
                      "marcus", "window_out", "end"]
 
+## Where the opening hands off when it ends: the first playable mission, in the real district.
+## This constant is the contract the title -> cinematic -> gameplay chain rests on. It is asserted by
+## opening_check.gd, which previously "verified" the handoff by checking that the opening scene ITSELF
+## existed - a tautology that passed while nothing linked the cinematic to gameplay at all.
+const NEXT_SCENE := "res://scenes/ashfield.tscn"
+
+## Set false by tests and by any caller that wants to drive the clock by hand without leaving the scene.
+@export var auto_advance := true
+
 @onready var camera: Camera3D = $Camera
 @onready var set_root: Node3D = $Set
 @onready var marcus_root: Node3D = $Marcus
@@ -182,6 +191,18 @@ func _finish() -> void:
 			subtitles.set_hint("")
 	print("INTRO RESULT finished at t=%.1f skipped=%s" % [clock, skipped])
 	emit_signal("finished")
+	if auto_advance:
+		_go_to_gameplay()
+
+
+## The end of the cinematic is the start of the game, not the end of the scene. Without this the opening ran
+## to completion and then sat on a dead frame - the player never reached Mission 01.
+func _go_to_gameplay() -> void:
+	if not ResourceLoader.exists(NEXT_SCENE):
+		push_warning("Opening: gameplay scene missing: " + NEXT_SCENE)
+		return
+	print("INTRO handoff -> ", NEXT_SCENE)
+	get_tree().change_scene_to_file.call_deferred(NEXT_SCENE)
 
 
 func _shot_at(t: float) -> String:
@@ -308,7 +329,7 @@ func _drive_animation(t: float) -> void:
 
 ## The phone rings: light pulses on the dresser, and Marcus's attention turns to it.
 func _react_marcus() -> void:
-	if _anim and _anim.has_animation("Idle"):
+	if _anim:
 		_anim.speed_scale = 1.35
 
 

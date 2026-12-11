@@ -20,6 +20,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SRC_MAP = os.path.join(ROOT, "game/assets/models/marcus_sourced_vertex_map.json")
 BODY_GLB = os.path.join(ROOT, "game/assets/models/marcus_sourced.glb")
 UAL_GLTF = os.path.join(ROOT, "assets_source/cc0/quaternius_ual/glTF__AnimationLibrary_Godot_Standard.gltf")
 UAL_BIN_REF = "AnimationLibrary_Godot_Standard.bin"
@@ -199,6 +200,209 @@ def skin_by_distance(body, arm, k=4, power=4.0):
     return len(bones)
 
 
+WEIGHTS_JSON = os.path.join(ROOT, "assets_source/cc0/mpfb2_rigs/"
+                                  "src__mpfb__data__rigs__standard__weights.mixamo.json")
+
+
+def skin_from_authored_weights(body, arm):
+    """Skin the body with MPFB2's AUTHORED vertex weights instead of a geometric guess.
+
+    This is the repair for the shoulder defect. `skin_by_distance` assigns each vertex to its four nearest
+    bone segments with an inverse-distance falloff. That is blind to anatomy: at the shoulder it puts the
+    front of the deltoid partly on Spine2 and the top of the arm partly on the clavicle, so when a clip swings
+    the arm the two sides pull apart and the shirt surface opens into the torn hole visible in
+    production/runs/run11/evidence/char_shoulder.png.
+
+    MPFB2 publishes weights that were authored by hand against this exact base mesh - 52 groups, every vertex
+    assigned per bone with a real falloff across the joint. Using them means the shoulder blends because the
+    weights say to, rather than because a distance formula happened to agree.
+
+    The shipped body's vertex count is checked against the weight file first; if they disagree the authored
+    weights cannot be applied to this mesh and we say so instead of silently painting garbage.
+    """
+    with open(WEIGHTS_JSON) as fh:
+        doc = json.load(fh)
+    table = doc["weights"]
+
+    # vertex index -> [(bone name, weight)]
+    per_vertex = {}
+    for bone_name, entries in table.items():
+        for entry in entries:
+            idx, w = int(entry[0]), float(entry[1])
+            per_vertex.setdefault(idx, []).append((bone_name, w))
+
+    n_verts = len(body.data.vertices)
+    covered = len(per_vertex)
+    print(f"RETARGET authored weights: {len(table)} bones, {covered} vertices, mesh has {n_verts}")
+    if covered == 0:
+        raise SystemExit("RETARGET FAIL: authored weight file is empty")
+
+    # The weight file addresses the MPFB2 base mesh. If the body was rebuilt at a different resolution the
+    # indices do not line up, and applying them anyway would tear the mesh far worse than distance weights.
+    if covered < n_verts * 0.5:
+        print(f"RETARGET authored weights cover only {covered}/{n_verts} vertices - "
+              f"falling back to distance skinning")
+        return 0
+
+    for vg in list(body.vertex_groups):
+        body.vertex_groups.remove(vg)
+    groups = {}
+    for bone_name in table:
+        if bone_name in arm.data.bones:
+            groups[bone_name] = body.vertex_groups.new(name=bone_name)
+
+    # The authored weights are indexed against MPFB2's OWN 19,158-vertex base.obj order. The body mesh that
+    # ships has been joined, welded and renumbered by the geometry stage, so index i in this mesh is NOT
+    # vertex i in the weight file. Applying them raw put unrelated weights on neighbouring vertices, which is
+    # exactly what tore the mesh apart. `marcus_sourced_vertex_map.json` records, for each final vertex, which
+    # base.obj vertex it came from; that mapping is the bridge, and it has to be used.
+    vmap = {}
+    try:
+        with open(SRC_MAP) as fh:
+            md = json.load(fh)
+        src_index = md["source_index"]
+        positions = md.get("positions")
+        # Map this mesh's vertices onto base.obj indices by POSITION, because the exporter splits vertices
+        # across material and normal seams and the stored per-index order then no longer applies.
+        mesh_positions = [(round(v.co.x, 6), round(v.co.y, 6), round(v.co.z, 6))
+                          for v in body.data.vertices]
+        by_pos = {}
+        if positions:
+            for i, p in enumerate(positions):
+                if src_index[i] >= 0:
+                    by_pos[tuple(p)] = src_index[i]
+        matched = 0
+        for i, p in enumerate(mesh_positions):
+            src = by_pos.get(p)
+            if src is None:
+                continue
+            vmap[i] = src
+            matched += 1
+        if matched < n_verts * 0.5 and len(src_index) >= n_verts:
+            # Fall back to order, which is valid when the current export is the one the map was written from.
+            vmap = {i: src_index[i] for i in range(min(n_verts, len(src_index))) if src_index[i] >= 0}
+            matched = len(vmap)
+        print(f"RETARGET vertex map: {matched}/{n_verts} vertices mapped to base.obj indices")
+    except Exception as exc:
+        print(f"RETARGET vertex map unavailable ({exc}) - authored weights cannot be trusted")
+        vmap = {}
+    if not vmap:
+        print("RETARGET no vertex mapping; refusing authored weights")
+        return 0
+
+    applied = 0
+    for mesh_idx, src_idx in vmap.items():
+        entries = per_vertex.get(src_idx)
+        if not entries:
+            continue
+        total = sum(w for _, w in entries) or 1.0
+        for bone_name, w in entries:
+            vg = groups.get(bone_name)
+            if vg is None:
+                continue
+            vg.add([mesh_idx], w / total, "REPLACE")
+        applied += 1
+
+    # The weight file addresses the MPFB2 body only. Any vertex outside it - this mesh's eye sphere is 1868
+    # vertices - is left with NO group, and an unweighted vertex in a skinned mesh collapses to the armature
+    # origin every frame. That produced a character exploded across the frame. Every unweighted vertex gets a
+    # distance-derived weight instead, so nothing is ever left dangling.
+    body.data.update()
+    orphan_ids = [v.index for v in body.data.vertices if len(v.groups) == 0]
+    if orphan_ids:
+        # Skull attachments (eye spheres, teeth, tongue, lashes, hair shell) are rigid: they rotate with the
+        # head and must never deform relative to it. Copying a neighbour's weights lets a sliver of the eye
+        # sphere inherit a shoulder weight and smear metres across the frame. One rigid parent bone is both
+        # anatomically correct and immune to that.
+        head = body.vertex_groups.get("mixamorig:Head")
+        if head is not None:
+            head.add(orphan_ids, 1.0, "REPLACE")
+            print(f"RETARGET {len(orphan_ids)} attachment vertices pinned rigidly to Head")
+        else:
+            _weight_by_nearest_vertex(body, vmap, orphan_ids)
+            print(f"RETARGET {len(orphan_ids)} attachment vertices weighted from nearest body vertex")
+    else:
+        print("RETARGET every vertex carries an authored weight")
+
+    # Final guard: an unweighted vertex in a skinned mesh collapses to the armature origin, so debris like the
+    # eye sphere smears across the frame as metre-long shards. Nothing may leave this function unweighted.
+    still = [v.index for v in body.data.vertices if len(v.groups) == 0]
+    if still:
+        _weight_by_distance(body, arm, still)
+        print(f"RETARGET WARNING {len(still)} vertices still unweighted -> distance fallback")
+
+    print(f"RETARGET authored weights applied to {applied} vertices, {len(groups)} groups")
+    return len(groups)
+
+
+def _weight_by_nearest_vertex(body, vmap, indices):
+    """Copies weights from the nearest already-weighted BODY vertex.
+
+    The eye sphere, teeth, tongue, lashes and hair shell are rigid attachments to the skull. They are not part
+    of the base.obj index space, so the authored weight file says nothing about them. Weighting them by bone
+    distance is wrong too: parts of the eye sphere are closest to a neck or clavicle bone, so they get dragged
+    across the frame when the head turns.
+
+    An attachment belongs to whatever the adjacent skin belongs to. So each one copies the weight set of its
+    nearest already-weighted body vertex. That makes eyes follow eyes, teeth follow the jaw, hair follow the
+    scalp - by construction, not by luck.
+    """
+    from mathutils.kdtree import KDTree
+    mw = body.matrix_world
+    body_verts = [(i, mw @ body.data.vertices[i].co) for i, src in vmap.items()
+                  if src >= 0 and body.data.vertices[i].groups]
+    if not body_verts:
+        _weight_by_distance(body, _dummy_arm(body), indices)
+        return
+    kd = KDTree(len(body_verts))
+    for i, co in body_verts:
+        kd.insert(co, i)
+    kd.balance()
+
+    groups = {vg.index: vg for vg in body.vertex_groups}
+    for idx in indices:
+        co = mw @ body.data.vertices[idx].co
+        _co, src_i, _d = kd.find(co)
+        if src_i is None:
+            continue
+        for g in list(body.data.vertices[src_i].groups):
+            vg = groups.get(g.group)
+            if vg is not None:
+                vg.add([idx], g.weight, "REPLACE")
+    body.data.update()
+
+
+def _dummy_arm(body):
+    return None
+
+
+def _weight_by_distance(body, arm, indices, k=3, power=3.0):
+    """Gives the listed vertices their nearest-bone weights. Used only for vertices the weight file misses."""
+    bones = [(b.name, arm.matrix_world @ b.head_local, arm.matrix_world @ b.tail_local)
+             for b in arm.data.bones if b.use_deform]
+
+    def seg_dist(p, a, b):
+        ab = b - a
+        l2 = ab.dot(ab)
+        if l2 < 1e-12:
+            return (p - a).length
+        t = max(0.0, min(1.0, (p - a).dot(ab) / l2))
+        return (p - (a + ab * t)).length
+
+    mw = body.matrix_world
+    existing = {vg.name: vg for vg in body.vertex_groups}
+    for idx in indices:
+        p = mw @ body.data.vertices[idx].co
+        near = sorted(((seg_dist(p, a, b), n) for n, a, b in bones), key=lambda x: x[0])[:k]
+        ws = [(1.0 / (d + 1e-4) ** power, n) for d, n in near]
+        total = sum(w for w, _ in ws) or 1.0
+        for w, n in ws:
+            vg = existing.get(n) or body.vertex_groups.new(name=n)
+            existing[n] = vg
+            vg.add([idx], w / total, "REPLACE")
+    body.data.update()
+
+
 def retarget_actions(target_arm, source_arm):
     """Bakes every UAL clip onto the target skeleton.
 
@@ -329,18 +533,36 @@ def main():
     drop = match_apose(target_arm, body)
     rep["arm_droop_deg"] = round(drop, 2)
 
-    groups = skin_by_distance(body, target_arm)
-    smoothed = smooth_weights(body, target_arm, iterations=6)
+    # Authored anatomical weights first. Distance skinning is kept only as a fallback for a mesh the weight
+    # file does not address; it is what tore the shoulder open.
+    groups = skin_from_authored_weights(body, target_arm)
+    if groups == 0:
+        groups = skin_by_distance(body, target_arm)
+        rep["skin_method"] = "bone_distance_fallback"
+    else:
+        rep["skin_method"] = "mpfb2_authored_weights"
+    smoothed = smooth_weights(body, target_arm, iterations=2)
     print(f"RETARGET skin groups={groups}")
     rep["groups_after_smooth"] = smoothed
 
+    # Parent with the plain ARMATURE operator, NOT ARMATURE_NAME.
+    #
+    # `ARMATURE_NAME` means "armature deform with EMPTY groups": it creates a fresh empty vertex group per
+    # bone, which discards the authored weights applied immediately above. Every vertex then falls back to
+    # unweighted, and an unweighted vertex in a skinned mesh collapses to the armature origin - the character
+    # smears into metre-long shards the moment any clip plays.
+    #
+    # `ARMATURE` adds the deform relationship and leaves the existing groups and their weights intact.
     bpy.ops.object.select_all(action="DESELECT")
     body.select_set(True)
     target_arm.select_set(True)
     bpy.context.view_layer.objects.active = target_arm
-    bpy.ops.object.parent_set(type="ARMATURE_NAME")
-
-    rep["skin_method"] = "bone_distance_on_authored_rig"
+    before_weighted = sum(1 for v in body.data.vertices if v.groups)
+    bpy.ops.object.parent_set(type="ARMATURE")
+    after_weighted = sum(1 for v in body.data.vertices if v.groups)
+    print(f"RETARGET weighted vertices before parenting={before_weighted} after={after_weighted}")
+    if after_weighted < before_weighted:
+        raise SystemExit("RETARGET FAIL: parenting discarded vertex weights")
 
     pairs, baked = retarget_actions(target_arm, src_arm)
     print(f"RETARGET actions baked={len(baked)}")

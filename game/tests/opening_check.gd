@@ -36,6 +36,7 @@ func _initialize() -> void:
 		return
 	_seq = ps.instantiate()
 	_seq.manual_clock = true
+	_seq.auto_advance = false
 	_vp.add_child(_seq)
 
 
@@ -95,6 +96,7 @@ func _run() -> void:
 	var ps: PackedScene = load("res://scenes/cinematics/opening.tscn")
 	var s2 = ps.instantiate()
 	s2.manual_clock = true
+	s2.auto_advance = false
 	_vp.add_child(s2)
 	s2.advance(0.5)
 	var before: float = s2.clock
@@ -104,8 +106,23 @@ func _run() -> void:
 	_ok("skip_stops_running", s2.running == false)
 
 	# --- handoff to gameplay ------------------------------------------------------------------
-	_ok("handoff_target_exists",
-		ResourceLoader.exists("res://scenes/cinematics/opening.tscn"))
+	# Previous version asserted the OPENING scene existed - always true, since we had just loaded it. It
+	# passed while nothing connected the cinematic to the game. Assert the real destination instead, that it
+	# is a playable mission rather than another menu, and that finishing actually calls the handoff.
+	var target: String = _seq.NEXT_SCENE
+	_ok("handoff_target_exists", ResourceLoader.exists(target), target)
+	_ok("handoff_target_is_gameplay", target.ends_with("ashfield.tscn"), target)
+	var handoff_scene: PackedScene = load(target)
+	_ok("handoff_scene_loads", handoff_scene != null, target)
+	if handoff_scene != null:
+		var gm := handoff_scene.instantiate()
+		_ok("handoff_has_player", not gm.find_children("*", "CharacterBody3D", true, false).is_empty())
+		_ok("handoff_has_mission", not gm.find_children("*", "Node", true, false).filter(
+			func(n): return n.is_in_group("mission_controller")).is_empty())
+		_ok("handoff_has_district", not gm.find_children("*", "Node3D", true, false).filter(
+			func(n): return n.is_in_group("district")).is_empty())
+		gm.free()
+	_ok("auto_advance_default_on", ps.instantiate().auto_advance == true)
 
 	# --- captions are data, not literals ------------------------------------------------------
 	var n_lines := 0
