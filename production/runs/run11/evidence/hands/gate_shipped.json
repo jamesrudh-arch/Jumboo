@@ -1,0 +1,61 @@
+{
+ "glb": "game/assets/models/marcus_hero.glb",
+ "verdict": "FAIL",
+ "checks": {
+  "skin_bound": true,
+  "continuity": false,
+  "closed": false,
+  "weighted": true,
+  "limbs": true,
+  "clips": true
+ },
+ "measured": {
+  "skin_bound": true,
+  "shell_components": 3,
+  "shell_largest_frac": 0.7043,
+  "shell_boundary_edges": 174,
+  "shell_non_manifold_edges": 773,
+  "unweighted_verts": 0,
+  "limb_nearest_dist": {
+   "LeftShoulder": 0.004,
+   "LeftArm": 0.0,
+   "LeftForeArm": 0.0004,
+   "LeftHand": 0.0014,
+   "RightShoulder": 0.004,
+   "RightArm": 0.0,
+   "RightForeArm": 0.0004,
+   "RightHand": 0.0007,
+   "LeftHandThumb1": 0.0007,
+   "LeftHandIndex1": 0.0003,
+   "LeftHandMiddle1": 0.0006,
+   "LeftHandRing1": 0.0012,
+   "LeftHandPinky1": 0.0001,
+   "RightHandThumb1": 0.0006,
+   "RightHandIndex1": 0.0003,
+   "RightHandMiddle1": 0.0008,
+   "RightHandRing1": 0.001,
+   "RightHandPinky1": 0.0005
+  },
+  "limb_owned_verts": {
+   "LeftShoulder": 536,
+   "LeftArm": 1150,
+   "LeftForeArm": 1248,
+   "LeftHand": 2977,
+   "RightShoulder": 528,
+   "RightArm": 1088,
+   "RightForeArm": 1164,
+   "RightHand": 3044,
+   "LeftHandThumb1": 636,
+   "LeftHandIndex1": 423,
+   "LeftHandMiddle1": 375,
+   "LeftHandRing1": 369,
+   "LeftHandPinky1": 317,
+   "RightHandThumb1": 425,
+   "RightHandIndex1": 425,
+   "RightHandMiddle1": 415,
+   "RightHandRing1": 379,
+   "RightHandPinky1": 234
+  },
+  "actions": 46
+ }
+}
