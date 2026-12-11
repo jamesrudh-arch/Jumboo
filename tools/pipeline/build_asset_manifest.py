@@ -71,6 +71,11 @@ def collect():
         for name in sorted(files):
             if not name.endswith((".glb", ".png")):
                 continue
+            # Diagnostic dump from a debugging session (e.g. an ad-hoc comparison asset like
+            # `_orig_cmp.glb` and the textures it pulls in). These are not shipped assets and must not
+            # enter the provenance register, or a debugging run permanently fails the gate.
+            if name.startswith("_"):
+                continue
             path = os.path.join(root, name)
             rel = os.path.relpath(path, ROOT)
             kind = "model" if name.endswith(".glb") else "texture"

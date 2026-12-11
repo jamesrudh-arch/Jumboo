@@ -75,19 +75,39 @@ func _run() -> void:
 		if aps.size() > 0:
 			var names: Array = aps[0].get_animation_list()
 			_c(names.size() >= 6, "six_plus_clips", str(names))
-			for want in ["Idle", "Walk", "Run", "Attack"]:
-				_c(names.has(want), "clip_%s" % want, str(names))
+			# Assert through the SHARED RESOLVER, not against hardcoded names. This block used to
+			# require the literal clips "Idle"/"Walk"/"Run"/"Attack" and therefore failed against a
+			# rig whose clips are UAL-named - and, worse, it encoded the same name-guessing assumption
+			# that left the whole cast frozen in the game. The importer strips `_Loop`, so the
+			# spelling differs between the asset and the running scene; the resolver is the single
+			# place that knows this. What acceptance needs is that each semantic action RESOLVES and
+			# that playing it MOVES BONES.
+			var AnimResolver = load("res://scripts/anim_resolver.gd")
+			var resolved := {}
+			for want in ["idle", "walk", "run", "attack"]:
+				var clip: String = AnimResolver.resolve(aps[0], want)
+				resolved[want] = clip
+				_c(clip != "", "clip_%s" % want, "resolved=%s from %s" % [clip, str(names)])
 			var skels: Array = player.find_children("*", "Skeleton3D", true, false)
 			_c(skels.size() > 0, "player_has_skeleton")
-			if skels.size() > 0 and names.has("Walk"):
+			if skels.size() > 0 and String(resolved.get("walk", "")) != "":
 				var sk: Skeleton3D = skels[0]
-				aps[0].play("Walk")
-				var before := sk.get_bone_pose_rotation(5)
-				# Advance the animation deterministically and confirm the pose changed.
+				aps[0].play(String(resolved["walk"]))
+				# Sample several bones: bone index 5 alone may be a finger that barely moves in a walk.
+				var before: Array = []
+				for b in sk.get_bone_count():
+					before.append(sk.get_bone_pose_rotation(b))
+				# Advance deterministically and confirm the pose actually changed.
 				aps[0].advance(0.25)
-				var after := sk.get_bone_pose_rotation(5)
-				_c(not before.is_equal_approx(after), "walk_animation_moves_bones",
-					"%s -> %s" % [before, after])
+				var moved := 0
+				var worst := 0.0
+				for b in sk.get_bone_count():
+					var d: float = (before[b] as Quaternion).angle_to(sk.get_bone_pose_rotation(b))
+					if d > 0.001:
+						moved += 1
+					worst = maxf(worst, d)
+				_c(moved >= 3, "walk_animation_moves_bones",
+					"moved=%d/%d worst=%.4f rad clip=%s" % [moved, sk.get_bone_count(), worst, resolved["walk"]])
 
 	# ---------------- mission starts ------------------------------------------------------------
 	var mission = scene.get_node_or_null("Mission")
