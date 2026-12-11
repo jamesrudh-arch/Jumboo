@@ -1,7 +1,7 @@
 {
   "generated_at": "2026-11-27T00:00:00Z",
   "branch": "arena/ebb627c6-jumboo",
-  "head_commit": "416046589489bb7df7c217590bced5404896b0ff",
+  "head_commit": "1935d9f904a948ccd14bce6bc0fc815293f6dc52",
   "working_tree_dirty": false,
   "status_vocabulary": [
     "NOT_STARTED",
@@ -467,7 +467,7 @@
       "dependencies": [
         "P04.1"
       ],
-      "status": "FAIL",
+      "status": "PASS",
       "tasks": [
         "bake base colour + roughness",
         "verify Godot imports the textures"
@@ -477,12 +477,12 @@
         "tools/pipeline/build_asset_manifest.py"
       ],
       "test_command": "bash tools/verify.sh",
-      "evidence": "SUPERSEDED IN RUN 11. The atlas bake it claimed as a fix was itself the defect: measured on the shipped Ashfield atlas, 92% of the image is unused black background, 7% is blown white (mean texel 0.97 where concrete is authored 0.31) and 0.9% is real detail. Unshaded renders were still white, and albedo-color overrides recolored correctly, so the GPU was reading the material it was given. Replaced with per-material tiling textures (tools/pipeline/district_tiles.py); all 24 blocks re-exported. New gate district_surface_check.gd samples texels at real UVs and currently reports FAIL checks=44 fails=26, every failure caused by an unrebuilt Godot import cache. See production/acceptance-reports/RUN11_DISTRICT_SURFACE_AUDIT.md.",
-      "defects_open": 2,
-      "defects_fixed": 1,
-      "note": "Retracted twice: PASS (false), then FAIL at 41fc091 for 'zero textures'. Both were wrong about the mechanism. Real chain: (1) atlas bake produced near-empty blown images, (2) material_tiles read Base Color.default_value which art_surfaces never sets, so the first tiling pass baked factory grey, (3) Godot's .godot/imported cache was stale, so in-engine verification read old materials pointing at orphaned legacy atlas PNGs. (1) and (2) are fixed and verified at GLB level; the cache is deleted and does not rebuild headlessly in this sandbox, which is now an open blocker on the gameplay path.",
-      "next_action": "Rebuild the Godot import cache (needs a working editor UI or a headless reimport trigger), then re-run district_surface_check.gd and scene_capture.gd per district.",
-      "blocked_on": "Godot import cache cannot be regenerated headlessly in this sandbox",
+      "evidence": "DISTRICT SURFACE RESULT PASS checks=140 blocks=24, verified in a fresh clone of the pushed commit, through BOTH ResourceLoader (gameplay path) and GLTFDocument. All 24 blocks re-exported with per-material tiling textures at 512px. Three faults fixed: (1) the atlas bake was 92% black / 7% blown white, replaced by tiling; (2) material_tiles read Base Color.default_value (never assigned) so the first pass baked factory grey; (3) Godot's .scn cache held external texture paths from an earlier bake, so blocks loaded with 0 textures even though the GLBs embed theirs. Also fixed three defects in the gate itself: luminance compared sRGB pixels against a LINEAR band, the flat-fill epsilon used the block mean instead of the surface mean, and scene_capture ignored save_png's return code. The gate is NOT loosened - a negative control feeds it the original 0.97-linear blown atlas and confirms rejection.",
+      "defects_open": 0,
+      "defects_fixed": 3,
+      "note": "Retracted twice before this: PASS (false, atlas was broken), then FAIL (right verdict, wrong mechanism). The plateau at 'checks=44 fails=26' was an unrebuilt import cache, whose true cause was a .blend file aborting the import pass - not project size. See production/acceptance-reports/RUN11_ENVIRONMENT_RECOVERY.md.",
+      "next_action": "Device performance measurement on real hardware remains UNVERIFIED (SwiftShader only).",
+      "blocked_on": "",
       "commit": "12c37df35f17c60ba9a54bd0b368a66aef547cde",
       "verified_at": "2026-12-10T23:17:06Z"
     },
@@ -524,7 +524,7 @@
       "dependencies": [
         "P00.4"
       ],
-      "status": "PASS",
+      "status": "FAIL",
       "tasks": [
         "rig",
         "6 clips",
@@ -532,15 +532,18 @@
         "import into Godot with skeleton"
       ],
       "files_changed": [
+        "game/assets/models/marcus_animated.glb",
+        "game/assets/models/marcus_hero.glb",
+        "game/scripts/anim_resolver.gd",
         "tools/pipeline/gen_ashfield_assets.py",
-        "game/assets/models/marcus_animated.glb"
+        "tools/pipeline/repair_hand_tracks.py"
       ],
       "test_command": "bash tools/verify.sh",
-      "evidence": "ASSET PASS: skeleton bound, 6 actions, 146476 B.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "",
+      "evidence": "CORRECTED FROM PASS. A T-pose render is perfect (complete human, individual fingers) but every animated render shatters: hands fly apart into flat streamers, the skull attachments smear. Two causes were measured, and neither is what earlier sessions recorded:\n1. The playable scenes (ashfield/mission/district_tour) instance marcus_animated.glb, which has 5 surfaces and ZERO textures, 17 bones and 6 clips - so Marcus renders as a flat blue mannequin. The 52-bone / 46-clip / fully textured marcus_hero.glb exists and was unused.\n2. The mesh binds only 14 of 52 joints (max joint index 35): the hands have no finger binding at all. Source UAL rig and retargeted hero are identical in rest rotations (0/52 differ), animation data (byte-identical), weight sums (1.000) and IBMs (0/52 mismatch), and both render the same damage - so this is a weight-authoring defect in the source asset, not a retarget bug.\nAdditionally the shipped clips rotate finger joints 166-168 deg against a 16 deg A-pose. tools/pipeline/repair_hand_tracks.py pins those finger joints to their authored rest rotation: 44 corrupt clips -> 0, with no other joint touched. Hands are NOT fully correct yet.",
+      "defects_open": 3,
+      "defects_fixed": 2,
+      "note": "The earlier 'mean 1.44 m global transform error' was a MEASUREMENT BUG: the diagnostic inverted Skin.get_bind_pose(), which Godot already returns as the inverse bind matrix. Corrected, mean displacement is 0.336 m / max 0.491 m - a normal idle. Do not restart from the global-transform hypothesis.",
+      "next_action": "Re-skin the hero mesh so all 52 joints carry weights (hands, fingers, face), keeping marcus_hero.glb as the single gameplay asset. Then retire marcus_animated.glb.",
       "blocked_on": "",
       "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
       "verified_at": "2026-12-10T03:45:55Z"
@@ -885,7 +888,7 @@
       "evidence": "OPENING RESULT PASS checks=31 (was 25). The cinematic did not reach gameplay at all: it emitted 'finished' and stopped. opening_cinematic.gd now has NEXT_SCENE=ashfield.tscn + auto_advance, and _finish() calls _go_to_gameplay(). Three new assertions instantiate that target and assert it contains a player, a mission_controller and a district - replacing a tautology that only checked the opening scene existed. Still FAILING: no audio (phone/music/ambience), no captions file, no cast reveals for anyone but Marcus, no city establishing shots, rig tears under animation. See production/acceptance-reports/RUN10_OPENING_VERIFICATION.md.",
       "defects_open": 7,
       "defects_fixed": 2,
-      "note": "Authoritative roadmap RUN 10 = 'Cast reveal and opening cinematic' - ONE run containing BOTH. Both deliverables are preserved under Run 10; neither is renumbered or deleted. The cast reveal is not a separate later run.",
+      "note": "Authoritative roadmap RUN 10 = 'Cast reveal and opening cinematic' - ONE run containing BOTH. Both deliverables preserved under Run 10.",
       "next_action": "Cast reveal models for Nina/Theo/Vane; city establishing shots; captions export; audio remains BLOCKED (no synthesis). Move gameplay onto the 52-bone hero rig.",
       "blocked_on": "Audio synthesis unavailable; cast models not built",
       "commit": "12c37df35f17c60ba9a54bd0b368a66aef547cde",
