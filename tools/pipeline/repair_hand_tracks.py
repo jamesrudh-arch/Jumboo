@@ -195,16 +195,38 @@ def repair(path: str, dry_run: bool = False) -> int:
             body = bytes(bin_bytes)
             assert len(body) == clen
         new_chunks.append((ctype, body))
+    # GLB header layout is: magic(4) | version(4) | total_length(4). The version MUST be written second -
+    # an earlier version of this function emitted `length` then `version`, producing a file that Godot's
+    # lenient libgltf parser loaded but that Blender rejected outright with "GLB version must be 2; got 0".
     out = bytearray()
     out += b"glTF"
-    out += struct.pack("<I", 0)  # patched below
-    out += struct.pack("<I", 2)  # version
+    out += struct.pack("<I", 2)   # version
+    out += struct.pack("<I", 0)   # total length, patched below
     for ctype, body in new_chunks:
         pad = (4 - (len(body) % 4)) % 4
         body = body + (b"\x00" if ctype == 0x004E4942 else b" ") * pad
         out += struct.pack("<II", len(body), ctype)
         out += body
     struct.pack_into("<I", out, 8, len(out))
+
+    # Validate our own output before overwriting the source asset. A silently malformed GLB is worse than a
+    # failed run: Godot's libgltf can load a wrong-version file while Blender refuses it, so the breakage
+    # only surfaces later in a different tool.
+    if bytes(out[:4]) != b"glTF":
+        raise SystemExit("HANDS refusing to write: bad magic")
+    if struct.unpack("<I", out[4:8])[0] != 2:
+        raise SystemExit("HANDS refusing to write: GLB version is not 2")
+    if struct.unpack("<I", out[8:12])[0] != len(out):
+        raise SystemExit("HANDS refusing to write: declared length != actual length")
+    # Every chunk length must also be sane.
+    _probe = 12
+    while _probe < len(out):
+        _clen = struct.unpack("<I", out[_probe:_probe + 4])[0]
+        if _probe + 8 + _clen > len(out):
+            raise SystemExit("HANDS refusing to write: chunk overruns file")
+        _probe += 8 + _clen
+    if _probe != len(out):
+        raise SystemExit("HANDS refusing to write: trailing bytes after final chunk")
 
     with open(path, "wb") as fh:
         fh.write(out)
