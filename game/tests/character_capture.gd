@@ -55,6 +55,20 @@ func _initialize() -> void:
 			cam.look_at_from_position(Vector3(0.45, 1.05, 0.95), Vector3(0.10, 0.92, 0.0))
 		"head":
 			cam.look_at_from_position(Vector3(0.40, 1.72, 0.7), Vector3(0.0, 1.62, 0.02))
+		"lhand":
+			# Godot is Y-up: the measured rest-pose wrist (Blender 0.529, 0.015, 1.096) maps to
+			# (0.529, 1.096, -0.015) here. Framing must use those axes or the shot is empty.
+			cam.fov = 32.0
+			cam.look_at_from_position(Vector3(0.53, 1.20, 0.42), Vector3(0.53, 1.09, 0.0))
+		"rhand":
+			cam.fov = 32.0
+			cam.look_at_from_position(Vector3(-0.53, 1.20, 0.42), Vector3(-0.53, 1.09, 0.0))
+		"lhand_side":
+			cam.fov = 32.0
+			cam.look_at_from_position(Vector3(1.00, 1.15, -0.02), Vector3(0.52, 1.09, -0.05))
+		"lhand_top":
+			cam.fov = 32.0
+			cam.look_at_from_position(Vector3(0.60, 1.42, 0.10), Vector3(0.53, 1.09, -0.05))
 		_:
 			cam.look_at_from_position(Vector3(0.0, 1.05, 3.1), Vector3(0, 0.95, 0))
 	print("CCAP view=%s ready" % view)

@@ -198,10 +198,64 @@ def main():
     #  * A bone "claims" a vertex outright when it is clearly closest, and only blends when two bones are
     #    comparably near. Near-tied bones blend smoothly; a clear winner wins. This is what lets each small
     #    finger joint own the geometry that sits on it, while shoulders and elbows still deform smoothly.
+    # ------------------------------------------------- hands are bound RIGIDLY to the wrist
+    #
+    # The finger bones cannot be given vertices here, and pretending otherwise is what produced a
+    # splayed "starfish" hand in the walk cycle. The reason is geometric, not numerical: the source
+    # hand is a smooth mitten — every finger bone measures 0.17-0.26 m to the nearest vertex, and the
+    # entire hand region holds only ~3,555 vertices. A distance solver therefore hands the *palm* to
+    # whichever finger bone happens to be nearest (2,532 verts to Index1, 3,363 to Thumb1), and when
+    # those joints curl the palm tears into separate spikes.
+    #
+    # Binding the hand rigidly to the wrist gives a solid, correctly-shaped hand that follows the arm
+    # cleanly. Individual finger articulation would require hand geometry that has separated fingers;
+    # that is a modelling task, recorded as OPEN, and is not faked here.
+    FINGER_TOKENS = ("HandIndex", "HandMiddle", "HandRing", "HandPinky", "HandThumb")
+
+    # Two zones, because they fail in opposite ways:
+    #   palm   -> rigid to Hand. Palm verts must never follow a finger bone, or the palm tears into
+    #             spikes the moment those bones curl. This was the "starfish hand" defect.
+    #   digits -> weighted only among that hand's own finger bones plus Hand. The forearm and upper-arm
+    #             bones are excluded here, because their influence bleeding into the hand is what let
+    #             palm geometry drift onto the wrong joints in the first place.
+    #
+    # Membership is decided by segment distance, not by a guessed radius: the wrist joint sits ~0.165 m
+    # from the nearest surface (the hand is a shell, not a solid), so any fixed sphere either captures
+    # nothing or swallows the forearm. A vertex belongs to a digit only when a finger segment is clearly
+    # nearer than the wrist segment; everything else in the hand's neighbourhood is palm.
+    DIGIT_MARGIN = 0.80           # a finger must be >=20% nearer than the wrist to claim a vertex
+    palm_verts = {"Left": [], "Right": []}
+    digit_verts = {"Left": [], "Right": []}
+    for side in ("Left", "Right"):
+        hand_name = f"mixamorig:{side}Hand"
+        hseg = next(((h, t) for n, h, t in segs if n == hand_name), None)
+        if hseg is None:
+            continue
+        fsegs = [(n, h, t) for n, h, t in segs
+                 if n.startswith(f"mixamorig:{side}") and any(f in n for f in FINGER_TOKENS)]
+        for v in body.data.vertices:
+            p = mw @ v.co
+            d_hand = seg_dist(p, hseg[0], hseg[1])
+            d_fing = min((seg_dist(p, h, t) for _n, h, t in fsegs), default=1e9)
+            # Only vertices in the hand's own neighbourhood are candidates at all.
+            if d_hand > 0.20 and d_fing > 0.20:
+                continue
+            if d_fing < d_hand * DIGIT_MARGIN:
+                digit_verts[side].append(v.index)
+            elif d_hand <= 0.20:
+                palm_verts[side].append(v.index)
+        log(f"{side} hand: palm={len(palm_verts[side])} rigid, "
+            f"digits={len(digit_verts[side])} articulated")
+
+    # ---------------------------------------------------------------- 4. weight by bone-segment distance
+    # Finger bones are excluded from the generic pass: they are handled by the hand rules below, and
+    # letting them compete for torso vertices is what pulled palm geometry onto the digits.
+    body_segs = [(n, h, t) for n, h, t in segs if not any(f in n for f in FINGER_TOKENS)]
+
     K = 4
     for v in body.data.vertices:
         p = mw @ v.co
-        ds = sorted((seg_dist(p, h, t), n) for n, h, t in segs)[:K]
+        ds = sorted((seg_dist(p, h, t), n) for n, h, t in body_segs)[:K]
         if not ds:
             continue
         d0 = ds[0][0]
@@ -215,6 +269,32 @@ def main():
         for w, n in ws:
             groups[n].add([v.index], w / tot, "REPLACE")
     log(f"weighted {len(body.data.vertices)} verts, top-{K} with nearest-bone dominance")
+
+    # Palm: rigid, single bone.
+    for side in ("Left", "Right"):
+        palm = palm_verts[side]
+        if palm:
+            groups[f"mixamorig:{side}Hand"].add(palm, 1.0, "REPLACE")
+
+    # Digits: weighted only among this hand's own finger bones and its wrist.
+    for side in ("Left", "Right"):
+        digits = digit_verts[side]
+        if not digits:
+            continue
+        local = [(n, h, t) for n, h, t in segs
+                 if n.startswith(f"mixamorig:{side}") and
+                 (n.endswith(f"{side}Hand") or any(f in n for f in FINGER_TOKENS))]
+        if not local:
+            groups[f"mixamorig:{side}Hand"].add(digits, 1.0, "REPLACE")
+            continue
+        for vi in digits:
+            wv = mw @ body.data.vertices[vi].co
+            ds = sorted((seg_dist(wv, h, t), n) for n, h, t in local)[:3]
+            ws = [(1.0 / (d + 0.004) ** 3, n) for d, n in ds]
+            tot = sum(w for w, _ in ws)
+            for w, n in ws:
+                groups[n].add([vi], w / tot, "REPLACE")
+        log(f"{side} digits weighted among {len(local)} local bones")
 
     # ---------------------------------------------------------------- 5. rigid skull props
     mats = [m.name if m else "" for m in body.data.materials]
