@@ -11,7 +11,10 @@ extends SceneTree
 ##
 ##   * an albedo texture on every surface,
 ##   * a median sampled luminance in a plausible range (0.02 .. 0.55 for night-time urban surfaces - not
-##     black, not blown out),
+##     black, not blown out). The band is expressed in LINEAR light, because that is the space surface albedo
+##     is authored and lit in. `get_pixel` returns sRGB-encoded bytes, so each sample is decoded first - see
+##     `_srgb_to_linear`. Without that decode, correct mid-tone brick (0.33 linear) reads as 0.61 and the gate
+##     failed identical, visibly-correct districts on both paths.
 ##   * actual tonal VARIATION across the surface (a flat single-colour map is not a texture),
 ##   * minimum resolution,
 ##   * no chrome.
@@ -31,9 +34,16 @@ const BLOCKS := [
 	"crown_buildings", "crown_street", "crown_interiors", "crown_props",
 ]
 
-# Night-time urban albedo. Below the floor a surface reads as a void; above the ceiling it reads as blown out.
+# Night-time urban albedo, in LINEAR light. Below the floor a surface reads as a void; above the ceiling it
+# reads as blown out. The defect this guards against measured 0.97 linear, so it still fails cleanly at 0.66 sRGB.
 const LUM_FLOOR := 0.02
 const LUM_CEIL := 0.55
+
+
+## Decode an sRGB-encoded channel to linear. Imported albedo textures are stored sRGB, and a renderer treats
+## their values as linear after the sampler decodes them, so all authoring/acceptance thresholds are linear.
+static func _srgb_to_linear(c: float) -> float:
+	return c / 12.92 if c <= 0.04045 else pow((c + 0.055) / 1.055, 2.4)
 const MIN_RES := 256
 
 
@@ -102,6 +112,8 @@ func _sample(mi: MeshInstance3D) -> Dictionary:
 		var h := img.get_height()
 		var slo := 9.0
 		var shi := -1.0
+		var ssum := 0.0
+		var sn := 0
 		# Barycentric sub-samples inside each triangle.
 		#
 		# Sampling only the centroid was wrong: a district surface can be ONE 6-triangle slab spanning 15 m,
@@ -122,20 +134,33 @@ func _sample(mi: MeshInstance3D) -> Dictionary:
 				var cv := fposmod(u0.y * bw.x + u1.y * bw.y + u2.y * bw.z, 1.0)
 				var c := img.get_pixel(clampi(int(cu * float(w)), 0, w - 1),
 					clampi(int((1.0 - cv) * float(h)), 0, h - 1))
-				var l := 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+				var l := 0.2126 * _srgb_to_linear(c.r) + 0.7152 * _srgb_to_linear(c.g) \
+					+ 0.0722 * _srgb_to_linear(c.b)
 				lum_total += l
 				samples += 1
 				slo = minf(slo, l)
 				shi = maxf(shi, l)
 				lo = minf(lo, l)
 				hi = maxf(hi, l)
+				ssum += l
+				sn += 1
 			tri += step
-		# A surface is a flat fill when the painted texels show no tonal range AT ALL across the geometry.
-		# The threshold is deliberately tight: real procedural tiles vary by a few percent even on smooth
-		# concrete, so anything under 1% is a single colour with no detail, not a texture.
-		if shi - slo < 0.01:
+		# A surface is a flat fill when the painted texels show no tonal range across the geometry.
+		#
+		# The threshold must be RELATIVE to the material's own tone, not an absolute number. Asphalt at night
+		# is authored (0.05, 0.05, 0.07) linear, so its whole-tile dynamic range is ~0.027 and a six-sample
+		# span within one road triangle is ~0.009. An absolute 0.01 threshold called that "a single colour",
+		# which is wrong: the tile carries 25 distinct values and a 9% coefficient of variation. Dark
+		# materials legitimately have small absolute ranges; a genuinely flat fill has a range that is
+		# negligible compared with its own mean.
+		# Per-SURFACE mean, not the block mean: a road inside `crown_props` sits at 0.036 while the block
+		# averages 0.436, so a block-wide mean set the epsilon twelve times too high and failed correct asphalt.
+		var surface_mean := ssum / maxf(1.0, float(sn))
+		var flat_eps := maxf(0.002, 0.10 * surface_mean)
+		if shi - slo < flat_eps:
 			flat += 1
-			flat_names.append("%s(%.4f)" % [m.resource_name, shi - slo])
+			flat_names.append("%s(range=%.5f eps=%.5f mean=%.5f)" % [m.resource_name, shi - slo,
+				flat_eps, surface_mean])
 
 	var lum := lum_total / maxf(1.0, float(samples))
 	return {"surfaces": surf, "textured": textured, "chrome": weird, "lum": lum,

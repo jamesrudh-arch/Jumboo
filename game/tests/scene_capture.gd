@@ -73,7 +73,7 @@ func _process(_d: float) -> bool:
 	_f += 1
 	if _f == 6:
 		_report()
-	if _f < 20:
+	if _f < 45:
 		return false
 	var out := OS.get_environment("SHOT_OUT")
 	if out.is_empty():
@@ -83,7 +83,20 @@ func _process(_d: float) -> bool:
 		print("SCAP FAIL no viewport image")
 		quit(1)
 		return true
-	img.save_png(out)
+	# A relative SHOT_OUT is resolved against the process CWD, which is not the project directory, so the
+	# PNG can land somewhere unexpected or fail outright. Make the path absolute and CHECK the error:
+	# the previous version printed "saved" unconditionally and reported success for six captures that were
+	# never written.
+	if not out.is_absolute_path():
+		out = ProjectSettings.globalize_path("res://").path_join(out)
+	var dir := out.get_base_dir()
+	if dir != "" and not DirAccess.dir_exists_absolute(dir):
+		DirAccess.make_dir_recursive_absolute(dir)
+	var err := img.save_png(out)
+	if err != OK:
+		print("SCAP FAIL save_png %s err=%d" % [out, err])
+		quit(1)
+		return true
 	print("SCAP saved %s %dx%d" % [out, img.get_width(), img.get_height()])
 	quit(0)
 	return true

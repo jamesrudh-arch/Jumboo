@@ -146,11 +146,11 @@ func _physics_process(delta: float) -> void:
 	# (`ual_Idle_Loop`, `ual_Jog_Fwd_Loop`); asking for "Idle" never matched and left Marcus frozen in
 	# whatever pose the importer picked - the crouched guard stance the owner flagged.
 	if _anim:
-		var speed := Vector2(velocity.x, velocity.z).length()
+		var planar := Vector2(velocity.x, velocity.z).length()
 		var want := "idle"
-		if speed > 4.6:
+		if planar > 4.6:
 			want = "sprint"
-		elif speed > 0.4:
+		elif planar > 0.4:
 			want = "run"
 		var clip := AnimResolver.resolve(_anim, want)
 		if clip != "" and _anim.current_animation != clip:
