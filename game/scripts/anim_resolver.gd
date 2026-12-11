@@ -10,13 +10,28 @@ extends RefCounted
 ## character in whatever pose the importer had selected - which is how a crouched combat guard stance ended up
 ## as the game's default idle. Two different scripts each had their own partial guess at the naming.
 ##
-## One table, one resolver, used by every actor. Resolution is explicit and ordered: the semantic action maps
-## to an ordered list of candidate clips, most appropriate first, and the first one present wins.
+## The import pipeline renames clips
+## --------------------------------
+## A second, subtler failure hid behind the first. Godot's glTF importer STRIPS the `_Loop` suffix from
+## animation names on import, because in glTF the loop is expressed as an interpolation mode rather than a
+## name. So the same asset presents as:
 ##
-## If nothing matches, the resolver returns "" and the caller must leave the pose alone rather than guessing -
-## silently playing clip 0 (`ual_A_TPose`) is worse than playing nothing.
+##     loaded straight from the .glb  ->  ual_Idle_Loop    (what character_capture.gd saw)
+##     loaded through the .import    ->  ual_Idle         (what the running game sees)
+##
+## The candidate table was written against the first spelling, so in the actual game `resolve("idle")`
+## returned "" for every action: Marcus and every NPC stood frozen in the rest A-pose while the code
+## looked correct and all 46 clips were present. Any tool that loads the GLB directly (tests, captures,
+## the cinematic loader) still saw the un-renamed names, which is exactly why the bug survived - the
+## evidence path and the runtime path disagreed.
+##
+## This resolver therefore normalises both sides before comparing, so it does not care which spelling the
+## importer produced. Resolution stays explicit and ordered: the semantic action maps to an ordered list
+## of candidates, best first, and the first one present wins. If nothing matches it returns "" and the
+## caller must leave the pose alone rather than guessing - silently playing clip 0 (`ual_A_TPose`) is
+## worse than playing nothing.
 
-## Semantic action -> candidate clip names, best first.
+## Semantic action -> candidate clip names, best first. Either spelling is accepted; see _norm().
 const CANDIDATES := {
 	# Standing still. NOT ual_Crouch_Idle_Loop - that is a combat guard stance, not a neutral idle.
 	"idle": ["ual_Idle_Loop", "ual_Idle_Talking_Loop", "Idle"],
@@ -57,16 +72,37 @@ const CANDIDATES := {
 ## Clips that must never be chosen as a rest pose.
 const FORBIDDEN_REST := ["ual_A_TPose"]
 
+## Suffixes the glTF importer adds or removes. `_Loop` is dropped; the `_RM` mirror variant is kept.
+const STRIPPED_SUFFIXES := ["_Loop"]
+
+
+## Canonical form for comparison: lowercase, minus a trailing `_Loop`.
+## Both `ual_Idle_Loop` and `ual_Idle` normalise to `ual_idle`.
+static func _norm(clip: String) -> String:
+	var s := clip.to_lower()
+	for suffix in STRIPPED_SUFFIXES:
+		if s.ends_with(suffix.to_lower()):
+			return s.substr(0, s.length() - suffix.length())
+	return s
+
 
 ## Returns the clip name to play for `action`, or "" if the rig has nothing suitable.
+## The returned name is the spelling that ACTUALLY exists on the player, so it can be passed straight
+## to `AnimationPlayer.play()`.
 static func resolve(anim: AnimationPlayer, action: String) -> String:
 	if anim == null:
 		return ""
 	var have := anim.get_animation_list()
+	# Build a normalised lookup once per call. 46 entries is nothing, and correctness here decides
+	# whether the whole cast animates at all.
+	var lookup := {}
+	for n in have:
+		lookup[_norm(String(n))] = String(n)
 	var keys: Array = CANDIDATES.get(action, [action])
 	for candidate in keys:
-		if have.has(candidate):
-			return candidate
+		var hit: Variant = lookup.get(_norm(String(candidate)))
+		if hit != null:
+			return String(hit)
 	# Exact match on the raw name as a last resort, still refusing a T-pose.
 	if have.has(action) and not FORBIDDEN_REST.has(action):
 		return action
@@ -80,17 +116,8 @@ static func play(anim: AnimationPlayer, action: String) -> bool:
 		return false
 	var clip := resolve(anim, action)
 	if clip == "":
-		push_warning("Anim: no clip for '%s'; have %d clips" % [action, anim.get_animation_list().size()])
+		push_warning("AnimResolver: no clip for action '%s'" % action)
 		return false
 	if anim.current_animation != clip:
 		anim.play(clip)
 	return true
-
-
-## True when the rig can satisfy every rest-pose action; used by the character audit.
-static func missing_core(anim: AnimationPlayer) -> Array:
-	var missing := []
-	for action in ["idle", "walk", "run", "attack", "hit", "death", "interact"]:
-		if resolve(anim, action) == "":
-			missing.append(action)
-	return missing

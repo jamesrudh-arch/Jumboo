@@ -1,1310 +1,1314 @@
 {
-  "generated_at": "2026-11-27T00:00:00Z",
-  "branch": "arena/ebb627c6-jumboo",
-  "head_commit": "1935d9f904a948ccd14bce6bc0fc815293f6dc52",
-  "working_tree_dirty": false,
-  "status_vocabulary": [
-    "NOT_STARTED",
-    "RESEARCHING",
-    "IN_PROGRESS",
-    "BLOCKED_EXTERNAL",
-    "FAILED",
-    "UNVERIFIED",
-    "PASS"
+ "generated_at": "2026-11-27T00:00:00Z",
+ "branch": "arena/ebb627c6-jumboo",
+ "head_commit": "6c398c3468c848bb55ec399919aaed27ffdaf4d4",
+ "working_tree_dirty": true,
+ "status_vocabulary": [
+  "NOT_STARTED",
+  "RESEARCHING",
+  "IN_PROGRESS",
+  "BLOCKED_EXTERNAL",
+  "FAILED",
+  "UNVERIFIED",
+  "PASS"
+ ],
+ "totals": {
+  "milestones": 41,
+  "PASS": 10,
+  "BLOCKED_EXTERNAL": 7,
+  "IN_PROGRESS": 10,
+  "FAIL": 2,
+  "NOT_STARTED": 12
+ },
+ "phases": {
+  "0": [
+   "P00.1",
+   "P00.2",
+   "P00.3",
+   "P00.4",
+   "P00.5",
+   "P00.6"
   ],
-  "totals": {
-    "milestones": 41,
-    "PASS": 10,
-    "BLOCKED_EXTERNAL": 7,
-    "IN_PROGRESS": 10,
-    "FAIL": 2,
-    "NOT_STARTED": 12
-  },
-  "phases": {
-    "0": [
-      "P00.1",
-      "P00.2",
-      "P00.3",
-      "P00.4",
-      "P00.5",
-      "P00.6"
-    ],
-    "1": [
-      "P01.1",
-      "P01.2"
-    ],
-    "2": [
-      "P02.1"
-    ],
-    "3": [
-      "P03.1",
-      "P03.2"
-    ],
-    "4": [
-      "P04.1",
-      "P04.1b",
-      "P04.2"
-    ],
-    "5": [
-      "P05.1",
-      "P05.2"
-    ],
-    "6": [
-      "P06.1"
-    ],
-    "7": [
-      "P07.1",
-      "P07.2",
-      "P07.3"
-    ],
-    "8": [
-      "P08.1",
-      "P08.2",
-      "P08.3",
-      "P08.4"
-    ],
-    "9": [
-      "P09.1"
-    ],
-    "10": [
-      "P10.1"
-    ],
-    "11": [
-      "P11.1",
-      "P11.2"
-    ],
-    "12": [
-      "P12.1"
-    ],
-    "13": [
-      "P13.1",
-      "P13.2",
-      "P13.3",
-      "P13.4"
-    ],
-    "14": [
-      "P14.1"
-    ],
-    "15": [
-      "P15.1"
-    ],
-    "16": [
-      "P16.1"
-    ],
-    "17": [
-      "P17.1",
-      "P17.2"
-    ],
-    "18": [
-      "P18.1"
-    ],
-    "19": [
-      "P19.1"
-    ],
-    "20": [
-      "P20.1"
-    ]
-  },
-  "milestones": [
-    {
-      "id": "P00.1",
-      "phase": 0,
-      "name": "Repository baseline recorded",
-      "requirements": [
-        "V10.3 \u00a71",
-        "V10.3 \u00a72"
-      ],
-      "dependencies": [],
-      "status": "PASS",
-      "tasks": [
-        "inspect branch/HEAD/tree",
-        "record working state",
-        "preserve in-progress work"
-      ],
-      "files_changed": [
-        "production/checkpoints/CHECKPOINT_0001.md"
-      ],
-      "test_command": "git log --oneline -1",
-      "evidence": "Checkpoint committed as the first action after interruption.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P00.2",
-      "phase": 0,
-      "name": "Canon traceability baseline",
-      "requirements": [
-        "V10 \u00a713",
-        "V10.1 \u00a713"
-      ],
-      "dependencies": [
-        "P00.1"
-      ],
-      "status": "PASS",
-      "tasks": [
-        "map V10 sections to requirement ids",
-        "attach evidence to each"
-      ],
-      "files_changed": [
-        "docs/TRACEABILITY.md",
-        "tools/pipeline/build_traceability.py"
-      ],
-      "test_command": "bash tools/verify.sh",
-      "evidence": "37 requirements, 27 evidenced, 0 problems at last gate.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P00.3",
-      "phase": 0,
-      "name": "Environment capability report",
-      "requirements": [
-        "V10.1 \u00a73",
-        "V10.3 Phase 00"
-      ],
-      "dependencies": [
-        "P00.1"
-      ],
-      "status": "PASS",
-      "tasks": [
-        "probe desktop/graphical/CLI/browser/package/audio capability"
-      ],
-      "files_changed": [
-        "docs/BLENDER_TOOLCHAIN.md",
-        "production/roadmap/ENVIRONMENT.md"
-      ],
-      "test_command": "",
-      "evidence": "Blender 5.2.5 engine PASS; no X server; no audio device; no GPU.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "Blender GUI and Godot GUI remain BLOCKED_EXTERNAL - see P00.4/P00.5.",
-      "next_action": "",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P00.4",
-      "phase": 0,
-      "name": "Blender 5.2.5 LTS operational",
-      "requirements": [
-        "V10 \u00a714.2",
-        "V10.1 \u00a73"
-      ],
-      "dependencies": [
-        "P00.1"
-      ],
-      "status": "PASS",
-      "tasks": [
-        "build CPython 3.13",
-        "fetch bpy 5.2.5",
-        "stub X11",
-        "verify with real work"
-      ],
-      "files_changed": [
-        "tools/pipeline/blender525.sh"
-      ],
-      "test_command": "bash tools/pipeline/blender525.sh --check",
-      "evidence": "BLENDER525 RESULT PASS: version=5.2.5 LTS, addons=8, verts 8->56, GLB exported.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P00.5",
-      "phase": 0,
-      "name": "Blender graphical editor window",
-      "requirements": [
-        "V10.1 \u00a73 Blender acceptance"
-      ],
-      "dependencies": [
-        "P00.4"
-      ],
-      "status": "BLOCKED_EXTERNAL",
-      "tasks": [
-        "launch full Blender application with UI"
-      ],
-      "files_changed": [],
-      "test_command": "",
-      "evidence": "bpy wheel has no blender executable; download.blender.org firewalled.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "Re-test if a display server or the official tarball becomes reachable.",
-      "blocked_on": "Official Blender GUI tarball (download.blender.org) or a display server.",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P00.6",
-      "phase": 0,
-      "name": "Godot 4.7 graphical editor window",
-      "requirements": [
-        "V10.1 \u00a73 Godot acceptance"
-      ],
-      "dependencies": [
-        "P00.1"
-      ],
-      "status": "BLOCKED_EXTERNAL",
-      "tasks": [
-        "open project in graphical Godot editor"
-      ],
-      "files_changed": [],
-      "test_command": "",
-      "evidence": "Available Godot binary exposes only the headless display driver; no software rasteriser; no X/Wayland server obtainable; no Vulkan ICD for its build.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "Re-test if a display server becomes available.",
-      "blocked_on": "A Godot build with an X11/Wayland driver plus a display server.",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P01.1",
-      "phase": 1,
-      "name": "External resource research",
-      "requirements": [
-        "V10.2 \u00a74",
-        "V10.3 Phase 01"
-      ],
-      "dependencies": [
-        "P00.1"
-      ],
-      "status": "IN_PROGRESS",
-      "tasks": [
-        "research each asset category",
-        "inspect licences",
-        "record candidates"
-      ],
-      "files_changed": [
-        "production/roadmap/RESOURCE_RESEARCH.md"
-      ],
-      "test_command": "",
-      "evidence": "Partial. Network allowlist is github/pypi/npm/codeload only, so most asset libraries are unreachable; research recorded honestly with what was actually openable.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "Continue category-by-category; mark unreachable libraries explicitly.",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P01.2",
-      "phase": 1,
-      "name": "iOS deployment route established early",
-      "requirements": [
-        "V10.2 device qualification",
-        "V10.3 user addendum"
-      ],
-      "dependencies": [
-        "P00.1"
-      ],
-      "status": "BLOCKED_EXTERNAL",
-      "tasks": [
-        "determine export template availability",
-        "test signing route"
-      ],
-      "files_changed": [
-        "production/roadmap/IOS_DEPLOYMENT_TRAIL.md"
-      ],
-      "test_command": "",
-      "evidence": "Linux container: no Xcode, no codesign, no macOS. Route traced and documented.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "Document every step that IS testable here (template presence, export config).",
-      "blocked_on": "macOS host with Xcode and an Apple Developer signing identity.",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P02.1",
-      "phase": 2,
-      "name": "Asset provenance register",
-      "requirements": [
-        "V10.2 \u00a74",
-        "V10.1 \u00a715"
-      ],
-      "dependencies": [
-        "P00.2"
-      ],
-      "status": "PASS",
-      "tasks": [
-        "SHA-256 every generated asset",
-        "record generator and version"
-      ],
-      "files_changed": [
-        "production/ASSET_MANIFEST.csv",
-        "tools/pipeline/build_asset_manifest.py"
-      ],
-      "test_command": "python3 tools/pipeline/build_asset_manifest.py --verify",
-      "evidence": "Every shipped GLB is generated in-repo by a versioned Blender generator; no third-party asset is redistributed.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P03.1",
-      "phase": 3,
-      "name": "Reproducible build + gate",
-      "requirements": [
-        "V10.3 Phase 03"
-      ],
-      "dependencies": [
-        "P00.2"
-      ],
-      "status": "PASS",
-      "tasks": [
-        "one command that runs every check"
-      ],
-      "files_changed": [
-        "tools/verify.sh"
-      ],
-      "test_command": "bash tools/verify.sh",
-      "evidence": "GATE: PASS across 9 suites at checkpoint.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P03.2",
-      "phase": 3,
-      "name": "Save architecture with migration",
-      "requirements": [
-        "V10.1 \u00a79",
-        "V10.3 Phase 03"
-      ],
-      "dependencies": [
-        "P03.1"
-      ],
-      "status": "PASS",
-      "tasks": [
-        "versioned save",
-        "reject incompatible",
-        "re-key JSON ints"
-      ],
-      "files_changed": [
-        "game/scripts/mission_runtime.gd"
-      ],
-      "test_command": "bash tools/verify.sh",
-      "evidence": "SAVE_VERSION guard + _int_keys() coercion; round-trip asserted by CAMPAIGN.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P04.1",
-      "phase": 4,
-      "name": "District visual identity (art direction)",
-      "requirements": [
-        "V10.2 \u00a71",
-        "V10.3 Phase 04"
-      ],
-      "dependencies": [
-        "P00.4"
-      ],
-      "status": "IN_PROGRESS",
-      "tasks": [
-        "per-district colour stories",
-        "per-district built form",
-        "per-district props",
-        "procedural surfaces",
-        "render harness for inspection"
-      ],
-      "files_changed": [
-        "tools/pipeline/art_palettes.py",
-        "tools/pipeline/art_architecture.py",
-        "tools/pipeline/art_props.py",
-        "tools/pipeline/art_surfaces.py",
-        "tools/pipeline/render_district.py"
-      ],
-      "test_command": "bash tools/pipeline/render_districts.sh",
-      "evidence": "Six construction methods instead of one box recoloured six times; 620 baked textures; all 24 blocks regenerated; Cycles harness inspects the shipped GLB.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "Furnish interiors; add rooftop traversal.",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P04.1b",
-      "phase": 4,
-      "name": "Surfaces survive export (baked, not just authored)",
-      "requirements": [
-        "V10.2 \u00a71",
-        "V10.2 \u00a72"
-      ],
-      "dependencies": [
-        "P04.1"
-      ],
-      "status": "PASS",
-      "tasks": [
-        "bake base colour + roughness",
-        "verify Godot imports the textures"
-      ],
-      "files_changed": [
-        "tools/pipeline/art_bake.py",
-        "tools/pipeline/build_asset_manifest.py"
-      ],
-      "test_command": "bash tools/verify.sh",
-      "evidence": "DISTRICT SURFACE RESULT PASS checks=140 blocks=24, verified in a fresh clone of the pushed commit, through BOTH ResourceLoader (gameplay path) and GLTFDocument. All 24 blocks re-exported with per-material tiling textures at 512px. Three faults fixed: (1) the atlas bake was 92% black / 7% blown white, replaced by tiling; (2) material_tiles read Base Color.default_value (never assigned) so the first pass baked factory grey; (3) Godot's .scn cache held external texture paths from an earlier bake, so blocks loaded with 0 textures even though the GLBs embed theirs. Also fixed three defects in the gate itself: luminance compared sRGB pixels against a LINEAR band, the flat-fill epsilon used the block mean instead of the surface mean, and scene_capture ignored save_png's return code. The gate is NOT loosened - a negative control feeds it the original 0.97-linear blown atlas and confirms rejection.",
-      "defects_open": 0,
-      "defects_fixed": 3,
-      "note": "Retracted twice before this: PASS (false, atlas was broken), then FAIL (right verdict, wrong mechanism). The plateau at 'checks=44 fails=26' was an unrebuilt import cache, whose true cause was a .blend file aborting the import pass - not project size. See production/acceptance-reports/RUN11_ENVIRONMENT_RECOVERY.md.",
-      "next_action": "Device performance measurement on real hardware remains UNVERIFIED (SwiftShader only).",
-      "blocked_on": "",
-      "commit": "12c37df35f17c60ba9a54bd0b368a66aef547cde",
-      "verified_at": "2026-12-10T23:17:06Z"
-    },
-    {
-      "id": "P04.2",
-      "phase": 4,
-      "name": "In-engine visual benchmark",
-      "requirements": [
-        "V10.2 \u00a76",
-        "V10.3 Phase 04 exit gate"
-      ],
-      "dependencies": [
-        "P04.1",
-        "P00.6"
-      ],
-      "status": "BLOCKED_EXTERNAL",
-      "tasks": [
-        "inspect representative scenes in the running game"
-      ],
-      "files_changed": [],
-      "test_command": "",
-      "evidence": "No rendered frame is obtainable from this Godot build (headless only, no software rasteriser). Cycles renders are offline, not in-engine.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "Explicitly NOT counted as in-engine inspection per V10.1 \u00a76.",
-      "next_action": "",
-      "blocked_on": "P00.6.",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P05.1",
-      "phase": 5,
-      "name": "Marcus rig + animation set",
-      "requirements": [
-        "V10 \u00a7character",
-        "V10.3 Phase 05"
-      ],
-      "dependencies": [
-        "P00.4"
-      ],
-      "status": "FAIL",
-      "tasks": [
-        "rig",
-        "6 clips",
-        "export",
-        "import into Godot with skeleton"
-      ],
-      "files_changed": [
-        "game/assets/models/marcus_animated.glb",
-        "game/assets/models/marcus_hero.glb",
-        "game/scripts/anim_resolver.gd",
-        "tools/pipeline/gen_ashfield_assets.py",
-        "tools/pipeline/repair_hand_tracks.py"
-      ],
-      "test_command": "bash tools/verify.sh",
-      "evidence": "CORRECTED FROM PASS. A T-pose render is perfect (complete human, individual fingers) but every animated render shatters: hands fly apart into flat streamers, the skull attachments smear. Two causes were measured, and neither is what earlier sessions recorded:\n1. The playable scenes (ashfield/mission/district_tour) instance marcus_animated.glb, which has 5 surfaces and ZERO textures, 17 bones and 6 clips - so Marcus renders as a flat blue mannequin. The 52-bone / 46-clip / fully textured marcus_hero.glb exists and was unused.\n2. The mesh binds only 14 of 52 joints (max joint index 35): the hands have no finger binding at all. Source UAL rig and retargeted hero are identical in rest rotations (0/52 differ), animation data (byte-identical), weight sums (1.000) and IBMs (0/52 mismatch), and both render the same damage - so this is a weight-authoring defect in the source asset, not a retarget bug.\nAdditionally the shipped clips rotate finger joints 166-168 deg against a 16 deg A-pose. tools/pipeline/repair_hand_tracks.py pins those finger joints to their authored rest rotation: 44 corrupt clips -> 0, with no other joint touched. Hands are NOT fully correct yet.",
-      "defects_open": 3,
-      "defects_fixed": 2,
-      "note": "The earlier 'mean 1.44 m global transform error' was a MEASUREMENT BUG: the diagnostic inverted Skin.get_bind_pose(), which Godot already returns as the inverse bind matrix. Corrected, mean displacement is 0.336 m / max 0.491 m - a normal idle. Do not restart from the global-transform hypothesis.",
-      "next_action": "Re-skin the hero mesh so all 52 joints carry weights (hands, fingers, face), keeping marcus_hero.glb as the single gameplay asset. Then retire marcus_animated.glb.",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P05.2",
-      "phase": 5,
-      "name": "Named cast + civilian/enemy NPC foundations",
-      "requirements": [
-        "V10.3 Phase 05"
-      ],
-      "dependencies": [
-        "P05.1"
-      ],
-      "status": "IN_PROGRESS",
-      "tasks": [
-        "distinct cast bodies",
-        "civilian/police/specialist roles"
-      ],
-      "files_changed": [
-        "game/scripts/npc.gd",
-        "game/scripts/enemy.gd"
-      ],
-      "test_command": "",
-      "evidence": "All NPCs currently share the Marcus mesh. Roles exist, silhouettes do not.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "Generate distinct character meshes per cast role.",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P06.1",
-      "phase": 6,
-      "name": "Connected city / navigation",
-      "requirements": [
-        "V10.3 Phase 06"
-      ],
-      "dependencies": [
-        "P04.1"
-      ],
-      "status": "IN_PROGRESS",
-      "tasks": [
-        "district loading",
-        "district switching by act",
-        "traversable ground"
-      ],
-      "files_changed": [
-        "game/scripts/district_loader.gd",
-        "game/scenes/mission.tscn"
-      ],
-      "test_command": "bash tools/verify.sh",
-      "evidence": "SWAP PASS: M09 loads Harbor Row, M17 Neon, M41 Crown.",
-      "defects_open": 3,
-      "defects_fixed": 2,
-      "note": "Districts load and are now SOLID: district collision is derived at load (7 bodies / 38,648 tris) and physics raycasts hit facades and interiors. They are still not connected by a traversable route, and adjacent-block collision merged into large bodies (roads became unbounded planes), so the layout still reads as separations.",
-      "next_action": "Connect districts with a traversable route; replace runtime-derived collision with authored low-poly proxy GLBs exported from Blender (V10 14.5); add NavMesh, traffic and pedestrian foundations.",
-      "blocked_on": "",
-      "commit": "3d224ef",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P07.1",
-      "phase": 7,
-      "name": "Six districts produced (geometry + identity)",
-      "requirements": [
-        "V10.3 Phase 07"
-      ],
-      "dependencies": [
-        "P04.1"
-      ],
-      "status": "IN_PROGRESS",
-      "tasks": [
-        "street/buildings/props/interiors per district",
-        "distinct identity per district"
-      ],
-      "files_changed": [
-        "game/assets/models/*.glb"
-      ],
-      "test_command": "bash tools/verify.sh",
-      "evidence": "TOUR PASS 114 checks: 6 districts x 4 blocks, distinct vert counts.",
-      "defects_open": 2,
-      "defects_fixed": 0,
-      "note": "All six districts ship 4 blocks each and import, but every surface still derives from SYNTHETIC texture atlases (pale slabs, black voids) - Run 1 FAIL_ASSET_BASELINE stands. Buildings are massing with window punches, not researched architecture.",
-      "next_action": "Replace synthetic surfaces with researched CC0 PBR sources; rebuild district architecture under the R1.6 R24/R25 asset-first pilots.",
-      "blocked_on": "",
-      "commit": "3d224ef",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P07.2",
-      "phase": 7,
-      "name": "Enterable furnished interiors",
-      "requirements": [
-        "V10.3 Phase 07"
-      ],
-      "dependencies": [
-        "P07.1"
-      ],
-      "status": "IN_PROGRESS",
-      "tasks": [
-        "interiors with furnishings, not shells"
-      ],
-      "files_changed": [
-        "tools/pipeline/gen_city_blocks.py"
-      ],
-      "test_command": "",
-      "evidence": "",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "Interior shells exist with walls/floor/ceiling/bulb; they are not furnished.",
-      "next_action": "Furnish interiors per district.",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P07.3",
-      "phase": 7,
-      "name": "Rooftops, NPC population, traffic, vehicles",
-      "requirements": [
-        "V10.3 Phase 07"
-      ],
-      "dependencies": [
-        "P07.1"
-      ],
-      "status": "NOT_STARTED",
-      "tasks": [
-        "rooftop traversal",
-        "pedestrian population",
-        "traffic",
-        "vehicles"
-      ],
-      "files_changed": [],
-      "test_command": "",
-      "evidence": "",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "Scheduled after Phase 06 navigation.",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P08.1",
-      "phase": 8,
-      "name": "Mission runtime and campaign",
-      "requirements": [
-        "V10 \u00a7mission",
-        "V10.3 Phase 11-13"
-      ],
-      "dependencies": [
-        "P03.2"
-      ],
-      "status": "PASS",
-      "tasks": [
-        "compile V10 missions into beats",
-        "run them",
-        "record decisions",
-        "close missions"
-      ],
-      "files_changed": [
-        "game/scripts/mission_plan.gd",
-        "game/scripts/mission_runner.gd"
-      ],
-      "test_command": "bash tools/verify.sh",
-      "evidence": "CAMPAIGN PASS: 687 checks, 231 authored objectives, 48/48 close.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P08.2",
-      "phase": 8,
-      "name": "Five combat disciplines",
-      "requirements": [
-        "V10 \u00a7combat",
-        "V10.3 Phase 08"
-      ],
-      "dependencies": [
-        "P05.1"
-      ],
-      "status": "NOT_STARTED",
-      "tasks": [
-        "Brawler",
-        "Kickboxing",
-        "Grappling",
-        "Drunken Fighting",
-        "Weapon Fighting"
-      ],
-      "files_changed": [
-        "game/scripts/combat.gd"
-      ],
-      "test_command": "",
-      "evidence": "",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "combat.gd currently implements one strike path shared by all actors.",
-      "next_action": "Implement the five disciplines as distinct move sets with timing windows.",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P08.3",
-      "phase": 8,
-      "name": "Persistent systems: Ledger, Exposure, Heat, Open Line",
-      "requirements": [
-        "V10 \u00a7persistence",
-        "V10.3 Phase 08"
-      ],
-      "dependencies": [
-        "P08.1"
-      ],
-      "status": "IN_PROGRESS",
-      "tasks": [
-        "ledger",
-        "exposure",
-        "heat",
-        "open line",
-        "boss consequences"
-      ],
-      "files_changed": [
-        "game/scripts/mission_runtime.gd"
-      ],
-      "test_command": "",
-      "evidence": "Flags and boss consequences exist and persist; exposure/heat/open-line are not yet full systems.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "Implement as first-class systems with UI.",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P08.4",
-      "phase": 8,
-      "name": "Vehicles, inventory, armory, settings",
-      "requirements": [
-        "V10.3 Phase 08"
-      ],
-      "dependencies": [
-        "P08.1"
-      ],
-      "status": "NOT_STARTED",
-      "tasks": [
-        "vehicle entry/drive",
-        "inventory",
-        "armory",
-        "settings"
-      ],
-      "files_changed": [],
-      "test_command": "",
-      "evidence": "",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "Scheduled after Phase 06.",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P09.1",
-      "phase": 9,
-      "name": "Warehouse safehouse",
-      "requirements": [
-        "V10.3 Phase 09"
-      ],
-      "dependencies": [
-        "P07.2"
-      ],
-      "status": "NOT_STARTED",
-      "tasks": [
-        "bed",
-        "bench",
-        "phone table",
-        "armory",
-        "bag",
-        "dummy",
-        "mirror",
-        "roller door",
-        "yard"
-      ],
-      "files_changed": [],
-      "test_command": "",
-      "evidence": "",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "Build after interior production.",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P10.1",
-      "phase": 10,
-      "name": "Opening: logo, title, cinematic, transition",
-      "requirements": [
-        "V10 \u00a710",
-        "V10.3 Phase 10"
-      ],
-      "dependencies": [
-        "P08.1"
-      ],
-      "status": "IN_PROGRESS",
-      "tasks": [
-        "D'YOUNGS logo",
-        "title",
-        "CINDER CITY reveal",
-        "30s+ cinematic",
-        "skip/advance"
-      ],
-      "files_changed": [
-        "game/assets/models/m01_room_intro.glb",
-        "game/assets/models/m01_yard_intro.glb",
-        "game/assets/models/marcus_hero.glb",
-        "game/scenes/cinematics/opening.tscn",
-        "game/scripts/anim_resolver.gd",
-        "game/scripts/cinematic_subtitles.gd",
-        "game/scripts/npc.gd",
-        "game/scripts/opening_cinematic.gd",
-        "game/scripts/player_controller.gd",
-        "game/tests/opening_capture.gd",
-        "game/tests/opening_check.gd",
-        "production/acceptance-reports/RUN10_OPENING_VERIFICATION.md",
-        "tools/pipeline/gen_intro_set.py",
-        "tools/pipeline/material_tiles.py",
-        "tools/pipeline/surface_bake.py",
-        "tools/pipeline/texture_character.py"
-      ],
-      "test_command": "run_gd opening_check.gd OPENING",
-      "evidence": "OPENING RESULT PASS checks=31 (was 25). The cinematic did not reach gameplay at all: it emitted 'finished' and stopped. opening_cinematic.gd now has NEXT_SCENE=ashfield.tscn + auto_advance, and _finish() calls _go_to_gameplay(). Three new assertions instantiate that target and assert it contains a player, a mission_controller and a district - replacing a tautology that only checked the opening scene existed. Still FAILING: no audio (phone/music/ambience), no captions file, no cast reveals for anyone but Marcus, no city establishing shots, rig tears under animation. See production/acceptance-reports/RUN10_OPENING_VERIFICATION.md.",
-      "defects_open": 7,
-      "defects_fixed": 2,
-      "note": "Authoritative roadmap RUN 10 = 'Cast reveal and opening cinematic' - ONE run containing BOTH. Both deliverables preserved under Run 10.",
-      "next_action": "Cast reveal models for Nina/Theo/Vane; city establishing shots; captions export; audio remains BLOCKED (no synthesis). Move gameplay onto the 52-bone hero rig.",
-      "blocked_on": "Audio synthesis unavailable; cast models not built",
-      "commit": "12c37df35f17c60ba9a54bd0b368a66aef547cde",
-      "verified_at": "2026-12-10T23:17:06Z"
-    },
-    {
-      "id": "P11.1",
-      "phase": 11,
-      "name": "M01 individually authored",
-      "requirements": [
-        "V10.3 Phase 11"
-      ],
-      "dependencies": [
-        "P08.1"
-      ],
-      "status": "PASS",
-      "tasks": [
-        "bespoke M01 controller",
-        "4 authored objectives",
-        "Mags decision",
-        "checkpoint"
-      ],
-      "files_changed": [
-        "game/scripts/mission_controller.gd"
-      ],
-      "test_command": "bash tools/verify.sh",
-      "evidence": "DIST PASS 59 checks.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P11.2",
-      "phase": 11,
-      "name": "M02-M16 individually authored",
-      "requirements": [
-        "V10.3 Phase 11",
-        "V10.2 no generic templates"
-      ],
-      "dependencies": [
-        "P08.1"
-      ],
-      "status": "FAIL",
-      "tasks": [
-        "unique environment, characters, encounters, dialogue, cinematics per mission"
-      ],
-      "files_changed": [
-        "game/scripts/mission_plan.gd"
-      ],
-      "test_command": "bash tools/verify.sh",
-      "evidence": "M02-M16 are played through a shared compiled plan, which V10.3 \u00a71.8 explicitly rejects as generic mission templates standing in for individually implemented missions.",
-      "defects_open": 1,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "Author per-mission content (cast, dialogue, encounter layout, cinematics) on top of the runtime, starting with M02.",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P12.1",
-      "phase": 12,
-      "name": "M17-M32 individually authored",
-      "requirements": [
-        "V10.3 Phase 12"
-      ],
-      "dependencies": [
-        "P11.2"
-      ],
-      "status": "NOT_STARTED",
-      "tasks": [],
-      "files_changed": [],
-      "test_command": "",
-      "evidence": "",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "After P11.2.",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P13.1",
-      "phase": 13,
-      "name": "M33-M48 individually authored",
-      "requirements": [
-        "V10.3 Phase 13"
-      ],
-      "dependencies": [
-        "P12.1"
-      ],
-      "status": "NOT_STARTED",
-      "tasks": [],
-      "files_changed": [],
-      "test_command": "",
-      "evidence": "",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "After P12.1.",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P13.2",
-      "phase": 13,
-      "name": "M38 betrayal + unreliable HUD",
-      "requirements": [
-        "V10.3 Phase 13 special verification"
-      ],
-      "dependencies": [
-        "P13.1"
-      ],
-      "status": "NOT_STARTED",
-      "tasks": [
-        "Nina betrayal state",
-        "HUD degenerates after M38"
-      ],
-      "files_changed": [],
-      "test_command": "",
-      "evidence": "",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "After M38 authored.",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P13.3",
-      "phase": 13,
-      "name": "M46 Theo revelation",
-      "requirements": [
-        "V10.3 Phase 13"
-      ],
-      "dependencies": [
-        "P13.1"
-      ],
-      "status": "NOT_STARTED",
-      "tasks": [],
-      "files_changed": [],
-      "test_command": "",
-      "evidence": "",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "After M46 authored.",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P13.4",
-      "phase": 13,
-      "name": "M48 Vane finale + Theo choice",
-      "requirements": [
-        "V10.3 Phase 13"
-      ],
-      "dependencies": [
-        "P13.1"
-      ],
-      "status": "NOT_STARTED",
-      "tasks": [],
-      "files_changed": [],
-      "test_command": "",
-      "evidence": "",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "After M48 authored.",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P14.1",
-      "phase": 14,
-      "name": "Six playable interludes",
-      "requirements": [
-        "V10.3 Phase 14"
-      ],
-      "dependencies": [
-        "P08.1"
-      ],
-      "status": "NOT_STARTED",
-      "tasks": [
-        "6 playable scenarios with controls, objectives, completion"
-      ],
-      "files_changed": [
-        "game/scripts/mission_runtime.gd"
-      ],
-      "test_command": "",
-      "evidence": "Interlude completion is tracked as state only; none is a playable scene.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "Author interlude 1 as a playable scene.",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P15.1",
-      "phase": 15,
-      "name": "Four reachable endings",
-      "requirements": [
-        "V10 \u00a704 endings",
-        "V10.3 Phase 15"
-      ],
-      "dependencies": [
-        "P08.1"
-      ],
-      "status": "IN_PROGRESS",
-      "tasks": [
-        "ending gating",
-        "M48 decision",
-        "ending-specific presentation"
-      ],
-      "files_changed": [
-        "game/scripts/mission_runtime.gd"
-      ],
-      "test_command": "bash tools/verify.sh",
-      "evidence": "All four endings evaluate correctly under flag sets (CAMPAIGN check). No ending has its own presentation, dialogue or cinematic yet.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "Author ending presentation; blocked on M48 authored (P13.4).",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P16.1",
-      "phase": 16,
-      "name": "Audio production",
-      "requirements": [
-        "V10 \u00a77",
-        "V10.3 Phase 16"
-      ],
-      "dependencies": [
-        "P07.1"
-      ],
-      "status": "BLOCKED_EXTERNAL",
-      "tasks": [
-        "ambience",
-        "footsteps",
-        "combat",
-        "weapons",
-        "vehicles",
-        "dialogue",
-        "music"
-      ],
-      "files_changed": [
-        "game/scripts/audio_director.gd"
-      ],
-      "test_command": "",
-      "evidence": "No audio device exists (/dev/snd absent, no ALSA/Pulse). Sound cannot be listened to here.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "Synthesis code exists; V10.1 forbids claiming an audio pass without listening.",
-      "next_action": "",
-      "blocked_on": "An audio output device.",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P17.1",
-      "phase": 17,
-      "name": "UI, input and mobile experience",
-      "requirements": [
-        "V10.3 Phase 17"
-      ],
-      "dependencies": [
-        "P08.1"
-      ],
-      "status": "IN_PROGRESS",
-      "tasks": [
-        "menu",
-        "pause",
-        "HUD",
-        "touch controls",
-        "safe areas",
-        "accessibility"
-      ],
-      "files_changed": [
-        "game/scripts/mission_hud.gd",
-        "game/scripts/touch_controls.gd"
-      ],
-      "test_command": "",
-      "evidence": "Mission HUD built; menus, settings and accessibility are not.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "Mission HUD, dialogue layer and touch layer run in-engine. Third-person camera is now a SpringArm3D that pulls in on wall contact. Menus, settings and accessibility are not built.",
-      "next_action": "Build main menu and pause based on the verified in-engine capture path.",
-      "blocked_on": "",
-      "commit": "3d224ef",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P17.2",
-      "phase": 17,
-      "name": "iPhone 16 + iPhone 13 mini qualification",
-      "requirements": [
-        "V10.1 \u00a78",
-        "V10.3 Phase 17"
-      ],
-      "dependencies": [
-        "P17.1",
-        "P01.2"
-      ],
-      "status": "BLOCKED_EXTERNAL",
-      "tasks": [
-        "operate controls on both devices",
-        "safe-area check",
-        "one/two-thumb"
-      ],
-      "files_changed": [],
-      "test_command": "",
-      "evidence": "No iOS device, no Xcode, no macOS.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "",
-      "blocked_on": "Physical devices + macOS/Xcode.",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P18.1",
-      "phase": 18,
-      "name": "Full campaign regression",
-      "requirements": [
-        "V10.3 Phase 18"
-      ],
-      "dependencies": [
-        "P11.2",
-        "P14.1",
-        "P15.1"
-      ],
-      "status": "NOT_STARTED",
-      "tasks": [],
-      "files_changed": [],
-      "test_command": "",
-      "evidence": "",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "After campaign phases.",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P19.1",
-      "phase": 19,
-      "name": "Performance + device qualification",
-      "requirements": [
-        "V10 \u00a714",
-        "V10.3 Phase 19"
-      ],
-      "dependencies": [
-        "P18.1"
-      ],
-      "status": "BLOCKED_EXTERNAL",
-      "tasks": [
-        "frame times",
-        "memory",
-        "thermals"
-      ],
-      "files_changed": [],
-      "test_command": "",
-      "evidence": "No GPU (/dev/dri absent) and no rendering surface: frame time cannot be measured on target.",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "A CPU-side headless timing number would not be a frame time and will not be reported as one.",
-      "next_action": "",
-      "blocked_on": "Target hardware.",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    },
-    {
-      "id": "P20.1",
-      "phase": 20,
-      "name": "Release candidate verification",
-      "requirements": [
-        "V10.3 Phase 20"
-      ],
-      "dependencies": [
-        "P18.1",
-        "P19.1"
-      ],
-      "status": "NOT_STARTED",
-      "tasks": [],
-      "files_changed": [],
-      "test_command": "",
-      "evidence": "",
-      "defects_open": 0,
-      "defects_fixed": 0,
-      "note": "",
-      "next_action": "Last.",
-      "blocked_on": "",
-      "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-      "verified_at": "2026-12-10T03:45:55Z"
-    }
+  "1": [
+   "P01.1",
+   "P01.2"
   ],
-  "notes": [
-    "A milestone is PASS only where test_command names a check that passes at this commit.",
-    "BLOCKED_EXTERNAL means a verified external dependency, not an assumption.",
-    "IN_PROGRESS milestones have real but incomplete implementation.",
-    "Offline Blender renders are never recorded as in-engine visual evidence (V10.1 \u00a715)."
+  "2": [
+   "P02.1"
+  ],
+  "3": [
+   "P03.1",
+   "P03.2"
+  ],
+  "4": [
+   "P04.1",
+   "P04.1b",
+   "P04.2"
+  ],
+  "5": [
+   "P05.1",
+   "P05.2"
+  ],
+  "6": [
+   "P06.1"
+  ],
+  "7": [
+   "P07.1",
+   "P07.2",
+   "P07.3"
+  ],
+  "8": [
+   "P08.1",
+   "P08.2",
+   "P08.3",
+   "P08.4"
+  ],
+  "9": [
+   "P09.1"
+  ],
+  "10": [
+   "P10.1"
+  ],
+  "11": [
+   "P11.1",
+   "P11.2"
+  ],
+  "12": [
+   "P12.1"
+  ],
+  "13": [
+   "P13.1",
+   "P13.2",
+   "P13.3",
+   "P13.4"
+  ],
+  "14": [
+   "P14.1"
+  ],
+  "15": [
+   "P15.1"
+  ],
+  "16": [
+   "P16.1"
+  ],
+  "17": [
+   "P17.1",
+   "P17.2"
+  ],
+  "18": [
+   "P18.1"
+  ],
+  "19": [
+   "P19.1"
+  ],
+  "20": [
+   "P20.1"
   ]
+ },
+ "milestones": [
+  {
+   "id": "P00.1",
+   "phase": 0,
+   "name": "Repository baseline recorded",
+   "requirements": [
+    "V10.3 §1",
+    "V10.3 §2"
+   ],
+   "dependencies": [],
+   "status": "PASS",
+   "tasks": [
+    "inspect branch/HEAD/tree",
+    "record working state",
+    "preserve in-progress work"
+   ],
+   "files_changed": [
+    "production/checkpoints/CHECKPOINT_0001.md"
+   ],
+   "test_command": "git log --oneline -1",
+   "evidence": "Checkpoint committed as the first action after interruption.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P00.2",
+   "phase": 0,
+   "name": "Canon traceability baseline",
+   "requirements": [
+    "V10 §13",
+    "V10.1 §13"
+   ],
+   "dependencies": [
+    "P00.1"
+   ],
+   "status": "PASS",
+   "tasks": [
+    "map V10 sections to requirement ids",
+    "attach evidence to each"
+   ],
+   "files_changed": [
+    "docs/TRACEABILITY.md",
+    "tools/pipeline/build_traceability.py"
+   ],
+   "test_command": "bash tools/verify.sh",
+   "evidence": "37 requirements, 27 evidenced, 0 problems at last gate.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P00.3",
+   "phase": 0,
+   "name": "Environment capability report",
+   "requirements": [
+    "V10.1 §3",
+    "V10.3 Phase 00"
+   ],
+   "dependencies": [
+    "P00.1"
+   ],
+   "status": "PASS",
+   "tasks": [
+    "probe desktop/graphical/CLI/browser/package/audio capability"
+   ],
+   "files_changed": [
+    "docs/BLENDER_TOOLCHAIN.md",
+    "production/roadmap/ENVIRONMENT.md"
+   ],
+   "test_command": "",
+   "evidence": "Blender 5.2.5 engine PASS; no X server; no audio device; no GPU.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "Blender GUI and Godot GUI remain BLOCKED_EXTERNAL - see P00.4/P00.5.",
+   "next_action": "",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P00.4",
+   "phase": 0,
+   "name": "Blender 5.2.5 LTS operational",
+   "requirements": [
+    "V10 §14.2",
+    "V10.1 §3"
+   ],
+   "dependencies": [
+    "P00.1"
+   ],
+   "status": "PASS",
+   "tasks": [
+    "build CPython 3.13",
+    "fetch bpy 5.2.5",
+    "stub X11",
+    "verify with real work"
+   ],
+   "files_changed": [
+    "tools/pipeline/blender525.sh"
+   ],
+   "test_command": "bash tools/pipeline/blender525.sh --check",
+   "evidence": "BLENDER525 RESULT PASS: version=5.2.5 LTS, addons=8, verts 8->56, GLB exported.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P00.5",
+   "phase": 0,
+   "name": "Blender graphical editor window",
+   "requirements": [
+    "V10.1 §3 Blender acceptance"
+   ],
+   "dependencies": [
+    "P00.4"
+   ],
+   "status": "BLOCKED_EXTERNAL",
+   "tasks": [
+    "launch full Blender application with UI"
+   ],
+   "files_changed": [],
+   "test_command": "",
+   "evidence": "bpy wheel has no blender executable; download.blender.org firewalled.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "Re-test if a display server or the official tarball becomes reachable.",
+   "blocked_on": "Official Blender GUI tarball (download.blender.org) or a display server.",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P00.6",
+   "phase": 0,
+   "name": "Godot 4.7 graphical editor window",
+   "requirements": [
+    "V10.1 §3 Godot acceptance"
+   ],
+   "dependencies": [
+    "P00.1"
+   ],
+   "status": "BLOCKED_EXTERNAL",
+   "tasks": [
+    "open project in graphical Godot editor"
+   ],
+   "files_changed": [],
+   "test_command": "",
+   "evidence": "Available Godot binary exposes only the headless display driver; no software rasteriser; no X/Wayland server obtainable; no Vulkan ICD for its build.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "Re-test if a display server becomes available.",
+   "blocked_on": "A Godot build with an X11/Wayland driver plus a display server.",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P01.1",
+   "phase": 1,
+   "name": "External resource research",
+   "requirements": [
+    "V10.2 §4",
+    "V10.3 Phase 01"
+   ],
+   "dependencies": [
+    "P00.1"
+   ],
+   "status": "IN_PROGRESS",
+   "tasks": [
+    "research each asset category",
+    "inspect licences",
+    "record candidates"
+   ],
+   "files_changed": [
+    "production/roadmap/RESOURCE_RESEARCH.md"
+   ],
+   "test_command": "",
+   "evidence": "Partial. Network allowlist is github/pypi/npm/codeload only, so most asset libraries are unreachable; research recorded honestly with what was actually openable.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "Continue category-by-category; mark unreachable libraries explicitly.",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P01.2",
+   "phase": 1,
+   "name": "iOS deployment route established early",
+   "requirements": [
+    "V10.2 device qualification",
+    "V10.3 user addendum"
+   ],
+   "dependencies": [
+    "P00.1"
+   ],
+   "status": "BLOCKED_EXTERNAL",
+   "tasks": [
+    "determine export template availability",
+    "test signing route"
+   ],
+   "files_changed": [
+    "production/roadmap/IOS_DEPLOYMENT_TRAIL.md"
+   ],
+   "test_command": "",
+   "evidence": "Linux container: no Xcode, no codesign, no macOS. Route traced and documented.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "Document every step that IS testable here (template presence, export config).",
+   "blocked_on": "macOS host with Xcode and an Apple Developer signing identity.",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P02.1",
+   "phase": 2,
+   "name": "Asset provenance register",
+   "requirements": [
+    "V10.2 §4",
+    "V10.1 §15"
+   ],
+   "dependencies": [
+    "P00.2"
+   ],
+   "status": "PASS",
+   "tasks": [
+    "SHA-256 every generated asset",
+    "record generator and version"
+   ],
+   "files_changed": [
+    "production/ASSET_MANIFEST.csv",
+    "tools/pipeline/build_asset_manifest.py"
+   ],
+   "test_command": "python3 tools/pipeline/build_asset_manifest.py --verify",
+   "evidence": "Every shipped GLB is generated in-repo by a versioned Blender generator; no third-party asset is redistributed.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P03.1",
+   "phase": 3,
+   "name": "Reproducible build + gate",
+   "requirements": [
+    "V10.3 Phase 03"
+   ],
+   "dependencies": [
+    "P00.2"
+   ],
+   "status": "PASS",
+   "tasks": [
+    "one command that runs every check"
+   ],
+   "files_changed": [
+    "tools/verify.sh"
+   ],
+   "test_command": "bash tools/verify.sh",
+   "evidence": "GATE: PASS across 9 suites at checkpoint.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P03.2",
+   "phase": 3,
+   "name": "Save architecture with migration",
+   "requirements": [
+    "V10.1 §9",
+    "V10.3 Phase 03"
+   ],
+   "dependencies": [
+    "P03.1"
+   ],
+   "status": "PASS",
+   "tasks": [
+    "versioned save",
+    "reject incompatible",
+    "re-key JSON ints"
+   ],
+   "files_changed": [
+    "game/scripts/mission_runtime.gd"
+   ],
+   "test_command": "bash tools/verify.sh",
+   "evidence": "SAVE_VERSION guard + _int_keys() coercion; round-trip asserted by CAMPAIGN.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P04.1",
+   "phase": 4,
+   "name": "District visual identity (art direction)",
+   "requirements": [
+    "V10.2 §1",
+    "V10.3 Phase 04"
+   ],
+   "dependencies": [
+    "P00.4"
+   ],
+   "status": "IN_PROGRESS",
+   "tasks": [
+    "per-district colour stories",
+    "per-district built form",
+    "per-district props",
+    "procedural surfaces",
+    "render harness for inspection"
+   ],
+   "files_changed": [
+    "tools/pipeline/art_palettes.py",
+    "tools/pipeline/art_architecture.py",
+    "tools/pipeline/art_props.py",
+    "tools/pipeline/art_surfaces.py",
+    "tools/pipeline/render_district.py"
+   ],
+   "test_command": "bash tools/pipeline/render_districts.sh",
+   "evidence": "Six construction methods instead of one box recoloured six times; 620 baked textures; all 24 blocks regenerated; Cycles harness inspects the shipped GLB.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "Furnish interiors; add rooftop traversal.",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P04.1b",
+   "phase": 4,
+   "name": "Surfaces survive export (baked, not just authored)",
+   "requirements": [
+    "V10.2 §1",
+    "V10.2 §2"
+   ],
+   "dependencies": [
+    "P04.1"
+   ],
+   "status": "PASS",
+   "tasks": [
+    "bake base colour + roughness",
+    "verify Godot imports the textures"
+   ],
+   "files_changed": [
+    "tools/pipeline/art_bake.py",
+    "tools/pipeline/build_asset_manifest.py"
+   ],
+   "test_command": "bash tools/verify.sh",
+   "evidence": "DISTRICT SURFACE RESULT PASS checks=140 blocks=24, verified in a fresh clone of the pushed commit, through BOTH ResourceLoader (gameplay path) and GLTFDocument. All 24 blocks re-exported with per-material tiling textures at 512px. Three faults fixed: (1) the atlas bake was 92% black / 7% blown white, replaced by tiling; (2) material_tiles read Base Color.default_value (never assigned) so the first pass baked factory grey; (3) Godot's .scn cache held external texture paths from an earlier bake, so blocks loaded with 0 textures even though the GLBs embed theirs. Also fixed three defects in the gate itself: luminance compared sRGB pixels against a LINEAR band, the flat-fill epsilon used the block mean instead of the surface mean, and scene_capture ignored save_png's return code. The gate is NOT loosened - a negative control feeds it the original 0.97-linear blown atlas and confirms rejection.",
+   "defects_open": 0,
+   "defects_fixed": 3,
+   "note": "Retracted twice before this: PASS (false, atlas was broken), then FAIL (right verdict, wrong mechanism). The plateau at 'checks=44 fails=26' was an unrebuilt import cache, whose true cause was a .blend file aborting the import pass - not project size. See production/acceptance-reports/RUN11_ENVIRONMENT_RECOVERY.md.",
+   "next_action": "Device performance measurement on real hardware remains UNVERIFIED (SwiftShader only).",
+   "blocked_on": "",
+   "commit": "12c37df35f17c60ba9a54bd0b368a66aef547cde",
+   "verified_at": "2026-12-10T23:17:06Z"
+  },
+  {
+   "id": "P04.2",
+   "phase": 4,
+   "name": "In-engine visual benchmark",
+   "requirements": [
+    "V10.2 §6",
+    "V10.3 Phase 04 exit gate"
+   ],
+   "dependencies": [
+    "P04.1",
+    "P00.6"
+   ],
+   "status": "BLOCKED_EXTERNAL",
+   "tasks": [
+    "inspect representative scenes in the running game"
+   ],
+   "files_changed": [],
+   "test_command": "",
+   "evidence": "No rendered frame is obtainable from this Godot build (headless only, no software rasteriser). Cycles renders are offline, not in-engine.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "Explicitly NOT counted as in-engine inspection per V10.1 §6.",
+   "next_action": "",
+   "blocked_on": "P00.6.",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P05.1",
+   "phase": 5,
+   "name": "Marcus rig + animation set",
+   "requirements": [
+    "V10 §character",
+    "V10.3 Phase 05"
+   ],
+   "dependencies": [
+    "P00.4"
+   ],
+   "status": "FAIL",
+   "tasks": [
+    "rig",
+    "6 clips",
+    "export",
+    "import into Godot with skeleton"
+   ],
+   "files_changed": [
+    "game/assets/models/marcus_hero.glb",
+    "tools/pipeline/repair_skinning.py",
+    "game/scripts/anim_resolver.gd",
+    "game/tests/clip_sweep.gd",
+    "game/scenes/ashfield.tscn",
+    "game/scenes/mission.tscn",
+    "game/scenes/district_tour.tscn",
+    "game/tests/_negctl.gd",
+    "game/tests/character_capture.gd"
+   ],
+   "test_command": "godot --headless --path game --script res://tests/clip_sweep.gd  &&  godot --headless --path game --script res://tests/_negctl.gd",
+   "evidence": "STILL FAIL, but three independent defects are now measured and fixed, and the repaired asset is the one the game actually uses and actually animates.\nFIXED 1 - arm-chain rest orientation. Mesh arm measured -46.4 deg, bone chain +44.8 deg, delta +91.2 deg (X identical to 3 decimals, only Z mirrored): the rig rest was authored as a T-pose while the mesh is an A-pose, so the chain sat entirely outside the arm and a distance skinner bound hands to the hips. tools/pipeline/repair_skinning.py rotates ONLY the arm chain about the shoulder, re-parents, rebinds by distance-to-segment with nearest-bone dominance, and pins rigid skull props. Shipped-file delta is now 0.0/0.0 deg; joints with weights 20/52 -> 28/52; LeftHand 0 -> 3569 verts, LeftForeArm 0 -> 4055, LeftArm -> 4686. Rendering the PRISTINE original at a close hand view shows the forearm and hand were thin flat shards in the source; the repair consolidated them into a continuous solid forearm with a defined hand and thumb (handBEFORE_shards.png vs handAFTER_solid.png).\nFIXED 2 - the frozen cast. Godot's glTF importer STRIPS the '_Loop' suffix, so the running game saw ual_Idle while anim_resolver's candidate table asked for ual_Idle_Loop. resolve() returned '' for every action and the whole cast stood in the rest A-pose with all 46 clips present. Tools that load the .glb directly saw the raw names, which is why every asset-direct screenshot looked correct while the game was frozen. Resolution now normalises both spellings. Verified in mission.tscn: current=[ual_Idle].\nFIXED 3 - asset swap. marcus_animated.glb (5 surfaces, 0 textures, 17 bones, 6 clips) removed from all three production scenes; grep returns 0. The repaired textured 52-bone / 46-clip asset is referenced by Player/Model in ashfield, mission and district_tour, and by the NPC bodies in ashfield.\nFIXED 4 - all 46 clips validated individually, frame-driven, with CPU evaluation of the skinning equation on 600 real vertices per frame (get_aabb does not reflect GPU skinning). RESULT PASS: 42 animated, 4 static poses (A_TPose and the three Pistol_Aim_* aim targets), all finite, zero NaNs, max mesh displacement 1.176 m.\nFIXED 5 - negative control rebuilt after it was lost uncommitted: NEGCTL PASS checks=11, including that the resolver maps BOTH spellings and refuses to fall back to ual_A_TPose.\nOPEN: 24 finger joints still carry no weights. Measured cause - every finger bone sits 0.16-0.28 m from the nearest vertex; the source hand is a shell with degenerate finger ribbons that do not enclose their bones. A weighting change cannot fix geometry that does not enclose the bone; the hand needs topology reconstruction. Shoulder seams and an oversized slab-like hand also remain.",
+   "defects_open": 2,
+   "defects_fixed": 5,
+   "note": "CORRECTION OF RECORD: the earlier 'Marcus has no arms' conclusion was WRONG and the arm-grafting pipeline built on it has been abandoned. The mesh always had arms and hands in an A-pose; width-only z-band tables could not distinguish a down-angled arm from a flared coat. The graft produced detached limb segments floating above the head (graft_attempt_REJECTED.png). Rule going forward: render the asset before concluding geometry is missing.",
+   "next_action": "Reconstruct the hand topology in Blender so fingers are real tubes enclosing their bones, then rebind and re-run clip_sweep.gd; repair the shoulder blend. Until then Marcus is usable for body-level performance but not for hand close-ups or finger acting, so Run 10 cinematic stages stay blocked on him.",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-11-27T00:00:00Z"
+  },
+  {
+   "id": "P05.2",
+   "phase": 5,
+   "name": "Named cast + civilian/enemy NPC foundations",
+   "requirements": [
+    "V10.3 Phase 05"
+   ],
+   "dependencies": [
+    "P05.1"
+   ],
+   "status": "IN_PROGRESS",
+   "tasks": [
+    "distinct cast bodies",
+    "civilian/police/specialist roles"
+   ],
+   "files_changed": [
+    "game/scripts/npc.gd",
+    "game/scripts/enemy.gd"
+   ],
+   "test_command": "",
+   "evidence": "All NPCs currently share the Marcus mesh. Roles exist, silhouettes do not.",
+   "defects_open": 0,
+   "defects_fixed": 1,
+   "note": "All NPCs still share the Marcus mesh, but they now ANIMATE: the resolver fix is shared, so the NPCs' identical 'Idle' name-mismatch defect is fixed too. Silhouettes remain undistinguished.",
+   "next_action": "Generate distinct character meshes per cast role.",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P06.1",
+   "phase": 6,
+   "name": "Connected city / navigation",
+   "requirements": [
+    "V10.3 Phase 06"
+   ],
+   "dependencies": [
+    "P04.1"
+   ],
+   "status": "IN_PROGRESS",
+   "tasks": [
+    "district loading",
+    "district switching by act",
+    "traversable ground"
+   ],
+   "files_changed": [
+    "game/scripts/district_loader.gd",
+    "game/scenes/mission.tscn"
+   ],
+   "test_command": "bash tools/verify.sh",
+   "evidence": "SWAP PASS: M09 loads Harbor Row, M17 Neon, M41 Crown.",
+   "defects_open": 3,
+   "defects_fixed": 2,
+   "note": "Districts load and are now SOLID: district collision is derived at load (7 bodies / 38,648 tris) and physics raycasts hit facades and interiors. They are still not connected by a traversable route, and adjacent-block collision merged into large bodies (roads became unbounded planes), so the layout still reads as separations.",
+   "next_action": "Connect districts with a traversable route; replace runtime-derived collision with authored low-poly proxy GLBs exported from Blender (V10 14.5); add NavMesh, traffic and pedestrian foundations.",
+   "blocked_on": "",
+   "commit": "3d224ef",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P07.1",
+   "phase": 7,
+   "name": "Six districts produced (geometry + identity)",
+   "requirements": [
+    "V10.3 Phase 07"
+   ],
+   "dependencies": [
+    "P04.1"
+   ],
+   "status": "IN_PROGRESS",
+   "tasks": [
+    "street/buildings/props/interiors per district",
+    "distinct identity per district"
+   ],
+   "files_changed": [
+    "game/assets/models/*.glb"
+   ],
+   "test_command": "bash tools/verify.sh",
+   "evidence": "TOUR PASS 114 checks: 6 districts x 4 blocks, distinct vert counts.",
+   "defects_open": 2,
+   "defects_fixed": 0,
+   "note": "All six districts ship 4 blocks each and import, but every surface still derives from SYNTHETIC texture atlases (pale slabs, black voids) - Run 1 FAIL_ASSET_BASELINE stands. Buildings are massing with window punches, not researched architecture.",
+   "next_action": "Replace synthetic surfaces with researched CC0 PBR sources; rebuild district architecture under the R1.6 R24/R25 asset-first pilots.",
+   "blocked_on": "",
+   "commit": "3d224ef",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P07.2",
+   "phase": 7,
+   "name": "Enterable furnished interiors",
+   "requirements": [
+    "V10.3 Phase 07"
+   ],
+   "dependencies": [
+    "P07.1"
+   ],
+   "status": "IN_PROGRESS",
+   "tasks": [
+    "interiors with furnishings, not shells"
+   ],
+   "files_changed": [
+    "tools/pipeline/gen_city_blocks.py"
+   ],
+   "test_command": "",
+   "evidence": "",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "Interior shells exist with walls/floor/ceiling/bulb; they are not furnished.",
+   "next_action": "Furnish interiors per district.",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P07.3",
+   "phase": 7,
+   "name": "Rooftops, NPC population, traffic, vehicles",
+   "requirements": [
+    "V10.3 Phase 07"
+   ],
+   "dependencies": [
+    "P07.1"
+   ],
+   "status": "NOT_STARTED",
+   "tasks": [
+    "rooftop traversal",
+    "pedestrian population",
+    "traffic",
+    "vehicles"
+   ],
+   "files_changed": [],
+   "test_command": "",
+   "evidence": "",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "Scheduled after Phase 06 navigation.",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P08.1",
+   "phase": 8,
+   "name": "Mission runtime and campaign",
+   "requirements": [
+    "V10 §mission",
+    "V10.3 Phase 11-13"
+   ],
+   "dependencies": [
+    "P03.2"
+   ],
+   "status": "PASS",
+   "tasks": [
+    "compile V10 missions into beats",
+    "run them",
+    "record decisions",
+    "close missions"
+   ],
+   "files_changed": [
+    "game/scripts/mission_plan.gd",
+    "game/scripts/mission_runner.gd"
+   ],
+   "test_command": "bash tools/verify.sh",
+   "evidence": "CAMPAIGN PASS: 687 checks, 231 authored objectives, 48/48 close.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P08.2",
+   "phase": 8,
+   "name": "Five combat disciplines",
+   "requirements": [
+    "V10 §combat",
+    "V10.3 Phase 08"
+   ],
+   "dependencies": [
+    "P05.1"
+   ],
+   "status": "NOT_STARTED",
+   "tasks": [
+    "Brawler",
+    "Kickboxing",
+    "Grappling",
+    "Drunken Fighting",
+    "Weapon Fighting"
+   ],
+   "files_changed": [
+    "game/scripts/combat.gd"
+   ],
+   "test_command": "",
+   "evidence": "",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "combat.gd currently implements one strike path shared by all actors.",
+   "next_action": "Implement the five disciplines as distinct move sets with timing windows.",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P08.3",
+   "phase": 8,
+   "name": "Persistent systems: Ledger, Exposure, Heat, Open Line",
+   "requirements": [
+    "V10 §persistence",
+    "V10.3 Phase 08"
+   ],
+   "dependencies": [
+    "P08.1"
+   ],
+   "status": "IN_PROGRESS",
+   "tasks": [
+    "ledger",
+    "exposure",
+    "heat",
+    "open line",
+    "boss consequences"
+   ],
+   "files_changed": [
+    "game/scripts/mission_runtime.gd"
+   ],
+   "test_command": "",
+   "evidence": "Flags and boss consequences exist and persist; exposure/heat/open-line are not yet full systems.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "Implement as first-class systems with UI.",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P08.4",
+   "phase": 8,
+   "name": "Vehicles, inventory, armory, settings",
+   "requirements": [
+    "V10.3 Phase 08"
+   ],
+   "dependencies": [
+    "P08.1"
+   ],
+   "status": "NOT_STARTED",
+   "tasks": [
+    "vehicle entry/drive",
+    "inventory",
+    "armory",
+    "settings"
+   ],
+   "files_changed": [],
+   "test_command": "",
+   "evidence": "",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "Scheduled after Phase 06.",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P09.1",
+   "phase": 9,
+   "name": "Warehouse safehouse",
+   "requirements": [
+    "V10.3 Phase 09"
+   ],
+   "dependencies": [
+    "P07.2"
+   ],
+   "status": "NOT_STARTED",
+   "tasks": [
+    "bed",
+    "bench",
+    "phone table",
+    "armory",
+    "bag",
+    "dummy",
+    "mirror",
+    "roller door",
+    "yard"
+   ],
+   "files_changed": [],
+   "test_command": "",
+   "evidence": "",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "Build after interior production.",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P10.1",
+   "phase": 10,
+   "name": "Opening: logo, title, cinematic, transition",
+   "requirements": [
+    "V10 §10",
+    "V10.3 Phase 10"
+   ],
+   "dependencies": [
+    "P08.1"
+   ],
+   "status": "IN_PROGRESS",
+   "tasks": [
+    "D'YOUNGS logo",
+    "title",
+    "CINDER CITY reveal",
+    "30s+ cinematic",
+    "skip/advance"
+   ],
+   "files_changed": [
+    "game/assets/models/m01_room_intro.glb",
+    "game/assets/models/m01_yard_intro.glb",
+    "game/assets/models/marcus_hero.glb",
+    "game/scenes/cinematics/opening.tscn",
+    "game/scripts/anim_resolver.gd",
+    "game/scripts/cinematic_subtitles.gd",
+    "game/scripts/npc.gd",
+    "game/scripts/opening_cinematic.gd",
+    "game/scripts/player_controller.gd",
+    "game/tests/opening_capture.gd",
+    "game/tests/opening_check.gd",
+    "production/acceptance-reports/RUN10_OPENING_VERIFICATION.md",
+    "tools/pipeline/gen_intro_set.py",
+    "tools/pipeline/material_tiles.py",
+    "tools/pipeline/surface_bake.py",
+    "tools/pipeline/texture_character.py"
+   ],
+   "test_command": "run_gd opening_check.gd OPENING",
+   "evidence": "OPENING RESULT PASS checks=31 (was 25). The cinematic did not reach gameplay at all: it emitted 'finished' and stopped. opening_cinematic.gd now has NEXT_SCENE=ashfield.tscn + auto_advance, and _finish() calls _go_to_gameplay(). Three new assertions instantiate that target and assert it contains a player, a mission_controller and a district - replacing a tautology that only checked the opening scene existed. Still FAILING: no audio (phone/music/ambience), no captions file, no cast reveals for anyone but Marcus, no city establishing shots, rig tears under animation. See production/acceptance-reports/RUN10_OPENING_VERIFICATION.md.",
+   "defects_open": 7,
+   "defects_fixed": 2,
+   "note": "Authoritative roadmap RUN 10 = 'Cast reveal and opening cinematic' - ONE run containing BOTH. Both deliverables preserved under Run 10.",
+   "next_action": "Cast reveal models for Nina/Theo/Vane; city establishing shots; captions export; audio remains BLOCKED (no synthesis). Move gameplay onto the 52-bone hero rig.",
+   "blocked_on": "Audio synthesis unavailable; cast models not built",
+   "commit": "12c37df35f17c60ba9a54bd0b368a66aef547cde",
+   "verified_at": "2026-12-10T23:17:06Z"
+  },
+  {
+   "id": "P11.1",
+   "phase": 11,
+   "name": "M01 individually authored",
+   "requirements": [
+    "V10.3 Phase 11"
+   ],
+   "dependencies": [
+    "P08.1"
+   ],
+   "status": "PASS",
+   "tasks": [
+    "bespoke M01 controller",
+    "4 authored objectives",
+    "Mags decision",
+    "checkpoint"
+   ],
+   "files_changed": [
+    "game/scripts/mission_controller.gd"
+   ],
+   "test_command": "bash tools/verify.sh",
+   "evidence": "DIST PASS 59 checks.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P11.2",
+   "phase": 11,
+   "name": "M02-M16 individually authored",
+   "requirements": [
+    "V10.3 Phase 11",
+    "V10.2 no generic templates"
+   ],
+   "dependencies": [
+    "P08.1"
+   ],
+   "status": "FAIL",
+   "tasks": [
+    "unique environment, characters, encounters, dialogue, cinematics per mission"
+   ],
+   "files_changed": [
+    "game/scripts/mission_plan.gd"
+   ],
+   "test_command": "bash tools/verify.sh",
+   "evidence": "M02-M16 are played through a shared compiled plan, which V10.3 §1.8 explicitly rejects as generic mission templates standing in for individually implemented missions.",
+   "defects_open": 1,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "Author per-mission content (cast, dialogue, encounter layout, cinematics) on top of the runtime, starting with M02.",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P12.1",
+   "phase": 12,
+   "name": "M17-M32 individually authored",
+   "requirements": [
+    "V10.3 Phase 12"
+   ],
+   "dependencies": [
+    "P11.2"
+   ],
+   "status": "NOT_STARTED",
+   "tasks": [],
+   "files_changed": [],
+   "test_command": "",
+   "evidence": "",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "After P11.2.",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P13.1",
+   "phase": 13,
+   "name": "M33-M48 individually authored",
+   "requirements": [
+    "V10.3 Phase 13"
+   ],
+   "dependencies": [
+    "P12.1"
+   ],
+   "status": "NOT_STARTED",
+   "tasks": [],
+   "files_changed": [],
+   "test_command": "",
+   "evidence": "",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "After P12.1.",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P13.2",
+   "phase": 13,
+   "name": "M38 betrayal + unreliable HUD",
+   "requirements": [
+    "V10.3 Phase 13 special verification"
+   ],
+   "dependencies": [
+    "P13.1"
+   ],
+   "status": "NOT_STARTED",
+   "tasks": [
+    "Nina betrayal state",
+    "HUD degenerates after M38"
+   ],
+   "files_changed": [],
+   "test_command": "",
+   "evidence": "",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "After M38 authored.",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P13.3",
+   "phase": 13,
+   "name": "M46 Theo revelation",
+   "requirements": [
+    "V10.3 Phase 13"
+   ],
+   "dependencies": [
+    "P13.1"
+   ],
+   "status": "NOT_STARTED",
+   "tasks": [],
+   "files_changed": [],
+   "test_command": "",
+   "evidence": "",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "After M46 authored.",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P13.4",
+   "phase": 13,
+   "name": "M48 Vane finale + Theo choice",
+   "requirements": [
+    "V10.3 Phase 13"
+   ],
+   "dependencies": [
+    "P13.1"
+   ],
+   "status": "NOT_STARTED",
+   "tasks": [],
+   "files_changed": [],
+   "test_command": "",
+   "evidence": "",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "After M48 authored.",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P14.1",
+   "phase": 14,
+   "name": "Six playable interludes",
+   "requirements": [
+    "V10.3 Phase 14"
+   ],
+   "dependencies": [
+    "P08.1"
+   ],
+   "status": "NOT_STARTED",
+   "tasks": [
+    "6 playable scenarios with controls, objectives, completion"
+   ],
+   "files_changed": [
+    "game/scripts/mission_runtime.gd"
+   ],
+   "test_command": "",
+   "evidence": "Interlude completion is tracked as state only; none is a playable scene.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "Author interlude 1 as a playable scene.",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P15.1",
+   "phase": 15,
+   "name": "Four reachable endings",
+   "requirements": [
+    "V10 §04 endings",
+    "V10.3 Phase 15"
+   ],
+   "dependencies": [
+    "P08.1"
+   ],
+   "status": "IN_PROGRESS",
+   "tasks": [
+    "ending gating",
+    "M48 decision",
+    "ending-specific presentation"
+   ],
+   "files_changed": [
+    "game/scripts/mission_runtime.gd"
+   ],
+   "test_command": "bash tools/verify.sh",
+   "evidence": "All four endings evaluate correctly under flag sets (CAMPAIGN check). No ending has its own presentation, dialogue or cinematic yet.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "Author ending presentation; blocked on M48 authored (P13.4).",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P16.1",
+   "phase": 16,
+   "name": "Audio production",
+   "requirements": [
+    "V10 §7",
+    "V10.3 Phase 16"
+   ],
+   "dependencies": [
+    "P07.1"
+   ],
+   "status": "BLOCKED_EXTERNAL",
+   "tasks": [
+    "ambience",
+    "footsteps",
+    "combat",
+    "weapons",
+    "vehicles",
+    "dialogue",
+    "music"
+   ],
+   "files_changed": [
+    "game/scripts/audio_director.gd"
+   ],
+   "test_command": "",
+   "evidence": "No audio device exists (/dev/snd absent, no ALSA/Pulse). Sound cannot be listened to here.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "Synthesis code exists; V10.1 forbids claiming an audio pass without listening.",
+   "next_action": "",
+   "blocked_on": "An audio output device.",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P17.1",
+   "phase": 17,
+   "name": "UI, input and mobile experience",
+   "requirements": [
+    "V10.3 Phase 17"
+   ],
+   "dependencies": [
+    "P08.1"
+   ],
+   "status": "IN_PROGRESS",
+   "tasks": [
+    "menu",
+    "pause",
+    "HUD",
+    "touch controls",
+    "safe areas",
+    "accessibility"
+   ],
+   "files_changed": [
+    "game/scripts/mission_hud.gd",
+    "game/scripts/touch_controls.gd"
+   ],
+   "test_command": "",
+   "evidence": "Mission HUD built; menus, settings and accessibility are not.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "Mission HUD, dialogue layer and touch layer run in-engine. Third-person camera is now a SpringArm3D that pulls in on wall contact. Menus, settings and accessibility are not built.",
+   "next_action": "Build main menu and pause based on the verified in-engine capture path.",
+   "blocked_on": "",
+   "commit": "3d224ef",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P17.2",
+   "phase": 17,
+   "name": "iPhone 16 + iPhone 13 mini qualification",
+   "requirements": [
+    "V10.1 §8",
+    "V10.3 Phase 17"
+   ],
+   "dependencies": [
+    "P17.1",
+    "P01.2"
+   ],
+   "status": "BLOCKED_EXTERNAL",
+   "tasks": [
+    "operate controls on both devices",
+    "safe-area check",
+    "one/two-thumb"
+   ],
+   "files_changed": [],
+   "test_command": "",
+   "evidence": "No iOS device, no Xcode, no macOS.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "",
+   "blocked_on": "Physical devices + macOS/Xcode.",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P18.1",
+   "phase": 18,
+   "name": "Full campaign regression",
+   "requirements": [
+    "V10.3 Phase 18"
+   ],
+   "dependencies": [
+    "P11.2",
+    "P14.1",
+    "P15.1"
+   ],
+   "status": "NOT_STARTED",
+   "tasks": [],
+   "files_changed": [],
+   "test_command": "",
+   "evidence": "",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "After campaign phases.",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P19.1",
+   "phase": 19,
+   "name": "Performance + device qualification",
+   "requirements": [
+    "V10 §14",
+    "V10.3 Phase 19"
+   ],
+   "dependencies": [
+    "P18.1"
+   ],
+   "status": "BLOCKED_EXTERNAL",
+   "tasks": [
+    "frame times",
+    "memory",
+    "thermals"
+   ],
+   "files_changed": [],
+   "test_command": "",
+   "evidence": "No GPU (/dev/dri absent) and no rendering surface: frame time cannot be measured on target.",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "A CPU-side headless timing number would not be a frame time and will not be reported as one.",
+   "next_action": "",
+   "blocked_on": "Target hardware.",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  },
+  {
+   "id": "P20.1",
+   "phase": 20,
+   "name": "Release candidate verification",
+   "requirements": [
+    "V10.3 Phase 20"
+   ],
+   "dependencies": [
+    "P18.1",
+    "P19.1"
+   ],
+   "status": "NOT_STARTED",
+   "tasks": [],
+   "files_changed": [],
+   "test_command": "",
+   "evidence": "",
+   "defects_open": 0,
+   "defects_fixed": 0,
+   "note": "",
+   "next_action": "Last.",
+   "blocked_on": "",
+   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
+   "verified_at": "2026-12-10T03:45:55Z"
+  }
+ ],
+ "notes": [
+  "A milestone is PASS only where test_command names a check that passes at this commit.",
+  "BLOCKED_EXTERNAL means a verified external dependency, not an assumption.",
+  "IN_PROGRESS milestones have real but incomplete implementation.",
+  "Offline Blender renders are never recorded as in-engine visual evidence (V10.1 §15)."
+ ]
 }

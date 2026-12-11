@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/district_loader.gd" id="1_loader"]
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="2_player"]
 [ext_resource type="Script" path="res://scripts/mission_runtime.gd" id="3_runtime"]
-[ext_resource type="PackedScene" path="res://assets/models/marcus_animated.glb" id="4_marcus"]
+[ext_resource type="PackedScene" path="res://assets/models/marcus_hero.glb" id="4_marcus"]
 [ext_resource type="Script" path="res://scripts/world_ground.gd" id="99_ground"]
 [ext_resource type="Script" path="res://scripts/district_collision.gd" id="98_distcol"]
 

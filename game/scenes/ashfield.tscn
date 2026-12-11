@@ -11,7 +11,7 @@
 [ext_resource type="Script" path="res://scripts/touch_controls.gd" id="9_touch"]
 [ext_resource type="Script" path="res://scripts/enemy.gd" id="10_enemy"]
 [ext_resource type="Script" path="res://scripts/npc.gd" id="11_npc"]
-[ext_resource type="PackedScene" path="res://assets/models/marcus_animated.glb" id="12_marcus"]
+[ext_resource type="PackedScene" path="res://assets/models/marcus_hero.glb" id="12_marcus"]
 [ext_resource type="Script" path="res://scripts/world_ground.gd" id="99_ground"]
 [ext_resource type="Script" path="res://scripts/district_collision.gd" id="98_distcol"]
 
