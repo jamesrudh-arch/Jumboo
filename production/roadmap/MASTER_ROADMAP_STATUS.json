@@ -498,20 +498,23 @@
     "P04.1",
     "P00.6"
    ],
-   "status": "BLOCKED_EXTERNAL",
+   "status": "IN_PROGRESS",
    "tasks": [
     "inspect representative scenes in the running game"
    ],
-   "files_changed": [],
-   "test_command": "",
-   "evidence": "No rendered frame is obtainable from this Godot build (headless only, no software rasteriser). Cycles renders are offline, not in-engine.",
-   "defects_open": 0,
+   "files_changed": [
+    "game/tests/scene_district_capture.gd",
+    "production/runs/run11/evidence/districts/*.png"
+   ],
+   "test_command": "DISTRICT=<slug> SHOT_OUT=/abs/path.png godot --headless --rendering-driver vulkan --path game --script res://tests/scene_district_capture.gd",
+   "evidence": "BLOCKER DISPROVED. The previous note claimed no rendered frame was obtainable headlessly; in-engine frames are obtainable via Vulkan through the game's own camera. New harness scene_district_capture.gd instantiates mission.tscn, calls the real DistrictLoader and photographs the live player Camera3D - unlike district_capture.gd, which loads GLBs directly under a bright rig the game never uses. All six districts render: ashfield 71,156 v, harbor 46,124 v, neon 59,492 v, hollows 76,964 v, foundry 41,096 v, crown 41,996 v (4 blocks each).\nThe benchmark itself FAILS the visual target. Measured mean luminance: ashfield 38.0, harbor 40.9, neon 35.2, hollows 34.4, foundry 32.5, crown 40.4 out of 255, with p01 at 7-9 - roughly a third of each frame is at or near black and the districts read as silhouettes. Neon also blows to p99=251 on signage while the rest of the frame sits at 35: white bars, no hue, no bloom, where the district's identity should be. These are not capture artifacts - the same darkness shows in the Mission 01/02 gameplay frames.",
+   "defects_open": 2,
    "defects_fixed": 0,
-   "note": "Explicitly NOT counted as in-engine inspection per V10.1 §6.",
-   "next_action": "",
-   "blocked_on": "P00.6.",
+   "note": "Do NOT re-block this on 'no rendered frame is obtainable'. Headless Vulkan rendering works. Target band for the fix: district mean 55-75 with p01 above ~20 at 0-255.",
+   "next_action": "Raise ambient/key lighting out of the 32-41 mean band while keeping night mood; give Neon signage real hue and emission instead of blowing to white; re-capture all six and require the measured band rather than a visual impression.",
+   "blocked_on": "",
    "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-   "verified_at": "2026-12-10T03:45:55Z"
+   "verified_at": "2026-11-27T00:00:00Z"
   },
   {
    "id": "P05.1",
