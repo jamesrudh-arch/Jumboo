@@ -109,6 +109,23 @@ static func resolve(anim: AnimationPlayer, action: String) -> String:
 	return ""
 
 
+## Semantic actions the game itself drives every frame; if any of these cannot resolve, Marcus
+## stands frozen in the imported rest pose, which is the exact failure this module exists to stop.
+const CORE := ["idle", "walk", "run", "attack", "hit", "death", "jump", "land", "interact", "sit"]
+
+
+## Returns the core actions that this rig cannot satisfy. Empty means every action the gameplay
+## code asks for has a real clip behind it.
+static func missing_core(anim: AnimationPlayer) -> Array:
+	var missing := []
+	if anim == null:
+		return CORE.duplicate()
+	for action in CORE:
+		if resolve(anim, action) == "":
+			missing.append(action)
+	return missing
+
+
 ## Plays `action` if it resolves, and does nothing (loudly) otherwise.
 ## Returns true when a clip was actually started.
 static func play(anim: AnimationPlayer, action: String) -> bool:

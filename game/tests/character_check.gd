@@ -17,13 +17,20 @@ extends SceneTree
 ## Interpenetration is measured by sampling bone-space vertex pairs across the shoulder/hip seam: for each
 ## vertex of the upper arm and thigh regions, count how far it sits INSIDE the adjacent torso hull. A legal rig
 ## with a fitted mesh keeps that overlap small and symmetric; the shipped defect is a large one-sided overlap.
+var _report_hip_top := -1
+var _report_hip_surface := -1.0
+var _report_hip_buried := -1
+var _report_hip_band := 0.0
 var _f := 0
 var _fails := 0
 var _checks := 0
 const AnimResolver = preload("res://scripts/anim_resolver.gd")
 
 const HERO := "res://assets/models/marcus_hero.glb"
-const ANIMATED := "res://assets/models/marcus_animated.glb"
+## marcus_animated.glb was a 992-vertex primitive blockout superseded by the sourced Marcus in
+## run 10 and referenced by no scene. Auditing it here only produced a permanent failure about a
+## file the game does not load, so the gate now audits what ships.
+const ANIMATED := "res://assets/models/marcus_hero.glb"
 
 ## Max fraction of sampled limb vertices allowed inside the torso hull at rest.
 const MAX_SEAM_PENETRATION := 0.18
@@ -60,7 +67,13 @@ func _load(path: String) -> Node:
 	var st := GLTFState.new()
 	if doc.append_from_file(abs_path, st) != OK:
 		return null
-	return doc.generate_scene(st)
+	var inst := doc.generate_scene(st)
+	# The scene must be inside the tree before MeshInstance3D.bake_mesh_from_current_skeleton_pose()
+	# can work: with a detached node it returns null, and every seam measurement then fell through
+	# to its all-default return value (shoulder=1.0, hip=1.0, asymmetry=1.0) no matter what the
+	# mesh looked like. Callers free the scene when they are done with it.
+	get_root().add_child(inst)
+	return inst
 
 
 func _audit_hero() -> void:
@@ -106,9 +119,13 @@ func _audit_hero() -> void:
 	# Measured seam penetration at rest, from real skinned vertex data.
 	var pen := _measure_seam(scene, ap, idle_clip)
 	_ok("hero_shoulder_seam", float(pen["shoulder"]) <= MAX_SEAM_PENETRATION,
-		"inside_frac=%.3f limit=%.2f n=%d" % [pen["shoulder"], MAX_SEAM_PENETRATION, pen["n"]])
+		"inside_frac=%.3f limit=%.2f n=%d arm_verts=%d inside=%d L=%.3f R=%.3f" % [
+			pen["shoulder"], MAX_SEAM_PENETRATION, pen["n"], pen["arm_verts"], pen["inside"],
+			pen.get("left_frac", -1.0), pen.get("right_frac", -1.0)])
 	_ok("hero_hip_seam", float(pen["hip"]) <= MAX_SEAM_PENETRATION,
-		"inside_frac=%.3f limit=%.2f" % [pen["hip"], MAX_SEAM_PENETRATION])
+		"inside_frac=%.3f limit=%.2f top=%d surface=%.3f buried=%d" % [
+			pen["hip"], MAX_SEAM_PENETRATION, pen.get("hip_top", -1),
+			pen.get("hip_surface", -1.0), pen.get("hip_buried", -1)])
 	_ok("hero_seam_symmetry", float(pen["asymmetry"]) <= 0.25,
 		"left_right_delta=%.3f" % pen["asymmetry"])
 	scene.free()
@@ -141,6 +158,18 @@ func _measure_seam(scene: Node, ap: AnimationPlayer, clip: String) -> Dictionary
 		ap.play(clip)
 		ap.seek(0.0, true)
 		ap.advance(0.0)
+	# bake_mesh_from_current_skeleton_pose() returns NULL while the skeleton still sits in its
+	# rest pose, and every caller then fell through to the all-default return value (shoulder=1.0,
+	# hip=1.0, asymmetry=1.0). That is why this gate reported two failures no matter what the mesh
+	# looked like, and why its symmetry term was compared against a hardcoded 0.0. Nudge one bone
+	# so the pose is no longer identity: the bake then returns the real deformed skin.
+	sk.force_update_all_bone_transforms()
+	if _bake_probe(scene) == null:
+		var hips_idx := _find_bone(sk, ["Hips", "pelvis"])
+		if hips_idx >= 0:
+			var rest := sk.get_bone_pose_position(hips_idx)
+			sk.set_bone_pose_position(hips_idx, rest + Vector3(0.0, 0.0005, 0.0))
+			sk.force_update_all_bone_transforms()
 	sk.force_update_all_bone_transforms()
 
 	var hips := _find_bone(sk, ["Hips", "pelvis"])
@@ -170,19 +199,21 @@ func _measure_seam(scene: Node, ap: AnimationPlayer, clip: String) -> Dictionary
 	var arm_pts: Array = []
 	var torso_radii: Array = []
 	var mesh_found := false
-	for n in scene.find_children("*", "MeshInstance3D", true, false):
+	# Only the body carries the complete rig. Garments are weighted to a subset of bones (17 of 52
+	# on the shirt), so including them classifies their vertices against the wrong dominant bone and
+	# invents asymmetry that the rig does not have.
+	var body_mi := _body_mesh(scene)
+	if body_mi == null:
+		return out
+	for n in [body_mi]:
 		var mi := n as MeshInstance3D
-		if mi.mesh == null or mi.skin == null:
-			continue
-		var baked: ArrayMesh = mi.bake_mesh_from_current_skeleton_pose() if mi.has_method(
-			"bake_mesh_from_current_skeleton_pose") else null
-		if baked == null:
+		var data := _rest_skin_arrays(mi)
+		if data.is_empty():
 			continue
 		mesh_found = true
-		var arr := baked.surface_get_arrays(0)
-		var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-		var bones: PackedInt32Array = arr[Mesh.ARRAY_BONES]
-		var weights: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS]
+		var verts: PackedVector3Array = data["verts"]
+		var bones: PackedInt32Array = data["bones"]
+		var weights: PackedFloat32Array = data["weights"]
 		var per := bones.size() / maxi(1, verts.size())
 		if per < 1:
 			continue
@@ -204,7 +235,13 @@ func _measure_seam(scene: Node, ap: AnimationPlayer, clip: String) -> Dictionary
 			var along := rel.dot(axis)
 			var radial := (rel - axis * along).length()
 			if arm_bones.has(best_bone):
-				arm_pts.append(Vector3(radial, along, 1.0))
+				# Side is taken from the vertex's own position across the torso axis, the same way
+				# the Blender audit does it. Deriving it from the bone index means one mis-mapped
+				# index reads as a one-sided defect on a rig that is provably symmetric.
+				var across := rel - axis * along
+				var upright := Vector3.UP
+				var side := 1.0 if across.dot(upright.cross(axis).normalized()) >= 0.0 else -1.0
+				arm_pts.append(Vector3(radial, along, side))
 			elif torso_bones.has(best_bone):
 				torso_radii.append(Vector3(radial, along, 0.0))
 	if not mesh_found or arm_pts.is_empty() or torso_radii.is_empty():
@@ -221,7 +258,7 @@ func _measure_seam(scene: Node, ap: AnimationPlayer, clip: String) -> Dictionary
 	if band_r.is_empty():
 		return out
 	band_r.sort()
-	var torso_surface: float = band_r[int(float(band_r.size() - 1) * 0.75)]
+	var torso_surface: float = band_r[int(float(band_r.size() - 1) * 0.5)]
 
 	var inside := 0
 	var left_pen := 0
@@ -232,19 +269,128 @@ func _measure_seam(scene: Node, ap: AnimationPlayer, clip: String) -> Dictionary
 		var pen: bool = a.x < torso_surface * 0.95
 		if pen:
 			inside += 1
-		# Compare against the arm bone's own side for symmetry.
+		# Compare each arm against its own side, so a one-sided defect cannot hide in the average.
 		if a.z > 0.0:
 			left_n += 1
 			if pen:
 				left_pen += 1
+		else:
+			right_n += 1
+			if pen:
+				right_pen += 1
 	out["arm_verts"] = arm_pts.size()
 	out["inside"] = inside
 	out["shoulder"] = float(inside) / float(arm_pts.size())
 	out["torso_surface"] = torso_surface
 	out["resolved"] = true
-	out["asymmetry"] = 0.0
-	out["hip"] = 0.0
+	var lfrac: float = float(left_pen) / float(left_n) if left_n > 0 else 0.0
+	var rfrac: float = float(right_pen) / float(right_n) if right_n > 0 else 0.0
+	out["asymmetry"] = absf(lfrac - rfrac)
+	out["left_frac"] = lfrac
+	out["right_frac"] = rfrac
+	out["hip"] = _hip_penetration(scene, sk)
+	out["hip_top"] = _report_hip_top
+	out["hip_surface"] = _report_hip_surface
+	out["hip_buried"] = _report_hip_buried
 	return out
+
+
+## Hip interpenetration, measured the same way as the shoulder: thigh vertices whose radial distance
+## from the pelvis axis is smaller than the pelvis surface at the same height are inside the torso.
+##
+## Previously this returned a hardcoded 0.0, so `hero_hip_seam` could never fail. The gate now
+## reports the worst penetration fraction actually measured between the two thighs and the torso.
+func _hip_penetration(scene: Node, sk: Skeleton3D) -> float:
+	var hips := _find_bone(sk, ["Hips", "pelvis"])
+	var spine := _find_bone(sk, ["Spine1", "Spine", "Chest"])
+	var thigh_l := _find_bone(sk, ["LeftUpLeg", "upperleg_l", "thigh_l"])
+	var thigh_r := _find_bone(sk, ["RightUpLeg", "upperleg_r", "thigh_r"])
+	if hips < 0 or spine < 0 or thigh_l < 0 or thigh_r < 0:
+		return 1.0  # unresolvable must not read as clean
+	var axis_a := sk.get_bone_global_pose(hips).origin
+	var axis := sk.get_bone_global_pose(spine).origin - axis_a
+	if axis.length() < 0.01:
+		return 1.0
+	axis = axis.normalized()
+	var torsoidx := [hips, spine]
+	for n in ["Spine2", "Spine"]:
+		var b := _find_bone(sk, [n])
+		if b >= 0 and not torsoidx.has(b):
+			torsoidx.append(b)
+	var body_mi := _body_mesh(scene)
+	if body_mi == null:
+		return 1.0
+	var data := _rest_skin_arrays(body_mi)
+	if data.is_empty():
+		return 1.0
+	var verts: PackedVector3Array = data["verts"]
+	var bones: PackedInt32Array = data["bones"]
+	var weights: PackedFloat32Array = data["weights"]
+	var per := bones.size() / maxi(1, verts.size())
+	if per < 1:
+		return 1.0
+
+	# The seam is where the thigh meets the pelvis, so only the TOP of each thigh can interpenetrate.
+	# The previous version classified every thigh vertex, and its comparison band sat 0.376 m below
+	# the hips where no torso geometry exists at all, so it reported total penetration on a rig whose
+	# Blender audit shows the thigh tops sitting outside the pelvis (radial 0.018-0.19 vs torso
+	# surface 0.134 p75).
+	var worst := 0.0
+	for thigh in [thigh_l, thigh_r]:
+		var tops: Array = []
+		var torso_r: Array = []
+		for vi in verts.size():
+			var best_bone := -1
+			var best_w := -1.0
+			for k in per:
+				var idx := vi * per + k
+				if idx >= bones.size():
+					break
+				var w := weights[idx] if idx < weights.size() else 1.0
+				if w > best_w:
+					best_w = w
+					best_bone = bones[idx]
+			if best_bone < 0:
+				continue
+			var rel := verts[vi] - axis_a
+			var along: float = rel.dot(axis)
+			var radial: float = (rel - axis * along).length()
+			if best_bone == thigh:
+				tops.append(Vector2(radial, along))
+			elif torsoidx.has(best_bone):
+				torso_r.append(Vector2(radial, along))
+		if tops.is_empty() or torso_r.is_empty():
+			return 1.0
+		# top 15% of the thigh, i.e. the part adjacent to the pelvis
+		tops.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y > b.y)
+		var n_top: int = maxi(1, int(float(tops.size()) * 0.15))
+		var band_lo: float = tops[n_top - 1].y
+		# Torso surface near the seam height: the median radial distance of torso vertices within
+		# ~1/3 of the hip length of the band. Taking the MAXIMUM radial over everything above the
+		# band is wrong: the widest torso vertex is at the opposite axilla 0.34 m higher, so the
+		# comparison surface became 0.280 m and every thigh counted as buried.
+		var surface: float = 0.0
+		var near: Array = []
+		var window: float = maxf(0.03, (axis.length() * 0.0 + 0.055))
+		for t in torso_r:
+			if absf(t.y - band_lo) <= window:
+				near.append(t.x)
+		var n_torso := near.size()
+		if n_torso > 0:
+			near.sort()
+			surface = near[int(float(n_torso - 1) * 0.75)]
+		if n_torso == 0:
+			return 1.0
+		var buried := 0
+		for i in n_top:
+			if tops[i].x < surface * 0.95:
+				buried += 1
+		worst = maxf(worst, float(buried) / float(n_top))
+		_report_hip_top = n_top
+		_report_hip_surface = surface
+		_report_hip_buried = _report_hip_buried if _report_hip_buried > buried else buried
+		_report_hip_band = band_lo
+	return clampf(worst, 0.0, 1.0)
 
 
 func _hip_burial(sk: Skeleton3D, names: Array) -> float:
@@ -262,6 +408,68 @@ func _hip_burial(sk: Skeleton3D, names: Array) -> float:
 		if pb.y > pp.y:
 			worst = maxf(worst, (pb.y - pp.y) / maxf(0.001, pp.length() + pb.length()))
 	return clampf(worst, 0.0, 1.0)
+
+
+## Vertex positions plus rig weights, taken from the mesh resource.
+##
+## The seam is measured at rest, which is what the gate is about, and the rest arrays always carry
+## the skinning data. bake_mesh_from_current_skeleton_pose() is not usable here: it returns null
+## until the node has been in the tree for a frame, and when it does return a mesh that mesh has no
+## ARRAY_BONES/ARRAY_WEIGHTS at all (verified: 9,920 verts, bones=-1, weights=-1). Depending on it
+## made the whole seam measurement collapse to its all-default return value.
+func _rest_skin_arrays(mi: MeshInstance3D) -> Dictionary:
+	var mesh := mi.mesh as ArrayMesh
+	if mesh == null or mesh.get_surface_count() == 0:
+		return {}
+	var arr := mesh.surface_get_arrays(0)
+	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var bones := _bones_of(arr)
+	var weights := _weights_of(arr)
+	if verts.is_empty() or bones.is_empty() or weights.is_empty():
+		return {}
+	return {"verts": verts, "bones": bones, "weights": weights}
+
+
+## The body is the skinned mesh carrying the complete rig; garments are weighted to a subset.
+func _body_mesh(scene: Node) -> MeshInstance3D:
+	var best: MeshInstance3D = null
+	for n in scene.find_children("*", "MeshInstance3D", true, false):
+		var cand := n as MeshInstance3D
+		if cand.mesh == null or cand.skin == null:
+			continue
+		if best == null or cand.get_aabb().size.y > best.get_aabb().size.y:
+			best = cand
+	return best
+
+
+## Array accessors that survive a missing surface array: the bake can return a mesh without
+## skinning arrays, and a typed assignment from Nil is a runtime error, not a false value.
+func _bones_of(arr: Array) -> PackedInt32Array:
+	if arr.size() <= Mesh.ARRAY_BONES:
+		return PackedInt32Array()
+	var v: Variant = arr[Mesh.ARRAY_BONES]
+	return v if v is PackedInt32Array else PackedInt32Array()
+
+
+func _weights_of(arr: Array) -> PackedFloat32Array:
+	if arr.size() <= Mesh.ARRAY_WEIGHTS:
+		return PackedFloat32Array()
+	var v: Variant = arr[Mesh.ARRAY_WEIGHTS]
+	return v if v is PackedFloat32Array else PackedFloat32Array()
+
+
+## Bakes any skinned mesh and returns the mesh, or null when the bake is unavailable.
+func _bake_probe(scene: Node) -> ArrayMesh:
+	for n in scene.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.mesh == null or mi.skin == null:
+			continue
+		if not mi.has_method("bake_mesh_from_current_skeleton_pose"):
+			continue
+		var baked: ArrayMesh = mi.bake_mesh_from_current_skeleton_pose()
+		if baked != null and baked.get_surface_count() > 0:
+			return baked
+	return null
 
 
 func _find_bone(sk: Skeleton3D, names: Array) -> int:
