@@ -42,3 +42,8 @@ scratch/
 # credits that describe them are. See tools/pipeline/acquire.py.
 asset_review/
 .arena/
+
+# Godot re-extracts glTF textures next to the source model on every import.
+# They are derived from the GLB's embedded images, so they are build output.
+game/assets/models/marcus_hero_*.png
+game/assets/models/marcus_hero_*.png.import

@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Port the project's 46 animation clips onto a rebuilt Marcus rig, then export.
+
+Why this exists
+---------------
+The character mesh and rig are rebuilt from the MakeHuman/MPFB CC0 system
+(`build_marcus_makehuman.py`), but the *animation library* is project IP that must
+not be thrown away. MPFB's `mixamo` rig uses exactly the same 52 bone names as the
+existing `marcus_hero.glb`, so the clips bind directly with no retargeting.
+
+Two things this script is careful about:
+
+1. **Clip names are cleaned.** Godot's glTF importer strips a trailing `_Loop`, and
+   `game/scripts/anim_resolver.gd` normalises on that. If the clip is exported as
+   `ual_Idle_Loop_Marcus_Rig` the suffix is no longer trailing, normalisation fails and
+   every district/opening check reports `resolved=`. The `_Marcus_Rig` suffix is an
+   artefact of the old export, so it is removed here.
+
+2. **Only character objects survive.** Blender's startup `Cube` and MPFB's leftover
+   objects are deleted before export; a previous attempt shipped them.
+
+Usage:
+  source tools/blender/blender_env.sh
+  $BLENDER_PY tools/pipeline/port_clips.py \
+      --base /tmp/mh_v6.glb \
+      --clips-from /tmp/marcus_hero_OLD.glb \
+      --out game/assets/models/marcus_hero.glb
+"""
+
+import argparse
+import json
+import os
+import struct
+import sys
+
+import bpy
+
+RIG_SUFFIX = "_Marcus_Rig"
+
+
+def args_from_argv():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", required=True, help="rebuilt character GLB without clips")
+    ap.add_argument("--clips-from", required=True, help="existing GLB carrying the clip library")
+    ap.add_argument("--out", required=True)
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    return ap.parse_args(argv)
+
+
+def log(*a):
+    print("PORT", *a)
+
+
+def main():
+    a = args_from_argv()
+
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o, do_unlink=True)
+    for act in list(bpy.data.actions):
+        bpy.data.actions.remove(act)
+
+    bpy.ops.import_scene.gltf(filepath=os.path.abspath(a.base))
+    arm = [o for o in bpy.data.objects if o.type == "ARMATURE"][0]
+    rig_bones = {b.name for b in arm.data.bones}
+    log("base rig", arm.name, "bones", len(rig_bones))
+    character = [o for o in bpy.data.objects if o.type in ("MESH", "ARMATURE")]
+
+    # ---- harvest the clip library -------------------------------------------------
+    bpy.ops.import_scene.gltf(filepath=os.path.abspath(a.clips_from))
+    for o in list(bpy.data.objects):
+        if o.type in ("MESH", "ARMATURE") and o not in character:
+            bpy.data.objects.remove(o, do_unlink=True)
+
+    actions = list(bpy.data.actions)
+    log("clips harvested", len(actions))
+
+    missing = set()
+    for act in actions:
+        for fc in act.fcurves:
+            if 'pose.bones["' in fc.data_path:
+                bone = fc.data_path.split('"')[1]
+                if bone not in rig_bones:
+                    missing.add(bone)
+    if missing:
+        raise RuntimeError("clips reference bones the new rig lacks: %s" % sorted(missing))
+    log("bone coverage", "complete (%d/%d)" % (len(rig_bones), len(rig_bones)))
+
+    # ---- clean names, attach to the new armature ----------------------------------
+    if not arm.animation_data:
+        arm.animation_data_create()
+    ad = arm.animation_data
+    ad.action = None
+    for act in actions:
+        act.use_fake_user = True
+        clean = act.name
+        if clean.endswith(RIG_SUFFIX):
+            clean = clean[:-len(RIG_SUFFIX)]
+        act.name = clean
+        track = ad.nla_tracks.new()
+        track.name = clean
+        strip = track.strips.new(clean, int(act.frame_range[0]), act)
+        strip.name = clean
+        track.mute = True
+    log("nla tracks", len(ad.nla_tracks))
+
+    # ---- export only the character ------------------------------------------------
+    keep = set(character)
+    for o in list(bpy.data.objects):
+        if o not in keep:
+            bpy.data.objects.remove(o, do_unlink=True)
+    log("export objects", sorted(o.name for o in bpy.data.objects))
+
+    out = os.path.abspath(a.out)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.export_scene.gltf(
+        filepath=out, export_format="GLB", use_selection=False,
+        export_animations=True, export_animation_mode="ACTIONS",
+        export_skins=True, export_apply=False, export_yup=True,
+        export_cameras=False, export_lights=False)
+
+    # ---- verify the file we just wrote --------------------------------------------
+    with open(out, "rb") as fh:
+        blob = fh.read()
+    length = struct.unpack("<I", blob[12:16])[0]
+    doc = json.loads(blob[20:20 + length])
+    names = [an.get("name") for an in doc.get("animations", [])]
+    log("GLB animations", len(names), names[:4])
+    bad = [n for n in names if n.endswith(RIG_SUFFIX)]
+    if bad:
+        raise RuntimeError("clip names still carry the rig suffix: %s" % bad[:5])
+    if len(names) < 46:
+        raise RuntimeError("expected 46 clips, GLB has %d" % len(names))
+    log("GLB mesh nodes", sorted(n.get("name") for n in doc["nodes"] if "mesh" in n))
+    log("RESULT clips=%d joints=%d size=%.1fMB"
+        % (len(names), len(doc["skins"][0]["joints"]), len(blob) / 1e6))
+
+
+if __name__ == "__main__":
+    main()

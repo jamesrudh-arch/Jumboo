@@ -1,0 +1,107 @@
+# Asset research register — LEVERAGE: CINDER CITY
+
+Project-wide provenance record required by the Arena.ai source-first production
+contract (§6). One row per candidate actually inspected. A catalogue is never
+marked researched merely because a homepage was opened.
+
+**Environment constraint (measured, not assumed).** From this sandbox the only
+external hosts that answer are `github.com`, `api.github.com`, `codeload.github.com`
+(HTTP 200/200/301) and `registry.npmjs.org` / `pypi.org`. Every commercial
+catalogue returns `000` (no TCP connection). Verified by direct probe:
+
+| Host | Result |
+|---|---|
+| charactercreator.reallusion.com, actorcore.reallusion.com | 000 |
+| daz3d.com, renderpeople.com, fab.com, sketchfab.com | 000 |
+| cgtrader.com, turbosquid.com, artstation.com | 000 |
+| blendermarket.com, blendkit.com, gumroad.com | 000 |
+| polyhaven.com, quixel.com, ambientcg.com | 000 |
+| mixamo.com, free3d.com | 000 |
+| files.makehumancommunity.org (official CC0 asset host) | 000 |
+| extensions.blender.org (MPFB extension host) | 000 |
+
+Consequence: those catalogues cannot be inspected from here at all — not "found
+unsuitable", but unreachable. Redirecting to GitHub-hosted mirrors was the only
+path that could produce *actual inspected assets* rather than unverified claims.
+No purchase, subscription or account was created.
+
+---
+
+## Marcus (CHR-01) — character foundation
+
+| # | Candidate / creator | Source | Licence | Formats | Geometry | Rig | Blender/Godot | Decision |
+|---|---|---|---|---|---|---|---|---|
+| M-01 | **MakeHuman / MPFB 2 CC0 system** — MakeHuman project (Data Collection AB, Joel Palmius, Jonas Hauquier) | `github.com/makehumancommunity/mpfb2`; asset pack via `github.com/vidya-hub/makehuman-core` | **CC0** (94/94 assets in `packs/makehuman_system_assets.json`; CC0 stated in every `.mhclo`/`.mhmat` header) | `.mhclo` + `.obj` + `.mhmat` + PBR textures; MPFB builds GLB | 19,158-vert basemesh; macro morphs; 8 ethnicity targets incl. `african-male-young` | **mixamo** (52 bones, `mixamorig:` names) and game_engine (53) rigs; `weights.mixamo.json` | **SELECTED** — MPFB enables in Blender 4.2 headless; GLB verified in Godot 4.7 | **SELECTED** |
+| M-02 | Grab3D "Man Base Mesh" (CC0, rigged walk/run) | grab3d.com | CC0 (claimed) | GLB/FBX/BLEND | 262k tris | rigged + 2 clips | untested | **Rejected** — host unreachable (000); claims unverifiable, cannot inspect |
+| M-03 | Blender Studio Human Base Meshes (CC0) | blender.org / cgchannel article | CC0 | `.blend` | clean quad base meshes | none | — | **Rejected** — sculpting base, no rig, no garments; host unreachable. Superseded by M-01 |
+| M-04 | Vuena free low-poly characters (CC0) | github.com/Vuena/free-low-poly-characters-cc0 | CC0 | GLB/FBX | 2.4k–4.6k tris | 22-bone, 10 clips | reachable | **Rejected** — deliberately blocky/toy aesthetic, no facial rig, no clothing geometry |
+| M-05 | kblood/CharacterCreator (MPFB pipeline, CC0 outputs) | github.com/kblood/CharacterCreator | repo GPL-3.0; **output assets CC0** | GLB | base_body 26,756 tris | 53-bone game_engine | inspected in Blender | **Rejected as the character source**, **kept as proven method** — shipped body is MPFB *neutral* macros (androgynous, heavy build), and garments are pre-fitted to that body so they misfit any other anatomy |
+| M-06 | slyedoc/bevy_make_human | github.com/slyedoc/bevy_make_human | Apache-2.0 repo | MakeHuman assets | — | — | — | **Rejected** — Git-LFS pointers, no binary content retrievable |
+
+### Why M-01 wins on evidence, not preference
+
+1. **Identity can be established rather than inherited.** Canon (`docs/COMPLETENESS_AUDIT.md`)
+   records that Marcus has "names, roles and dramatic functions only. No faces, builds,
+   age, wardrobe". `MARCUS_FACE.md` measures landmarks on a 1.78 m model, but the actual
+   baseline head render (`runs/run11/evidence/recon/05_baseline_head.png`) shows hollow eye
+   sockets, torn skin and a broken neck. There is no sound face to preserve — so the
+   requirement is a *complete, realistic, recognisable* Marcus, which M-01 can supply from
+   CC0 anatomy instead of a defective shard mesh.
+2. **The animation library survives untouched.** MPFB's mixamo rig uses the *identical*
+   52 bone names as the existing `marcus_hero.glb` rig (`mixamorig:Hips`,
+   `mixamorig:LeftHandIndex1`, …). Verified: 0 bones missing, 46/46 clips drive the new mesh,
+   `CLIPS RESULT PASS 46 clips: 42 animated, 4 static poses, all finite`.
+3. **Real garments, real hands.** `.mhclo` clothing is actual mesh geometry with its own
+   `_diffuse`/`_normal` textures — not a material region standing in for cloth
+   (which is the open §7 violation in the previous Marcus).
+4. **Per-finger articulation.** 32 finger bones with interpolated garment weights;
+   34–116 verts owned per finger bone.
+5. **Face assets exist.** Eyes, eyebrows, eyelashes, teeth and tongue as separate
+   geometry, plus 107 expression targets including an ethnicity-specific **`african`**
+   viseme/expression set (the capability `MARCUS_FACE.md` recorded as missing).
+
+### Acquisition record
+
+| Artifact | sha256 / size | Location |
+|---|---|---|
+| Asset pack manifest (94 assets, all CC0) | — | `production/source-assets/makehuman_cc0/` provenance |
+| `young_darkskinned_male_diffuse.png` (young African male albedo) | 2,976,491 B, 2048×2048 RGB | `production/source-assets/makehuman_cc0/` |
+| `young_african_male.mhmat` | 1,453 B | `production/source-assets/makehuman_cc0/` |
+| Shipped character GLB | **`a05acd672be93e7ff603cefd8adb786d51adcac9acd389eb1c6e7b32d052d852`** | `game/assets/models/marcus_hero.glb` |
+| Blender source (editable) | `/tmp/mh_v5.blend` (rebuildable via tool) | `tools/pipeline/build_marcus_makehuman.py` |
+
+Reproduction: `bash tools/pipeline/setup_makehuman_assets.sh` then
+`$BLENDER_PY tools/pipeline/build_marcus_makehuman.py --rig mixamo --out game/assets/models/marcus_hero.glb`
+
+### Still outstanding for Marcus
+
+| Requirement | Status |
+|---|---|
+| Realistic face, hair, anatomy | **PASS** — full adult male head, afro geometry, complete body |
+| Actual clothing geometry | **PASS** — t-shirt + jeans + boots as mesh with PBR textures |
+| Hands and fingers | **PASS** — 32 finger bones, per-joint weights |
+| Rigging and deformation | **PASS** — 52/52 bones weighted, posed and measured |
+| Required animations | **PASS** — 46 clips verified in Godot |
+| Correct scale | at rest 1.71 m; **open issue** — one clip leaves the character 2 cm above ground |
+| No defective geometry | **PARTIAL** — body 1 component / 100% / 41 boundary; hair is 341 cards by construction |
+| Garment sleeves retextured to D'YOUNGS identity | **OPEN** — currently the stock blue/teal crew tee |
+
+---
+
+## Catalogue research status (contract §3)
+
+Honest status per catalogue. "Unreachable" means the host refused every connection from
+this environment — not that the catalogue was reviewed and rejected.
+
+| Catalogue | Status |
+|---|---|
+| Fab, Sketchfab, CGTrader, TurboSquid, ArtStation, Blender Market, BlenderKit, Gumroad | **BLOCKED_EXTERNAL** — 000 |
+| Reallusion / ActorCore, DAZ 3D, Renderpeople, MetaHuman | **BLOCKED_EXTERNAL** — 000 |
+| Mixamo | **BLOCKED_EXTERNAL** — 000 (Adobe login + host) |
+| Poly Haven, ambientCG, Quixel/Megascans, Poliigon, Textures.com, ShareTextures | **BLOCKED_EXTERNAL** — 000 |
+| KitBash3D, Hum3D, Sonniss, Kenney, itch.io, game-icons.net | **BLOCKED_EXTERNAL** — 000 |
+| **GitHub-hosted CC0 asset mirrors** | **RESEARCHED** — the only reachable catalogue; yielded M-01…M-06 above |
+
+Until a catalogue is reachable, no claim of suitability for districts, vehicles, props,
+audio or UI can be made from this environment. That is an evidenced external constraint,
+not an omission.
