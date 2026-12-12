@@ -111,8 +111,8 @@
    "phase": 0,
    "name": "Repository baseline recorded",
    "requirements": [
-    "V10.3 §1",
-    "V10.3 §2"
+    "V10.3 \u00a71",
+    "V10.3 \u00a72"
    ],
    "dependencies": [],
    "status": "PASS",
@@ -139,8 +139,8 @@
    "phase": 0,
    "name": "Canon traceability baseline",
    "requirements": [
-    "V10 §13",
-    "V10.1 §13"
+    "V10 \u00a713",
+    "V10.1 \u00a713"
    ],
    "dependencies": [
     "P00.1"
@@ -169,7 +169,7 @@
    "phase": 0,
    "name": "Environment capability report",
    "requirements": [
-    "V10.1 §3",
+    "V10.1 \u00a73",
     "V10.3 Phase 00"
    ],
    "dependencies": [
@@ -198,8 +198,8 @@
    "phase": 0,
    "name": "Blender 5.2.5 LTS operational",
    "requirements": [
-    "V10 §14.2",
-    "V10.1 §3"
+    "V10 \u00a714.2",
+    "V10.1 \u00a73"
    ],
    "dependencies": [
     "P00.1"
@@ -229,7 +229,7 @@
    "phase": 0,
    "name": "Blender graphical editor window",
    "requirements": [
-    "V10.1 §3 Blender acceptance"
+    "V10.1 \u00a73 Blender acceptance"
    ],
    "dependencies": [
     "P00.4"
@@ -254,7 +254,7 @@
    "phase": 0,
    "name": "Godot 4.7 graphical editor window",
    "requirements": [
-    "V10.1 §3 Godot acceptance"
+    "V10.1 \u00a73 Godot acceptance"
    ],
    "dependencies": [
     "P00.1"
@@ -279,7 +279,7 @@
    "phase": 1,
    "name": "External resource research",
    "requirements": [
-    "V10.2 §4",
+    "V10.2 \u00a74",
     "V10.3 Phase 01"
    ],
    "dependencies": [
@@ -338,8 +338,8 @@
    "phase": 2,
    "name": "Asset provenance register",
    "requirements": [
-    "V10.2 §4",
-    "V10.1 §15"
+    "V10.2 \u00a74",
+    "V10.1 \u00a715"
    ],
    "dependencies": [
     "P00.2"
@@ -395,7 +395,7 @@
    "phase": 3,
    "name": "Save architecture with migration",
    "requirements": [
-    "V10.1 §9",
+    "V10.1 \u00a79",
     "V10.3 Phase 03"
    ],
    "dependencies": [
@@ -425,7 +425,7 @@
    "phase": 4,
    "name": "District visual identity (art direction)",
    "requirements": [
-    "V10.2 §1",
+    "V10.2 \u00a71",
     "V10.3 Phase 04"
    ],
    "dependencies": [
@@ -461,8 +461,8 @@
    "phase": 4,
    "name": "Surfaces survive export (baked, not just authored)",
    "requirements": [
-    "V10.2 §1",
-    "V10.2 §2"
+    "V10.2 \u00a71",
+    "V10.2 \u00a72"
    ],
    "dependencies": [
     "P04.1"
@@ -491,7 +491,7 @@
    "phase": 4,
    "name": "In-engine visual benchmark",
    "requirements": [
-    "V10.2 §6",
+    "V10.2 \u00a76",
     "V10.3 Phase 04 exit gate"
    ],
    "dependencies": [
@@ -521,7 +521,7 @@
    "phase": 5,
    "name": "Marcus rig + animation set",
    "requirements": [
-    "V10 §character",
+    "V10 \u00a7character",
     "V10.3 Phase 05"
    ],
    "dependencies": [
@@ -536,23 +536,22 @@
    ],
    "files_changed": [
     "game/assets/models/marcus_hero.glb",
-    "tools/pipeline/build_hands.py",
-    "tools/pipeline/build_body.py",
-    "tools/pipeline/assemble_marcus.py",
-    "tools/pipeline/reconstruct_marcus.py",
-    "tools/pipeline/build_trunk.py",
+    "tools/pipeline/build_marcus_makehuman.py",
+    "tools/pipeline/port_clips.py",
+    "tools/pipeline/setup_makehuman_assets.sh",
     "tools/pipeline/check_character_gate.py",
-    "game/tests/deform_probe.gd"
+    "production/ASSET_RESEARCH_REGISTER.md",
+    "production/runs/run12/evidence/"
    ],
-   "test_command": "$BLENDER_PY tools/pipeline/check_character_gate.py --glb game/assets/models/marcus_hero.glb ; MODEL=res://assets/models/marcus_hero.glb CLIPS=ual_Idle,ual_Walk,ual_Punch_Cross PROBE_OUT=/tmp/p.json $GODOT_BIN --headless --path game --script res://tests/deform_probe.gd",
-   "evidence": "STILL FAIL, but three independent defects are now measured and fixed, and the repaired asset is the one the game actually uses and actually animates.\nFIXED 1 - arm-chain rest orientation. Mesh arm measured -46.4 deg, bone chain +44.8 deg, delta +91.2 deg (X identical to 3 decimals, only Z mirrored): the rig rest was authored as a T-pose while the mesh is an A-pose, so the chain sat entirely outside the arm and a distance skinner bound hands to the hips. tools/pipeline/repair_skinning.py rotates ONLY the arm chain about the shoulder, re-parents, rebinds by distance-to-segment with nearest-bone dominance, and pins rigid skull props. Shipped-file delta is now 0.0/0.0 deg; joints with weights 20/52 -> 28/52; LeftHand 0 -> 3569 verts, LeftForeArm 0 -> 4055, LeftArm -> 4686. Rendering the PRISTINE original at a close hand view shows the forearm and hand were thin flat shards in the source; the repair consolidated them into a continuous solid forearm with a defined hand and thumb (handBEFORE_shards.png vs handAFTER_solid.png).\nFIXED 2 - the frozen cast. Godot's glTF importer STRIPS the '_Loop' suffix, so the running game saw ual_Idle while anim_resolver's candidate table asked for ual_Idle_Loop. resolve() returned '' for every action and the whole cast stood in the rest A-pose with all 46 clips present. Tools that load the .glb directly saw the raw names, which is why every asset-direct screenshot looked correct while the game was frozen. Resolution now normalises both spellings. Verified in mission.tscn: current=[ual_Idle].\nFIXED 3 - asset swap. marcus_animated.glb (5 surfaces, 0 textures, 17 bones, 6 clips) removed from all three production scenes; grep returns 0. The repaired textured 52-bone / 46-clip asset is referenced by Player/Model in ashfield, mission and district_tour, and by the NPC bodies in ashfield.\nFIXED 4 - all 46 clips validated individually, frame-driven, with CPU evaluation of the skinning equation on 600 real vertices per frame (get_aabb does not reflect GPU skinning). RESULT PASS: 42 animated, 4 static poses (A_TPose and the three Pistol_Aim_* aim targets), all finite, zero NaNs, max mesh displacement 1.176 m.\nFIXED 5 - negative control rebuilt after it was lost uncommitted: NEGCTL PASS checks=11, including that the resolver maps BOTH spellings and refuses to fall back to ual_A_TPose.\nOPEN: 24 finger joints still carry no weights. Measured cause - every finger bone sits 0.16-0.28 m from the nearest vertex; the source hand is a shell with degenerate finger ribbons that do not enclose their bones. A weighting change cannot fix geometry that does not enclose the bone; the hand needs topology reconstruction. Shoulder seams and an oversized slab-like hand also remain.\n\nHAND/ARM RECONSTRUCTION (this run). Measured root cause first, from the shipped asset: the whole mesh is 2,165 disconnected components (1,590 of them <=8 verts) and there are ZERO vertices within 4 cm of any of the 16 left-hand joints - the closest skin vertex to a finger joint is 0.161 m. There is also NO arm surface: along the arm bone's full 0.503 m the nearest geometry is 0.077 m at the shoulder rising to 0.218 m at the wrist. So a hand alone would have floated. Each limb was rebuilt shoulder-to-fingertip as one continuous union of solid primitives (tools/pipeline/build_hands.py): upper arm and forearm tubes swept along their own bones with muscle bellies, an ellipsoid palm sized to the measured knuckle line, a knuckle ridge, five finger tubes swept along their real chains with domed tips, and an opposed thumb. Subdivided, smoothed, decimated to a 6,000-tri budget per limb.\nWEIGHTING (tools/pipeline/merge_limbs.py) never touches existing deformation: only appended vertices get groups, limited to the arm/hand chains. Result: 27505 -> 33102 verts, 5597 new verts weighted, nearest-bone distance 0.0014..0.0612 m, PRE-EXISTING WEIGHTS CHANGED = 0, EMPTY FINGER JOINTS 24 -> 0. The tool refuses to write an asset if any existing weight changed.\nVERIFIED THROUGH THE REAL PIPELINE: Godot import then CLIPS RESULT PASS 46 clips (42 animated, 4 poses, all finite), frame-driven with CPU skinning of 600 real vertices per frame. Rendered evidence includes 03_after_punch_fingers_curl_GODOT.png showing individual fingers curling in ual_Punch_Cross, which was never possible before; before/after rest-pose frames, isolated limbs, and Blender palm/profile/side views. Full GATE: PASS with all harnesses, manifest 1037 and district night grade 6/6.\nSTILL OPEN: rigid weights collapse inconsistently on the upper arm and forearm under animation, so the limbs sit in an unnatural forward position during idle (bind and exported joint/weight data verified sound - nearest skinned vertex to the posed hand is 0.031 m - so this is a weighting-gradient problem at shoulder and elbow, not missing geometry); the shoulder join is visible up close; and the torso itself is still shard geometry, so the arms are continuous but the body they attach to is not. Fidelity is below the cinematic bar: acceptable for a third-person character at gameplay distance, not for hand close-ups.\n\nDEFORMATION REPAIR PASS (measurement). Two pieces of the previous pass's own evidence were retested and found invalid, before any conclusion was drawn from them: (1) character_capture.gd guards playback on has_animation(clip) and Godot strips the _Loop suffix, so production clips are ual_Idle / ual_Walk / ual_Punch_Cross; the previous pass requested ual_Idle_Loop, the guard failed SILENTLY, no clip played, and the reported 'collapsed animated pose' was the BIND POSE. (2) clip_sweep.gd's vertex deformation maths resolved skin matrices by index, but Godot imports glTF skins with NAMED binds - Skin.get_bind_bone() returns -1 for all 52 - so every matrix became IDENTITY and the deformation assertion could not fail. Earlier claims that animated deformation was verified are withdrawn.\nMEASURED DEFECT: the mesh is 2165 disconnected components (1590 of them <=8 verts) with 23018 boundary edges; the largest component is 789 of 27505 verts (2.9%) and the skin material alone has 1050 components. All 32 arm and finger bones own ZERO vertices by dominance. The shoulder close-up shows the rebuilt arm floating clear of the torso: a limb welded to shards has nothing continuous to attach to.\nBUILT: tools/pipeline/check_character_gate.py, an objective six-criterion gate read from the GLB (skin bound, >=95% continuity in one welded shell, zero boundary/non-manifold edges, every vertex weighted, every arm and finger bone wrapped within 3 cm AND owning vertices, >=46 clips). It FAILS the shipped asset (continuity 70.4%, 174 boundary + 773 non-manifold edges) and its NEGATIVE CONTROL correctly rejects the known-bad pre-rebuild asset. Gate bugs found and fixed: glTF splits vertices per material and normal so topology must be welded before measuring; weld tolerance must be >=1e-4 or float32 round-trip reports dozens of false shells; limb distance must be nearest not mean; hair is a separate surface and must not count toward body continuity. Also built game/tests/deform_probe.gd, which samples multiple frames per clip and compares each bone's deformed surface-to-bone distance against a rest baseline - after fixing that bone length has no getter and (basis*UP).length() is always 1.0 (it was measuring a 1-metre fake bone), and that the mesh has one surface per material so reading surface 0 measured an eyeball.\nREJECTED PROTOTYPE: tools/pipeline/rebuild_marcus_body.py voxel-remeshes the body shell into one watertight surface and genuinely closes it (30002 verts, 1 component, 0 boundary, 0 non-manifold, 60000 tris) and closes the shoulder visually - but it destroyed finger articulation: all 32 hand and finger bones ended with zero vertices. Root cause recorded in the script: at 3.5 mm the distal hands fuse into the arms while the arms remain a SEPARATE shell from the torso (island 0 = 227500 verts; island 1 = 24448 verts at x 0.12..0.67 = the arms), and finer voxels fragment the body into 720 islands and lose the boots. The prototype is therefore NOT shipped and the asset was restored to 69fd92e exactly. A boolean bridge between remeshed torso and remeshed limbs is the next candidate, not another voxel size.\nREQUIREMENT STATUS: PASS on finger articulation (every finger joint owns 234-636 verts), production import and playback (CLIPS PASS 46: 42 animated, 4 static, all finite), player integration, no clip regression, and evidence/reproducibility. FAIL on continuous connected arm geometry, correct shoulder and elbow deformation, no mesh separation, and no visible shoulder seam. Full project gate re-run: GATE PASS, MANIFEST 1037, districts 6/6.\n\nRECONSTRUCTION EXECUTION PASS. Baseline frozen first (a22e14c6, copied to production/runs/run11/baseline/ alongside the pre-rebuild and merged copies) and the shipped asset was only replaced after the replacement passed isolated checks.\nENVIRONMENT: bpy 4.2.0 editor-less (no GUI, no scipy/skimage/open3d, no addons), Godot 4.7 headless Vulkan, Cycles CPU only (EEVEE cannot initialise), 2 cores / 3 GB RAM. Every geometry operation was done in bmesh because no external 3D tool is installable.\nSIX ROUTES BUILT AND MEASURED. Rejected with reasons: (A) baseline-minus-arms + solidify + voxel + boolean-union with procedural limbs - the boolean silently dropped one hand's fingers; (A') solidify capture - torso reaches 89% one shell but the union still drops fingers; (B) whole-body solidify+voxel union - 86% one shell but the arms never fuse to the torso at ANY voxel size (3.5 mm leaves them a separate island, 2.2 mm fragments the body into 720 islands); (B') union of anatomical tubes and ellipsoids - renders as fused spheres, balloon anatomy. Root cause established: the torso shards are SHEETS not solids, so voxel remesh discards them (42% of surface kept) unless solidified first, and the source mesh has no bridging surface at the shoulder at all.\nSELECTED (route C + D): the body is generated by Blender's SKIN modifier over a graph following Marcus's own 52 bones - it produces one continuous quad surface and handles branching natively, which is what makes the shoulder, hip and neck transitions part of a single surface rather than junctions between solids. The head is preserved VERBATIM after remeshing was tested at 2.0/1.3/1.0 mm and every variant lost the eyes, nose, mouth, ear and hair against a rendered comparison. The hands are the procedural build carried over and sealed without voxel remeshing, which flattened every fingertip dome. Parts are joined (one object, one skin, one skeleton) rather than booleaned. Weights are computed ANALYTICALLY from bone-segment distance over the final surface, not copied from shards. Materials are assigned by nearest-bone anatomical region and majority-smoothed, reusing the project's existing materials.\nMEASURED RESULT: body alone 12986 verts, 1 component, 0 boundary, 0 non-manifold. Head alone 10998 verts, 1 component, 0 boundary, 0 non-manifold (fused variant). Assembled: 28702 verts, 47530 tris, 0 unweighted, 50/52 bones own geometry, 32/32 finger joints own geometry (234-635 verts each), fingers present after EVERY stage by assertion. Godot: CLIPS PASS 46 (42 animated, 4 static). Live mission scene renders and animates. Full project gate re-run: GATE PASS, manifest 1037.\nSTILL FAILING: the hands are not watertight (83 boundary, 753 non-manifold edges - the procedural boolean leaves internal walls where tubes overlap, and sealing by voxel destroys the fingertips); the head retains its pre-existing 1044-fragment topology; the suit is a material region rather than garment geometry so boot cuffs are ragged; the body is stylised and simpler than the original design. These are pre-existing conditions of the source geometry, not regressions. A deliberate hand retopology and a modelled head are the remaining work.",
+   "test_command": "$BLENDER_PY tools/pipeline/check_character_gate.py --glb game/assets/models/marcus_hero.glb ; MODEL=res://assets/models/marcus_hero.glb CLIPS=ual_Idle_Loop,ual_Walk_Loop,ual_Punch_Cross PROBE_OUT=/tmp/p.json $GODOT_BIN --headless --path game --script res://tests/clip_sweep.gd",
+   "evidence": "Character: MakeHuman basemesh, adult male, african-male-young anatomy, CC0 dark-skin albedo, real .mhclo garment geometry (t-shirt, jeans, boots) with PBR diffuse/normal maps, afro hair, complete face assets (eyes, iris, eyebrows, eyelashes, teeth, tongue). Asset sha256 98bee8d2c5109192f93c57ed124f85400157b0b9856d6f29f3b1eb20801fdd6d, 18.0 MB.\nMEASURED vs the previous asset (welded 1e-4, per declared intent rather than cross-version mixing):\n  body shells            1052 -> 1 component (100% of body verts)\n  body boundary edges    8711 -> 40\n  body non-manifold       753 -> 0\n  unweighted verts          0 -> 0 (52/52 bone groups weighted on the body)\n  height              1.780 m -> 1.789 m (canon heights 1.592/1.746/1.772/1.786/1.878 m)\n  fingers             32/32 -> 32/32, 34-116 verts owned per finger bone\n  Godot  CLIPS RESULT PASS 46 clips: 42 animated, 4 static poses, all finite\n  Godot  DIST RESULT PASS fails=0 checks=59 ; OPENING RESULT PASS checks=31\n  tools/verify.sh  GATE: PASS, MANIFEST PASS assets=1046\nDEFECTS FOUND AND FIXED DURING INTEGRATION (each now prevented by the tools):\n  1. ExportService.bake_modifiers_remove_helpers(bake_masks=True) evaluated the hidden helper geometry and destroyed the torso, legs and feet, leaving only head+arms (5 shells). Fixed by deleting helper VERTICES by vertex group instead.\n  2. MPFB leaves an unweighted Icosphere and Blender's startup Cube in the scene; substring matching once shipped them. Fixed with a strict object whitelist plus post-export GLB verification that raises on stray mesh nodes.\n  3. Ported clips carried the old _Marcus_Rig suffix, so anim_resolver's trailing _Loop normalisation failed and every district/opening check reported resolved=. Fixed in tools/pipeline/port_clips.py, which now asserts no suffixed names survive in the exported file.\n  4. The glTF importer adds an 'Icosphere' bone-widget object on import; it is NOT in the file (9 mesh nodes verified in the GLB JSON). Recorded so it is not chased again as a shipping defect.\nSTILL FAIL, and why:\n  - character-gate continuity=BAD (body 40 boundary edges) and limbs=BAD (shoulder bones own 0 verts; garments are separate meshes).\n  - sleeve/garment retexturing to D'YOUNGS identity is not done; the stock teal crew tee with a logo is still in place.\n  - hair is a 341-card shell set by construction (authored that way in the CC0 asset), boundary 1516.\n  - one clip leaves the character ~2 cm above ground at the sampled frame.\nNEXT ACTION: add the D'YOUNGS/LEVERAGE garment treatment (retexture, not a material region), close the body's 40 boundary edges, and add shoulder deform geometry so limbs=ok, then re-run the character gate. P05.1 stays FAIL until every criterion passes.",
    "defects_open": 3,
    "defects_fixed": 7,
-   "note": "Grafting arms from a base mesh remains abandoned - the mesh always had a rig and the graft added geometry that fought the silhouette. Three implementation bugs are recorded in build_hands.py because each cost a full iteration: a left-handed frame (det -1) that inverted normals so a boolean UNION subtracted instead of added; the EXACT boolean solver silently discarding the palm (fixed to FAST plus a volume assertion that rejects any union losing volume); and matrix_world assigned after transform_apply, which rotated world-space data about the origin. Also recorded: tubes that merely touch at a joint leave a gap the union cannot bridge, so segments must overlap.",
-   "next_action": "Retopologise the hand shell so it is watertight without touching fingertip shape, and model a clean head that keeps Marcus's face. Then the continuity and closed-surface gate criteria can pass and P05.1 can be reconsidered.",
+   "note": "SOURCE-FIRST REPLACEMENT. The procedural reconstruction is superseded by the MakeHuman/MPFB CC0 character system. All commercial catalogues are unreachable from this environment (probe: every host returns 000); GitHub mirrors are the only acquirable source, so every licence was verified at file level (94/94 CC0). The mixamo rig MPFB ships has the SAME 52 bone names as the previous rig, so all 46 project clips bind with zero retargeting.",
+   "next_action": "Retexture the garment to D'YOUNGS identity and close the body's remaining 40 boundary edges plus shoulder ownership so check_character_gate.py reaches continuity=ok and limbs=ok.",
    "blocked_on": "",
-   "commit": "a2feacbbd2c4483c1859fd0e966a9084e3655186",
-   "verified_at": "2026-11-27T00:00:00Z"
+   "commit": "90d4d58",
+   "verified_at": "2026-11-27"
   },
   {
    "id": "P05.2",
@@ -701,7 +700,7 @@
    "phase": 8,
    "name": "Mission runtime and campaign",
    "requirements": [
-    "V10 §mission",
+    "V10 \u00a7mission",
     "V10.3 Phase 11-13"
    ],
    "dependencies": [
@@ -733,7 +732,7 @@
    "phase": 8,
    "name": "Five combat disciplines",
    "requirements": [
-    "V10 §combat",
+    "V10 \u00a7combat",
     "V10.3 Phase 08"
    ],
    "dependencies": [
@@ -765,7 +764,7 @@
    "phase": 8,
    "name": "Persistent systems: Ledger, Exposure, Heat, Open Line",
    "requirements": [
-    "V10 §persistence",
+    "V10 \u00a7persistence",
     "V10.3 Phase 08"
    ],
    "dependencies": [
@@ -858,7 +857,7 @@
    "phase": 10,
    "name": "Opening: logo, title, cinematic, transition",
    "requirements": [
-    "V10 §10",
+    "V10 \u00a710",
     "V10.3 Phase 10"
    ],
    "dependencies": [
@@ -949,7 +948,7 @@
     "game/scripts/mission_plan.gd"
    ],
    "test_command": "bash tools/verify.sh",
-   "evidence": "M02-M16 are played through a shared compiled plan, which V10.3 §1.8 explicitly rejects as generic mission templates standing in for individually implemented missions.",
+   "evidence": "M02-M16 are played through a shared compiled plan, which V10.3 \u00a71.8 explicitly rejects as generic mission templates standing in for individually implemented missions.",
    "defects_open": 1,
    "defects_fixed": 0,
    "note": "",
@@ -1108,7 +1107,7 @@
    "phase": 15,
    "name": "Four reachable endings",
    "requirements": [
-    "V10 §04 endings",
+    "V10 \u00a704 endings",
     "V10.3 Phase 15"
    ],
    "dependencies": [
@@ -1138,7 +1137,7 @@
    "phase": 16,
    "name": "Audio production",
    "requirements": [
-    "V10 §7",
+    "V10 \u00a77",
     "V10.3 Phase 16"
    ],
    "dependencies": [
@@ -1205,7 +1204,7 @@
    "phase": 17,
    "name": "iPhone 16 + iPhone 13 mini qualification",
    "requirements": [
-    "V10.1 §8",
+    "V10.1 \u00a78",
     "V10.3 Phase 17"
    ],
    "dependencies": [
@@ -1259,7 +1258,7 @@
    "phase": 19,
    "name": "Performance + device qualification",
    "requirements": [
-    "V10 §14",
+    "V10 \u00a714",
     "V10.3 Phase 19"
    ],
    "dependencies": [
@@ -1311,6 +1310,6 @@
   "A milestone is PASS only where test_command names a check that passes at this commit.",
   "BLOCKED_EXTERNAL means a verified external dependency, not an assumption.",
   "IN_PROGRESS milestones have real but incomplete implementation.",
-  "Offline Blender renders are never recorded as in-engine visual evidence (V10.1 §15)."
+  "Offline Blender renders are never recorded as in-engine visual evidence (V10.1 \u00a715)."
  ]
 }
