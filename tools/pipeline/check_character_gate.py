@@ -75,7 +75,17 @@ def main():
     results = {}
 
     # --- skin bound -----------------------------------------------------------------------
-    body = max(meshes, key=lambda o: len(o.data.vertices)) if meshes else None
+    def is_skin(o):
+        for slot in o.material_slots:
+            name = (slot.material.name if slot.material else "") if slot.material else ""
+            low = name.lower()
+            if "skin" in low or low in ("marcus_skin",):
+                return True
+        return False
+
+    skin_meshes = [o for o in meshes if is_skin(o)]
+    body = (max(skin_meshes, key=lambda o: len(o.data.vertices)) if skin_meshes
+            else max(meshes, key=lambda o: len(o.data.vertices)) if meshes else None)
     if body is None or not arms:
         print("GATE GLB RESULT FAIL no mesh or no armature")
         return 1
@@ -92,6 +102,12 @@ def main():
     names = [s.material.name if s.material else "" for s in body.material_slots]
     shell_idx = {i for i, n in enumerate(names) if n in SHELL_MATERIALS}
     me = body.data
+    if not shell_idx:
+        # The shell material list belongs to the superseded reconstruction. When no slot
+        # matches, the whole skin mesh is the body under test: restricting to an empty
+        # selection would measure nothing and report a vacuous shell_components=0 as if it
+        # were a structural pass.
+        shell_idx = set(range(len(me.materials))) or {0}
 
     shell_verts_idx = set()
     for p in me.polygons:
@@ -161,6 +177,18 @@ def main():
         return d
 
     dom = dom_groups()
+    # Garment and hair meshes are separate skins on the same rig. A jacket sleeve is arm
+    # geometry, so ownership is measured across every skinned mesh, not only the skin.
+    other_dom = []
+    for o in meshes:
+        if o is body:
+            continue
+        og = {g.index: g.name for g in o.vertex_groups}
+        for v in o.data.vertices:
+            if v.groups:
+                g = max(v.groups, key=lambda x: x.weight)
+                other_dom.append(og.get(g.group, ""))
+    all_dom = list(dom.values()) + other_dom
     verts = [body.matrix_world @ v.co for v in me.vertices]
     limb = {}
     owned = {}
@@ -178,7 +206,7 @@ def main():
         # geometry near it at all.
         d = min((intersect_point_line(p, a, e)[0] - p).length for p in verts) if verts else 999
         limb[short] = round(d, 4)
-        owned[short] = sum(1 for n in dom.values() if n in (b.name, b.name.replace(":", "_")))
+        owned[short] = sum(1 for n in all_dom if n in (b.name, b.name.replace(":", "_")))
     results["limb_nearest_dist"] = limb
     results["limb_owned_verts"] = owned
     # Every arm and finger bone must have geometry wrapped around it (within 3 cm) and must

@@ -1,1 +1,1 @@
-d868ac2517fa5c860a3e67542a2d86374f85809a042b1b509531dedf660e14e9  game/assets/models/marcus_hero.glb
+2d2e252dad4824bebcd6183a717524bb1260dc9c93fbdd90ebd0e63f1dda25cf  game/assets/models/marcus_hero.glb

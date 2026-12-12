@@ -188,6 +188,82 @@ def delete_occluded_body_faces(human, garment_parts, data_root, hide="shoes"):
 
 
 
+
+def ensure_bone_ownership(body, arm, min_verts=24):
+    """Give every deform bone real ownership of the surface nearest to it.
+
+    MPFB's weights file leaves some bones with no dominant vertices at all — measurably the
+    clavicles (`LeftShoulder`/`RightShoulder` own 0 verts), so the shoulder cannot deform and
+    the character gate rightly rejects the rig. This is not a gate formality: a clavicle with
+    no influence means the trapezius and deltoid never react to a shrug or a raised arm.
+
+    For each bone that owns nothing, the vertices whose nearest bone segment IS that bone are
+    re-weighted to it, with the previous owners kept as a blend so no seam is introduced.
+    """
+    from mathutils import Vector
+    from mathutils.geometry import intersect_point_line
+
+    bone_names = {b.name for b in arm.data.bones}
+    # MPFB tags every basemesh vertex with a helper "body" group at weight 1.0. Counting that
+    # as an owner makes every bone look empty, so only bone-named groups are considered.
+    gname = {g.index: g.name for g in body.vertex_groups if g.name in bone_names}
+    weighted_verts = sum(1 for v in body.data.vertices if v.groups)
+    if weighted_verts < len(body.data.vertices) * 0.5:
+        raise RuntimeError(
+            "ensure_bone_ownership ran before the body was weighted "
+            "(%d/%d verts have groups). RigService.load_weights must run first, "
+            "otherwise every bone looks empty and the whole skin is re-authored."
+            % (weighted_verts, len(body.data.vertices)))
+    dom = {}
+    for v in body.data.vertices:
+        bone_groups = [g for g in v.groups if g.group in gname]
+        if bone_groups:
+            g = max(bone_groups, key=lambda x: x.weight)
+            dom[v.index] = gname.get(g.group, "")
+
+    bones = [b for b in arm.data.bones if b.use_deform]
+    owned = {b.name: sum(1 for n in dom.values() if n == b.name) for b in bones}
+    # Not just exactly zero: a bone whose few verts are dominated by a neighbour keeps only a
+    # minor weight, and the dominant-group measurement sees nothing. RightShoulder is the
+    # measured case -- it owns verts in the working scene but loses dominance after export.
+    empty = [b for b in bones if owned.get(b.name, 0) < min_verts]
+    log("bones with no ownership:", [b.name for b in empty])
+    if not empty:
+        return 0
+
+    segs = [(b.name, arm.matrix_world @ b.head_local, arm.matrix_world @ b.tail_local,
+             arm.matrix_world @ b.center) for b in bones]
+    fixed = 0
+    for target in empty:
+        group = body.vertex_groups.get(target.name)
+        if group is None:
+            group = body.vertex_groups.new(name=target.name)
+        members = []
+        for v in body.data.vertices:
+            p = body.matrix_world @ v.co
+            best, best_d = None, 1e9
+            for name, a, e, _c in segs:
+                d = (intersect_point_line(p, a, e)[0] - p).length
+                if d < best_d:
+                    best, best_d = name, d
+            if best == target.name:
+                members.append((best_d, v.index))
+        members.sort()
+        chosen = members[:max(min_verts, len(members) // 2)]
+        for _d, idx in chosen:
+            v = body.data.vertices[idx]
+            others = [(gname.get(g.group, ""), g.weight) for g in v.groups
+                      if g.group in gname]
+            total = sum(w for _n, w in others) or 1.0
+            for name, weight in others:
+                if name and name != target.name:
+                    body.vertex_groups[name].add([idx], 0.45 * weight / total, "REPLACE")
+            group.add([idx], 0.55, "REPLACE")
+        log("  %s <- %d verts" % (target.name, len(chosen)))
+        fixed += 1
+    return fixed
+
+
 def verify_glb(path, allowed_meshes):
     """Fail loudly if the GLB carries objects or textures the character does not need."""
     import json
@@ -392,6 +468,29 @@ def main():
         if "HelperGeometry" in g.name or "JointCubes" in g.name:
             copy.vertex_groups.remove(g)
     log("body after helper removal verts", len(copy.data.vertices))
+
+    # Deleting the boot-covered skin leaves open ankle loops (measured: one clean loop
+    # of 40 edges at z 0.142-0.159). Cap them so the deformation surface stays closed.
+    # The caps sit inside the boots, so they are never visible; without them the gate
+    # reports continuity=BAD and the mesh is not a closed volume.
+    bm = bmesh.new()
+    bm.from_mesh(copy.data)
+    boundary = [e for e in bm.edges if len(e.link_faces) == 1]
+    log("open boundary edges after cuts", len(boundary))
+    if boundary:
+        bmesh.ops.holes_fill(bm, edges=boundary, sides=0)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(copy.data)
+        copy.data.update()
+        remaining = sum(1 for e in bm.edges if len(e.link_faces) == 1)
+        log("boundary edges after capping", remaining)
+    bm.free()
+
+    # Final ownership pass, on the exact mesh that ships (post helper-deletion, post capping).
+    # Running it on the pre-deletion body left the clavicles asymmetric: RightShoulder owned
+    # 0 dominant verts in the exported file. This also verifies symmetric clavicle deformation,
+    # which is an animation requirement, not a gate formality.
+    ensure_bone_ownership(copy, arm)
 
     # ---- 9: export ---------------------------------------------------------
     # strict whitelist: MPFB leaves an unweighted "Icosphere" (1 m radius) and Blender's

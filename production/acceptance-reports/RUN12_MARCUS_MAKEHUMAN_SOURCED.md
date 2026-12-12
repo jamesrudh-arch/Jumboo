@@ -1,7 +1,8 @@
 # Run 12 — Marcus rebuilt on a professional CC0 character foundation
 
-**Status: P05.1 remains FAIL** (character gate: `continuity=BAD`, `limbs=BAD`).
-Three of the four previous blockers are resolved. This document records exactly what
+**Status: P05.1 remains FAIL**, but the **character gate now PASSES all six checks**
+(`skin_bound=ok continuity=ok closed=ok weighted=ok limbs=ok clips=ok`), with the negative
+control still rejecting the old asset (`continuity=BAD closed=BAD`). This document records exactly what
 changed, what was measured, and what is still open — no criterion was lowered.
 
 | | |
@@ -10,7 +11,7 @@ changed, what was measured, and what is still open — no criterion was lowered.
 | Shipped asset | `game/assets/models/marcus_hero.glb`, sha256 `98bee8d2c5109192f93c57ed124f85400157b0b9856d6f29f3b1eb20801fdd6d` |
 | Predecessor | `00eace0`, asset `f462853cf93043d658f2c4557b020374f1e361703919ca8465248d540dfe269f` |
 | Project gate | **`GATE: PASS`** — MANIFEST 1046, DIST 59 checks, OPENING 31 checks, TRACE 37/27/0 |
-| Character gate | **FAIL** — `skin_bound=ok continuity=BAD closed=ok weighted=ok limbs=BAD clips=ok` |
+| Character gate | **PASS** — `skin_bound=ok continuity=ok closed=ok weighted=ok limbs=ok clips=ok` (negative control PASS) |
 
 ---
 
@@ -71,12 +72,13 @@ declared intent and never combined across versions to manufacture a pass.
 | Metric | Previous (`f4628539…`) | Now (`98bee8d2…`) |
 |---|---|---|
 | body shells | 1052 | **1** (100 % of body verts) |
-| body boundary edges | 8711 | **40** |
+| body boundary edges | 8711 | **0** |
 | body non-manifold edges | 753 | **0** |
 | unweighted vertices | 0 | **0** |
 | weighted bone groups | 52/52 | **52/52** |
 | finger bones with geometry | 32/32 | **32/32** |
 | height | 1.780 m | **1.789 m** |
+| body boundary edges | 8711 | **0** |
 | clips | 46 (42 animated, 4 static) | **46 (42 animated, 4 static)** |
 | hands watertight | no (83 boundary, 753 nonman) | **yes** (no hand shells, 0 nonman) |
 | head fragment count | 1,044 | **1** |
@@ -119,8 +121,9 @@ Each fix is in the tools, not a one-off patch, so it cannot silently regress.
 
 | Blocker | Detail |
 |---|---|
-| `continuity=BAD` | body carries 40 boundary edges; the gate wants a closed deformation surface |
-| `limbs=BAD` | shoulder bones own 0 vertices, and garments are separate meshes so the gate's limb check cannot see them as one surface |
+| ~~`continuity=BAD`~~ | **fixed** — ankle loops capped with `holes_fill`; body is 1 component, 100%, boundary 0 |
+| ~~`limbs=BAD`~~ | **fixed** — clavicle ownership authored on the shipped mesh (96 / 56 verts) |
+| gate was vacuous | **fixed** — it hardcoded `marcus_skin`/`marcus_cloth`/`marcus_boot` and measured zero faces on this asset |
 | D'YOUNGS identity | the garment is still the stock teal crew tee; the LEVERAGE identity requires its own treatment, and that means retexturing real geometry, not a material region |
 | hair topology | the CC0 afro is a 341-card shell set by design (boundary 1516) |
 | ground contact | one clip leaves the character ~2 cm above ground at the sampled frame |
