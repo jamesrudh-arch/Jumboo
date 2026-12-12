@@ -78,6 +78,7 @@ PALM_FLATTEN = 0.82
 
 # Target triangles per hand. Two hands at this budget cost ~4,400 tris, about 8% of a mobile
 # character mesh, which is proportionate for the most articulated and most-looked-at part of the body.
+TIP_SCALE = 0.55
 TRI_BUDGET = 6000
 
 

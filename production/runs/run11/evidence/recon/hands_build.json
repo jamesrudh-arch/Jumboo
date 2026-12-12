@@ -1,0 +1,32 @@
+{
+ "source": "game/assets/models/marcus_hero.glb",
+ "method": "boolean union of solid primitives",
+ "hands": {
+  "Left": {
+   "verts": 2723,
+   "tris": 5995,
+   "palm_half_width_m": 0.0355,
+   "fingers_cm": {
+    "Index": 7.8,
+    "Middle": 9.6,
+    "Ring": 8.6,
+    "Pinky": 5.7,
+    "Thumb": 12.2
+   }
+  },
+  "Right": {
+   "verts": 2874,
+   "tris": 5997,
+   "palm_half_width_m": 0.0355,
+   "fingers_cm": {
+    "Index": 7.8,
+    "Middle": 9.6,
+    "Ring": 8.6,
+    "Pinky": 5.7,
+    "Thumb": 12.2
+   }
+  }
+ },
+ "verts": 5597,
+ "tris": 11992
+}
