@@ -39,6 +39,29 @@ import bpy
 RIG_SUFFIX = "_Marcus_Rig"
 
 
+def action_fcurves(act):
+    """Every fcurve in an action, across Blender's action layout versions.
+
+    Blender 5.x actions are layered: an action owns layers, each layer owns strips, and each strip owns one
+    channelbag PER SLOT. `act.fcurves` no longer exists, so the old direct iteration raised
+    AttributeError: 'Action' object has no attribute 'fcurves' and the port failed after importing the clip
+    library. Read the layered structure when it is there and fall back to the flat attribute for older
+    files, so this keeps working whichever Blender built the input.
+    """
+    legacy = getattr(act, "fcurves", None)
+    if legacy is not None:
+        return list(legacy)
+    out = []
+    for layer in getattr(act, "layers", []):
+        for strip in getattr(layer, "strips", []):
+            bags = getattr(strip, "channelbags", None)
+            if bags is None:
+                continue
+            for bag in bags:
+                out.extend(bag.fcurves)
+    return out
+
+
 def args_from_argv():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True, help="rebuilt character GLB without clips")
@@ -77,7 +100,7 @@ def main():
 
     missing = set()
     for act in actions:
-        for fc in act.fcurves:
+        for fc in action_fcurves(act):
             if 'pose.bones["' in fc.data_path:
                 bone = fc.data_path.split('"')[1]
                 if bone not in rig_bones:

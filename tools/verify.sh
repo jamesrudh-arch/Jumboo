@@ -31,6 +31,30 @@ if ! command -v "$GODOT" >/dev/null 2>&1; then
   exit 1
 fi
 
+echo "== import pass: materialise the .import cache before any gate reads it =="
+# WHY THIS EXISTS
+# `game/.godot/` is generated and never committed, so in a fresh clone the first Godot process has to
+# build the whole import cache - 2200 imported resources for this project. Every gate launched before that
+# finishes sees `load()` fail on assets that are present and correct.
+#
+# That is not a theoretical concern: a clean clone of 9705024 failed face_check, asset_import_check,
+# district_check, district_tour_check, the M01 playthrough and the whole district night grade on the first
+# run, and every one of them PASSED on a second run with no source change. An earlier clone appeared to
+# pass because its first gate happened to finish after the import had settled. A gate whose result depends
+# on which process won a race is not a gate.
+#
+# `--import` runs the editor's import pass and exits. It is run unconditionally: on a warm tree it is fast
+# and changes nothing, which is cheaper than reasoning about whether it is needed.
+"$GODOT" --headless --path game --import >/tmp/godot_import.log 2>&1
+IMPORT_RC=$?
+if [ $IMPORT_RC -ne 0 ]; then
+  echo "GATE FAIL: the Godot import pass exited $IMPORT_RC (see /tmp/godot_import.log)"
+  tail -5 /tmp/godot_import.log
+  FAIL=1
+else
+  echo "IMPORT ok: $(ls game/.godot/imported 2>/dev/null | wc -l) imported resources"
+fi
+
 run_gd() {
   # Runs one headless harness and fails the gate unless its RESULT line says PASS.
   # The budget is per harness: the 48-mission campaign sweep genuinely needs 580 s because it walks every

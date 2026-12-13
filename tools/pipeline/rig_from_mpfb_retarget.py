@@ -7,8 +7,24 @@ skeleton matches the body it drives.
 
 The UAL clips are still the animation source (CC0, 46 clips). They are retargeted rather than played
 directly: each source bone's armature-space matrix is rebuilt frame by frame, mapped through a common bone
-map, and baked onto the matching target bone. Only rotations are carried; translation is dropped so the
-character stays on the spot and Godot drives locomotion.
+map, and baked onto the matching target bone.
+
+PELVIS TRANSLATION IS CARRIED, NOT DROPPED. An earlier version carried rotations only, on the assumption that
+"the character stays on the spot and Godot drives locomotion". That is right for HORIZONTAL travel and wrong
+for VERTICAL: the pelvis translation is where a clip encodes its own height. With it dropped, every clip
+inherited the bind pose's standing pelvis height of 1.000 m, so crouch, sitting, driving and swimming all
+stood bolt upright. Measured by `game/tests/pelvis_ground_check.gd`: 17 of 46 clips had their lowest foot
+outside ground tolerance, with driving +1.079 m and sitting +0.910 m in the air.
+
+Horizontal travel is still discarded so the character does not slide. The vertical delta is scaled by the
+ratio of target to source REST hip height (1.0921 for this rig), computed once from rest poses - not per
+clip, because a sitting clip's hips are already low and sampling them gave a nonsense ratio of 15.98.
+
+Ground alignment (putting the sole exactly on y=0 for each clip) is a SEPARATE, later pass:
+`tools/pipeline/align_clips_to_ground.py`, driven by measurements from the engine that actually renders the
+character. Doing it here was attempted and abandoned: posing the armature by hand and reading the evaluated
+mesh is unreliable in this Blender build, because a depsgraph refresh re-evaluates the action and overwrites
+the manual pose, so the measurement silently returns the un-offset height.
 
 V10 14.7: one canonical humanoid skeleton, clips kept separate from gameplay state.
 """
@@ -31,6 +47,9 @@ RIG_JSON = os.path.join(ROOT, "assets_source/cc0/mpfb2_rigs/"
 OUT_GLB = os.path.join(ROOT, "game/assets/models/marcus_ual.glb")
 REPORT = os.path.join(ROOT, "production/runs/run01/RIG_REPORT.json")
 TARGET_HEIGHT = 1.78
+
+# The bone whose vertical translation carries a clip's height.
+HIPS_TARGET = "mixamorig:Hips"
 
 # Target bone name -> UAL bone name.
 UAL_FOR = {
@@ -409,7 +428,10 @@ def retarget_actions(target_arm, source_arm):
     For each frame and each mapped bone: read the source bone's armature-space rotation, express it relative
     to the source rest pose, then re-express it on the target's rest pose. That is the standard
     retargeting identity and it is what makes a T-pose animation drive an A-pose skeleton without tearing.
-    Translation is dropped so locomotion velocity stays a gameplay concern, not an animation one.
+
+    Horizontal translation is dropped so locomotion velocity stays a gameplay concern. VERTICAL translation is
+    kept: it is the clip's own notion of how high the pelvis sits, and dropping it flattens crouch, sitting,
+    driving and swimming into a standing pose.
     """
     pairs = []
     tnames = {b.name for b in target_arm.data.bones}
@@ -424,6 +446,17 @@ def retarget_actions(target_arm, source_arm):
     rest_src = {u: source_arm.data.bones[u].matrix_local.to_quaternion() for _, u in pairs}
     rest_tgt = {t: target_arm.data.bones[t].matrix_local.to_quaternion() for t, _ in pairs}
 
+    # Stature ratio between the two rigs, from the REST poses only.
+    _hu = next((u for t, u in pairs if t == HIPS_TARGET), None)
+    _ht = next((t for t, u in pairs if t == HIPS_TARGET), None)
+    if _hu and _ht:
+        _src_z = (source_arm.matrix_world @ source_arm.data.bones[_hu].head_local).z
+        _tgt_z = (target_arm.matrix_world @ target_arm.data.bones[_ht].head_local).z
+        pelvis_ratio = (_tgt_z / _src_z) if _src_z else 1.0
+    else:
+        pelvis_ratio = 1.0
+    print(f"RETARGET pelvis stature ratio={pelvis_ratio:.4f} (src hip {_src_z:.4f} -> tgt hip {_tgt_z:.4f})")
+
     if not source_arm.animation_data:
         source_arm.animation_data_create()
     if not target_arm.animation_data:
@@ -431,6 +464,7 @@ def retarget_actions(target_arm, source_arm):
 
     source_actions = [a for a in bpy.data.actions]
     baked = []
+    pelvis_report = {}
     for act in source_actions:
         name = act.name
         source_arm.animation_data.action = act
@@ -444,6 +478,7 @@ def retarget_actions(target_arm, source_arm):
 
         # Sample the source once per frame, then write the target's local rotations.
         samples = []
+        heights = []
         for f in frames:
             bpy.context.scene.frame_set(f)
             bpy.context.view_layer.update()
@@ -460,6 +495,10 @@ def retarget_actions(target_arm, source_arm):
                 q.normalize()
                 row[t] = q
             samples.append((f, row))
+            # Vertical pelvis position in the source ARMATURE's space, so the -90 deg X rotation on the UAL
+            # root node cannot swap the axis. This is the clip's own height.
+            if _hu is not None:
+                heights.append((source_arm.matrix_world @ source_arm.pose.bones[_hu].head).z)
 
         # Blender 5.x actions are layered with slots; fcurves live under a channelbag rather than directly
         # on the action. fcurve_ensure_for_datablock creates the layer/slot/channelbag chain for a datablock
@@ -474,10 +513,34 @@ def retarget_actions(target_arm, source_arm):
                     fc.keyframe_points[k].co = (f, row[t][i])
                     fc.keyframe_points[k].interpolation = "LINEAR"
                 fc.update()
+        # ---- pelvis height -----------------------------------------------------------
+        # Pose-bone location is in the bone's own rest basis: the hips point up the spine, so a world-vertical
+        # delta has to be rotated into that basis, or the character is pushed forward/back instead of up.
+        if heights and _ht is not None:
+            pb_t = target_arm.pose.bones[_ht]
+            up_local = (pb_t.bone.matrix_local.to_3x3().inverted() @ Vector((0, 0, 1)))
+            up_local.normalize()
+            base = (source_arm.matrix_world @ source_arm.data.bones[_hu].head_local).z
+            path = f'pose.bones["{_ht}"].location'
+            curves = [target_act.fcurve_ensure_for_datablock(
+                target_arm, path, index=i, group_name=_ht) for i in range(3)]
+            for c in curves:
+                c.keyframe_points.add(len(samples))
+            for k, (f, _row) in enumerate(samples):
+                v = up_local * ((heights[k] - base) * pelvis_ratio)
+                for i in range(3):
+                    curves[i].keyframe_points[k].co = (f, v[i])
+                    curves[i].keyframe_points[k].interpolation = "LINEAR"
+            for c in curves:
+                c.update()
+            span = max(heights) - min(heights)
+            pelvis_report[name] = round(span * pelvis_ratio, 5)
+            print(f"RETARGET pelvis {name}: vertical span {span:.4f} m -> {span * pelvis_ratio:.4f} m")
+
         baked.append((name, len(samples)))
         print(f"RETARGET baked {name}: {len(samples)} frames")
 
-    return pairs, baked
+    return pairs, baked, pelvis_report
 
 
 def export_rigged(target_arm, body, path):
@@ -564,7 +627,8 @@ def main():
     if after_weighted < before_weighted:
         raise SystemExit("RETARGET FAIL: parenting discarded vertex weights")
 
-    pairs, baked = retarget_actions(target_arm, src_arm)
+    pairs, baked, pelvis_report = retarget_actions(target_arm, src_arm)
+    rep["pelvis_vertical_span_m"] = pelvis_report
     print(f"RETARGET actions baked={len(baked)}")
     rep["bone_pairs"] = len(pairs)
     rep["actions_baked"] = len(baked)
