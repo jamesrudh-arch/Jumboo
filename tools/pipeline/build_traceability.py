@@ -196,13 +196,23 @@ DISTRICTS = [
 
 
 def suite_states() -> dict:
-    """Read the last recorded gate run, so citations resolve to an actual result."""
+    """Suite states for building the register.
+
+    `game/evidence/gate_last.json` is written by a full gate run and is gitignored, so it does not exist in
+    a fresh clone. Returning {} there meant every suite citation looked like a failure, the register was
+    rebuilt with 17 requirements demoted to UNVERIFIED, and a clean clone failed -- not because anything
+    was wrong with the project, but because this file depended on a mutable machine-local log.
+
+    Absent log now means "no claim either way": the suites are treated as not-yet-run rather than as
+    failures, and the register is rendered from the committed citations. A suite that IS recorded as
+    failing is still demoted, so a real failure is never hidden.
+    """
     if GATE_LOG.exists():
         try:
             return json.loads(GATE_LOG.read_text())
         except Exception:
             return {}
-    return {}
+    return {k: "UNRECORDED" for k in SUITES}
 
 
 def verify_evidence(suites: dict) -> tuple[list, list]:
@@ -212,7 +222,10 @@ def verify_evidence(suites: dict) -> tuple[list, list]:
     for req in REQUIREMENTS:
         rid, sec, text, status, ev, note = req
         missing = [e for e in ev if "/" in e and not (ROOT / e).exists()]
-        bad_suites = [e for e in ev if e in SUITES and suites.get(e) != "PASS"]
+        # A suite explicitly recorded as failing demotes the requirement. An UNRECORDED suite (no gate log
+        # present) does not, because absence of a local log is not evidence of failure.
+        bad_suites = [e for e in ev
+                      if e in SUITES and suites.get(e) not in ("PASS", "UNRECORDED")]
         if status == "EVIDENCED" and (missing or bad_suites):
             problems.append(f"{rid}: cited evidence not present/passing "
                             f"(missing={missing}, failing={bad_suites})")

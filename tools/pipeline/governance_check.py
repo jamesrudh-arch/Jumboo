@@ -62,11 +62,18 @@ def main() -> int:
         if got != want:
             problems.append(f"hash mismatch: {name}\n    recorded {want}\n    actual   {got}")
             continue
-        # Read-only enforcement is advisory (the OS lock is not the governance lock), but a writable
-        # canonical copy means somebody edited it in place and left it that way.
-        if os.access(path, os.W_OK):
-            problems.append(f"writable: {name} - the canonical copy must be chmod a-w")
-        print(f"GOV PASS {name}")
+        # File mode is NOT enforced here, deliberately.
+        #
+        # git does not preserve write permission bits: core.fileMode only tracks the executable bit, so a
+        # `chmod a-w` copy is checked out writable in every fresh clone. Requiring it therefore failed the
+        # gate on clean-clone verification while passing in the original working tree - a check that
+        # encoded a property of one machine rather than a property of the document.
+        #
+        # The lock that actually holds is the SHA-256, which IS version-controlled: any edit to a
+        # canonical copy changes the hash and fails. Read-only mode is still applied in the working tree
+        # as a speed bump against accidental in-place editing; it is reported, never enforced.
+        writable = os.access(path, os.W_OK)
+        print(f"GOV PASS {name}" + (" (mode writable in this checkout; hash is the lock)" if writable else ""))
 
     # §17 declares the hashes of the two embedded appendices. The declared value lives INSIDE the master,
     # so this comparison is independent of the EXPECTED table above.
