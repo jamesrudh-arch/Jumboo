@@ -735,6 +735,46 @@ def seat_hair_rim(hair, body, rim_z=1.655, inset=0.0012, back_y=-0.035, min_x=0.
 
 
 
+def patch_glb_skin_tint(path, tint):
+    """Set baseColorFactor on every skin material inside an exported GLB, in place.
+
+    Rewrites only the JSON chunk; the binary chunk is copied through untouched. Total length and chunk
+    padding are recomputed, because a stale JSON length is a corrupt GLB.
+    """
+    import json
+    import struct
+
+    with open(path, "rb") as fh:
+        blob = fh.read()
+    magic, version, total = struct.unpack("<4sII", blob[:12])
+    if magic != b"glTF":
+        raise RuntimeError("not a GLB: %s" % path)
+    jlen, jtype = struct.unpack("<II", blob[12:20])
+    doc = json.loads(blob[20:20 + jlen])
+    rest = blob[20 + jlen:]
+
+    hit = 0
+    for mat in doc.get("materials", []):
+        name = (mat.get("name") or "").lower()
+        if "skin" in name and "shoe" not in name:
+            pbr = mat.setdefault("pbrMetallicRoughness", {})
+            pbr["baseColorFactor"] = [tint[0], tint[1], tint[2], 1.0]
+            hit += 1
+    if hit == 0:
+        raise RuntimeError("no skin material found to tint in %s" % path)
+
+    js = json.dumps(doc, separators=(",", ":")).encode("utf-8")
+    js += b" " * ((4 - len(js) % 4) % 4)
+    new_total = 12 + 8 + len(js) + len(rest)
+    with open(path, "wb") as fh:
+        fh.write(struct.pack("<4sII", b"glTF", version, new_total))
+        fh.write(struct.pack("<II", len(js), jtype))
+        fh.write(js)
+        fh.write(rest)
+    return hit
+
+
+
 def verify_glb(path, allowed_meshes):
     """Fail loudly if the GLB carries objects or textures the character does not need."""
     import json
@@ -1039,6 +1079,11 @@ def main():
                     help="1.0 male, 0.0 female; the macro interpolates the body")
     ap.add_argument("--ethnicity", default="african",
                     choices=["african", "asian", "caucasian"])
+    ap.add_argument("--skin-tint", default=None,
+                    help="per-character albedo multiplier, e.g. 0.90,0.92,0.95. MPFB ships exactly ONE young "
+                         "African male skin, so two young African male characters built without a tint come out "
+                         "with byte-identical skin - which is the 'five interchangeable MakeHuman bodies' "
+                         "failure the likeness requirement exists to prevent.")
     ap.add_argument("--skin", default=None,
                     help="MPFB skin name, e.g. young_african_male; default derives from "
                          "ethnicity + gender + age band")
@@ -1048,7 +1093,23 @@ def main():
                     help="mixamo keeps the 52 bone names the project clips already use")
     ap.add_argument("--blend", default=None, help="save the working .blend here")
     ap.add_argument("--report", default=None)
-    args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
+    # Arguments live after `--`, because `bpy` consumes everything before it.
+    #
+    # The fallback to `[]` is a footgun, not a convenience: invoking this script as plain
+    # `python build_marcus_makehuman.py --out ...` silently parsed NO arguments and exported to the default
+    # path, so a Theo build overwrote game/assets/models/marcus_hero.glb with an unanimated body. Failing
+    # loudly costs one corrected command; silently writing over a shipped character costs a rebuild.
+    if "--" in sys.argv:
+        args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
+    elif len(sys.argv) > 1:
+        raise SystemExit(
+            "BUILD FAIL: pass arguments after '--'. This script is normally run through "
+            "tools/pipeline/blender525.sh, and bpy consumes everything before '--'.\n"
+            "  e.g. ... <script> -- --out game/assets/models/theo_hero.glb --tag THEO\n"
+            "Refusing to run with arguments that would be ignored: it would export to the DEFAULT path "
+            "and overwrite whichever character that is.")
+    else:
+        args = ap.parse_args([])
 
     m = enable_mpfb()
     HumanService = m["HumanService"]
@@ -1191,6 +1252,33 @@ def main():
     human.data.materials.clear()
     human.data.materials.append(built[0])
     log("body material texture", built[1])
+
+    # Per-character skin tone.
+    #
+    # MPFB ships one albedo per ethnicity+sex+age band, so every character of the same demographic shares a
+    # texture byte-for-byte. Measured on the shipped cast before this: marcus and theo both carried
+    # young_darkskinned_male_diffuse.png with sha256 e3f0dbb6, and nina and mags both carried
+    # young_darkskinned_female_diffuse.png with sha256 96aa4a96. Two brothers looking identical is a likeness
+    # defect, not a detail.
+    #
+    # The tint is a multiplier on base colour, which glTF applies to the sampled texel, so the texture detail
+    # (pores, variation, lips) is preserved and only the tone shifts. Values stay near 1.0 because a strong
+    # multiplier crushes shadow detail in a dark albedo.
+    if args.skin_tint:
+        try:
+            tint = [float(v) for v in args.skin_tint.split(",")]
+            assert len(tint) == 3
+        except Exception:
+            raise SystemExit("BUILD FAIL: --skin-tint must be three comma-separated numbers")
+        mat = built[0]
+        bsdf = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if bsdf is None:
+            raise SystemExit("BUILD FAIL: skin material has no Principled BSDF to tint")
+        inp = bsdf.inputs["Base Color"]
+        # A tint must COMPOSE with the texture, not replace it. When a texture is wired in, Base Color is the
+        # multiplier glTF exports as baseColorFactor; writing a colour here is exactly that multiplier.
+        inp.default_value = (tint[0], tint[1], tint[2], 1.0)
+        log("skin tint", tint)
 
     # ---- 8: bake helpers away ---------------------------------------------
     # MPFB relies on the "HelperGeometry" mask modifier to hide the body surfaces
@@ -1373,6 +1461,22 @@ def main():
     log("GLB morph targets on the body:", targets)
     if targets < 30:
         raise RuntimeError("expected >=30 expression morph targets, GLB has %d" % targets)
+    # Per-character skin tone, applied to the EXPORTED glTF material.
+    #
+    # Setting Base Color in Blender does not survive: the glTF exporter only writes a baseColorFactor when it
+    # decides the colour is not texture-driven, and with a base-colour texture wired in it emitted no factor
+    # at all - so Theo exported with skin byte-identical to Marcus while the build log said the tint had been
+    # applied. Writing the factor into the GLB is the version that can be verified, because it is in the file.
+    #
+    # glTF multiplies baseColorFactor by the sampled texel, which is exactly the intended behaviour: the
+    # albedo detail survives and the tone shifts.
+    if args.skin_tint:
+        tint = [float(v) for v in args.skin_tint.split(",")]
+        if len(tint) != 3:
+            raise RuntimeError("--skin-tint needs three values, got %r" % args.skin_tint)
+        patch_glb_skin_tint(args.out, tint)
+        log("skin tint written to glTF", tint)
+
     log("EXPORTED", args.out, "meshes", len(meshes), "verts", verts, "tris", tris)
     log("RESULT", "meshes=%d verts=%d tris=%d" % (len(meshes), verts, tris))
 

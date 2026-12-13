@@ -35,6 +35,16 @@ echo "== canon + narrative data =="
 if ! "$PY" tools/pipeline/build_city_data.py --check; then
   echo "GATE FAIL: game/data/city.json does not match class-1 canon"; FAIL=1
 fi
+echo "== cast: every character is a different person =="
+# MPFB ships one albedo per ethnicity+sex+band, so two characters of the same demographic build with
+# byte-identical skin unless the tone is set: marcus and theo shipped as the same man's skin, nina and mags
+# likewise, and all six shared one iris texture. This gate reads the shipped GLBs and compares the
+# identity-bearing materials (skin, hair, eyes). Anatomy that can legitimately be shared - tongue, teeth,
+# shoes - is excluded, so the check stays meaningful instead of being tuned out.
+if ! "$PY" tools/pipeline/cast_likeness_check.py --check | tail -2; then
+  echo "GATE FAIL: two characters share an identity material"; FAIL=1
+fi
+
 if ! "$PY" tools/pipeline/build_mission_data.py --check; then
   echo "GATE FAIL: game/data/missions.json has drifted from V10"; FAIL=1
 fi

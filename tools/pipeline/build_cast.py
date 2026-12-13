@@ -69,7 +69,11 @@ CAST = {
         "gender": 1.0, "ethnicity": "african", "age": 0.27,
         "expect_m": (1.6, 1.75), "height": 0.58,
         "muscle": 0.42, "weight": 0.33,
-        "hair": "short01", "clothes": "male_casualsuit02,shoes03", "eyes": "brown",
+        "hair": "short01", "clothes": "male_casualsuit02,shoes03", "eyes": "brownlight",
+        # Shares his skin albedo with Marcus by default (one young African male skin exists), so the tone is
+        # tinted warmer and lighter to read as a younger brother rather than the same man in a different
+        # shirt. Distinct eyes too: every character shipped with identical brown irises.
+        "skin_tint": "1.06,1.07,0.99",
         "role": "protagonist's younger brother, captivity and Interlude I6",
     },
     "NINA": {
@@ -80,7 +84,10 @@ CAST = {
         "gender": 0.0, "ethnicity": "african", "age": 0.31,
         "expect_m": (1.62, 1.78), "height": 0.74,
         "muscle": 0.30, "weight": 0.31,
-        "hair": "ponytail01", "clothes": "female_casualsuit01,shoes03", "eyes": "brown",
+        "hair": "ponytail01", "clothes": "female_casualsuit01,shoes03", "eyes": "deepblue",
+        # Shares her albedo with Mags by default; cooler and slightly deeper so the two women are not the
+        # same person at two ages.
+        "skin_tint": "0.94,0.96,1.02",
         "role": "Open Line switcher, Interlude I3, Mission 38 betrayal",
     },
     "LILA": {
@@ -93,6 +100,7 @@ CAST = {
         "expect_m": (1.66, 1.82), "height": 0.59,
         "muscle": 0.33, "weight": 0.40,
         "hair": "bob01", "clothes": "female_elegantsuit01,shoes03", "eyes": "green",
+        "skin_tint": "1.02,0.99,0.98",
         "role": "evidence chain, redaction, Interlude I4, Mission 45 witness route",
     },
     "MAGS": {
@@ -105,7 +113,9 @@ CAST = {
         "gender": 0.0, "ethnicity": "african", "age": 0.57,
         "expect_m": (1.55, 1.72), "height": 0.51,
         "muscle": 0.48, "weight": 0.55,
-        "hair": "bob02", "clothes": "female_casualsuit02,shoes03", "eyes": "brown",
+        "hair": "bob02", "clothes": "female_casualsuit02,shoes03", "eyes": "bluegreen",
+        # Older and weathered: warmer and deeper than Nina's cool tone from the same base albedo.
+        "skin_tint": "1.08,1.00,0.94",
         "role": "Ashfield workshop, property consequence, optional support",
     },
     "RUIZ": {
@@ -116,7 +126,8 @@ CAST = {
         "gender": 1.0, "ethnicity": "caucasian", "age": 0.46,
         "expect_m": (1.76, 1.92), "height": 0.52,
         "muscle": 0.55, "weight": 0.58,
-        "hair": "short02", "clothes": "male_casualsuit05,shoes03", "eyes": "brown",
+        "hair": "short02", "clothes": "male_casualsuit05,shoes03", "eyes": "grey",
+        "skin_tint": "0.97,0.99,1.03",
         "role": "boat and vehicle support, Interlude I2, route knowledge",
     },
 }
@@ -170,6 +181,7 @@ def build(char_id: str, force: bool = False) -> tuple[bool, str]:
         "--hair", spec["hair"],
         "--clothes", spec["clothes"],
         "--eyes", spec["eyes"],
+        *(["--skin-tint", spec["skin_tint"]] if spec.get("skin_tint") else []),
         "--tag", char_id,
     ]
     proc = subprocess.run(args, cwd=ROOT, capture_output=True, text=True)
