@@ -32,8 +32,23 @@ const PENETRATION_LIMIT := -0.025
 ## A clip may lift the lowest foot this far above the floor during flight (jump, roll) but a clip whose
 ## MINIMUM over the whole clip never returns near the floor is floating.
 const FLOAT_LIMIT := 0.055
+## How far the lowest foot may rise during a clip that is meant to stay on the ground. A walk, idle or combat
+## clip should keep a foot near the floor throughout; a value above this means the character is airborne for
+## most of the clip even though its lowest frame touches.
+const GROUNDED_CEILING := 0.20
 ## Number of sample points through each clip.
 const SAMPLES := 7
+
+## Clips whose feet are OFF the floor by design, so ground contact is not a failure condition: sitting on a
+## chair, driving a seat, swimming, kneeling to repair. Reported and measured, never failed. Kept in step with
+## tools/pipeline/align_clips_to_ground.py's AIRBORNE set.
+## Clips where "is the foot on the floor" is not a meaningful question, so ground contact is measured and
+## printed but never failed. Grouped by WHY, because the reason decides where the clip gets its height from:
+##   seated - the character rests on a chair or a car seat for the whole clip
+##   water  - the character is swimming; the floor is not the reference surface
+const SEATED_CLIPS := ["ual_Sitting_Idle", "ual_Sitting_Talking", "ual_Driving"]
+const WATER_CLIPS := ["ual_Swim_Fwd", "ual_Swim_Idle"]
+const AIRBORNE_CLIPS := SEATED_CLIPS + WATER_CLIPS + ["ual_Fixing_Kneeling"]
 
 var _asset := ""
 var _rows: Array = []
@@ -109,6 +124,22 @@ func _find(n: Node, cls: String) -> Node:
 		if r != null:
 			return r
 	return null
+
+
+func _norm(n: String) -> String:
+	## Godot reports resource names with the trailing _Loop stripped (ual_Walk), while the lists above use the
+	## authored GLB names (ual_Walk_Loop). Comparing them raw silently missed every seated clip, which is how
+	## Sitting_Idle was being failed for floating when it is supposed to be off the floor.
+	if n in SEATED_CLIPS or n in WATER_CLIPS or n in AIRBORNE_CLIPS:
+		return n
+	var base := n
+	if base.ends_with("_Loop"):
+		base = base.substr(0, base.length() - 5)
+	return base if (base in SEATED_CLIPS or base in WATER_CLIPS or base in AIRBORNE_CLIPS) else n
+
+
+func _in_any(n: String, list: Array) -> bool:
+	return _norm(n) in list
 
 
 func _skel_of(m: MeshInstance3D) -> Skeleton3D:
@@ -238,22 +269,40 @@ func _process(_d: float) -> bool:
 		_t += max(_clip_len / float(SAMPLES), 0.0001) if _clip_len > 0.0 else 1.0
 		if _t >= _clip_len - 0.0001 or _clip_len <= 0.0:
 			var lo := INF
+			var hi := -INF
 			var pelvis := 0.0
 			for s in _samples:
 				lo = min(lo, float(s["foot"]))
+				hi = max(hi, float(s["foot"]))
 				pelvis = max(pelvis, float(s["pelvis"]))
 			var is_pose := _clip_len < 0.25
 			var ok := true
 			var why := ""
-			if not is_pose:
+			var airborne := _in_any(nm, AIRBORNE_CLIPS) or _in_any(nm, SEATED_CLIPS)
+			if not is_pose and not airborne:
 				if lo < PENETRATION_LIMIT:
 					ok = false
 					why = "PENETRATES %.3fm" % lo
 				elif lo > FLOAT_LIMIT:
 					ok = false
 					why = "FLOATS +%.3fm" % lo
+				elif hi > GROUNDED_CEILING:
+					# A clip whose lowest point touches the floor can still be standing in mid-air for most of
+					# its length: one deep frame satisfies the minimum while the rest floats. That is exactly
+					# how a bad "fix" hides - lifting a whole clip until its worst frame touches leaves the
+					# character hovering everywhere else. Judge the WHOLE hull, not just its minimum.
+					ok = false
+					why = "HOLLOW: lowest foot %+.3fm but reaches %+.3fm (never settles on the ground)" % [lo, hi]
+			if OS.get_environment("PELVIS_DEBUG") != "" and String(nm).contains(OS.get_environment("PELVIS_DEBUG")):
+				var dbg := []
+				for smp in _samples:
+					dbg.append("t=%.3f foot=%.3f pel=%.3f" % [smp["t"], smp["foot"], smp["pelvis"]])
+				print("PELVISDBG %s len=%.3f :: %s" % [nm, _clip_len, " | ".join(dbg)])
 			_rows.append({"clip": String(nm), "length": _clip_len, "is_pose": is_pose,
-			              "min_foot": lo, "pelvis": pelvis, "ok": ok, "why": why})
+			              "min_foot": lo, "max_foot": hi,
+			              "samples_foot": _samples.map(func(x): return x["foot"]),
+			              "first_foot": float(_samples[0]["foot"]) if _samples else 0.0,
+			              "pelvis": pelvis, "ok": ok, "why": why})
 			_index += 1
 			_t = 0.0
 		return false

@@ -89,6 +89,14 @@ run_gd face_check.gd FACE 600
 echo "== runtime: all animation clips =="
 CLIP_ASSET=res://assets/models/marcus_hero.glb run_gd clip_sweep.gd CLIPS 900
 
+# Every clip's lowest skinned foot against the floor. The clip sweep above answers "does this clip animate";
+# this answers "does the character stand on the ground", which is a different defect and the one that shipped:
+# the retarget used to drop the pelvis translation, so crouch, sitting, driving and swimming all played at the
+# standing bind height and 17 of 46 clips had a foot outside tolerance. Seated, in-water and kneeling clips are
+# measured and reported but not failed - see the constants at the top of the test.
+CLIP_ASSET=res://assets/models/marcus_hero.glb PELVIS_OUT=/tmp/pelvis_report.json \
+  run_gd pelvis_ground_check.gd PELVIS 900
+
 echo "== runtime: canon data guard =="
 run_gd city_data_check.gd CITYDATA
 

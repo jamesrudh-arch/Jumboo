@@ -9,16 +9,21 @@ The UAL clips are still the animation source (CC0, 46 clips). They are retargete
 directly: each source bone's armature-space matrix is rebuilt frame by frame, mapped through a common bone
 map, and baked onto the matching target bone.
 
-PELVIS TRANSLATION IS CARRIED, NOT DROPPED. An earlier version carried rotations only, on the assumption that
+PELVIS TRANSLATION IS CARRIED IN FULL, NOT DROPPED AND NOT FLATTENED. An earlier version carried rotations only, on the assumption that
 "the character stays on the spot and Godot drives locomotion". That is right for HORIZONTAL travel and wrong
 for VERTICAL: the pelvis translation is where a clip encodes its own height. With it dropped, every clip
 inherited the bind pose's standing pelvis height of 1.000 m, so crouch, sitting, driving and swimming all
 stood bolt upright. Measured by `game/tests/pelvis_ground_check.gd`: 17 of 46 clips had their lowest foot
 outside ground tolerance, with driving +1.079 m and sitting +0.910 m in the air.
 
-Horizontal travel is still discarded so the character does not slide. The vertical delta is scaled by the
-ratio of target to source REST hip height (1.0921 for this rig), computed once from rest poses - not per
-clip, because a sitting clip's hips are already low and sampling them gave a nonsense ratio of 15.98.
+All three axes are carried and scaled by the ratio of target to source REST hip height (1.0921 for this rig),
+computed once from rest poses - not per clip, because a sitting clip's hips are already low and sampling them
+gave a nonsense ratio of 15.98.
+
+Carrying only the vertical part was tried and is not enough. The source clips move the pelvis horizontally
+while the feet stay planted; discarding that travel leaves the leg reaching at the wrong angle and breaks
+ground contact - Jog_Fwd's lowest foot then swung over 0.86 m and Death01's over 1.49 m. Sliding is a
+gameplay concern for the character controller, not a reason to corrupt the pose.
 
 Ground alignment (putting the sole exactly on y=0 for each clip) is a SEPARATE, later pass:
 `tools/pipeline/align_clips_to_ground.py`, driven by measurements from the engine that actually renders the
@@ -498,7 +503,8 @@ def retarget_actions(target_arm, source_arm):
             # Vertical pelvis position in the source ARMATURE's space, so the -90 deg X rotation on the UAL
             # root node cannot swap the axis. This is the clip's own height.
             if _hu is not None:
-                heights.append((source_arm.matrix_world @ source_arm.pose.bones[_hu].head).z)
+                _p = source_arm.matrix_world @ source_arm.pose.bones[_hu].head
+                heights.append(Vector((_p.x, _p.y, _p.z)))
 
         # Blender 5.x actions are layered with slots; fcurves live under a channelbag rather than directly
         # on the action. fcurve_ensure_for_datablock creates the layer/slot/channelbag chain for a datablock
@@ -513,29 +519,40 @@ def retarget_actions(target_arm, source_arm):
                     fc.keyframe_points[k].co = (f, row[t][i])
                     fc.keyframe_points[k].interpolation = "LINEAR"
                 fc.update()
-        # ---- pelvis height -----------------------------------------------------------
-        # Pose-bone location is in the bone's own rest basis: the hips point up the spine, so a world-vertical
-        # delta has to be rotated into that basis, or the character is pushed forward/back instead of up.
+        # ---- pelvis motion, all three axes --------------------------------------------
+        # FULL translation is carried, not just the vertical part.
+        #
+        # Carrying only Z (vertical) fixes the framing but not ground contact, and the reason is geometric:
+        # the source clips are authored with the pelvis travelling horizontally AND vertically while the feet
+        # stay planted. Discarding the horizontal component leaves the feet where the source put them while
+        # the pelvis moves somewhere else, so the legs reach at the wrong angle and the sole crosses the
+        # floor. Measured with vertical-only motion carried: Jog_Fwd swung its lowest foot over a 0.86 m
+        # range and Death01 over 1.49 m, because its 0.5 m of sideways pelvis travel had been thrown away.
+        #
+        # Dropping horizontal travel was meant to stop the character sliding. The right place to handle that
+        # is the engine - a character controller reads locomotion from input and ignores the clip's root
+        # displacement - not by corrupting the pose. Keeping the translation makes the clip correct; the game
+        # decides how much of it to use.
         if heights and _ht is not None:
             pb_t = target_arm.pose.bones[_ht]
-            up_local = (pb_t.bone.matrix_local.to_3x3().inverted() @ Vector((0, 0, 1)))
-            up_local.normalize()
-            base = (source_arm.matrix_world @ source_arm.data.bones[_hu].head_local).z
+            # Rotation that takes a world-space armature delta into the hips bone's own rest basis.
+            basis = pb_t.bone.matrix_local.to_3x3().inverted()
+            base = source_arm.matrix_world @ source_arm.data.bones[_hu].head_local
             path = f'pose.bones["{_ht}"].location'
             curves = [target_act.fcurve_ensure_for_datablock(
                 target_arm, path, index=i, group_name=_ht) for i in range(3)]
             for c in curves:
                 c.keyframe_points.add(len(samples))
             for k, (f, _row) in enumerate(samples):
-                v = up_local * ((heights[k] - base) * pelvis_ratio)
+                v = basis @ ((heights[k] - base) * pelvis_ratio)
                 for i in range(3):
                     curves[i].keyframe_points[k].co = (f, v[i])
                     curves[i].keyframe_points[k].interpolation = "LINEAR"
             for c in curves:
                 c.update()
-            span = max(heights) - min(heights)
-            pelvis_report[name] = round(span * pelvis_ratio, 5)
-            print(f"RETARGET pelvis {name}: vertical span {span:.4f} m -> {span * pelvis_ratio:.4f} m")
+            travel = max((h - base).length for h in heights) if heights else 0.0
+            pelvis_report[name] = round(travel, 5)
+            print(f"RETARGET pelvis {name}: max travel {travel:.4f} m")
 
         baked.append((name, len(samples)))
         print(f"RETARGET baked {name}: {len(samples)} frames")
