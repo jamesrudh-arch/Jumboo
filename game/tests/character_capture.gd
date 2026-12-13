@@ -53,6 +53,10 @@ func _initialize() -> void:
 			cam.look_at_from_position(Vector3(-0.55, 1.62, 0.85), Vector3(-0.16, 1.44, 0.02))
 		"hip":
 			cam.look_at_from_position(Vector3(0.45, 1.05, 0.95), Vector3(0.10, 0.92, 0.0))
+		"fly":
+			# Close on the fly/crotch seam, where a black notch shows in the hip view.
+			cam.fov = 30.0
+			cam.look_at_from_position(Vector3(0.28, 0.98, 0.55), Vector3(0.06, 0.92, 0.02))
 		"head":
 			cam.look_at_from_position(Vector3(0.40, 1.72, 0.7), Vector3(0.0, 1.62, 0.02))
 		"lhand":

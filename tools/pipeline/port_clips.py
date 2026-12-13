@@ -28,6 +28,7 @@ Usage:
 """
 
 import argparse
+import re
 import json
 import os
 import struct
@@ -86,6 +87,10 @@ def main():
     log("bone coverage", "complete (%d/%d)" % (len(rig_bones), len(rig_bones)))
 
     # ---- clean names, attach to the new armature ----------------------------------
+    if arm.name != "Armature":
+        log("renaming armature", arm.name, "-> Armature")
+        arm.name = "Armature"
+        arm.data.name = "Armature"
     if not arm.animation_data:
         arm.animation_data_create()
     ad = arm.animation_data
@@ -95,7 +100,24 @@ def main():
         clean = act.name
         if clean.endswith(RIG_SUFFIX):
             clean = clean[:-len(RIG_SUFFIX)]
+        # Actions imported from an earlier export already carry the exporting object's name
+        # ("ual_Idle_Loop_Armature.001"). Left in place the exporter appends its own suffix and
+        # the clip ends up "ual_Idle_Loop_Armature.001_Armature.001", which the game cannot
+        # resolve. Strip the old one first.
+        # Repeatedly, because these nest: an action imported from a previous export is already
+        # "ual_Idle_Loop_Armature.001_Armature", and stripping once leaves the inner one behind.
+        while True:
+            shorter = re.sub(r"_(Armature|marcus_rig)(\.\d+)?(\.[A-Za-z_]*)?$", "", clean)
+            if shorter == clean:
+                break
+            clean = shorter
         act.name = clean
+        # The exporter names each glTF animation "<track name>_<object name>", so with the
+        # armature called "Armature.001" every clip shipped as "ual_Idle_Loop_Armature.001" and
+        # the game resolved none of them: character_check reported all ten core actions missing
+        # and the idle empty, while the GLB still contained 46 correctly-authored clips. Renaming
+        # the armature to its bare type name makes the suffix "_Armature", which anim_resolver
+        # already tolerates and which the clip_sweep check expects.
         track = ad.nla_tracks.new()
         track.name = clean
         strip = track.strips.new(clean, int(act.frame_range[0]), act)
@@ -127,6 +149,20 @@ def main():
     names = [an.get("name") for an in doc.get("animations", [])]
     log("GLB animations", len(names), names[:4])
     bad = [n for n in names if n.endswith(RIG_SUFFIX)]
+    if bad:
+        raise RuntimeError("clip names still carry the rig suffix: %s" % bad[:5])
+    # The exporter appends the animated object's name to each clip. That is fine as long as it is
+    # the single, unambiguous "_Armature" that anim_resolver strips -- but if the armature is a
+    # duplicate such as "Armature.001" the clip becomes "ual_Idle_Loop_Armature.001" and the game
+    # resolves none of them, while the file still holds 46 correctly-authored clips. Assert the
+    # suffix is exactly the expected one.
+    # Clean names, or a single trailing "_Armature", are both fine. A duplicate-object suffix
+    # such as "_Armature.001" is not: it resolves to nothing in the game.
+    odd = [n for n in names
+           if (not n.endswith("_Armature") and not re.match(r"^ual_[A-Za-z0-9_]+$", n))
+           or ".0" in n]
+    if odd:
+        raise RuntimeError("clip names carry an unexpected object suffix: %s" % odd[:5])
     if bad:
         raise RuntimeError("clip names still carry the rig suffix: %s" % bad[:5])
     if len(names) < 46:

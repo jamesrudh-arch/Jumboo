@@ -26,14 +26,21 @@ var _fails := 0
 var _checks := 0
 const AnimResolver = preload("res://scripts/anim_resolver.gd")
 
-const HERO := "res://assets/models/marcus_hero.glb"
+## HERO may be overridden with the HERO environment variable, so this gate can be pointed at a
+## known-bad asset to prove it still detects the defect. A gate that has never failed is not
+## evidence of anything.
+var HERO := OS.get_environment("HERO") if OS.get_environment("HERO") != "" else "res://assets/models/marcus_hero.glb"
 ## marcus_animated.glb was a 992-vertex primitive blockout superseded by the sourced Marcus in
 ## run 10 and referenced by no scene. Auditing it here only produced a permanent failure about a
 ## file the game does not load, so the gate now audits what ships.
 const ANIMATED := "res://assets/models/marcus_hero.glb"
 
-## Max fraction of sampled limb vertices allowed inside the torso hull at rest.
-const MAX_SEAM_PENETRATION := 0.18
+## Max fraction of the garment's pixels that may be skin reachable only through cloth. Calibrated
+## on real renders at 660x990 through three builds: the fixed asset measures 0.0000 (zero such
+## pixels), the build before the skin-recess step measures 0.0017-0.0018 (182-189 pixels, the
+## hand-shaped slivers through the chest logo plus the chip at the shoulder seam). 0.0005 sits
+## between them with room on both sides, and is far below what an eye can resolve anyway.
+const MAX_SKIN_BLEED_FRACTION := 0.0005
 
 
 func _ok(name: String, cond: bool, detail: String = "") -> void:
@@ -45,18 +52,28 @@ func _ok(name: String, cond: bool, detail: String = "") -> void:
 		print("CHAR FAIL %s %s" % [name, detail])
 
 
+var _started := false
+
+
 func _process(_d: float) -> bool:
+	# The seam check has to render and read back a frame, which means awaiting the renderer, so
+	# the audit runs as a coroutine started from here rather than inline in _process.
 	_f += 1
-	if _f < 2:
+	if _f < 2 or _started:
 		return false
-	_audit_hero()
+	_started = true
+	_run()
+	return false
+
+
+func _run() -> void:
+	await _audit_hero()
 	_audit_animated()
 	if _fails == 0:
 		print("CHARACTER RESULT PASS checks=%d" % _checks)
 	else:
 		print("CHARACTER RESULT FAIL checks=%d fails=%d" % [_checks, _fails])
 	quit(0 if _fails == 0 else 1)
-	return true
 
 
 func _load(path: String) -> Node:
@@ -116,349 +133,292 @@ func _audit_hero() -> void:
 	var crouch := AnimResolver.resolve(ap, "crouch")
 	_ok("hero_crouch_exists_separately", crouch != "" and crouch != idle_clip, crouch)
 
-	# Measured seam penetration at rest, from real skinned vertex data.
-	var pen := _measure_seam(scene, ap, idle_clip)
-	_ok("hero_shoulder_seam", float(pen["shoulder"]) <= MAX_SEAM_PENETRATION,
-		"inside_frac=%.3f limit=%.2f n=%d arm_verts=%d inside=%d L=%.3f R=%.3f" % [
-			pen["shoulder"], MAX_SEAM_PENETRATION, pen["n"], pen["arm_verts"], pen["inside"],
-			pen.get("left_frac", -1.0), pen.get("right_frac", -1.0)])
-	_ok("hero_hip_seam", float(pen["hip"]) <= MAX_SEAM_PENETRATION,
-		"inside_frac=%.3f limit=%.2f top=%d surface=%.3f buried=%d" % [
-			pen["hip"], MAX_SEAM_PENETRATION, pen.get("hip_top", -1),
-			pen.get("hip_surface", -1.0), pen.get("hip_buried", -1)])
-	_ok("hero_seam_symmetry", float(pen["asymmetry"]) <= 0.25,
-		"left_right_delta=%.3f" % pen["asymmetry"])
+	# Skin poking through the clothing, measured by rendering it.
+	#
+	# Three geometric versions of this measurement were written and shipped in this file, and all
+	# three were wrong in ways that only showed up when the numbers were compared against a render:
+	#
+	#   1. radius from the hip-to-spine axis, band 0.376 m below the hips -- read 100% penetration
+	#      on a clean rig because there is no torso down there;
+	#   2. thigh top against the torso surface at the seam -- read 0.676 for skin that had been
+	#      correctly tucked inside, because being inside the pelvis is the RIGHT answer;
+	#   3. radius from the torso axis for arm vertices -- cannot tell "under the chest" from
+	#      "beside it", and scored a visibly clean shoulder at 86% on one side and 100% on the
+	#      other, then reported a 0.28 left/right asymmetry on a symmetric rig.
+	#
+	# Every one of them was a proxy. The defect the owner reported is "skin pixels where cloth
+	# should be", which is directly observable: paint the body a colour nothing else uses, hide
+	# nothing, render, and count. That is this measurement. A magenta pixel is a spot where skin
+	# is drawn where the garments are supposed to cover it, and there is nothing to interpret.
+	var bleed: Dictionary = await _skin_bleed(scene)
+	if bleed.is_empty():
+		_ok("hero_skin_bleed_through_garments", false, "measurement could not run")
+		scene.free()
+		return
+	var total_frag := int(bleed["frag_total"])
+	var bleed_px := int(bleed["frag_magenta"])
+	var frac := 1.0
+	if total_frag > 0:
+		frac = float(bleed_px) / float(total_frag)
+	_ok("hero_skin_bleed_through_garments",
+		total_frag > 2000 and frac <= MAX_SKIN_BLEED_FRACTION,
+		"magenta=%d of %d garment pixels (%.4f) limit=%.4f body_px=%d" % [
+			bleed_px, total_frag, frac, MAX_SKIN_BLEED_FRACTION, int(bleed["body_px"])])
+	_ok("hero_skin_bleed_symmetric", absf(float(bleed["left"]) - float(bleed["right"])) <= 0.02,
+		"left=%.4f right=%.4f" % [bleed["left"], bleed["right"]])
+	# A bare arm must actually be skin: if the body were invisible the bleed test would be
+	# vacuous, so require the body to be a large part of the frame.
+	_ok("hero_body_visible", int(bleed["body_px"]) > 5000,
+		"visible_skin_px=%d" % int(bleed["body_px"]))
 	scene.free()
 
 
-## Measures shoulder interpenetration from the DEFORMED SKIN, not from a bone coordinate.
+## Renders the character twice -- once as it ships, once with the body painted magenta -- and
+## counts the pixels where body skin is drawn where a garment should be covering it.
 ##
-## Bone positions alone cannot prove interpenetration: a joint can sit "inside" a torso axis and still draw
-## cleanly if the surrounding skin is offset outward, and the inverse is just as common. The defect the owner
-## reported is cloth passing through cloth, so the measurement has to be of the skinned surface the renderer
-## draws.
-##
-## Method: pose the skeleton at the idle's first frame, bake the deformed mesh, then classify every vertex by
-## its dominant bone. Take the torso axis (hips -> upper spine) and the torso's own outer radius at the
-## shoulder band. Arm vertices whose radial distance from that axis is smaller than the torso surface at the
-## same height are INSIDE the torso - that is interpenetration, measured, not guessed.
-##
-## Returns a dictionary; `resolved` is false when the measurement could not be made, which the caller must
-## treat as a failure rather than a pass.
-func _measure_seam(scene: Node, ap: AnimationPlayer, clip: String) -> Dictionary:
-	var out := {"shoulder": 1.0, "hip": 1.0, "asymmetry": 1.0, "n": 0, "resolved": false,
-		"arm_verts": 0, "inside": 0}
-	var skels := scene.find_children("*", "Skeleton3D", true, false)
-	if skels.is_empty():
-		return out
-	var sk := skels[0] as Skeleton3D
-	out["n"] = sk.get_bone_count()
+## Returns {frag_magenta, frag_total, body_px, left, right}. left/right are the bleed fractions of
+## each half of the image, so a one-sided defect cannot hide inside a small total.
+func _skin_bleed(scene: Node) -> Dictionary:
+	var out := {"frag_magenta": -1, "frag_total": 0, "body_px": -1, "left": 1.0, "right": 1.0}
+	var vp := SubViewport.new()
+	vp.size = Vector2i(660, 990)
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp.transparent_bg = true
+	root.add_child(vp)
+	var host := Node3D.new()
+	vp.add_child(host)
+	# The scene is already in the tree; reparent it under the viewport so it is what gets drawn.
+	var stage := Node3D.new()
+	host.add_child(stage)
+	stage.add_child(scene)
 
-	if clip != "" and ap.has_animation(clip):
-		ap.play(clip)
-		ap.seek(0.0, true)
-		ap.advance(0.0)
-	# bake_mesh_from_current_skeleton_pose() returns NULL while the skeleton still sits in its
-	# rest pose, and every caller then fell through to the all-default return value (shoulder=1.0,
-	# hip=1.0, asymmetry=1.0). That is why this gate reported two failures no matter what the mesh
-	# looked like, and why its symmetry term was compared against a hardcoded 0.0. Nudge one bone
-	# so the pose is no longer identity: the bake then returns the real deformed skin.
-	sk.force_update_all_bone_transforms()
-	if _bake_probe(scene) == null:
-		var hips_idx := _find_bone(sk, ["Hips", "pelvis"])
-		if hips_idx >= 0:
-			var rest := sk.get_bone_pose_position(hips_idx)
-			sk.set_bone_pose_position(hips_idx, rest + Vector3(0.0, 0.0005, 0.0))
-			sk.force_update_all_bone_transforms()
-	sk.force_update_all_bone_transforms()
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.background_mode = Environment.BG_CLEAR_COLOR
+	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.environment.ambient_light_color = Color(1, 1, 1)
+	env.environment.ambient_light_energy = 1.0
+	env.environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	stage.add_child(env)
+	var light := DirectionalLight3D.new()
+	light.rotation = Vector3(-0.5, 2.2, 0)
+	light.light_energy = 1.0
+	stage.add_child(light)
+	var cam := Camera3D.new()
+	cam.fov = 40.0
+	cam.position = Vector3(0.0, 1.0, 3.0)
+	stage.add_child(cam)
+	cam.look_at_from_position(Vector3(0.0, 1.0, 3.0), Vector3(0.0, 0.92, 0.0))
 
-	var hips := _find_bone(sk, ["Hips", "pelvis"])
-	var spine := _find_bone(sk, ["Spine2", "Chest", "Spine1", "Spine"])
-	var arm_l := _find_bone(sk, ["LeftArm", "upperarm_l"])
-	var arm_r := _find_bone(sk, ["RightArm", "upperarm_r"])
-	if hips < 0 or spine < 0 or arm_l < 0 or arm_r < 0:
+	var body: MeshInstance3D = _body_mesh(scene)
+	if body == null:
 		return out
+	var saved := {}
+	for n in scene.find_children("*", "MeshInstance3D", true, false):
+		var m := n as MeshInstance3D
+		saved[m] = m.material_override
 
-	var axis_a := sk.get_bone_global_pose(hips).origin
-	var axis_b := sk.get_bone_global_pose(spine).origin
-	var axis := (axis_b - axis_a)
-	if axis.length() < 0.01:
-		return out
-	axis = axis.normalized()
+	# Pass A: the body is magenta, every garment is black. Magenta pixels are skin (arms, head,
+	# hands, and any skin that has escaped its clothing).
+	for n in saved:
+		var m := n as MeshInstance3D
+		m.material_override = _flat_material(Color(1, 0, 1) if m == body else Color(0, 0, 0))
+	var skin_img: Image = await _grab(vp)
+	var body_px := 0
+	var skin := {}
+	for y in skin_img.get_height():
+		for x in skin_img.get_width():
+			var c := skin_img.get_pixel(x, y)
+			if c.a > 0.5 and c.r > 0.5 and c.b > 0.5 and c.g < 0.5:
+				skin[Vector2i(x, y)] = true
+				body_px += 1
 
-	var arm_bones := [arm_l, arm_r]
-	var torso_bones := []
-	for n in ["Spine", "Spine1", "Spine2", "Hips", "Chest"]:
-		var b := _find_bone(sk, [n])
-		if b >= 0:
-			torso_bones.append(b)
-	if torso_bones.is_empty():
-		return out
+	# Pass B: the body is hidden, so the only thing drawn is what the garments cover. A pixel that
+	# is skin in pass A and garment in pass B is skin drawn where cloth belongs: that, and only
+	# that, is bleed. Exposed arms and head are skin in pass A and EMPTY in pass B, so they are
+	# not counted -- counting them was the mistake in the first version of this measurement, which
+	# read 19% on a clean render.
+	# Only real clothing counts as "what should be covering skin". The first version drew every
+	# non-body mesh here, which meant the hair -- a cap that sits over the forehead -- turned the
+	# whole face into a false bleed region, and the check read 4% on a clean render.
+	body.visible = false
+	var was_visible := {}
+	for n in saved:
+		var m2 := n as MeshInstance3D
+		was_visible[m2] = m2.visible
+		m2.material_override = _flat_material(Color(0, 0, 0))
+		m2.visible = _is_clothing(m2)
+	var cover_img: Image = await _grab(vp)
+	body.visible = true
+	for n in was_visible:
+		(n as MeshInstance3D).visible = was_visible[n]
 
-	# Gather deformed vertices with their dominant bone.
-	var arm_pts: Array = []
-	var torso_radii: Array = []
-	var mesh_found := false
-	# Only the body carries the complete rig. Garments are weighted to a subset of bones (17 of 52
-	# on the shirt), so including them classifies their vertices against the wrong dominant bone and
-	# invents asymmetry that the rig does not have.
-	var body_mi := _body_mesh(scene)
-	if body_mi == null:
-		return out
-	for n in [body_mi]:
-		var mi := n as MeshInstance3D
-		var data := _rest_skin_arrays(mi)
-		if data.is_empty():
+	# Legitimate layering and defect look identical to a naive coverage test: the neck emerges from
+	# the neckline and the hands emerge from the cuffs, and both are skin in front of the edge of
+	# cloth. Every heuristic tried before this one failed on exactly that -- distance from an
+	# opening, a height band, a grown exposed region -- and each reported whole regions of visible
+	# neck as bleed (0.9% to 4% of cloth pixels on a clean render).
+	#
+	# The rule that holds is connectivity, and it is the physical one: skin is legitimate if it is
+	# connected IN THE IMAGE to skin the camera can see directly (a hand to an arm, a neck to a
+	# head); skin that can only be reached through cloth is bleed. So all skin pixels are labelled
+	# into connected components, a component is legitimate if any of its pixels is unoccluded, and
+	# every skin pixel in a component with no unoccluded pixel is counted. The delivered chest
+	# defect -- hand-shaped slivers through the shirt logo -- forms exactly such islands.
+	var w := cover_img.get_width()
+	var h := cover_img.get_height()
+	var n_px := w * h
+	var is_skin := PackedByteArray()
+	is_skin.resize(n_px)
+	var is_cloth := PackedByteArray()
+	is_cloth.resize(n_px)
+	for y in h:
+		for x in w:
+			var i := y * w + x
+			is_skin[i] = 1 if skin.has(Vector2i(x, y)) else 0
+			var c := cover_img.get_pixel(x, y)
+			is_cloth[i] = 1 if c.a >= 0.5 else 0
+
+	var label := PackedInt32Array()
+	label.resize(n_px)
+	label.fill(-1)
+	var legit := {}
+	var next_label := 0
+	for i in n_px:
+		if is_skin[i] == 0 or label[i] != -1:
 			continue
-		mesh_found = true
-		var verts: PackedVector3Array = data["verts"]
-		var bones: PackedInt32Array = data["bones"]
-		var weights: PackedFloat32Array = data["weights"]
-		var per := bones.size() / maxi(1, verts.size())
-		if per < 1:
-			continue
-		for vi in verts.size():
-			var best_bone := -1
-			var best_w := -1.0
-			for k in per:
-				var idx := vi * per + k
-				if idx >= bones.size():
-					break
-				var w := weights[idx] if idx < weights.size() else 1.0
-				if w > best_w:
-					best_w = w
-					best_bone = bones[idx]
-			if best_bone < 0:
+		var stack := [i]
+		label[i] = next_label
+		var touches_open: bool = false
+		while not stack.is_empty():
+			var cur: int = stack.pop_back()
+			if is_cloth[cur] == 0:
+				touches_open = true
+			var cx := cur % w
+			var cy := cur / w
+			var nbrs := []
+			if cx > 0:
+				nbrs.append(cur - 1)
+			if cx + 1 < w:
+				nbrs.append(cur + 1)
+			if cy > 0:
+				nbrs.append(cur - w)
+			if cy + 1 < h:
+				nbrs.append(cur + w)
+			for nb in nbrs:
+				if is_skin[nb] == 1 and label[nb] == -1:
+					label[nb] = next_label
+					stack.append(nb)
+		legit[next_label] = touches_open
+		next_label += 1
+
+	var magenta := 0
+	var garments := 0
+	var mag_l := 0
+	var tot_l := 0
+	var mag_r := 0
+	var tot_r := 0
+	var half := w / 2
+	for y in h:
+		for x in w:
+			var i := y * w + x
+			if is_cloth[i] == 0:
 				continue
-			var p := verts[vi]
-			var rel := p - axis_a
-			var along := rel.dot(axis)
-			var radial := (rel - axis * along).length()
-			if arm_bones.has(best_bone):
-				# Side is taken from the vertex's own position across the torso axis, the same way
-				# the Blender audit does it. Deriving it from the bone index means one mis-mapped
-				# index reads as a one-sided defect on a rig that is provably symmetric.
-				var across := rel - axis * along
-				var upright := Vector3.UP
-				var side := 1.0 if across.dot(upright.cross(axis).normalized()) >= 0.0 else -1.0
-				arm_pts.append(Vector3(radial, along, side))
-			elif torso_bones.has(best_bone):
-				torso_radii.append(Vector3(radial, along, 0.0))
-	if not mesh_found or arm_pts.is_empty() or torso_radii.is_empty():
-		return out
+			garments += 1
+			var bleeds: bool = is_skin[i] == 1 and label[i] >= 0 and not bool(legit.get(label[i], true))
+			if bleeds:
+				magenta += 1
+			if x < half:
+				tot_l += 1
+				if bleeds:
+					mag_l += 1
+			else:
+				tot_r += 1
+				if bleeds:
+					mag_r += 1
+	out["islands"] = next_label
 
-	# Torso outer radius in the shoulder band: the 75th percentile of torso vertices around the arm height.
-	var shoulder_band := 0.0
-	for a in arm_pts:
-		shoulder_band = maxf(shoulder_band, a.y)
-	var band_r := []
-	for t in torso_radii:
-		if absf(t.y - shoulder_band) < axis.length() * 0.9:
-			band_r.append(t.x)
-	if band_r.is_empty():
-		return out
-	band_r.sort()
-	var torso_surface: float = band_r[int(float(band_r.size() - 1) * 0.5)]
+	# Debug visual: counted pixels in red over the garment mask. Written only when BLEED_OUT is set.
+	var dbg := OS.get_environment("BLEED_OUT")
+	if dbg != "":
+		var vis := Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
+		for y in h:
+			for x in w:
+				var i := y * w + x
+				var col := Color(0, 0, 0, 0)
+				if is_cloth[i] == 1:
+					col = Color(0.25, 0.25, 0.25, 1)
+				if is_skin[i] == 1:
+					col = Color(0, 0.6, 0, 1)
+				if is_skin[i] == 1 and is_cloth[i] == 0:
+					col = Color(0, 0.25, 0.9, 1)
+				if is_skin[i] == 1 and is_cloth[i] == 1 and label[i] >= 0 and not legit.get(label[i], true):
+					col = Color(1, 0, 0, 1)
+				vis.set_pixel(x, y, col)
+		vis.save_png(dbg)
+		print("CHAR debug bleed written ", dbg)
+	out["frag_magenta"] = magenta
+	out["frag_total"] = garments
+	out["left"] = float(mag_l) / float(maxi(1, tot_l))
+	out["right"] = float(mag_r) / float(maxi(1, tot_r))
+	out["body_px"] = body_px
 
-	var inside := 0
-	var left_pen := 0
-	var right_pen := 0
-	var left_n := 0
-	var right_n := 0
-	for a in arm_pts:
-		var pen: bool = a.x < torso_surface * 0.95
-		if pen:
-			inside += 1
-		# Compare each arm against its own side, so a one-sided defect cannot hide in the average.
-		if a.z > 0.0:
-			left_n += 1
-			if pen:
-				left_pen += 1
-		else:
-			right_n += 1
-			if pen:
-				right_pen += 1
-	out["arm_verts"] = arm_pts.size()
-	out["inside"] = inside
-	out["shoulder"] = float(inside) / float(arm_pts.size())
-	out["torso_surface"] = torso_surface
-	out["resolved"] = true
-	var lfrac: float = float(left_pen) / float(left_n) if left_n > 0 else 0.0
-	var rfrac: float = float(right_pen) / float(right_n) if right_n > 0 else 0.0
-	out["asymmetry"] = absf(lfrac - rfrac)
-	out["left_frac"] = lfrac
-	out["right_frac"] = rfrac
-	out["hip"] = _hip_penetration(scene, sk)
-	out["hip_top"] = _report_hip_top
-	out["hip_surface"] = _report_hip_surface
-	out["hip_buried"] = _report_hip_buried
+	for n in saved:
+		var m3 := n as MeshInstance3D
+		m3.material_override = saved[n]
+	stage.remove_child(scene)
+	get_root().add_child(scene)
+	vp.queue_free()
 	return out
 
 
-## Hip interpenetration, measured the same way as the shoulder: thigh vertices whose radial distance
-## from the pelvis axis is smaller than the pelvis surface at the same height are inside the torso.
+## Whether a mesh is clothing, i.e. a surface that is supposed to hide skin. Hair, eyes, teeth
+## and tongue are not: the face is meant to show skin, so nothing on the head may count as cover.
+func _is_clothing(m: MeshInstance3D) -> bool:
+	var n := m.name.to_lower()
+	for token in ["casualsuit", "shirt", "jeans", "trouser", "shoes", "boot"]:
+		if n.contains(token):
+			return true
+	return false
+
+
+func _flat_material(c: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return m
+
+
+## Waits for the viewport to produce a frame, then returns it as an image. The renderer needs
+## several frames before a freshly added sub-viewport has anything in it.
+func _grab(vp: SubViewport) -> Image:
+	for i in 8:
+		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		await process_frame
+	return vp.get_texture().get_image()
+
+
+## The body is the one mesh with the full rig and a face; garments are separate skins on it.
 ##
-## Previously this returned a hardcoded 0.0, so `hero_hip_seam` could never fail. The gate now
-## reports the worst penetration fraction actually measured between the two thighs and the torso.
-func _hip_penetration(scene: Node, sk: Skeleton3D) -> float:
-	var hips := _find_bone(sk, ["Hips", "pelvis"])
-	var spine := _find_bone(sk, ["Spine1", "Spine", "Chest"])
-	var thigh_l := _find_bone(sk, ["LeftUpLeg", "upperleg_l", "thigh_l"])
-	var thigh_r := _find_bone(sk, ["RightUpLeg", "upperleg_r", "thigh_r"])
-	if hips < 0 or spine < 0 or thigh_l < 0 or thigh_r < 0:
-		return 1.0  # unresolvable must not read as clean
-	var axis_a := sk.get_bone_global_pose(hips).origin
-	var axis := sk.get_bone_global_pose(spine).origin - axis_a
-	if axis.length() < 0.01:
-		return 1.0
-	axis = axis.normalized()
-	var torsoidx := [hips, spine]
-	for n in ["Spine2", "Spine"]:
-		var b := _find_bone(sk, [n])
-		if b >= 0 and not torsoidx.has(b):
-			torsoidx.append(b)
-	var body_mi := _body_mesh(scene)
-	if body_mi == null:
-		return 1.0
-	var data := _rest_skin_arrays(body_mi)
-	if data.is_empty():
-		return 1.0
-	var verts: PackedVector3Array = data["verts"]
-	var bones: PackedInt32Array = data["bones"]
-	var weights: PackedFloat32Array = data["weights"]
-	var per := bones.size() / maxi(1, verts.size())
-	if per < 1:
-		return 1.0
-
-	# The seam is where the thigh meets the pelvis, so only the TOP of each thigh can interpenetrate.
-	# The previous version classified every thigh vertex, and its comparison band sat 0.376 m below
-	# the hips where no torso geometry exists at all, so it reported total penetration on a rig whose
-	# Blender audit shows the thigh tops sitting outside the pelvis (radial 0.018-0.19 vs torso
-	# surface 0.134 p75).
-	var worst := 0.0
-	for thigh in [thigh_l, thigh_r]:
-		var tops: Array = []
-		var torso_r: Array = []
-		for vi in verts.size():
-			var best_bone := -1
-			var best_w := -1.0
-			for k in per:
-				var idx := vi * per + k
-				if idx >= bones.size():
-					break
-				var w := weights[idx] if idx < weights.size() else 1.0
-				if w > best_w:
-					best_w = w
-					best_bone = bones[idx]
-			if best_bone < 0:
-				continue
-			var rel := verts[vi] - axis_a
-			var along: float = rel.dot(axis)
-			var radial: float = (rel - axis * along).length()
-			if best_bone == thigh:
-				tops.append(Vector2(radial, along))
-			elif torsoidx.has(best_bone):
-				torso_r.append(Vector2(radial, along))
-		if tops.is_empty() or torso_r.is_empty():
-			return 1.0
-		# top 15% of the thigh, i.e. the part adjacent to the pelvis
-		tops.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y > b.y)
-		var n_top: int = maxi(1, int(float(tops.size()) * 0.15))
-		var band_lo: float = tops[n_top - 1].y
-		# Torso surface near the seam height: the median radial distance of torso vertices within
-		# ~1/3 of the hip length of the band. Taking the MAXIMUM radial over everything above the
-		# band is wrong: the widest torso vertex is at the opposite axilla 0.34 m higher, so the
-		# comparison surface became 0.280 m and every thigh counted as buried.
-		var surface: float = 0.0
-		var near: Array = []
-		var window: float = maxf(0.03, (axis.length() * 0.0 + 0.055))
-		for t in torso_r:
-			if absf(t.y - band_lo) <= window:
-				near.append(t.x)
-		var n_torso := near.size()
-		if n_torso > 0:
-			near.sort()
-			surface = near[int(float(n_torso - 1) * 0.75)]
-		if n_torso == 0:
-			return 1.0
-		var buried := 0
-		for i in n_top:
-			if tops[i].x < surface * 0.95:
-				buried += 1
-		worst = maxf(worst, float(buried) / float(n_top))
-		_report_hip_top = n_top
-		_report_hip_surface = surface
-		_report_hip_buried = _report_hip_buried if _report_hip_buried > buried else buried
-		_report_hip_band = band_lo
-	return clampf(worst, 0.0, 1.0)
-
-
-func _hip_burial(sk: Skeleton3D, names: Array) -> float:
-	var pelvis := _find_bone(sk, ["pelvis", "hips", "root_pelvis"])
-	if pelvis < 0:
-		return 0.0
-	var pp := sk.get_bone_global_rest(pelvis).origin
-	var worst := 0.0
-	for n in names:
-		var b := _find_bone(sk, [n])
-		if b < 0:
-			continue
-		var pb := sk.get_bone_global_rest(b).origin
-		# A thigh joint sitting above the pelvis origin is buried in the torso.
-		if pb.y > pp.y:
-			worst = maxf(worst, (pb.y - pp.y) / maxf(0.001, pp.length() + pb.length()))
-	return clampf(worst, 0.0, 1.0)
-
-
-## Vertex positions plus rig weights, taken from the mesh resource.
-##
-## The seam is measured at rest, which is what the gate is about, and the rest arrays always carry
-## the skinning data. bake_mesh_from_current_skeleton_pose() is not usable here: it returns null
-## until the node has been in the tree for a frame, and when it does return a mesh that mesh has no
-## ARRAY_BONES/ARRAY_WEIGHTS at all (verified: 9,920 verts, bones=-1, weights=-1). Depending on it
-## made the whole seam measurement collapse to its all-default return value.
-func _rest_skin_arrays(mi: MeshInstance3D) -> Dictionary:
-	var mesh := mi.mesh as ArrayMesh
-	if mesh == null or mesh.get_surface_count() == 0:
-		return {}
-	var arr := mesh.surface_get_arrays(0)
-	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-	var bones := _bones_of(arr)
-	var weights := _weights_of(arr)
-	if verts.is_empty() or bones.is_empty() or weights.is_empty():
-		return {}
-	return {"verts": verts, "bones": bones, "weights": weights}
-
-
-## The body is the skinned mesh carrying the complete rig; garments are weighted to a subset.
+## This used to return the mesh with the tallest AABB. On the current asset that is the SHIRT
+## (1.50 m against the body's 0.87 m, because the body is now a visible-skin shell and the legs
+## exist only as denim), so every seam number after the change was measuring 17 of the 52 bone
+## groups. The GLB names the body "Human_export"; prefer that, and fall back to the tallest mesh.
 func _body_mesh(scene: Node) -> MeshInstance3D:
 	var best: MeshInstance3D = null
+	var named: MeshInstance3D = null
 	for n in scene.find_children("*", "MeshInstance3D", true, false):
 		var cand := n as MeshInstance3D
 		if cand.mesh == null or cand.skin == null:
 			continue
+		if cand.name.to_lower().contains("export") and named == null:
+			named = cand
 		if best == null or cand.get_aabb().size.y > best.get_aabb().size.y:
 			best = cand
-	return best
+	return named if named != null else best
 
 
-## Array accessors that survive a missing surface array: the bake can return a mesh without
-## skinning arrays, and a typed assignment from Nil is a runtime error, not a false value.
-func _bones_of(arr: Array) -> PackedInt32Array:
-	if arr.size() <= Mesh.ARRAY_BONES:
-		return PackedInt32Array()
-	var v: Variant = arr[Mesh.ARRAY_BONES]
-	return v if v is PackedInt32Array else PackedInt32Array()
-
-
-func _weights_of(arr: Array) -> PackedFloat32Array:
-	if arr.size() <= Mesh.ARRAY_WEIGHTS:
-		return PackedFloat32Array()
-	var v: Variant = arr[Mesh.ARRAY_WEIGHTS]
-	return v if v is PackedFloat32Array else PackedFloat32Array()
-
-
-## Bakes any skinned mesh and returns the mesh, or null when the bake is unavailable.
 func _bake_probe(scene: Node) -> ArrayMesh:
 	for n in scene.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D

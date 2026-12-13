@@ -43,6 +43,19 @@ run_gd() {
   fi
 }
 
+# The character, face and clip gates are run here, not only by hand. They were missing from this
+# script, which is exactly how a character gate that measured nothing stayed "green" for three
+# runs while the shipped model had a shattered face and skin punching through the shirt: nothing in
+# the verification path ever asked it. Any gate that can fail has to be in the gate.
+echo "== runtime: character gate (rig, clips, skin bleed through garments) =="
+run_gd character_check.gd CHARACTER 900
+
+echo "== runtime: face gate (expression units, spatial locality) =="
+run_gd face_check.gd FACE 600
+
+echo "== runtime: all animation clips =="
+CLIP_ASSET=res://assets/models/marcus_hero.glb run_gd clip_sweep.gd CLIPS 900
+
 echo "== runtime: canon data guard =="
 run_gd city_data_check.gd CITYDATA
 

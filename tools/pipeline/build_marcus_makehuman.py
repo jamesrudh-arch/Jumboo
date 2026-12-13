@@ -763,6 +763,261 @@ def verify_glb(path, allowed_meshes):
     return doc
 
 
+def recess_skin_under_garment(body, garments, clearance_mm=4.0, reach=0.014):
+    """Push the skin that is nearly coplanar with a garment in behind it.
+
+    MPFB builds a garment by offsetting a copy of the body outward by a couple of millimetres, so
+    the skin under the tee is not merely close to the fabric, it is almost coincident with it at
+    the chest. Rendering that produced a hand-shaped constellation of skin slivers punched
+    through the shirt's logo, which looked exactly like a broken chest texture: confirmed by
+    painting the body solid magenta and re-rendering the same view -- the slivers came back
+    magenta, so they were geometry in front of the fabric, not the fabric's UVs.
+
+    The fix is measured per vertex, not guessed: shoot a ray outward along the body's own normal,
+    and if it strikes fabric within 14 mm, place that vertex 4 mm behind the point it struck. A
+    vertex with no fabric in front of it is not touched at all, so bare skin -- arms, neck, face
+    -- keeps its surface exactly. Only inward moves are made; this step can never push skin out.
+    """
+    import bmesh
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+
+    trees = []
+    for g in garments:
+        gb = bmesh.new()
+        gb.from_mesh(g.data)
+        gb.transform(g.matrix_world)
+        trees.append(BVHTree.FromBMesh(gb))
+        gb.free()
+    if not trees:
+        return 0
+    clearance = clearance_mm / 1000.0
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+    bm.transform(body.matrix_world)
+    bm.verts.ensure_lookup_table()
+    bm.normal_update()
+    moved = 0
+    worst = 0.0
+    for v in bm.verts:
+        n = v.normal.copy()
+        if n.length < 1e-6:
+            continue
+        n.normalize()
+        placed = False
+        for t in trees:
+            # Outward first: fabric ahead of the skin is the ordinary case, and the vertex simply
+            # has to sit behind it. Then inward: if the skin has already crossed OUT of the
+            # fabric, the fabric is behind the vertex and an outward ray can never find it --
+            # that was the shape of the logo-area defect, so both directions are searched.
+            hit = t.ray_cast(v.co + n * 0.0005, n, reach)
+            inward = False
+            if hit[0] is None:
+                hit = t.ray_cast(v.co - n * 0.0005, -n, reach)
+                inward = True
+            if hit[0] is None:
+                continue
+            target = hit[0] - n * clearance
+            if (target - v.co).dot(n) < -1e-5:
+                worst = max(worst, (v.co - target).length)
+                v.co = target
+                moved += 1
+                placed = True
+            break
+        if placed:
+            continue
+    bm.to_mesh(body.data)
+    bm.free()
+    body.data.update()
+    log("skin recessed under garments:", moved, "verts, deepest %.1f mm" % (worst * 1000.0))
+    return moved
+
+
+def prune_skin_shards(body, visible_limit=0.25):
+    """Delete the hidden skin fragments left behind by the garment-hidden face removal.
+
+    Removing the skin under the tee and jeans leaves chips that no garment face ever covered
+    closely enough to be caught. They are invisible from outside but they keep the body from
+    being one connected shell, and they carry skin weights and draw work for nothing.
+
+    "Invisible" is measured, not assumed. Every vertex is tested from ten directions around it
+    against all other character meshes (garments, hair, shoes, teeth): if no direction reaches
+    open space, that vertex cannot be seen from anywhere. A fragment where fewer than 15% of the
+    sampled vertices can be seen is deleted. Measured on the build that produced this rule:
+
+        fragment  4540 verts   17/17 visible   torso, head and neck, kept
+        fragment  2031 verts   17/17 visible   left arm, kept
+        fragment  2031 verts   17/17 visible   right arm, kept
+        fragment   259 verts    0/17 visible   hidden plug at the waist -> deleted
+        fragment   150 verts    0/17 visible   hidden strip at the seat -> deleted
+        fragment    44 verts    4/22 visible   patch under the shirt -> deleted
+        fragment    36 verts    1/18 visible   patch under the jeans -> deleted
+
+    That last row is why the rule is visibility and not size: the scraps are small, but size alone
+    cannot tell a hidden scrap from a small visible part of the body. Visibility can.
+    """
+    import bmesh
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+
+    others = [o for o in bpy.data.objects
+              if o.type == "MESH" and o is not body and len(o.data.polygons) > 50]
+    trees = []
+    for g in others:
+        gb = bmesh.new()
+        gb.from_mesh(g.data)
+        gb.transform(g.matrix_world)
+        trees.append(BVHTree.FromBMesh(gb))
+        gb.free()
+    if not trees:
+        return 0
+    dirs = [Vector(v).normalized() for v in (
+        (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1),
+        (1, 1, 0), (-1, 1, 0), (1, -1, 0), (-1, -1, 0))]
+
+    def visible(p):
+        for d in dirs:
+            blocked = False
+            for t in trees:
+                if t.ray_cast(p + d * 0.002, d, 5.0)[0] is not None:
+                    blocked = True
+                    break
+            if not blocked:
+                return True
+        return False
+
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+    bm.transform(body.matrix_world)
+    bm.verts.ensure_lookup_table()
+    seen = set()
+    comps = []
+    for v in bm.verts:
+        if v.index in seen:
+            continue
+        stack = [v]
+        seen.add(v.index)
+        comp = []
+        while stack:
+            x = stack.pop()
+            comp.append(x)
+            for e in x.link_edges:
+                o = e.other_vert(x)
+                if o.index not in seen:
+                    seen.add(o.index)
+                    stack.append(o)
+        comps.append(comp)
+    comps.sort(key=len, reverse=True)
+
+    doomed_idx = set()
+    report = []
+    for c in comps[1:]:
+        samp = c[:: max(1, len(c) // 16)]
+        seen_n = sum(1 for v in samp if visible(v.co))
+        report.append((len(c), seen_n, len(samp)))
+        if seen_n / float(len(samp)) < visible_limit:
+            doomed_idx.update(v.index for v in c)
+    bm.free()
+
+    log("skin fragment visibility (size, visible, sampled):", report)
+    if not doomed_idx:
+        log("skin shards pruned: 0 of", len(comps) - 1, "fragments")
+        return 0
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in doomed_idx if i < len(bm.verts)],
+                     context="VERTS")
+    bm.to_mesh(body.data)
+    bm.free()
+    body.data.update()
+    log("skin shards pruned:", len(doomed_idx), "verts")
+    return len(doomed_idx)
+
+
+def seat_skin_openings(body, garments, search=0.125, step_mm=4.0, max_steps=8):
+    """Draw the body's uncovered open edges in under the garment that should be covering them.
+
+    Once the skin under the clothing is gone, the remaining skin ends in open edges at the
+    wrists, the ankles and the collar. Those edges belong UNDER the fabric, but the MakeHuman
+    body and the garment are independent surfaces that do not nest exactly, so some stand in
+    open air and read as a hole when a hand turns or a head tilts: 19 of 434 boundary vertices
+    did.
+
+    An earlier version snapped each boundary vertex onto the nearest garment surface and made
+    the problem five times worse (19 -> 187 exposed): the garment is single-sided and not
+    watertight, so "just inside along the normal" sometimes landed outside it. This version does
+    not trust a normal. Each uncovered vertex is stepped toward the mean of its interior
+    neighbours -- the opening shrinks along the limb -- and re-tested until covered. A vertex
+    that cannot be covered is left exactly where it was rather than pushed somewhere worse.
+    """
+    import bmesh
+    from mathutils.bvhtree import BVHTree
+
+    trees = []
+    for g in garments:
+        gb = bmesh.new()
+        gb.from_mesh(g.data)
+        gb.transform(g.matrix_world)
+        trees.append(BVHTree.FromBMesh(gb))
+        gb.free()
+    if not trees:
+        return 0
+
+    def covered(p):
+        for t in trees:
+            loc, _nor, _i, _d = t.find_nearest(p, search)
+            if loc is None:
+                continue
+            # Distance test rather than a normal test: a vertex within 3 mm of the fabric is
+            # under it for any camera that has to look through the fabric to see it.
+            if (p - loc).length < 0.003:
+                return True
+        return False
+
+    bm = bmesh.new()
+    bm.from_mesh(body.data)
+    bm.transform(body.matrix_world)
+    bm.verts.ensure_lookup_table()
+    step = step_mm / 1000.0
+    moved = 0
+    failed = 0
+    for v in bm.verts:
+        if not any(len(e.link_faces) == 1 for e in v.link_edges):
+            continue
+        if covered(v.co):
+            continue
+        inner = [e.other_vert(v).co for e in v.link_edges
+                 if all(len(f.link_faces) == 2 for f in e.other_vert(v).link_edges)]
+        if not inner:
+            failed += 1
+            continue
+        acc = inner[0].copy()
+        for p in inner[1:]:
+            acc += p
+        target = acc / len(inner)
+        start = v.co.copy()
+        ok = False
+        for _ in range(max_steps):
+            d = target - v.co
+            if d.length < 1e-6:
+                break
+            v.co = v.co + d.normalized() * min(step, d.length)
+            if covered(v.co):
+                ok = True
+                break
+        if ok:
+            moved += 1
+        else:
+            v.co = start
+            failed += 1
+    bm.to_mesh(body.data)
+    bm.free()
+    body.data.update()
+    log("boundary verts seated under garments:", moved, "left as found:", failed)
+    return moved
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="game/assets/models/marcus_hero.glb")
@@ -1027,6 +1282,11 @@ def main():
                  and len(p.data.vertices) > 400]
     tuck_crotch_skin(copy)
     delete_body_under_garment(copy, _garments)
+    # Order matters: cull the fragments the deletion leaves behind, then draw the remaining open
+    # edges in under the fabric that is supposed to be covering them.
+    recess_skin_under_garment(copy, _garments)
+    prune_skin_shards(copy)
+    seat_skin_openings(copy, _garments)
     _hair = next((p for p in parts if "afro" in p.name.lower() or "hair" in p.name.lower()), None)
     seat_hair_rim(_hair, copy)
 
