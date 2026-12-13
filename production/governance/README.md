@@ -10,9 +10,26 @@ affected.
 
 | Document | SHA-256 | Role |
 |---|---|---|
-| `LEVERAGE_CINDER_CITY_LOCKED_MASTER_PRODUCTION_SPEC.html` | `5d8cd99792f074815d5a8a02494f9f4a9f97ae8e9725d5ca58b9e74080e52691` | Controlling authority (v1.0, 10 Dec 2026) |
+| `LEVERAGE_CINDER_CITY_COMPLETE_GAME_PRODUCTION_BIBLE_V1_1.html` | `b383a978ffd95c9470510eeaa4547b9baa88755033c9367d20d3f4c9ae5efad6` | **Controlling authority (v1.1).** The single governing document; embeds V10 and R1.6 intact |
+| `LEVERAGE_CINDER_CITY_LOCKED_MASTER_PRODUCTION_SPEC.html` | `5d8cd99792f074815d5a8a02494f9f4a9f97ae8e9725d5ca58b9e74080e52691` | Retained prior master (v1.0, 10 Dec 2026) — V1.1's authority hierarchy (§01) is what binds; this file is kept, never deleted, per the lock rule "retain the prior version and hash" |
 | `LEVERAGE_CINDER_CITY_V10_IMPLEMENTATION_ENCYCLOPEDIA_COMPANION.html` | `86c93cfbfd40d5e613d8410c5e15d7d0cda5d19c97d4bbf6a292645074fd785f` | Canon, 48 dossiers, interludes, endings, systems |
 | `LEVERAGE_CINDER_CITY_R1.6_COMPLETE_ASSET_FIRST_PRODUCTION_DIRECTIVE.html` | `cc6cb8d5ef79f4e22f57ea0909679fa7063389a4c8c07ba28b2e0c801eda3d22` | Assets, research catalogue, 66-run roadmap |
+
+## V1.1 was added 27 November 2026
+
+The directory previously held only the three v1.0-lineage documents. V1.1 — the master the owner actually
+issued, which embeds V10 and R1.6 intact and supersedes agent-specific instructions in the v1.0 line — was
+**missing**. It has been copied in verbatim from the owner's upload, written once, then `chmod a-w`.
+
+The hash was computed **from the copy inside this repository**, which is what the lock rule requires:
+`sha256sum production/governance/LEVERAGE_CINDER_CITY_COMPLETE_GAME_PRODUCTION_BIBLE_V1_1.html` →
+`b383a978ffd95c9470510eeaa4547b9baa88755033c9367d20d3f4c9ae5efad6`. It matches the uploaded original byte
+for byte.
+
+V1.1 §01 states its own hierarchy (user decisions → **this** unified master → V10 → R1.6 → verified repo
+state → agent claims). Where V1.1 and the v1.0 line differ, V1.1 controls. The v1.0 files stay in place
+because the lock rule requires the prior version and its hash to be retained, and because V1.1's §17
+embeds V10/R1.6 with declared hashes that must be independently checkable.
 
 ## Provenance verification performed
 

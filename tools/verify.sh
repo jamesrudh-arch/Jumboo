@@ -9,6 +9,15 @@ GODOT="${GODOT_BIN:-godot}"
 PY="${PYTHON_BIN:-python3}"
 FAIL=0
 
+echo "== governance: the authority copies are unmodified =="
+# V1.1 §01 requires a pristine copy with its SHA-256 recorded and the prior version retained; §17
+# declares the hashes of the two embedded appendices. This checks both, and it can fail: swapping an
+# appendix or flipping one byte in the master turns the gate red (mutation-tested).
+if ! "$PY" tools/pipeline/governance_check.py | tail -2; then
+  echo "GATE FAIL: a governance authority copy is missing or modified"
+  FAIL=1
+fi
+
 echo "== canon + narrative data =="
 if ! "$PY" tools/pipeline/build_city_data.py --check; then
   echo "GATE FAIL: game/data/city.json does not match class-1 canon"; FAIL=1
