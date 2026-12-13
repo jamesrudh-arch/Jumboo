@@ -11,10 +11,19 @@
  },
  "measured": {
   "skin_bound": true,
-  "shell_components": 1,
-  "shell_largest_frac": 1.0,
-  "shell_boundary_edges": 0,
+  "shell_components": 3,
+  "shell_largest_frac": 0.5278,
+  "shell_fractions": [
+   0.5278,
+   0.2361,
+   0.2361
+  ],
+  "shell_boundary_edges": 106,
   "shell_non_manifold_edges": 0,
+  "boundary_loops": 3,
+  "opening_max_gap_mm": 23.8,
+  "opening_verts_over_25mm": 0,
+  "opening_verts": 106,
   "unweighted_verts": 0,
   "limb_nearest_dist": {
    "LeftShoulder": 0.0017,
@@ -37,13 +46,13 @@
    "RightHandPinky1": 0.0003
   },
   "limb_owned_verts": {
-   "LeftShoulder": 107,
-   "LeftArm": 471,
-   "LeftForeArm": 290,
+   "LeftShoulder": 77,
+   "LeftArm": 374,
+   "LeftForeArm": 295,
    "LeftHand": 161,
-   "RightShoulder": 60,
-   "RightArm": 470,
-   "RightForeArm": 309,
+   "RightShoulder": 38,
+   "RightArm": 371,
+   "RightForeArm": 310,
    "RightHand": 161,
    "LeftHandThumb1": 34,
    "LeftHandIndex1": 111,

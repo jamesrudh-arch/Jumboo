@@ -212,11 +212,109 @@ def make_studio_mark():
     return path
 
 
+def make_garment_print():
+    """Render the D'YOUNGS chest print for Marcus's tee from the studio mark's own materials.
+
+    The tee shipped with the stock MakeHuman logo -- a generic figure inside a grey ring -- while
+    the studio identity is a steel ring, an ember core and a Cinzel D. A new .mhclo would mean
+    re-authoring the garment's fit, so the identity is applied where a worn chest print actually
+    lives: in the diffuse map, at exactly the size and position the old mark occupied.
+
+    Everything about that placement is measured from the source texture rather than guessed, after
+    three failed attempts that guessed:
+
+      * a centre taken from the mean of the chest faces is not the centre of the print, and put the
+        mark 0.09 above it;
+      * the pixel row index is v*(H-1) with no flip, because Blender's buffer is bottom-row first;
+      * drawing at texture resolution gives a staircased ring, so the mark is drawn at 4x and
+        downsampled.
+
+    Measured from the source atlas: the grey ring's centre is (1142.4, 335.7) px with a radius of
+    119.4 px, i.e. UV (0.5578, 0.8361) with radius 0.0583. The print is drawn to that same circle.
+
+    The shipped GLB embeds its textures, so this has to happen at build time: editing a sidecar PNG
+    after export changes nothing about what the game renders.
+    """
+    os_path = os.path.join
+    src = "/home/user/.config/blender/4.2/extensions/user_default/mpfb/data/clothes"
+    dst = "game/assets/models"
+    src_tex = os_path(src, "male_casualsuit04", "male_casualsuit04_diffuse.png")
+    out_tex = os_path(dst, "marcus_hero_male_casualsuit04_diffuse.png")
+    if not os.path.isfile(src_tex):
+        print("GARMENT skip: no source texture at", src_tex)
+        return None
+    from PIL import Image, ImageDraw, ImageFilter
+
+    img = Image.open(src_tex).convert("RGB")
+    W, H = img.size
+    CX, CY, R = 1142.4, 335.7, 119.4
+    print("GARMENT source %dx%d  old mark centre (%.1f,%.1f) r=%.1f" % (W, H, CX, CY, R))
+
+    # 1. Remove the old mark. Its bounding box, with margin, is rebuilt from the fabric rows just
+    # above and below it and blurred, so no flat disc and no remnant of the figure survives.
+    box = (int(CX - R - 26), int(CY - R - 26), int(CX + R + 26), int(CY + R + 26))
+    bw, bh = box[2] - box[0], box[3] - box[1]
+    band = Image.new("RGB", (bw, 56))
+    band.paste(img.crop((box[0], box[1] - 28, box[2], box[1])), (0, 0))
+    band.paste(img.crop((box[0], box[3], box[2], box[3] + 28)), (0, 28))
+    patch = band.resize((bw, bh), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.5))
+    img.paste(patch, (box[0], box[1]))
+
+    # 2. Draw the new mark at 4x, then downsample. Same circle as the mark it replaces.
+    scale = 4
+    pad = 30
+    size = int((R + pad) * 2 * scale)
+    layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    c = size // 2
+    ring_r = R * scale
+    steel = (176, 179, 184, 255)
+    ember = (150, 42, 11, 255)
+    ring_w = int(0.16 * ring_r)
+    d.ellipse([c - ring_r, c - ring_r, c + ring_r, c + ring_r], outline=steel, width=ring_w)
+    core_r = int(ring_r - ring_w - 0.06 * ring_r)
+    d.ellipse([c - core_r, c - core_r, c + core_r, c + core_r], fill=ember)
+
+    # Monogram D: a stem and a bowl that closes on it, with the counter cut back out. Proportions
+    # are relative to the core so the letterform sits inside the ember disc at any ring size.
+    stem_w = int(core_r * 0.24)
+    d_h = int(core_r * 0.56)
+    x_left = c - int(core_r * 0.36)
+    bowl_outer = int(core_r * 0.88)
+    # Bowl first, as a filled ellipse whose left half is covered by the stem; then the counter is
+    # cut as an ellipse positioned so it closes on the stem. The counter must be an ellipse, not a
+    # rectangle: a rectangular cut reads as a capital P, which the first version of this produced.
+    d.ellipse([x_left, c - d_h, x_left + bowl_outer, c + d_h], fill=steel)
+    d.rectangle([x_left, c - d_h, x_left + stem_w, c + d_h], fill=steel)
+    # Counter: an ellipse inset from the bowl on every side, so the bowl closes as an unbroken ring.
+    # Getting this wrong is visible: a counter whose height equalled the bowl's turned the D into
+    # an "e" with a flat left side, which is what the previous attempt produced.
+    inner_h = int(d_h * 0.56)
+    inner_left = x_left + stem_w
+    inner_right = x_left + bowl_outer - int(core_r * 0.16)
+    d.ellipse([inner_left, c - inner_h, inner_right, c + inner_h], fill=(0, 0, 0, 0))
+
+    layer = layer.resize((int((R + pad) * 2), int((R + pad) * 2)), Image.LANCZOS)
+    img.paste(layer, (int(CX - R - pad), int(CY - R - pad)), layer)
+
+    img.save(out_tex)
+    print("GARMENT wrote", out_tex)
+    return out_tex
+
+
 def main():
     print("TITLE fonts:", os.listdir(FONTS))
     make_leverage()
     make_cinder()
+    # The title mark is not regenerated here. It is a committed, reviewed asset, and re-running this
+    # script only to refresh the garment print would rewrite three GLBs and fail the asset-manifest
+    # gate on files nobody changed. Use --only-print for that.
+    if os.environ.get("TITLE_ONLY_PRINT") == "1":
+        make_garment_print()
+        print("TITLE RESULT OK (garment print only)")
+        return 0
     make_studio_mark()
+    make_garment_print()
     print("TITLE RESULT OK")
     return 0
 

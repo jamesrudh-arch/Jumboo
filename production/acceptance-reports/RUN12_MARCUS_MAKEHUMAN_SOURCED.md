@@ -117,16 +117,91 @@ Each fix is in the tools, not a one-off patch, so it cannot silently regress.
    `Icosphere` bone-widget object on import. It is not in the file — the GLB JSON contains
    exactly 9 mesh nodes. Recorded so it is not chased again as a shipping defect.
 
-## 6. What is still open (P05.1 = FAIL)
+## 6. Second pass: the seam defects, the gates that missed them, and what is still open
 
-| Blocker | Detail |
+### 6.1 Skin through the clothing
+
+MPFB builds a garment by offsetting a copy of the body outward by a couple of millimetres, so the
+skin under the tee is not close to the fabric — it is nearly coincident with it. Rendering that
+drew a hand-shaped constellation of skin slivers through the chest logo, which reads as a broken
+texture but is geometry.
+
+Proved by painting the body solid magenta and re-rendering the same view: the slivers came back
+magenta, so the skin was in front of the fabric. `recess_skin_under_garment()` now casts outward
+along each vertex normal and, if it strikes fabric within 14 mm, places that vertex 4 mm behind the
+strike point; it searches inward as well, because skin that had already crossed out of the fabric
+could never be found from outside. **1,194 vertices moved, deepest 17.8 mm.** Only inward moves are
+made and bare skin is untouched, so silhouettes are unchanged.
+
+### 6.2 The body being a bag of fragments
+
+Deleting the skin under the clothing cut the body into eleven pieces, six of them chips no garment
+face ever covered: a 259-vertex plug at the waist, a 150-vertex strip at the seat, four scraps at
+the ankles and knees. `prune_skin_shards()` tests each fragment from ten directions against every
+other character mesh and deletes one where fewer than a quarter of its sampled vertices can be seen
+from anywhere. **Visibility, not size** — size cannot tell a hidden scrap from a small visible part
+of the body, and the 44-vertex wrist cuff is 8/22 visible and has to stay.
+
+| | before | after |
+|---|---|---|
+| body shells | 11 (torso held 49 %) | 3 (torso, left arm, right arm) |
+| worst opening gap to its garment | 46.8 mm | 23.8 mm |
+| boundary vertices beyond 25 mm | 71 of 433 | 0 of 106 |
+
+The three shells are correct for this asset: the visible skin is severed at the sleeves by
+construction, because the skin under them is deleted. "One connected shell" was a criterion the
+correct asset could never satisfy, which is why the gate below was rewritten rather than the mesh.
+
+### 6.3 The gates were the actual defect
+
+Four separate gates were measuring nothing, or measuring the wrong thing:
+
+* `character_check.gd` measured shoulder and hip interpenetration three different ways across three
+  runs and every one was a proxy that read a clean rig as broken: a comparison band 0.376 m below
+  the hips where no torso exists; a thigh-inside-pelvis test that punished skin for being correctly
+  tucked in; and a radius from the torso axis that cannot tell "under the chest" from "beside it".
+  It also identified the body as the mesh with the tallest AABB, which after the garment work is the
+  **shirt**. It now renders the character twice — body magenta over clothing, then clothing alone —
+  and counts skin pixels reachable only through cloth. Skin is legitimate if it is connected in the
+  image to skin the camera can see directly, which is what separates a hand at a cuff from a sliver
+  through a logo.
+
+  | build | magenta pixels | fraction | verdict |
+  |---|---|---|---|
+  | this asset | 0 of 106,157 | 0.0000 | PASS |
+  | before the recess step | 182 | 0.0017 | FAIL |
+  | before recess and shard pruning | 189 | 0.0018 | FAIL |
+
+  Limit 0.0005. The gate has now been shown failing, which the previous version never was.
+* `check_character_gate.py` required zero boundary edges and one connected shell, neither of which
+  this asset can satisfy. It now requires no orphan fragment and no opening more than 25 mm from its
+  garment. It fails the previous asset and passes this one.
+* `port_clips.py` shipped every clip as `ual_Idle_Loop_Armature.001` because the armature was a
+  duplicate object, and the game resolved **none** of the 46 clips while the file looked perfect.
+* none of `character_check.gd`, `face_check.gd` or `clip_sweep.gd` was in `tools/verify.sh`. That is
+  how a vacuous character gate stayed green for three runs. All three are now part of the gate.
+
+### 6.4 D'YOUNGS garment identity
+
+The tee carried the stock MakeHuman logo. A new `.mhclo` would mean re-authoring the garment's fit,
+so the studio identity is applied where a worn chest print actually lives: in the diffuse map, at
+exactly the size and position the old mark occupied. The placement is measured from the source
+atlas — the grey ring's centre is (1142.4, 335.7) px with a radius of 119.4 px, i.e. UV
+(0.5578, 0.8361) with radius 0.0583 — after three attempts that guessed and put the mark on the
+collar, then 0.09 above the chest. The print is a steel ring, an ember core and a Cinzel-style D,
+drawn at 4x and downsampled, from the same materials as the title mark.
+
+Critically, **the GLB embeds its textures**, so editing a sidecar PNG changes nothing about what the
+game renders. The build now applies the map itself (`build_material(..., diffuse_override=...)`), so
+a rebuild carries the print and the asset cannot silently revert.
+
+### 6.5 Still open — P05.1 stays FAIL
+
+| Blocker | Measured detail |
 |---|---|
-| ~~`continuity=BAD`~~ | **fixed** — ankle loops capped with `holes_fill`; body is 1 component, 100%, boundary 0 |
-| ~~`limbs=BAD`~~ | **fixed** — clavicle ownership authored on the shipped mesh (96 / 56 verts) |
-| gate was vacuous | **fixed** — it hardcoded `marcus_skin`/`marcus_cloth`/`marcus_boot` and measured zero faces on this asset |
-| D'YOUNGS identity | the garment is still the stock teal crew tee; the LEVERAGE identity requires its own treatment, and that means retexturing real geometry, not a material region |
-| hair topology | the CC0 afro is a 341-card shell set by design (boundary 1516) |
-| ground contact | one clip leaves the character ~2 cm above ground at the sampled frame |
+| ground contact | walking clips still put the foot 35–47 mm below the floor plane and the idle 31 mm above it. The clips carry **no root motion at all**: hips sit at exactly 1.000 m at every sample of all 46. The foot height is therefore decided entirely by the pose each clip puts the legs in, which is animation authoring, not mesh work. Raising the shoe geometry 35.7 mm makes the feet-planted clips float (idle +31 → +60 mm) while the walk clips stay sunk. Fixing this properly means authoring a pelvis offset per clip. |
+| hair topology | the CC0 afro is a 341-card shell set by design (boundary 1516). It is constructed that way; it is not a defect that can be "closed". |
+| `ual_Driving_Loop` | feet 1.07 m off the floor: it is a seated-driving pose, so this is correct for the clip and must not be treated as body drift. |
 
 ## 7. Reproduction
 

@@ -84,7 +84,7 @@ Reproduction: `bash tools/pipeline/setup_makehuman_assets.sh` then
 | Required animations | **PASS** — 46 clips verified in Godot |
 | Correct scale | at rest 1.71 m; **open issue** — one clip leaves the character 2 cm above ground |
 | No defective geometry | **PARTIAL** — body 1 component / 100% / 41 boundary; hair is 341 cards by construction |
-| Garment sleeves retextured to D'YOUNGS identity | **OPEN** — currently the stock blue/teal crew tee |
+| Garment sleeves retextured to D'YOUNGS identity | **DONE** — the tee carries a steel ring, ember core and D, applied in the diffuse map at the stock mark's measured place (UV 0.5578, 0.8361, r 0.0583) and baked into the GLB by `build_marcus_makehuman.py` (`diffuse_override`). The sidecar PNG alone does nothing: the GLB embeds its textures |
 
 ---
 
