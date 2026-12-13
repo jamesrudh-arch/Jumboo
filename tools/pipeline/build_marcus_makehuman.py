@@ -1032,6 +1032,18 @@ def main():
     ap.add_argument("--muscle", type=float, default=0.62)
     ap.add_argument("--weight", type=float, default=0.40)
     ap.add_argument("--age", type=float, default=0.40)
+    # Gender / ethnicity / skin were hardcoded to the hero (gender 1.0, african-male-young,
+    # young_african_male). Every other character in the game is built by this same file, so those three
+    # were blocking the entire named cast - there was no way to produce a female character here at all.
+    ap.add_argument("--gender", type=float, default=1.0,
+                    help="1.0 male, 0.0 female; the macro interpolates the body")
+    ap.add_argument("--ethnicity", default="african",
+                    choices=["african", "asian", "caucasian"])
+    ap.add_argument("--skin", default=None,
+                    help="MPFB skin name, e.g. young_african_male; default derives from "
+                         "ethnicity + gender + age band")
+    ap.add_argument("--tag", default=None,
+                    help="character id written into the GLB extras (e.g. THEO)")
     ap.add_argument("--rig", default="mixamo", choices=["mixamo","game_engine"],
                     help="mixamo keeps the 52 bone names the project clips already use")
     ap.add_argument("--blend", default=None, help="save the working .blend here")
@@ -1065,14 +1077,27 @@ def main():
         HumanObjectProperties.set_value(name, float(value), entity_reference=human)
         TargetService.reapply_macro_details(human)
 
-    for name, value in (("gender", 1.0), ("age", args.age), ("weight", args.weight),
+    for name, value in (("gender", args.gender), ("age", args.age), ("weight", args.weight),
                         ("muscle", args.muscle), ("height", args.height),
                         ("proportions", 0.5)):
         set_macro(name, value)
+    sex = "female" if args.gender < 0.5 else "male"
+    band = "old" if args.age >= 0.75 else ("child" if args.age <= 0.12 else "young")
+    target_name = "%s-%s-%s.target.gz" % (args.ethnicity, sex, band)
     TargetService.load_target(
         human,
-        os.path.join(data_root, "targets", "macrodetails", "african-male-young.target.gz"),
+        os.path.join(data_root, "targets", "macrodetails", target_name),
         weight=1.0)
+    # The ethnicity/sex/age target above is a COMBINED macrodetail target: at weight 1.0 it overwrites
+    # every macro it covers, height included, with its own coordinates. Applying the individual macros
+    # before it therefore did nothing for height - Theo at 0.44 and Theo at 0.66 both measured 1.835 m,
+    # because neither value was reaching the mesh. The macros are re-applied over the target instead,
+    # which is the order MPFB's own UI uses.
+    for name, value in (("gender", args.gender), ("age", args.age), ("weight", args.weight),
+                        ("muscle", args.muscle), ("height", args.height),
+                        ("proportions", 0.5)):
+        set_macro(name, value)
+    log("macro", "gender", args.gender, "height", args.height, "target", target_name)
     bpy.context.view_layer.update()
     log("body verts", len(human.data.vertices))
 
@@ -1089,8 +1114,13 @@ def main():
     assert weighted > 40, "body has no bone weights; deformation would be zero"
 
     # ---- 6: skin -----------------------------------------------------------
-    skin_mhmat = os.path.join(data_root, "skins", "young_african_male",
-                              "young_african_male.mhmat")
+    skin_name = args.skin or "%s_%s_%s" % (band, args.ethnicity, sex)
+    skin_mhmat = os.path.join(data_root, "skins", skin_name, skin_name + ".mhmat")
+    if not os.path.isfile(skin_mhmat):
+        # Fall back explicitly rather than silently exporting an untextured body: an absent skin leaves
+        # the mesh grey, which reads as "untextured placeholder" and is exactly what the acceptance gate
+        # is meant to catch.
+        raise SystemExit("BUILD FAIL: no skin at %s" % skin_mhmat)
     HumanService.set_character_skin(skin_mhmat, human, skin_type="GAMEENGINE")
     log("skin", os.path.basename(skin_mhmat))
 

@@ -83,6 +83,12 @@ run_gd district_check.gd DIST
 echo "== runtime: all six districts load with their acts =="
 run_gd district_tour_check.gd TOUR
 
+echo "== runtime: the opening title stages the ACTUAL cast, in frame and readable =="
+# The title loaded marcus_hero.glb five times and called it the cast. This harness measures each named
+# character's head and feet through the real camera and fails if the cast is duplicated, clipped by the
+# frame edge, buried behind the wordmark, or floating off the floor.
+run_gd title_cast_check.gd TCAST 300
+
 echo "== runtime: the floor is solid in every scene and the player stands on it =="
 run_gd ground_collision_check.gd GROUND
 

@@ -9,8 +9,14 @@ extends Node3D
 ## assets/title/*.glb, lit by real lights with real specular response, seen through a camera that moves.
 ## There is no 2D text overlay anywhere in the sequence — that was the specific failure called out.
 ##
-## The cast stands BEHIND the lockup: Marcus in front, the alley population behind him, each playing a
+## The cast stands BEHIND the lockup: the five named characters V10 fixes, each a distinct MakeHuman
+## humanoid built by tools/pipeline/build_cast.py (theo/nina/lila/mags/ruiz_hero.glb), each playing a
 ## retargeted clip from the 46-clip UAL set, so the title is inhabited rather than a logo on black.
+##
+## This used to load marcus_hero.glb five times at five positions. Five copies of one man is not a cast,
+## and it was invisible in a screenshot because the figures are deliberately silhouetted - the defect only
+## shows up by reading the loader. The requirements the cast placement is answerable to are V10 §01
+## (named cast with distinct biographies) and V10 §10 ("the actual cast behind the title").
 ##
 ## Timing is driven by a phase clock, so the sequence is deterministic and testable rather than relying on
 ## animation player ordering.
@@ -26,7 +32,7 @@ const NEXT_SCENE := "res://scenes/cinematics/opening.tscn"
 @export var auto_advance := true
 
 const TITLE_DIR := "res://assets/title/"
-const MARCUS := "res://assets/models/marcus_ual.glb"
+const CAST_DIR := "res://assets/models/"
 
 ## Phase durations in seconds. V10 asks for the identity to establish before the ~30 s cinematic.
 const PHASES := [
@@ -111,28 +117,56 @@ func _reset_visuals() -> void:
 func _build_cast() -> void:
 	if cast_root == null:
 		return
+	# Placement is authored against Marcus's measured height (1.825 m). The cast heights are measured
+	# after build and asserted by build_cast.py, so these scales are relative, not eyeballed: the model is
+	# imported at true scale and `scale` here only adjusts for the reading of the shot.
+	# Composition notes, measured from captures rather than guessed:
+	#
+	# The wordmark stands at z=0 and scales to 2.0, so its letterforms span roughly y=0.03..1.14 and
+	# x=-6.0..+6.0 as the camera sees them at phase 2. The first pass put the cast at z=-2.9..-9.2, which
+	# pushed five of the six so far back that the letters swallowed them: only three figures read in the
+	# capture, and Marcus - at z=+0.2, in front of the letters but exactly behind the word centre - was
+	# reduced to a head and shoulders above the letter tops. A cast you cannot see is not staged.
+	#
+	# The arrangements below sit in a shallow arc at z=-1.6..-3.0, close enough that heads and shoulders
+	# clear the letter line, and wide enough that the outer figures (Mags, Ruiz) stand clear of the
+	# wordmark entirely. Nobody is exactly behind the word centre.
 	var placements := [
-		{"file": MARCUS, "pos": Vector3(0.0, 0.0, 0.2), "rot_y": 180.0, "scale": 1.55,
+		# Marcus left of centre, nearest the camera of the group: protagonist, and close enough that the
+		# D'YOUNGS-marked tee is readable if the camera ever pushes in.
+		{"file": "marcus_hero.glb", "pos": Vector3(-2.05, 0.0, -1.6), "rot_y": 172.0,
 		 "clip": "ual_Idle_Loop"},
-		{"file": MARCUS, "pos": Vector3(-3.1, 0.0, -3.4), "rot_y": 155.0, "scale": 1.5,
+		# Theo beside him, turned in towards Marcus: the relationship the campaign is about, and the
+		# reason the two read as siblings rather than two more operatives.
+		{"file": "theo_hero.glb", "pos": Vector3(-3.95, 0.0, -2.2), "rot_y": 154.0,
+		 "clip": "ual_Idle_Loop"},
+		# Nina right of centre. She is placed without emphasis: her Mission 38 turn must not be
+		# telegraphed by a composition that singles her out.
+		{"file": "nina_hero.glb", "pos": Vector3(2.15, 0.0, -1.7), "rot_y": 196.0,
 		 "clip": "ual_Walk_Loop"},
-		{"file": MARCUS, "pos": Vector3(3.3, 0.0, -3.8), "rot_y": 205.0, "scale": 1.5,
+		# Lila a step further back on the right: the evidence thread, standing apart from the siblings.
+		{"file": "lila_hero.glb", "pos": Vector3(4.15, 0.0, -2.6), "rot_y": 214.0,
 		 "clip": "ual_Idle_Loop"},
-		{"file": MARCUS, "pos": Vector3(-6.0, 0.0, -7.2), "rot_y": 140.0, "scale": 1.45,
-		 "clip": "ual_Run_Loop"},
-		{"file": MARCUS, "pos": Vector3(6.2, 0.0, -7.6), "rot_y": 220.0, "scale": 1.45,
+		# Mags clear of the wordmark on the far left - she owns a workshop, she is not hiding.
+		{"file": "mags_hero.glb", "pos": Vector3(-5.1, 0.0, -2.9), "rot_y": 150.0,
 		 "clip": "ual_Idle_Loop"},
+		# Ruiz clear of the wordmark on the far right, walking: he is the one who is always moving.
+		{"file": "ruiz_hero.glb", "pos": Vector3(5.1, 0.0, -2.6), "rot_y": 206.0,
+		 "clip": "ual_Walk_Loop"},
 	]
 	var loaded := 0
 	for i in placements.size():
 		var p: Dictionary = placements[i]
-		var inst := _load_glb(p["file"])
+		var inst := _load_glb(CAST_DIR + String(p["file"]))
 		if inst == null:
 			continue
 		inst.name = "Cast_%d" % i
+		# Record the source file on the node. tests/title_cast_check.gd asserts the cast is six DISTINCT
+		# characters by reading this, so the assertion is about what the game loads rather than about
+		# what the test hopes it loads. Five copies of one man still looked like a cast in a screenshot.
+		inst.set_meta("source_file", String(p["file"]))
 		inst.position = p["pos"]
 		inst.rotation_degrees.y = p["rot_y"]
-		inst.scale = Vector3.ONE * float(p["scale"])
 		cast_root.add_child(inst)
 		_apply_silhouette(inst, float(p.get("lift", 0.0)))
 		_play_clip(inst, String(p["clip"]), i * 0.37)
@@ -308,7 +342,7 @@ func _apply_phase(idx: int, t: float) -> void:
 				cinder.scale = Vector3.ONE * lerp(0.9, 1.0, ease_out)
 				cinder.position.y = lerp(-1.75, -1.05, ease_out)
 			if camera:
-				camera.position = Vector3(lerp(0.25, 0.0, ease_out), lerp(0.30, 0.16, ease_out), 6.5)
+				camera.position = Vector3(lerp(0.25, 0.0, ease_out), lerp(0.30, 0.95, ease_out), 6.5)
 				camera.rotation = Vector3(0, lerp(-0.02, 0.0, ease_out), 0)
 		3:
 			# Tagline holds; the camera drifts back so the cast becomes visible behind the lockup.

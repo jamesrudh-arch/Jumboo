@@ -105,3 +105,59 @@ this environment — not that the catalogue was reviewed and rejected.
 Until a catalogue is reachable, no claim of suitability for districts, vehicles, props,
 audio or UI can be made from this environment. That is an evidenced external constraint,
 not an omission.
+
+## Named cast — built 27 November 2026, run 13
+
+The title sequence previously loaded `marcus_hero.glb` five times and called the result "the cast".
+V10 §01 fixes six distinct named characters and V10 §10 requires **the actual cast** behind the title, so
+those five copies satisfied neither. `tools/pipeline/build_cast.py` now builds the five named characters
+that were missing, from the identical CC0 source system as Marcus.
+
+| Asset | Character | Source | Licence | Role |
+|---|---|---|---|---|
+| `theo_hero.glb` | Theo | MakeHuman/MPFB 2.0.18, CC0 base + targets + skins | CC0 (assets), GPL build-time tool | younger brother, captivity, Interlude I6 |
+| `nina_hero.glb` | Nina Okafor "Switch" | as above, female base | CC0 | Open Line, Interlude I3, Mission 38 betrayal |
+| `lila_hero.glb` | Lila Voss | as above | CC0 | evidence chain, Interlude I4 |
+| `mags_hero.glb` | Mags | as above | CC0 | Ashfield workshop, property consequence |
+| `ruiz_hero.glb` | Ruiz | as above | CC0 | boat/vehicle support, Interlude I2 |
+
+**Distinctness is measured, not assumed.** Each character has a different macro build, skin (`mhmat`
+material), hair and wardrobe, and a different measured height. The height is asserted at build time against
+a canon-consistent band, because the height macro is not linear and gender shifts it:
+
+| Character | Macro | Measured height | Band |
+|---|---|---|---|
+| Theo | 0.58 | 1.737 m | 1.60–1.75 |
+| Nina | 0.74 | 1.717 m | 1.62–1.78 |
+| Lila | 0.59 | 1.673 m | 1.66–1.82 |
+| Mags | 0.51 | 1.621 m | 1.55–1.72 |
+| Ruiz | 0.52 | 1.829 m | 1.76–1.92 |
+
+Marcus measures 1.825 m for comparison, so the cast sits in a believable spread around the protagonist
+rather than being one body scaled to different sizes.
+
+### Two defects this work exposed
+
+1. **The height macro was being silently discarded.** `build_marcus_makehuman.py` applied the individual
+   macros and *then* loaded the combined ethnicity/sex/age target at weight 1.0, which overwrites every
+   macro it covers — height included. Theo at 0.44 and Theo at 0.66 both measured exactly 1.835 m. The
+   macros are now re-applied after the target, which is the order MPFB's own UI uses.
+2. **Gender, ethnicity and skin were hardcoded** to the hero (`gender 1.0`, `african-male-young`,
+   `young_african_male`). There was no way to produce a female character from this pipeline at all, so
+   Nina and Mags could not have existed. All three are now parameters, and an absent skin is a hard
+   failure rather than a silent grey export.
+
+### A measurement defect worth recording
+
+The glTF **importer** in Blender creates an `Icosphere` placeholder at the origin for a node it cannot
+map. Measuring character height over every mesh in the imported scene therefore reported a 1.41 m woman as
+2.39 m tall. The measurement was wrong, not the asset. Height is now measured over the `Human*` meshes
+only. The exported GLBs themselves were verified to contain no Icosphere: 62 nodes, 9 meshes, no mesh
+named Icosphere.
+
+### Not done, and not claimed
+
+These are bodies with a working 52-bone mixamo-class rig, skin, hair and wardrobe. They are **not** yet
+the finished characters: Theo and Nina still need face likeness work (only Marcus has the expression
+targets baked and the face gate run against him), and no cast member has dialogue, voice or a captured
+performance. `P05.2` remains IN_PROGRESS for that reason.
