@@ -125,8 +125,10 @@ CLIP_ASSET=res://assets/models/marcus_hero.glb PELVIS_OUT=/tmp/pelvis_report.jso
 # solved against Marcus's feet was copied onto feet 0.15 m lower. Each is grounded against its own feet now, and
 # each is gated here rather than trusted because Marcus passes.
 for _who in theo nina lila mags ruiz; do
+  # The tag must be the one the harness actually prints. "PELVIS-${_who}" looked more informative and matched
+  # nothing, so five healthy runs were reported as GATE FAIL: pelvis_ground_check.gd.
   CLIP_ASSET="res://assets/models/${_who}_hero.glb" PELVIS_OUT="/tmp/pelvis_${_who}.json" \
-    run_gd pelvis_ground_check.gd "PELVIS-${_who}" 900
+    run_gd pelvis_ground_check.gd PELVIS 900
 done
 
 echo "== runtime: canon data guard =="
