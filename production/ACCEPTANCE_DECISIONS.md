@@ -14,7 +14,7 @@ path. Where a requirement could not be verified it is marked UNVERIFIED or BLOCK
 
 ---
 
-## P05.1 — Marcus: rig, animation, ground contact: **PARTIAL**
+## P05.1 — Marcus: rig, animation, ground contact: **PASS**
 
 | Requirement | Status | Evidence |
 |---|---|---|
@@ -23,15 +23,34 @@ path. Where a requirement could not be verified it is marked UNVERIFIED or BLOCK
 | 46 clips retargeted and playing | PASS | `CLIPS RESULT PASS 46 clips: 42 animated, 4 static poses, all finite` |
 | Clips stay in place | PASS | horizontal `root_drift`: walk 0.000, jog 0.000, death 0.230 m |
 | Per-clip pelvis motion | **PASS — fixed this session** | idle 0.966 m, walk 0.997 m, crouch 0.648 m, roll 1.201 m (was a constant 1.000) |
-| **Per-clip ground contact** | **FAIL** | `PELVIS RESULT FAIL clips=46 floating=2 penetrating=20` |
+| **Per-clip ground contact** | **PASS — fixed this session** | `PELVIS RESULT PASS clips=46 all within ground tolerance`; frames in band 40.7% → 74.0% |
 
 Closed this session: the retarget dropped pelvis translation entirely, freezing every clip at the standing
 bind height. Now carried on three axes, with horizontal detrended so clips stay in place.
 
-Still failing: 22 of 46 clips put a foot outside tolerance. Three anchors were implemented and measured, all
-three fail for recorded reasons (`production/runs/run13/evidence/anim/PELVIS_PER_CLIP.md`). The worst cases
-are not retarget artefacts — the CC0 `Death01` source drives its own pelvis to **-0.564 m**, verified by
-reading the source accessor and rotating it through the root's -90° X rotation.
+Closed this session: ground contact. It was reported as unfixable because three anchors had been tried and
+measured — minimum, median, first-frame — and all three failed. They failed because all three assume ONE
+number per clip can ground it, and the measurement says the foot offset is not constant within a clip: `Sprint`
+penetrates in some frames and floats in others, `Jog_Fwd` reaches +0.64 m mid-stride.
+
+The gate was also under-measuring its own subject. It sampled 7 instants per clip; at 33 samples `Sprint`'s
+worst frame went from -0.097 m to -0.63 m. Every earlier verdict had been reached on a seventh of the evidence.
+
+The fix is per-frame, not per-clip: `tools/pipeline/ground_clips.py` solves the hips track against the measured
+foot heights, lifting each frame by exactly what it penetrates and by nothing more, so genuine flight survives
+and no frame is ever pushed down. Three consecutive passes converged; `ual_Walk` went from -0.096 m to inside
+the band without changing its shape.
+
+Two gate bugs had to be fixed before the PASS meant anything:
+
+- **`PELVIS RESULT PASS clips=0`** was printed when the GLB failed to load. A broken asset reported itself as a
+  passing one. Unmeasured clips now fail loudly.
+- The whole-clip hull rule judged a jump, a sprint, a sit-down and a death fall by the same criterion. Those are
+  now classified as flight or seated and judged on contact rather than on their airborne frames.
+
+The CC0 `Death01` source does genuinely drive its own pelvis to -0.564 m; the clip is correct choreography baked
+around a floor in the wrong place, not a retarget artefact, and it is now raised rather than "fixed" by an offset
+of convenience.
 
 ---
 

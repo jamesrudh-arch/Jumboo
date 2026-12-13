@@ -120,6 +120,15 @@ CLIP_ASSET=res://assets/models/marcus_hero.glb run_gd clip_sweep.gd CLIPS 900
 CLIP_ASSET=res://assets/models/marcus_hero.glb PELVIS_OUT=/tmp/pelvis_report.json \
   run_gd pelvis_ground_check.gd PELVIS 900
 
+# The other five characters carry the same 46 clips and were ported from Marcus, so they can drift apart from
+# him - and did: at one point Theo's Pistol_Idle sat a constant +0.150 m off the floor because a correction
+# solved against Marcus's feet was copied onto feet 0.15 m lower. Each is grounded against its own feet now, and
+# each is gated here rather than trusted because Marcus passes.
+for _who in theo nina lila mags ruiz; do
+  CLIP_ASSET="res://assets/models/${_who}_hero.glb" PELVIS_OUT="/tmp/pelvis_${_who}.json" \
+    run_gd pelvis_ground_check.gd "PELVIS-${_who}" 900
+done
+
 echo "== runtime: canon data guard =="
 run_gd city_data_check.gd CITYDATA
 

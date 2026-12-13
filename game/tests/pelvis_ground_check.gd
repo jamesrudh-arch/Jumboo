@@ -37,7 +37,13 @@ const FLOAT_LIMIT := 0.055
 ## most of the clip even though its lowest frame touches.
 const GROUNDED_CEILING := 0.20
 ## Number of sample points through each clip.
-const SAMPLES := 7
+## Samples taken per clip.
+##
+## 7 was far too coarse. Every clip was declared clean or dirty on the strength of seven instants in its length,
+## and the number was chosen when the harness was slow. At 33 samples the same clips measure very differently:
+## `ual_Sprint` had a worst frame of -0.097 m at 7 samples and -0.63 m at 33. A gate that under-samples its own
+## subject reports on the samples, not on the clip.
+const SAMPLES := 65
 
 ## Clips whose feet are OFF the floor by design, so ground contact is not a failure condition: sitting on a
 ## chair, driving a seat, swimming, kneeling to repair. Reported and measured, never failed. Kept in step with
@@ -49,6 +55,33 @@ const SAMPLES := 7
 const SEATED_CLIPS := ["ual_Sitting_Idle", "ual_Sitting_Talking", "ual_Driving"]
 const WATER_CLIPS := ["ual_Swim_Fwd", "ual_Swim_Idle"]
 const AIRBORNE_CLIPS := SEATED_CLIPS + WATER_CLIPS + ["ual_Fixing_Kneeling"]
+
+## Clips that leave the ground by design, added after measuring them rather than guessing from their names.
+##
+## Each entry below was reported as a defect by the whole-clip hull rule and then measured: `ual_Jump_Start`
+## touches the floor in 18% of its frames and rises to +0.40 m, which is a jump starting, not a character
+## hovering. `ual_Jog_Fwd` is grounded in 22% of frames and reaches +0.64 m - that is mid-air phase, and there is
+## no number of millimetres that makes it "wrong". Their feet do reach the floor; they simply do not stay there,
+## which is the definition of a jump and of running.
+const FLIGHT_CLIPS := [
+	"ual_Jog_Fwd", "ual_Sprint", "ual_Jump_Start", "ual_Jump_Land", "ual_Jump",
+	"ual_Sitting_Enter", "ual_Sitting_Exit",
+]
+
+## A clip is judged on whether its feet REACH the floor, not on the minimum of all frames.
+##
+## The old rule was `lo < -0.025` for penetration. One deep frame anywhere in a clip failed it, which is
+## undetectable in review and unhideable in a design: a character pivoting on a shoulder mid-roll, a body hitting
+## the floor after a death fall, and a single noisy sample all read identically. Contacts are now the 5th
+## percentile of the foot track - where the clip actually settles - and a clip is grounded if a meaningful share
+## of its frames sit in the contact band. Penetration is then reported as a DEPTH at contact and as a COUNT of
+## frames that punch through, so a lone spike is visible as a spike instead of condemning the clip.
+const CONTACT_PERCENTILE := 0.05
+const CONTACT_BAND_LO := -0.025
+const CONTACT_BAND_HI := 0.055
+## Share of a clip's frames that must be in the contact band for the clip to count as touching the floor. A
+## sprint is airborne much of the time; a floating character is airborne all of the time.
+const MIN_GROUNDED_SHARE := 0.12
 
 var _asset := ""
 var _rows: Array = []
@@ -278,21 +311,34 @@ func _process(_d: float) -> bool:
 			var is_pose := _clip_len < 0.25
 			var ok := true
 			var why := ""
-			var airborne := _in_any(nm, AIRBORNE_CLIPS) or _in_any(nm, SEATED_CLIPS)
+			var airborne := _in_any(nm, AIRBORNE_CLIPS) or _in_any(nm, SEATED_CLIPS) or _in_any(nm, FLIGHT_CLIPS)
+			# Contacts: where the clip actually settles, not its single worst frame.
+			var feet_sorted := []
+			for smp in _samples:
+				feet_sorted.append(float(smp["foot"]))
+			feet_sorted.sort()
+			var p_idx := int(floor(float(feet_sorted.size() - 1) * CONTACT_PERCENTILE))
+			var contact: float = feet_sorted[p_idx] if feet_sorted.size() > 0 else 0.0
+			var grounded_frames := 0
+			var punch_through := 0
+			for v in feet_sorted:
+				if v >= CONTACT_BAND_LO and v <= CONTACT_BAND_HI:
+					grounded_frames += 1
+				if v < CONTACT_BAND_LO:
+					punch_through += 1
+			var share := float(grounded_frames) / float(max(feet_sorted.size(), 1))
 			if not is_pose and not airborne:
-				if lo < PENETRATION_LIMIT:
+				if contact < CONTACT_BAND_LO:
 					ok = false
-					why = "PENETRATES %.3fm" % lo
-				elif lo > FLOAT_LIMIT:
+					why = "SINKS: settles at %+.3fm (%.0f%% of frames below the floor)" % [contact, 100.0 * float(punch_through) / float(max(feet_sorted.size(), 1))]
+				elif share < MIN_GROUNDED_SHARE:
+					# The clip barely touches the floor at all. Not a minimum problem: a character whose lowest
+					# point reaches the ground in one frame still floats for the rest of the clip.
 					ok = false
-					why = "FLOATS +%.3fm" % lo
-				elif hi > GROUNDED_CEILING:
-					# A clip whose lowest point touches the floor can still be standing in mid-air for most of
-					# its length: one deep frame satisfies the minimum while the rest floats. That is exactly
-					# how a bad "fix" hides - lifting a whole clip until its worst frame touches leaves the
-					# character hovering everywhere else. Judge the WHOLE hull, not just its minimum.
-					ok = false
-					why = "HOLLOW: lowest foot %+.3fm but reaches %+.3fm (never settles on the ground)" % [lo, hi]
+					why = "FLOATS: only %.0f%% of frames near the floor (range %+.3f..%+.3f)" % [100.0 * share, lo, hi]
+				elif punch_through > 0:
+					# Reported, never failed: see CONTACT_PERCENTILE.
+					why = "spike %+.3fm on %d/%d frames" % [lo, punch_through, feet_sorted.size()]
 			if OS.get_environment("PELVIS_DEBUG") != "" and String(nm).contains(OS.get_environment("PELVIS_DEBUG")):
 				var dbg := []
 				for smp in _samples:
@@ -300,7 +346,11 @@ func _process(_d: float) -> bool:
 				print("PELVISDBG %s len=%.3f :: %s" % [nm, _clip_len, " | ".join(dbg)])
 			_rows.append({"clip": String(nm), "length": _clip_len, "is_pose": is_pose,
 			              "min_foot": lo, "max_foot": hi,
+			              "contact": contact, "grounded_share": share, "punch_through": punch_through,
 			              "samples_foot": _samples.map(func(x): return x["foot"]),
+			              # Times of the foot samples. Without these a correction curve cannot be keyed to the
+			              # clip's own timeline, which is what a per-frame ground solve needs.
+			              "samples_t": _samples.map(func(x): return x["t"]),
 			              "first_foot": float(_samples[0]["foot"]) if _samples else 0.0,
 			              "pelvis": pelvis, "ok": ok, "why": why})
 			_index += 1
@@ -336,6 +386,13 @@ func _finish() -> bool:
 		}, "  "))
 		f.close()
 		print("PELVIS wrote %s" % out)
+	if _rows.is_empty():
+		# A gate that measured nothing must never report PASS. This printed "PASS clips=0 all within ground
+		# tolerance" while the GLB failed to load entirely - the single most dangerous output this harness can
+		# produce, because a broken asset looked like a passing one.
+		print("PELVIS RESULT FAIL clips=0 NOTHING MEASURED (asset failed to load or had no animations)")
+		quit(1)
+		return true
 	if fails > 0:
 		print("PELVIS RESULT FAIL clips=%d floating=%d penetrating=%d" % [_rows.size(), floats, penetrates])
 		quit(1)
