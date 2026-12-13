@@ -28,6 +28,9 @@ signal cue(index: int, speaker: String, line: String)
 ## drove them: Marcus spoke eleven lines with a completely motionless face. The driver derives mouth shapes from
 ## the phonemes of the actual cue text and blinks on its own clock, so the face is alive while listening too.
 const FacialPerformance = preload("res://scripts/facial_performance.gd")
+
+## Audio. The opening ran as a silent film: no ambience, no bed, no rings, and no voice for eleven captions.
+const AudioDirector = preload("res://scripts/audio_director.gd")
 signal request_restart
 signal finished
 
@@ -133,6 +136,7 @@ const NEXT_SCENE := "res://scenes/ashfield.tscn"
 
 var _face: Node
 var _face_bound := false
+var _audio: Node
 @onready var bulb: SpotLight3D = $BulbLight
 @onready var window_light: SpotLight3D = $WindowLight
 @onready var fill: OmniLight3D = $Fill
@@ -155,6 +159,7 @@ func _ready() -> void:
 	SHOTS = _build_shots()
 	_load_set()
 	_load_marcus()
+	_bind_audio()
 	_apply_shot("establish", 0.0)
 	running = true
 	if subtitles and subtitles.has_method("set_hint"):
@@ -172,7 +177,28 @@ func _process(delta: float) -> void:
 
 ## Advance the face by the same delta the cinematic advanced. Kept inside the master clock so headless frames
 ## that are not 1/60 s still drive the face at the right rate.
+## The mix. One director for the whole sequence; bound at ready so the bed and the room start with the film.
+func _bind_audio() -> void:
+	if _audio != null:
+		return
+	_audio = AudioDirector.new()
+	_audio.name = "Audio"
+	add_child(_audio)
+	if _audio.has_method("_ready"):
+		_audio._ready()
+	if _audio.has_method("drive_externally"):
+		_audio.drive_externally()
+	if _audio.has_method("start_bed"):
+		_audio.start_bed()
+
+
+func audio_bound() -> bool:
+	return _audio != null
+
+
 func _drive_face(dt: float) -> void:
+	if _audio != null and _audio.has_method("tick"):
+		_audio.tick(dt)
 	if not _face_bound:
 		return
 	if _face != null and _face.has_method("tick"):
@@ -250,6 +276,12 @@ func _fire_cues(t: float) -> void:
 			# the caller's lines onto Marcus's face would look like a badly dubbed film.
 			if String(c["speaker"]) == "MARCUS" and _face != null:
 				_face.speak(line, maxf(float(c["dur"]), 0.4))
+			if _audio != null:
+				_audio.speak_voice(line, maxf(float(c["dur"]), 0.4), String(c["speaker"]))
+				# The phone beats are the only story events the audience cannot see happen, so they are the
+				# ones that most need a sound.
+				if String(c["shot"]) == "phone" and String(c["speaker"]) == "MARCUS":
+					_audio.play("ring")
 			# During a call, Marcus reacts: he is not standing still while a stranger talks about his brother.
 			if String(c["speaker"]) == "UNKNOWN CALLER":
 				_react_marcus()

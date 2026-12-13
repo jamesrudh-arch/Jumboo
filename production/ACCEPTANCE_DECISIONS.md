@@ -68,19 +68,29 @@ Distinct appearance plus body animation is a cast that moves; it is not yet a ca
 |---|---|---|
 | Title composition: wordmark + 6-person cast | PASS | `production/runs/run13/evidence/title/cast_likeness_12s.png` |
 | Cast in frame, unburied, grounded | PASS | `TCAST RESULT PASS checks=20` (heads 40–72 px clear of the wordmark) |
-| Opening plays story beats and hands over | PASS | `OPENING RESULT PASS checks=31`, finishes on its own at `clock=46.6` |
+| Opening plays story beats and hands over | PASS | `OPENING RESULT PASS checks=33`, finishes on its own at `clock=46.6` |
 | Dialogue cues | PASS | `cues_fired count=11`; Marcus, Caller, Vane, Augustin, Nina and Theo all speak |
 | Story beats | PASS | `beat_theo_alive`, `beat_stripped_room`, `beat_forced_window`, `beat_blue_ledger`, `beat_footprints` |
 | **Captions** | **PASS** | `cinematic_subtitles.gd` + `caption_data lines=11`; cleared at end (`subtitle_cleared`) |
-| **Audio** | **PARTIAL** | `audio_director.gd` synthesises ambience and SFX via `AudioStreamGenerator`; wired into `ashfield.tscn` and `mission.tscn`, but **not** into the opening cinematic |
+| **Audio** | **PASS — fixed this session** | `OPENAU RESULT PASS checks=12`: ambience playing, looping tension bed (`loop=1`), a voice per line (`voice_starts=26`), new `ring`/`door` story SFX; bed restores to −21 dB after dialogue |
 | **Cast reveals** | **PASS — fixed this session** | all six GLBs carry 46 clips; `TCAST ok cast_animated unanimated=[]` |
 | **City establishing shots** | **PARTIAL** | `CAPTURE RESULT PASS 6/6 districts`; no establishing-shot sequence in the opening itself |
 | **Facial coverage** | **PASS — fixed this session** | `facial_performance.gd` drives all 34 FACS targets from the cue text; every MARCUS line calls `speak(line, dur)` |
 | **Animation integration** | **PARTIAL** | Marcus animated *and* now facially performing in the opening; the other five are animated only in the title |
 
-Why PARTIAL: the sequence genuinely plays, speaks, captions and hands over — that is real work, and the earlier
-"FAIL" in this file was a misreading. What still blocks PASS is now a single concrete gap: **no audio in the
-opening**. Facial performance and cast animation both closed this session.
+Why still PARTIAL: every headline capability the milestone names now exists and is gated — the sequence plays,
+speaks, captions, performs facially, is audible, and hands over. Two items remain open, and neither is a
+missing capability:
+
+- **Cast reveals** are gated in the *title* (`cast_animated`), and the five non-Marcus characters are animated
+  there, but the opening itself stages only Marcus.
+- **City establishing shots** exist as captured districts (`CAPTURE RESULT PASS 6/6`), not as an
+  establishing-shot sequence inside the opening.
+
+Calling P10.1 PASS on the strength of six green gates would be the same error as calling it FAIL on a misread
+`find`. The milestone's own text asks for the reveals and the establishing shots *in the opening*, and they are
+not there. This is therefore **PARTIAL with no functional defect outstanding** — the remaining work is
+composition, not repair.
 
 ---
 

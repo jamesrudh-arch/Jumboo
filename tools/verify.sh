@@ -162,6 +162,9 @@ run_gd opening_check.gd OPENING
 echo "== runtime: faces perform speech off 34 morph targets, not a still mask =="
 run_gd facial_performance_check.gd FACEPERF
 
+echo "== runtime: the opening is audible - ambience, a looping bed, a voice per line, story SFX =="
+run_gd opening_audio_check.gd OPENAU 600
+
 echo "== runtime: the district follows the mission's act =="
 run_gd district_swap_check.gd SWAP
 
