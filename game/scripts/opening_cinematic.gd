@@ -37,37 +37,43 @@ signal finished
 const ROOM := "res://assets/models/m01_room_intro.glb"
 const YARD := "res://assets/models/m01_yard_intro.glb"
 const MARCUS := "res://assets/models/marcus_hero.glb"
+## The district, for the establishing shot. The canon opening is D'Youngs -> LEVERAGE -> establishing shot ->
+## call; this was the missing third beat, and the sequence used to start indoors with no sense of where it is.
+const CITY := "res://assets/models/ashfield_buildings.glb"
 
 ## Every cue: t = start second, dur = how long it holds, speaker, line, and the shot it belongs to.
 ## A shot change is authored as `shot`, so dialogue and camera cannot drift apart.
 const CUES := [
-	{"t": 0.0, "dur": 0.0, "shot": "establish", "speaker": "", "line": ""},
-	{"t": 2.6, "dur": 3.0, "shot": "door", "speaker": "MARCUS",
+	# The film opens on the street. Six seconds with no dialogue: the audience needs to see where this is
+	# before it meets anyone, and the canon asks for an establishing shot between the branding and the call.
+	{"t": 0.0, "dur": 0.0, "shot": "city", "speaker": "", "line": ""},
+	{"t": 6.0, "dur": 0.0, "shot": "establish", "speaker": "", "line": ""},
+	{"t": 8.6, "dur": 3.0, "shot": "door", "speaker": "MARCUS",
 	 "line": "Theo? ... I'm back. Theo."},
-	{"t": 6.2, "dur": 3.2, "shot": "room", "speaker": "MARCUS",
+	{"t": 12.2, "dur": 3.2, "shot": "room", "speaker": "MARCUS",
 	 "line": "They didn't take his things. They took the time he had left."},
-	{"t": 10.0, "dur": 2.6, "shot": "window", "speaker": "MARCUS",
+	{"t": 16.0, "dur": 2.6, "shot": "window", "speaker": "MARCUS",
 	 "line": "Latch is torn off from the outside. Nobody came in through the door."},
-	{"t": 13.2, "dur": 0.9, "shot": "phone", "speaker": "", "line": ""},
-	{"t": 14.1, "dur": 3.4, "shot": "phone", "speaker": "MARCUS",
+	{"t": 19.2, "dur": 0.9, "shot": "phone", "speaker": "", "line": ""},
+	{"t": 20.1, "dur": 3.4, "shot": "phone", "speaker": "MARCUS",
 	 "line": "Still charging. He'd have taken it. He wouldn't have left it."},
-	{"t": 17.9, "dur": 0.3, "shot": "phone", "speaker": "", "line": ""},        # the ring
-	{"t": 18.6, "dur": 3.6, "shot": "phone_low", "speaker": "UNKNOWN CALLER",
+	{"t": 23.9, "dur": 0.3, "shot": "phone", "speaker": "", "line": ""},        # the ring
+	{"t": 24.6, "dur": 3.6, "shot": "phone_low", "speaker": "UNKNOWN CALLER",
 	 "line": "You're standing in his room. Put your hand on the window frame."},
-	{"t": 22.6, "dur": 2.2, "shot": "phone_low", "speaker": "MARCUS",
+	{"t": 28.6, "dur": 2.2, "shot": "phone_low", "speaker": "MARCUS",
 	 "line": "Who is this."},
-	{"t": 25.2, "dur": 4.4, "shot": "marcus", "speaker": "UNKNOWN CALLER",
+	{"t": 31.2, "dur": 4.4, "shot": "marcus", "speaker": "UNKNOWN CALLER",
 	 "line": "Someone who knows what he was doing at two this morning. He's alive. That's all you get."},
-	{"t": 30.0, "dur": 3.0, "shot": "marcus", "speaker": "MARCUS",
+	{"t": 36.0, "dur": 3.0, "shot": "marcus", "speaker": "MARCUS",
 	 "line": "Then you'll want something from me. Say what it is."},
-	{"t": 33.4, "dur": 3.6, "shot": "window_out", "speaker": "UNKNOWN CALLER",
+	{"t": 39.4, "dur": 3.6, "shot": "window_out", "speaker": "UNKNOWN CALLER",
 	 "line": "Look at the gate. Count the prints. One set in. None out."},
-	{"t": 37.4, "dur": 2.8, "shot": "window_out", "speaker": "MARCUS",
+	{"t": 43.4, "dur": 2.8, "shot": "window_out", "speaker": "MARCUS",
 	 "line": "You were in the yard."},
-	{"t": 40.6, "dur": 3.2, "shot": "marcus", "speaker": "UNKNOWN CALLER",
+	{"t": 46.6, "dur": 3.2, "shot": "marcus", "speaker": "UNKNOWN CALLER",
 	 "line": "I was in the yard. Now bring me the Blue Ledger, or he stops being alive."},
-	{"t": 44.2, "dur": 2.4, "shot": "marcus", "speaker": "", "line": ""},
-	{"t": 46.6, "dur": 0.0, "shot": "end", "speaker": "", "line": ""},
+	{"t": 50.2, "dur": 2.4, "shot": "marcus", "speaker": "", "line": ""},
+	{"t": 52.6, "dur": 0.0, "shot": "end", "speaker": "", "line": ""},
 ]
 
 ## Shots are authored in BLENDER coordinates, because that is the space the room was modelled in and the
@@ -88,6 +94,14 @@ var SHOTS := {}
 ## expression, and duplicating the conversion by hand is how the shots got mirrored in the first place.
 func _build_shots() -> Dictionary:
 	var d := {
+	# Opening the film on the district, not inside a bedroom. Down the street between two rows of buildings:
+	# the camera slides forward and settles, which is the whole job of an establishing shot.
+	# NOTE: city-coordinate shots are authored directly in Godot space, not through _bl(). The _bl() helper
+	# converts Blender space to Godot space and exists for the interior, whose numbers were checked against the
+	# modelled room; running the city numbers through it put the camera inside a rooftop.
+	"city": {"from": Vector3(16.0, 30.0, 46.0), "to": Vector3(16.0, 26.0, 30.0),
+	         "look_from": Vector3(16.0, 6.0, -60.0), "look_to": Vector3(16.0, 4.5, -40.0), "fov": 55.0,
+	         "city": true, "far": 5000.0},
 	# From outside the open doorway, looking in. The room reads dark; the hallway is behind the camera.
 	"establish": {"from": _bl(-5.4, -0.30, 1.98), "to": _bl(-4.3, -0.10, 1.78),
 	              "look_from": _bl(-2.30, 0.30, 1.32), "look_to": _bl(-1.60, 0.55, 1.22), "fov": 48.0},
@@ -118,13 +132,17 @@ func _build_shots() -> Dictionary:
 	}
 	return d
 
-const SHOT_ORDER := ["establish", "door", "room", "window", "phone", "phone_low",
+const SHOT_ORDER := ["city", "establish", "door", "room", "window", "phone", "phone_low",
                      "marcus", "window_out", "end"]
 
 ## Where the opening hands off when it ends: the first playable mission, in the real district.
 ## This constant is the contract the title -> cinematic -> gameplay chain rests on. It is asserted by
 ## opening_check.gd, which previously "verified" the handoff by checking that the opening scene ITSELF
 ## existed - a tautology that passed while nothing linked the cinematic to gameplay at all.
+## Total length of the film. The establishing shot shifted every cue by six seconds, and the finish test
+## was a hand-written 46.6 that would have cut the ending off mid-line.
+const END := 52.6
+
 const NEXT_SCENE := "res://scenes/ashfield.tscn"
 
 ## Set false by tests and by any caller that wants to drive the clock by hand without leaving the scene.
@@ -136,6 +154,10 @@ const NEXT_SCENE := "res://scenes/ashfield.tscn"
 
 var _face: Node
 var _face_bound := false
+var _city: Node3D
+var _daylight: DirectionalLight3D
+var _env_room: Environment
+var _env_city: Environment
 var _audio: Node
 @onready var bulb: SpotLight3D = $BulbLight
 @onready var window_light: SpotLight3D = $WindowLight
@@ -160,7 +182,9 @@ func _ready() -> void:
 	_load_set()
 	_load_marcus()
 	_bind_audio()
-	_apply_shot("establish", 0.0)
+	# Start on the film's FIRST shot as authored in CUES. Both of these used to hard-code "establish", which
+	# silently skipped the establishing shot even after it was added to the list.
+	_apply_shot(String(CUES[0]["shot"]), 0.0)
 	running = true
 	if subtitles and subtitles.has_method("set_hint"):
 		subtitles.set_hint("Hold X to skip")
@@ -216,7 +240,7 @@ func advance(dt: float) -> void:
 	_fire_cues(clock)
 	_drive_lighting(clock)
 	_drive_animation(clock)
-	if clock >= 46.6:
+	if clock >= END:
 		_finish()
 
 
@@ -224,7 +248,7 @@ func skip() -> void:
 	if skipped:
 		return
 	skipped = true
-	clock = 46.6
+	clock = END
 	_finish()
 
 
@@ -312,15 +336,84 @@ func _apply_shot(name: String, t: float) -> void:
 	var e: float = 1.0 - pow(1.0 - u, 3.0)
 
 	if camera:
+		# An establishing shot looks across 150 m of street; the interior near plane is fine but the far plane
+		# has to reach past the district or the shot frames empty sky.
+		camera.far = float(s.get("far", 400.0))
 		camera.position = (s["from"] as Vector3).lerp(s["to"] as Vector3, e)
 		camera.fov = float(s["fov"])
 		var target := (s["look_from"] as Vector3).lerp(s["look_to"] as Vector3, e)
 		camera.look_at(target, Vector3.UP)
 
 
+## Show the district for the establishing shot and the room for everything else.
+##
+## Both are always loaded; only visibility changes. Streaming the city in on the first frame would show the
+## first second of the film with an empty world, and an establishing shot that starts empty is worse than none.
+func _show_city(on: bool) -> void:
+	if _city == null:
+		var inst := _load_glb(CITY)
+		if inst == null:
+			push_warning("Opening: the city failed to load, so the establishing shot has nothing in it")
+			return
+		_city = inst
+		_city.name = "City"
+		_city.visible = false
+		add_child(_city)
+	_city.visible = on
+	# The interior is lit by a bulb, a window shaft and a fill: at 30 m up a street none of them reaches, and the
+	# establishing shot rendered as a black outline of rooftops. Daylight belongs to the exterior shot only.
+	if _daylight == null:
+		_daylight = DirectionalLight3D.new()
+		_daylight.name = "Daylight"
+		add_child(_daylight)
+	_daylight.visible = on
+	_daylight.light_energy = 2.4 if on else 0.0
+	_daylight.rotation_degrees = Vector3(-42, -128, 0)
+	# The room's own lights have no business illuminating a city block.
+	for l in [bulb, window_light, fill, ring_light]:
+		if l != null:
+			l.visible = not on
+	# ...and neither does its near-black night environment. The interior is a lit room with fog and glow; the
+	# street needs a sky, or the establishing shot is buildings floating in black.
+	var we := get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if we != null:
+		if _env_room == null:
+			_env_room = we.environment
+		we.environment = _city_environment() if on else _env_room
+	if set_root != null:
+		set_root.visible = not on
+	if marcus_root != null:
+		marcus_root.visible = not on
+
+
+## Daytime environment for the exterior, built once. Kept in code rather than as a second .tscn resource so the
+## values sit next to the shot that needs them.
+func _city_environment() -> Environment:
+	if _env_city != null:
+		return _env_city
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color(0.46, 0.53, 0.63)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.62, 0.68, 0.78)
+	e.ambient_light_energy = 1.05
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.fog_enabled = true
+	e.fog_light_color = Color(0.56, 0.62, 0.70)
+	e.fog_density = 0.0016
+	e.ssao_enabled = true
+	e.ssao_intensity = 1.1
+	e.ssao_radius = 1.8
+	_env_city = e
+	return e
+
+
 func _on_shot_change(name: String) -> void:
+	_show_city(name == "city")
 	# Marcus has one specific action per shot. This is what keeps him from being furniture.
 	match name:
+		"city":
+			pass
 		"establish":
 			_play("Idle")
 			if _marcus: _marcus.position = _bl(-2.35, -1.55, 0.0)
@@ -500,4 +593,6 @@ func start_from_beginning() -> void:
 	running = true
 	_cue_shown = -1
 	shot = ""
-	_apply_shot("establish", 0.0)
+	# Start on the film's FIRST shot as authored in CUES. Both of these used to hard-code "establish", which
+	# silently skipped the establishing shot even after it was added to the list.
+	_apply_shot(String(CUES[0]["shot"]), 0.0)

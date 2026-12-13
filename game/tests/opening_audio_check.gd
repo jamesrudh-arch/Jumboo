@@ -14,9 +14,13 @@ var _voice_starts := 0
 var _sfx_plays := 0
 var _last_voice := ""
 var _shot_seen := {}
+var _end := 0.0
 
 func _initialize() -> void:
 	_seq = load("res://scenes/cinematics/opening.tscn").instantiate()
+	# Walk to the film's OWN end, not a constant. This harness stopped at 46.7 s while the film ran to 52.6 s, so
+	# it sampled the mix mid-line and reported the bed as stuck ducked - a defect in the test, not the audio.
+	_end = float(_seq.END)
 	_seq.manual_clock = true
 	root.add_child(_seq)
 
@@ -86,7 +90,7 @@ func _process(d: float) -> bool:
 	var a = _seq.get("_audio")
 	# One second of film per frame-set, in small steps, so cue edges are crossed the way a viewer crosses them.
 	var step := 1.0 / 60.0
-	var target := minf(_t + 1.0, 46.7)
+	var target := minf(_t + 1.0, _end)
 	while _t < target:
 		_seq.advance(step)
 		_t += step
@@ -97,7 +101,7 @@ func _process(d: float) -> bool:
 				_shot_seen[track + str(int(_t * 2))] = true
 				_voice_starts += 1
 				_last_voice = track
-	if _t >= 46.7:
+	if _t >= _end:
 		_ok("voice_plays_during_lines", _voice_starts >= 5, "starts=%d" % _voice_starts)
 		_finish()
 		return true

@@ -87,7 +87,10 @@ func _run() -> void:
 	# --- story beats: walk the clock and record every cue actually fired --------------------------
 	_seq.cue.connect(func(i, sp, ln): _cues.append({"i": i, "speaker": sp, "line": ln}))
 	var t := 0.0
-	while t < 47.0:
+		# Read the film's own length instead of hard-coding it. The establishing shot moved every cue six seconds
+		# later, and a harness with its own 47.0 stopped walking the clock before the film ended - so it reported
+		# both "did not finish" and "subtitle left on screen", neither of which was a defect in the film.
+	while t < float(_seq.END) + 4.0:
 		_seq.advance(0.05)
 		t += 0.05
 	_ok("cues_fired", _cues.size() == 11, "count=%d" % _cues.size())
@@ -159,6 +162,34 @@ func _run() -> void:
 		if not c.has("dur"):
 			has_dur = false
 	_ok("cue_timings_present", has_dur)
+	# The canon opening is D'Youngs -> LEVERAGE -> establishing shot -> call. The third beat used to be missing
+	# entirely: the film started inside a bedroom with no sense of where it was.
+	var has_city := false
+	for c in _seq.CUES:
+		if String(c["shot"]) == "city":
+			has_city = true
+	_ok("establishing_shot_present", has_city, "first shot=%s" % String(_seq.CUES[0]["shot"]))
+	var city: Node3D = _seq.get("_city")
+	_ok("city_loaded", city != null, "node=%s" % str(city != null))
+	if city != null:
+		# Visible during the establishing shot and hidden afterwards, or the room plays inside a city block.
+		#
+		# The clock must be RESET first. An earlier check in this file already ran the film to its end, and
+		# advance() is a no-op once `running` is false - so this loop walked zero frames, the shot stayed on
+		# "end", and the assertion failed while the sequence was in fact correct.
+		_seq.start_from_beginning()
+		var vis_at_city := false
+		var vis_after := true
+		var ct := 0.0
+		while ct < float(_seq.END):
+			_seq.advance(1.0 / 30.0)
+			ct += 1.0 / 30.0
+			if String(_seq.shot) == "city":
+				vis_at_city = vis_at_city or city.visible
+			else:
+				vis_after = vis_after and not city.visible
+		_ok("city_visible_only_for_its_shot", vis_at_city and vis_after,
+			"during=%s after=%s" % [str(vis_at_city), str(vis_after)])
 
 
 func _finish() -> void:

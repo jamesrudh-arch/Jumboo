@@ -86,30 +86,32 @@ Distinct appearance plus body animation is a cast that moves; it is not yet a ca
 | Requirement | Status | Evidence |
 |---|---|---|
 | Title composition: wordmark + 6-person cast | PASS | `production/runs/run13/evidence/title/cast_likeness_12s.png` |
-| Cast in frame, unburied, grounded | PASS | `TCAST RESULT PASS checks=20` (heads 40–72 px clear of the wordmark) |
-| Opening plays story beats and hands over | PASS | `OPENING RESULT PASS checks=33`, finishes on its own at `clock=46.6` |
+| Cast in frame, unburied, grounded | PASS | `TCAST RESULT PASS checks=21` (heads 40–72 px clear of the wordmark) |
+| Opening plays story beats and hands over | PASS | `OPENING RESULT PASS checks=36`, finishes on its own at `clock=52.6` |
 | Dialogue cues | PASS | `cues_fired count=11`; Marcus, Caller, Vane, Augustin, Nina and Theo all speak |
 | Story beats | PASS | `beat_theo_alive`, `beat_stripped_room`, `beat_forced_window`, `beat_blue_ledger`, `beat_footprints` |
 | **Captions** | **PASS** | `cinematic_subtitles.gd` + `caption_data lines=11`; cleared at end (`subtitle_cleared`) |
-| **Audio** | **PASS — fixed this session** | `OPENAU RESULT PASS checks=12`: ambience playing, looping tension bed (`loop=1`), a voice per line (`voice_starts=26`), new `ring`/`door` story SFX; bed restores to −21 dB after dialogue |
+| **Audio** | **PASS — fixed this session** | `OPENAU RESULT PASS checks=13`: ambience playing, looping tension bed (`loop=1`), a voice per line (`voice_starts=26`), new `ring`/`door` story SFX; bed restores to −21 dB after dialogue |
 | **Cast reveals** | **PASS — fixed this session** | all six GLBs carry 46 clips; `TCAST ok cast_animated unanimated=[]` |
-| **City establishing shots** | **PARTIAL** | `CAPTURE RESULT PASS 6/6 districts`; no establishing-shot sequence in the opening itself |
+| **City establishing shots** | **PASS — fixed this session** | the opening now starts on the Ashfield street (`shot=city`, 0–6 s, `city_visible_only_for_its_shot`), with a daylight light and sky of its own; `production/runs/run13/evidence/anim/opening_establishing.png` |
 | **Facial coverage** | **PASS — fixed this session** | `facial_performance.gd` drives all 34 FACS targets from the cue text; every MARCUS line calls `speak(line, dur)` |
 | **Animation integration** | **PARTIAL** | Marcus animated *and* now facially performing in the opening; the other five are animated only in the title |
 
-Why still PARTIAL: every headline capability the milestone names now exists and is gated — the sequence plays,
-speaks, captions, performs facially, is audible, and hands over. Two items remain open, and neither is a
-missing capability:
+Why still PARTIAL: every headline capability the milestone names now exists and is gated — the sequence opens on
+the city, plays, speaks, captions, performs facially, is audible, and hands over. One item remains open, and it is
+not a missing capability:
 
-- **Cast reveals** are gated in the *title* (`cast_animated`), and the five non-Marcus characters are animated
-  there, but the opening itself stages only Marcus.
-- **City establishing shots** exist as captured districts (`CAPTURE RESULT PASS 6/6`), not as an
-  establishing-shot sequence inside the opening.
+- **Cast reveals** are gated in the *title* (`cast_animated`), and all six characters are animated there, but the
+  opening itself stages only Marcus.
+- ~~**City establishing shots**~~ — **CLOSED.** The film opens on the district: a 6 s dolly down the street
+  between two rows of buildings, before any dialogue, with the interior lights and night environment swapped
+  out for daylight and hidden room geometry. Asserted by `establishing_shot_present`, `city_loaded` and
+  `city_visible_only_for_its_shot`.
 
-Calling P10.1 PASS on the strength of six green gates would be the same error as calling it FAIL on a misread
-`find`. The milestone's own text asks for the reveals and the establishing shots *in the opening*, and they are
-not there. This is therefore **PARTIAL with no functional defect outstanding** — the remaining work is
-composition, not repair.
+Calling P10.1 PASS on the strength of a row of green gates would be the same error as calling it FAIL on a
+misread `find`. The milestone asks for the cast reveals *in the opening*, and the opening stages one character.
+Everything else it asks for is present and gated. This is therefore **PARTIAL with no functional defect
+outstanding** — the remaining work is composition, not repair.
 
 ---
 
