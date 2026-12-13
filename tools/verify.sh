@@ -9,6 +9,19 @@ GODOT="${GODOT_BIN:-godot}"
 PY="${PYTHON_BIN:-python3}"
 FAIL=0
 
+# Rendering environment for headless runs.
+#
+# A fresh clone failed the import pass with exit 134 and an X11 crash inside XGetSelectionOwner, even though
+# `--headless` was already passed. The cause is not the headless flag: this build still initialises a display
+# loader and reaches for XCursor/libX11, and it needs a Vulkan device to be named explicitly. The failure only
+# appears on a machine that has not already loaded those, which is why it was invisible on the build machine
+# and appeared in a clean clone - the same class of defect as the .import race.
+#
+# These are defaults, not overrides: anything already set in the environment wins, so a caller that has a
+# real GPU or a display can supply its own.
+export VK_ICD_FILENAMES="${VK_ICD_FILENAMES:-/tmp/swiftshader/vk_swiftshader_icd.json}"
+export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-/tmp/swiftshader:/tmp/xstub2:/tmp/blendlibs}"
+
 echo "== governance: the authority copies are unmodified =="
 # V1.1 §01 requires a pristine copy with its SHA-256 recorded and the prior version retained; §17
 # declares the hashes of the two embedded appendices. This checks both, and it can fail: swapping an
