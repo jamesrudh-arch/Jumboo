@@ -1,0 +1,114 @@
+# Acceptance decisions — P05.1, P05.2, P10.1
+
+Commit `6497d1e` plus the commit that carries this file. Every line is backed by a command and an artefact
+path. Where a requirement could not be verified it is marked UNVERIFIED or BLOCKED, never assumed.
+
+**No milestone passes.** The three decisions are independent and none can be reached from the aggregate gate.
+
+> **Correction to an earlier draft of this file.** A first version declared audio, captions and facial
+> coverage "absent" on the strength of `find` returning zero `.ogg/.wav/.mp3` files. That was wrong. This
+> project synthesises audio at runtime (`game/scripts/audio_director.gd`, `AudioStreamGenerator`) and carries
+> captions as data (`game/scripts/cinematic_subtitles.gd`, 11 cues, asserted by `opening_check.gd`). The
+> corrected findings are below. The lesson is recorded rather than quietly fixed: an absence check must look
+> for the capability, not for one file extension.
+
+---
+
+## P05.1 — Marcus: rig, animation, ground contact: **PARTIAL**
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| Mesh, anatomy, face, hair | PASS | `marcus_hero.glb`: 9 meshes, 22,061 verts, 34 morph targets |
+| 52-bone Mixamo rig | PASS | `RETARGET bone pairs=52/52` |
+| 46 clips retargeted and playing | PASS | `CLIPS RESULT PASS 46 clips: 42 animated, 4 static poses, all finite` |
+| Clips stay in place | PASS | horizontal `root_drift`: walk 0.000, jog 0.000, death 0.230 m |
+| Per-clip pelvis motion | **PASS — fixed this session** | idle 0.966 m, walk 0.997 m, crouch 0.648 m, roll 1.201 m (was a constant 1.000) |
+| **Per-clip ground contact** | **FAIL** | `PELVIS RESULT FAIL clips=46 floating=2 penetrating=20` |
+
+Closed this session: the retarget dropped pelvis translation entirely, freezing every clip at the standing
+bind height. Now carried on three axes, with horizontal detrended so clips stay in place.
+
+Still failing: 22 of 46 clips put a foot outside tolerance. Three anchors were implemented and measured, all
+three fail for recorded reasons (`production/runs/run13/evidence/anim/PELVIS_PER_CLIP.md`). The worst cases
+are not retarget artefacts — the CC0 `Death01` source drives its own pelvis to **-0.564 m**, verified by
+reading the source accessor and rotating it through the root's -90° X rotation.
+
+---
+
+## P05.2 — Cast: likeness, animation, performance: **PARTIAL**
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| Six distinct characters, not Marcus ×5 | PASS | 6 GLBs, distinct geometry signatures, 20,316–22,833 verts |
+| Each a different person (skin/hair/eyes) | **PASS — fixed this session** | `LIKENESS PASS 6 characters, 3 identity materials each, all distinct` |
+| Heights in authored bounds | PASS | 1.6212–1.8295 m, each inside its declared `expect_m` |
+| Composed in the running title | PASS | `TCAST RESULT PASS checks=20`, `cast_likeness_12s.png` |
+| **Cast animation** | **PASS — fixed this session** | all six GLBs carry 46 clips; `TCAST ok cast_animated unanimated=[]` |
+| **Facial performance** | **FAIL** | 34 morph targets ship and nothing drives them at runtime; `face_check.gd` only *verifies their presence* |
+| Voice for cast | UNVERIFIED | no voice asset or TTS path in the repo |
+
+Closed this session: Marcus and Theo carried **byte-identical** skin (`e3f0dbb634`), Nina and Mags shared
+another (`96aa4a96`), and all six shared one iris texture — two brothers were literally the same man. Fixed
+with per-character tones written into the GLB plus five distinct iris colours, gated by
+`cast_likeness_check.py` and mutation-tested.
+
+Closed this session: the five non-Marcus rigs carried **zero** animations, so the title cast was six statues. The
+rigs are the same 52-bone Mixamo skeleton, so `port_clips.py` transferred the whole library directly — every
+character now reports `CLIPS RESULT PASS 46 clips: 42 animated, 4 static poses, all finite`, and the likeness
+gate still passes afterwards (the port preserves each character's tint and iris).
+
+Still failing: **no face animates.** 34 expression morph targets ship in every GLB and nothing drives them.
+Distinct appearance plus body animation is a cast that moves; it is not yet a cast that performs.
+
+---
+
+## P10.1 — Opening sequence: **PARTIAL**
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| Title composition: wordmark + 6-person cast | PASS | `production/runs/run13/evidence/title/cast_likeness_12s.png` |
+| Cast in frame, unburied, grounded | PASS | `TCAST RESULT PASS checks=20` (heads 40–72 px clear of the wordmark) |
+| Opening plays story beats and hands over | PASS | `OPENING RESULT PASS checks=31`, finishes on its own at `clock=46.6` |
+| Dialogue cues | PASS | `cues_fired count=11`; Marcus, Caller, Vane, Augustin, Nina and Theo all speak |
+| Story beats | PASS | `beat_theo_alive`, `beat_stripped_room`, `beat_forced_window`, `beat_blue_ledger`, `beat_footprints` |
+| **Captions** | **PASS** | `cinematic_subtitles.gd` + `caption_data lines=11`; cleared at end (`subtitle_cleared`) |
+| **Audio** | **PARTIAL** | `audio_director.gd` synthesises ambience and SFX via `AudioStreamGenerator`; wired into `ashfield.tscn` and `mission.tscn`, but **not** into the opening cinematic |
+| **Cast reveals** | **PARTIAL** | 6 figures staged, but five are unanimated and reveal as statues |
+| **City establishing shots** | **PARTIAL** | `CAPTURE RESULT PASS 6/6 districts`; no establishing-shot sequence in the opening itself |
+| **Facial coverage** | **FAIL** | no viseme or expression driving anywhere in `game/` |
+| **Animation integration** | **PARTIAL** | Marcus animated in the opening (`marcus_animated`, `marcus_not_tpose`); the other five are not |
+
+Why PARTIAL: the sequence genuinely plays, speaks, captions and hands over — that is real work, and the earlier
+"FAIL" in this file was a misreading. What blocks PASS is concrete: no facial performance, no audio in the
+opening, and five unanimated cast members.
+
+---
+
+## Genuinely closed this session
+
+1. **Provenance** — clean-clone verified. A clone exposed 10 gitignored sidecars in the manifest; the manifest
+   now verifies manifest→disk and passes in a fresh clone (`PROVENANCE RESULT PASS`, 1086 → 1090 assets).
+2. **Two machine-state gates** — `chmod` enforcement (git cannot preserve write bits) and a dependency on a
+   gitignored evidence log. Both failed every clone.
+3. **The import race and the rendering environment** — `verify.sh` runs `--import` first and names
+   `VK_ICD_FILENAMES`/`LD_LIBRARY_PATH`; a clean clone crashed with an X11 fault invisible on the build machine.
+4. **Pelvis translation** — dropped entirely; now carried on three axes with horizontal detrending.
+5. **A mis-specified drift metric** — `root_drift` counted a death clip's fall as forbidden sliding.
+6. **Cast likeness** — three identity collisions found and closed, gated and mutation-tested.
+7. **Animation traceability** — "77 clips" has no basis in any governing document. V10 §14.7 specifies 21
+   categories; honest coverage is **3 covered, 9 partial, 9 missing**.
+8. **A build footgun** — a missing `--` made the builder parse no arguments and overwrite `marcus_hero.glb`
+   with an unanimated body. It now refuses to run with arguments it would ignore.
+
+## Remaining work, priority order
+
+1. **Facial performance** — 34 morph targets exist unused; needs a viseme driver.
+2. **Ground contact** — per-clip authoring or a flight-declaration table.
+3. **Audio in the opening** — the director exists; the cinematic does not call it.
+4. **9 of 21 animation categories absent** — climb, phone, knockdown/get-up, stealth takedown, surrender,
+   panic, boating, boss performance, and 7 of the 8 locomotion directions.
+
+## iOS
+
+`BLOCKED_EXTERNAL`. `IOS-ROUTE RESULT BLOCKED_EXTERNAL` — no xcodebuild, no codesign, no reachable device.
+No compatibility claim is made for iPhone 16 or 13 mini, and none can be made from desktop testing.

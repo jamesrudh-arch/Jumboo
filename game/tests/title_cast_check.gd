@@ -91,6 +91,30 @@ func _process(_d: float) -> bool:
 	_check(uniq.size() == files.size(), "cast_distinct",
 		   "unique=%d of %d -> %s" % [uniq.size(), files.size(), str(files)])
 
+	# --- every cast member is ANIMATED ---------------------------------------
+	# A cast of six distinct statues is still six statues. The title loader plays a clip per figure, but
+	# nothing asserted that a clip was actually available to play: before the clip library was ported, five
+	# of the six GLBs carried zero animations and the loader silently fell through. Check for a real clip on
+	# each figure, with a real length, rather than trusting the loader.
+	var unanimated := []
+	for child in _seq.get_node("Cast").get_children():
+		var has_clip := false
+		for n in child.find_children("*", "AnimationPlayer", true, false):
+			var ap := n as AnimationPlayer
+			if ap == null:
+				continue
+			for clip in ap.get_animation_list():
+				var a := ap.get_animation(clip)
+				if a != null and a.length > 0.1:
+					has_clip = true
+					break
+			if has_clip:
+				break
+		if not has_clip:
+			unanimated.append(child.name)
+	_check(unanimated.is_empty(), "cast_animated",
+		   "unanimated=%s" % str(unanimated))
+
 	# --- per-phase screen-space checks --------------------------------------
 	for phase in [1, 2, 3]:
 		# Drive the clock to the middle of the requested phase.
