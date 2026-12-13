@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import struct
+import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -64,12 +65,32 @@ def glb_info(path):
         return {}
 
 
+# Formats that count as a shipped asset. Deliberately narrow: `game/assets/models/*.json` are generator
+# sidecars (animations_manifest.json, blocks_manifest.json, the vertex map) that describe how assets were
+# built. They are tracked source, they are not assets the game loads, and listing them here made the
+# provenance register claim to describe files it has no opinion about.
+SHIPPED_SUFFIXES = (".glb", ".png", ".ttf", ".otf", ".ogg", ".wav")
+
+
+def _git_ignored(path):
+    """True if .gitignore excludes this path, i.e. it will not survive a clone."""
+    try:
+        r = subprocess.run(["git", "-C", ROOT, "check-ignore", "-q", path],
+                           capture_output=True)
+        return r.returncode == 0
+    except OSError:
+        return False
+
+
 def collect():
     rows = []
     assets = os.path.join(ROOT, "game", "assets")
     for root, _dirs, files in os.walk(assets):
         for name in sorted(files):
-            if not name.endswith((".glb", ".png")):
+            if not name.endswith(SHIPPED_SUFFIXES):
+                continue
+            # `.import` files are Godot editor settings, not assets.
+            if name.endswith(".import"):
                 continue
             # Diagnostic dump from a debugging session (e.g. an ad-hoc comparison asset like
             # `_orig_cmp.glb` and the textures it pulls in). These are not shipped assets and must not
@@ -77,6 +98,13 @@ def collect():
             if name.startswith("_"):
                 continue
             path = os.path.join(root, name)
+            # A file git ignores CANNOT exist in a fresh clone, so it cannot be a shipped asset. The
+            # marcus_hero_* sidecar textures were present locally, gitignored by `game/assets/models/
+            # marcus_hero_*.png`, and still listed here - so the provenance register described ten files
+            # that a clone does not have. The GLB embeds all nine of its images, so those sidecars are
+            # build leftovers, not shipped textures.
+            if _git_ignored(path):
+                continue
             rel = os.path.relpath(path, ROOT)
             kind = "model" if name.endswith(".glb") else "texture"
             info = glb_info(path) if kind == "model" else {}
@@ -117,12 +145,29 @@ def main(argv):
         drifted = [r["asset"] for r in rows
                    if r["asset"] in old and old[r["asset"]]["sha256"] != r["sha256"]]
         gone = [a for a in old if a not in {r["asset"] for r in rows}]
-        if missing or drifted or gone:
-            print(f"MANIFEST FAIL: new={len(missing)} changed={len(drifted)} removed={len(gone)}")
+
+        # Every manifest row must RESOLVE TO A REAL FILE. Without this the register can describe a file
+        # that only exists on the machine that wrote it. The marcus_hero_* sidecar textures were exactly
+        # that: gitignored local build leftovers, listed as shipped assets, invisible to --verify because
+        # it compared the manifest against the local tree instead of against the files themselves.
+        unresolved = []
+        for asset, row in old.items():
+            path = os.path.join(ROOT, row["godot_path"].replace("res://", "game/"))
+            if not os.path.isfile(path):
+                unresolved.append((asset, "file does not exist"))
+                continue
+            if row.get("sha256") and sha256(path) != row["sha256"]:
+                unresolved.append((asset, "hash does not match the file on disk"))
+
+        if missing or drifted or gone or unresolved:
+            print(f"MANIFEST FAIL: new={len(missing)} changed={len(drifted)} "
+                  f"removed={len(gone)} unresolved={len(unresolved)}")
             for a in (missing + drifted + gone)[:8]:
                 print("   ", a)
+            for a, why in unresolved[:8]:
+                print(f"    {a}: {why}")
             return 1
-        print(f"MANIFEST PASS assets={len(rows)} (all hashes match)")
+        print(f"MANIFEST PASS assets={len(rows)} (all hashes match, every row resolves to a file)")
         return 0
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
