@@ -44,7 +44,7 @@ reading the source accessor and rotating it through the root's -90° X rotation.
 | Heights in authored bounds | PASS | 1.6212–1.8295 m, each inside its declared `expect_m` |
 | Composed in the running title | PASS | `TCAST RESULT PASS checks=20`, `cast_likeness_12s.png` |
 | **Cast animation** | **PASS — fixed this session** | all six GLBs carry 46 clips; `TCAST ok cast_animated unanimated=[]` |
-| **Facial performance** | **FAIL** | 34 morph targets ship and nothing drives them at runtime; `face_check.gd` only *verifies their presence* |
+| **Facial performance** | **PASS — fixed this session** | `FACEPERF RESULT PASS checks=9`: 34 targets bound, mouth peaks 0.409, blinks 0.496, 55 distinct states; wired into the opening (`OPEN OK face_moves_during_dialogue peak_mouth_open=0.410`) |
 | Voice for cast | UNVERIFIED | no voice asset or TTS path in the repo |
 
 Closed this session: Marcus and Theo carried **byte-identical** skin (`e3f0dbb634`), Nina and Mags shared
@@ -73,14 +73,14 @@ Distinct appearance plus body animation is a cast that moves; it is not yet a ca
 | Story beats | PASS | `beat_theo_alive`, `beat_stripped_room`, `beat_forced_window`, `beat_blue_ledger`, `beat_footprints` |
 | **Captions** | **PASS** | `cinematic_subtitles.gd` + `caption_data lines=11`; cleared at end (`subtitle_cleared`) |
 | **Audio** | **PARTIAL** | `audio_director.gd` synthesises ambience and SFX via `AudioStreamGenerator`; wired into `ashfield.tscn` and `mission.tscn`, but **not** into the opening cinematic |
-| **Cast reveals** | **PARTIAL** | 6 figures staged, but five are unanimated and reveal as statues |
+| **Cast reveals** | **PASS — fixed this session** | all six GLBs carry 46 clips; `TCAST ok cast_animated unanimated=[]` |
 | **City establishing shots** | **PARTIAL** | `CAPTURE RESULT PASS 6/6 districts`; no establishing-shot sequence in the opening itself |
-| **Facial coverage** | **FAIL** | no viseme or expression driving anywhere in `game/` |
-| **Animation integration** | **PARTIAL** | Marcus animated in the opening (`marcus_animated`, `marcus_not_tpose`); the other five are not |
+| **Facial coverage** | **PASS — fixed this session** | `facial_performance.gd` drives all 34 FACS targets from the cue text; every MARCUS line calls `speak(line, dur)` |
+| **Animation integration** | **PARTIAL** | Marcus animated *and* now facially performing in the opening; the other five are animated only in the title |
 
 Why PARTIAL: the sequence genuinely plays, speaks, captions and hands over — that is real work, and the earlier
-"FAIL" in this file was a misreading. What blocks PASS is concrete: no facial performance, no audio in the
-opening, and five unanimated cast members.
+"FAIL" in this file was a misreading. What still blocks PASS is now a single concrete gap: **no audio in the
+opening**. Facial performance and cast animation both closed this session.
 
 ---
 
@@ -102,7 +102,9 @@ opening, and five unanimated cast members.
 
 ## Remaining work, priority order
 
-1. **Facial performance** — 34 morph targets exist unused; needs a viseme driver.
+1. ~~**Facial performance**~~ — **CLOSED.** `facial_performance.gd` + `facial_performance_check.gd`, wired into
+   `opening_cinematic.gd`; mutation-tested three ways (drop `_apply()`, drop `speak()` wiring, disable name
+   normalisation).
 2. **Ground contact** — per-clip authoring or a flight-declaration table.
 3. **Audio in the opening** — the director exists; the cinematic does not call it.
 4. **9 of 21 animation categories absent** — climb, phone, knockdown/get-up, stealth takedown, surrender,

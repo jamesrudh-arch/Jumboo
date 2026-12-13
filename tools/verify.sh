@@ -159,6 +159,9 @@ run_gd mission_campaign_check.gd CAMPAIGN 900
 echo "== runtime: the opening cinematic plays its story beats and hands over =="
 run_gd opening_check.gd OPENING
 
+echo "== runtime: faces perform speech off 34 morph targets, not a still mask =="
+run_gd facial_performance_check.gd FACEPERF
+
 echo "== runtime: the district follows the mission's act =="
 run_gd district_swap_check.gd SWAP
 

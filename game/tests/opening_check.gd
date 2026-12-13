@@ -40,6 +40,30 @@ func _initialize() -> void:
 	_vp.add_child(_seq)
 
 
+func _face_end_to_end() -> void:
+	## The opening must actually move Marcus's face. The driver's own test proves the driver works; only this
+	## proves the cinematic calls it. Both halves are needed: a correct driver nobody invokes is still a dead face.
+	var c = load("res://scenes/cinematics/opening.tscn").instantiate()
+	root.add_child(c)
+	var bound: bool = c.face_bound()
+	_ok("face_bound", bound, "bound=%s" % str(bound))
+	var peak_mouth := 0.0
+	var peak_act := 0.0
+	var t := 0.0
+	var face = c.get("_face")
+	while t < 12.0:
+		c.advance(1.0 / 30.0)
+		t += 1.0 / 30.0
+		if face != null:
+			peak_mouth = maxf(peak_mouth, float(face.mouth_open()))
+			peak_act = maxf(peak_act, float(face.activity()))
+	# Mouth opening, not activity: a face that only blinks registers activity but never speaks, and this gate
+	# passed a cinematic with the speak() call deleted until it measured the mouth itself.
+	_ok("face_moves_during_dialogue", peak_mouth > 0.15,
+		"peak_mouth_open=%.3f peak_activity=%.3f" % [peak_mouth, peak_act])
+	c.queue_free()
+
+
 func _process(_d: float) -> bool:
 	_f += 1
 	if _f < 3:
@@ -138,6 +162,9 @@ func _run() -> void:
 
 
 func _finish() -> void:
+	# Run BEFORE the verdict is computed. Called inside the `_fails == 0` branch it could only ever add to a
+	# total that had already been printed as PASS: the face checks failed loudly and the harness still said PASS.
+	_face_end_to_end()
 	if _fails == 0:
 		print("OPENING RESULT PASS checks=%d" % _checks)
 	else:

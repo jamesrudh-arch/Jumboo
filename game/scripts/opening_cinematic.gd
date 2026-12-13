@@ -23,6 +23,11 @@ extends Node3D
 ## single accumulated clock in `advance()`, which is also what lets captures be exact and reproducible.
 
 signal cue(index: int, speaker: String, line: String)
+
+## Facial performance. Every character GLB ships 34 expression morph targets and, until this existed, nothing
+## drove them: Marcus spoke eleven lines with a completely motionless face. The driver derives mouth shapes from
+## the phonemes of the actual cue text and blinks on its own clock, so the face is alive while listening too.
+const FacialPerformance = preload("res://scripts/facial_performance.gd")
 signal request_restart
 signal finished
 
@@ -125,6 +130,9 @@ const NEXT_SCENE := "res://scenes/ashfield.tscn"
 @onready var camera: Camera3D = $Camera
 @onready var set_root: Node3D = $Set
 @onready var marcus_root: Node3D = $Marcus
+
+var _face: Node
+var _face_bound := false
 @onready var bulb: SpotLight3D = $BulbLight
 @onready var window_light: SpotLight3D = $WindowLight
 @onready var fill: OmniLight3D = $Fill
@@ -151,6 +159,9 @@ func _ready() -> void:
 	running = true
 	if subtitles and subtitles.has_method("set_hint"):
 		subtitles.set_hint("Hold X to skip")
+	# Bind at ready, not at start: the face must be live even if the sequence is driven via advance() directly.
+	_bind_face()
+
 
 
 func _process(delta: float) -> void:
@@ -159,11 +170,21 @@ func _process(delta: float) -> void:
 	advance(delta)
 
 
+## Advance the face by the same delta the cinematic advanced. Kept inside the master clock so headless frames
+## that are not 1/60 s still drive the face at the right rate.
+func _drive_face(dt: float) -> void:
+	if not _face_bound:
+		return
+	if _face != null and _face.has_method("tick"):
+		_face.tick(dt)
+
+
 ## The one clock. Everything - camera, dialogue, ring, lights - is a pure function of this number.
 ## Separate from _process for the same reason the vehicle test needed it: headless frames are not 1/60 s.
 func advance(dt: float) -> void:
 	if not running or dt <= 0.0:
 		return
+	_drive_face(dt)
 	clock += dt
 	_apply_shot(_shot_at(clock), clock)
 	_fire_cues(clock)
@@ -225,6 +246,10 @@ func _fire_cues(t: float) -> void:
 			if subtitles:
 				subtitles.show_cue(String(c["speaker"]), line)
 			emit_signal("cue", i, String(c["speaker"]), line)
+			# Only Marcus is on screen and only Marcus has a visible mouth, so only his lines move it. Driving
+			# the caller's lines onto Marcus's face would look like a badly dubbed film.
+			if String(c["speaker"]) == "MARCUS" and _face != null:
+				_face.speak(line, maxf(float(c["dur"]), 0.4))
 			# During a call, Marcus reacts: he is not standing still while a stranger talks about his brother.
 			if String(c["speaker"]) == "UNKNOWN CALLER":
 				_react_marcus()
@@ -313,6 +338,20 @@ func _on_shot_change(name: String) -> void:
 ## first pose of the idle loop rather than somewhere inside it. Driving the clip position from the clock makes
 ## every captured frame reproducible and makes the cinematic behave identically in a headless test, in the
 ## editor and on device.
+## Bind the face driver to Marcus's expression targets. Reported, not assumed: a driver that fails to bind and
+## one that is working look identical on screen, so `face_bound` is exposed for the harness.
+func face_bound() -> bool:
+	return _face_bound
+
+
+func _bind_face() -> void:
+	if _face != null:
+		return
+	_face = FacialPerformance.new()
+	add_child(_face)
+	_face_bound = _face.bind(marcus_root)
+
+
 func _drive_animation(t: float) -> void:
 	if _anim == null or _anim.current_animation == "":
 		return
@@ -423,6 +462,7 @@ func _load_glb(path: String) -> Node3D:
 
 ## Used by the title sequence to hand over into the game: the title fades, this starts at t=0.
 func start_from_beginning() -> void:
+	_bind_face()
 	clock = 0.0
 	skipped = false
 	running = true
