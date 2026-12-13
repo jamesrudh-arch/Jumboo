@@ -73,8 +73,26 @@ ImportError: libXrender.so.1: cannot open shared object file: No such file or di
 The provisioning script generates one stub shared object and installs it under the filenames the loader
 requests: `libXfixes.so.3`, `libXrender.so.1`, `libXi.so.6`, `libXxf86vm.so.1`, `libSM.so.6`,
 `libICE.so.6`, `libxkbcommon.so.0`, `libGL.so.1`, `libGLX.so.0`, `libOpenGL.so.0`, `libEGL.so.1`.
+The list is probed, not hard-coded: a name is only stubbed if `/lib/x86_64-linux-gnu` does not already
+provide it. `libX11`, `libXext` and `libXau` are real here and must never be shadowed — see the two
+regression notes below.
 
-**52 symbols** are stubbed for 5.2.5 (39 for 5.0.1). Every one is a display or input entry point:
+### Two stub regressions, and what they cost
+
+Both were found by re-provisioning from scratch on 27 November 2026 after the sandbox reset lost `/tmp`.
+The provisioner had passed its own check when it was written, so neither defect was visible from the
+`--check` output alone; each one only appears on a *cold* provision.
+
+| # | Symptom | Cause | Fix |
+|---|---|---|---|
+| 1 | `libXext.so.6: undefined symbol: _XUnlockMutex_fn` | A stub `libX11.so.6` was installed. The real `libX11.so.6.4.0` is present, and the system `libXext.so.6` binds against *its* internals. The stub replaced it on `LD_LIBRARY_PATH`. | Only stub libraries that are genuinely absent. |
+| 2 | `xkb_state_update_mask, version V_0.5.0` and later `glFinish` | (a) `xkb*` symbols are versioned; an unversioned export does not satisfy a versioned reference, so a linker version script is required. (b) The script first used `local: *` in a single node, which silently hid every plain stub; then quoted the version name, which GNU ld rejects outright. | Derive the symbol set from bpy's own undefined-symbol table, emit one node per version **plus** a plain node, and emit the version name unquoted. |
+
+Because of (2) the stub step no longer uses the old "stub one symbol, import, repeat" loop: that loop cannot
+converge on a versioned symbol, and it silently stopped early whenever the import failed for a different
+reason than a missing symbol. The set is now computed in one pass and both symbol families are exported.
+
+**154 symbols** are stubbed for 5.2.5 (129 plain + 25 versioned; 39 for 5.0.1). Every one is a display or input entry point:
 
 | Family | Examples |
 |---|---|

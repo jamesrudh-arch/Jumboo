@@ -97,10 +97,14 @@ echo "   $("$PY313" -c 'import sys;print(sys.version.split()[0])')"
 
 echo "== 2/5 pull wheels with the bootstrap pip (download only) =="
 mkdir -p "$WORK/wheels"
+# Platform tag matters. bpy 5.2.5's manylinux wheel is tagged `manylinux_2_28`, and pip's
+# `--platform manylinux2014_x86_64` filter will NOT match it: the download fails with the misleading
+# "no matching distribution found". Both tags are passed so either tagging style resolves.
 "$BOOT_PIP" download --no-deps -d "$WORK/wheels" --python-version 3.13 \
-  --only-binary :all: --platform manylinux2014_x86_64 \
+  --only-binary :all: --platform manylinux_2_28_x86_64 --platform manylinux2014_x86_64 \
   "bpy==5.2.5" cattrs attrs numpy zstandard requests cython \
-  typing_extensions certifi idna charset_normalizer urllib3 > download.log 2>&1
+  typing_extensions certifi idna charset_normalizer urllib3 > download.log 2>&1 \
+  || { tail -20 "$WORK/download.log"; echo "BLENDER525 FAIL: wheel download failed"; exit 1; }
 # bpy 5.1+ has no cp311 wheel, so pip cannot resolve it for the running interpreter; fetch the
 # manylinux cp313 wheel straight from the JSON API instead.
 if ! ls "$WORK"/wheels/bpy-5.2.5-*.whl >/dev/null 2>&1; then
@@ -227,21 +231,75 @@ for w in glob.glob("$WORK/wheels/*.whl"):
 print(f"unpacked {n} wheels")
 PY
 
-echo "== 5/5 stub X11 display symbols =="
+echo "== 5/5 stub the display libraries bpy needs at load time =="
+# Two rules govern this step, both learned the hard way:
+#
+#   a) NEVER replace a library the container already provides. An earlier version of this step shipped
+#      a stub `libX11.so.6`; the real one is present, `libXext.so.6` links against it, and shadowing it
+#      broke the import with `undefined symbol: _XUnlockMutex_fn`. Only libraries that are genuinely
+#      absent here (libXrender, libGL, libxkbcommon, ...) get a stub.
+#   b) `xkb*` symbols are VERSIONED. bpy asks for them as `xkb_state_update_mask@V_0.5.0`, and an
+#      unversioned export does not satisfy a versioned reference. A version script is required; the
+#      plain "stub one symbol, retry, repeat" loop cannot converge on these.
+#
+# The stub set is derived from bpy's own undefined-symbol table, so it stays correct if the wheel moves.
 mkdir -p "$LIBDIR"
-STUB_NAMES="libXfixes.so.3 libXrender.so.1 libXi.so.6 libXxf86vm.so.1 libSM.so.6 libICE.so.6 libxkbcommon.so.0 libGL.so.1 libGLX.so.0 libOpenGL.so.0 libEGL.so.1"
-printf '/* X11/XKB display stubs; no GL or X11 call is reached headlessly. See docs/BLENDER_TOOLCHAIN.md */\n' > "$LIBDIR/stubs.c"
-gcc -shared -fPIC -o "$LIBDIR/libstub.so" "$LIBDIR/stubs.c"
-for n in $STUB_NAMES; do cp "$LIBDIR/libstub.so" "$LIBDIR/$n"; done
-for _ in $(seq 1 200); do
-  msg=$(LD_LIBRARY_PATH="$LIBDIR" PYTHONPATH="$SITE" "$PY313" -c 'import bpy' 2>&1 || true)
-  sym=$(printf '%s' "$msg" | sed -n 's/.*undefined symbol: \([A-Za-z_][A-Za-z0-9_]*\).*/\1/p' | head -1)
-  [ -z "$sym" ] && break
-  printf 'int %s(void*a,void*b,void*c,void*d,void*e,void*f,void*g){return 0;}\n' "$sym" >> "$LIBDIR/stubs.c"
-  gcc -shared -fPIC -o "$LIBDIR/libstub.so" "$LIBDIR/stubs.c"
-  for n in $STUB_NAMES; do cp "$LIBDIR/libstub.so" "$LIBDIR/$n"; done
+"$PY313" - "$SITE" "$LIBDIR" <<'PYSTUB'
+import glob, os, re, subprocess, sys
+site, libdir = sys.argv[1], sys.argv[2]
+root = os.path.join(site, "bpy")
+objs = glob.glob(os.path.join(root, "lib", "*.so")) + [os.path.join(root, "__init__.so")]
+plain, versioned = set(), {}
+# `gl` (core OpenGL, e.g. glFinish), `glX`, `glu`, `egl`/`EGL`, X11/XKB. Missing the plain `gl`
+# prefix is what produced `undefined symbol: glFinish` once the X11 symbols were satisfied.
+pat = re.compile(r"^(X|Xkb|Xf86|XF86|gl[A-Z]|glX|glu|[eE]gl|[eE]GL|xkb_)")
+for obj in objs:
+    out = subprocess.run(["nm", "-D", "--undefined-only", obj],
+                         capture_output=True, text=True).stdout
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) < 2 or parts[0] != "U":
+            continue
+        sym = parts[-1]
+        m = re.match(r"^([A-Za-z_]\w*)@(.+)$", sym)
+        if m:
+            if pat.match(m.group(1)):
+                versioned.setdefault(m.group(2), set()).add(m.group(1))
+        elif re.match(r"^[A-Za-z_]\w*$", sym) and pat.match(sym):
+            plain.add(sym)
+src = ["#include <stddef.h>", ""]
+for sym in sorted(plain):
+    ret = "void *" if sym.startswith(("glX", "glu", "gl", "EGL", "egl")) else "long"
+    src.append(f'{ret} {sym}() {{ return {"NULL" if ret == "void *" else "0"}; }}')
+for group in versioned.values():
+    src.append("/* versioned entry points; the version script names them */")
+    src.extend(f"void *{sym}() {{ return 0; }}" for sym in sorted(group))
+open(os.path.join(libdir, "gen.c"), "w").write("\n".join(src) + "\n")
+# The version script must name BOTH groups. `local: *` in a single node silently hid every plain
+# stub, which surfaced as `undefined symbol: glXCreateWindow`. Version names are NOT quoted --
+# GNU ld rejects the quotes ("ignoring invalid character `\"'") and then ignores the whole script.
+mapf = []
+if plain:
+    mapf += ["LEVERAGE_0 {", "  global:",
+             "    " + " ".join(f"{s};" for s in sorted(plain)), "};"]
+for v, syms in sorted(versioned.items()):
+    mapf += [f'{v} {{', "  global:", "    " + " ".join(f"{s};" for s in sorted(syms)), "};"]
+if versioned:
+    mapf += ["LEVERAGE_LOCAL {", "  local: *;", "};"]
+open(os.path.join(libdir, "gen.map"), "w").write("\n".join(mapf) + "\n")
+print(f"   {len(plain)} plain + {sum(len(v) for v in versioned.values())} versioned symbols")
+PYSTUB
+# Libraries that genuinely do not exist here get a stub. Never shadow a library the system provides.
+STUB_NAMES=""
+for n in libXfixes.so.3 libXrender.so.1 libXi.so.6 libXxf86vm.so.1 libSM.so.6 libICE.so.6 \
+         libxkbcommon.so.0 libGL.so.1 libGLX.so.0 libOpenGL.so.0 libEGL.so.1; do
+  [ -e "/lib/x86_64-linux-gnu/$n" ] || STUB_NAMES="$STUB_NAMES $n"
 done
-echo "   stubbed $(grep -c '^int ' "$LIBDIR/stubs.c") symbols"
+for n in $STUB_NAMES; do
+  gcc -shared -fPIC -Wl,-soname,"$n" -Wl,--version-script="$LIBDIR/gen.map" \
+      -o "$LIBDIR/$n" "$LIBDIR/gen.c"
+done
+echo "   stubbed:$STUB_NAMES"
 
 echo
 bash "$0" --check
