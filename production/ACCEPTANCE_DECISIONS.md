@@ -1,9 +1,12 @@
 # Acceptance decisions — P05.1, P05.2, P10.1
 
-Commit `6497d1e` plus the commit that carries this file. Every line is backed by a command and an artefact
-path. Where a requirement could not be verified it is marked UNVERIFIED or BLOCKED, never assumed.
+Every line is backed by a command and an artefact path. Where a requirement could not be verified it is marked
+UNVERIFIED or BLOCKED, never assumed.
 
-**No milestone passes.** The three decisions are independent and none can be reached from the aggregate gate.
+**P05.1 PASSES. P05.2 and P10.1 are PARTIAL with no functional defect outstanding.** The three decisions are
+independent and none can be reached from the aggregate gate. P05.2's remaining item is a recorded voice for the
+cast — the synthesised one makes the film audible but does not say words; P10.1's is staging the other five characters inside the opening rather than only in the title. Both are
+composition, not repair, and neither is a gate that went green on a technicality.
 
 > **Correction to an earlier draft of this file.** A first version declared audio, captions and facial
 > coverage "absent" on the strength of `find` returning zero `.ogg/.wav/.mp3` files. That was wrong. This
@@ -61,10 +64,10 @@ of convenience.
 | Six distinct characters, not Marcus ×5 | PASS | 6 GLBs, distinct geometry signatures, 20,316–22,833 verts |
 | Each a different person (skin/hair/eyes) | **PASS — fixed this session** | `LIKENESS PASS 6 characters, 3 identity materials each, all distinct` |
 | Heights in authored bounds | PASS | 1.6212–1.8295 m, each inside its declared `expect_m` |
-| Composed in the running title | PASS | `TCAST RESULT PASS checks=20`, `cast_likeness_12s.png` |
+| Composed in the running title | PASS | `TCAST RESULT PASS checks=21`, `cast_likeness_12s.png`, `cast_grounded_12s.png` |
 | **Cast animation** | **PASS — fixed this session** | all six GLBs carry 46 clips; `TCAST ok cast_animated unanimated=[]` |
 | **Facial performance** | **PASS — fixed this session** | `FACEPERF RESULT PASS checks=9`: 34 targets bound, mouth peaks 0.409, blinks 0.496, 55 distinct states; wired into the opening (`OPEN OK face_moves_during_dialogue peak_mouth_open=0.410`) |
-| Voice for cast | UNVERIFIED | no voice asset or TTS path in the repo |
+| Voice for cast | **PARTIAL** | a synthesised voice performance per line (`AudioDirector.speak_voice`, gated by `voice_plays_during_lines` and `voice_has_syllable_rhythm`), but it is a formant murmur whose cadence follows the text — **not** intelligible speech and not a recorded performance. No recorded voice asset or TTS path exists in the repo; `speak_voice()` is the seam where one would drop in. |
 
 Closed this session: Marcus and Theo carried **byte-identical** skin (`e3f0dbb634`), Nina and Mags shared
 another (`96aa4a96`), and all six shared one iris texture — two brothers were literally the same man. Fixed
