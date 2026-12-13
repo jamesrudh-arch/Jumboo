@@ -166,7 +166,19 @@ func _close_clip() -> void:
 		if d > max_travel:
 			max_travel = d
 			worst_bone = _sk.get_bone_name(b)
-	var root_drift := _root_first.distance_to(_root_last)
+	# HORIZONTAL root drift only.
+	#
+	# This used to be a full 3D distance, which conflates two unrelated things: a character sliding away
+	# across the floor, and a character legitimately changing height. A death clip's hips fall from 0.958 m
+	# to 0.100 m - a 0.889 m "drift" that is entirely vertical and entirely correct. The check exists to catch
+	# sliding, so it must measure sliding: the horizontal plane only.
+	#
+	# Found by the clean-clone gate on bf18724, where Death01 failed with root_drift=1.017 m while its own
+	# per-clip pelvis track showed the drop was 0.858 m of pure fall.
+	var _flat_first := Vector3(_root_first.x, 0.0, _root_first.z)
+	var _flat_last := Vector3(_root_last.x, 0.0, _root_last.z)
+	var root_drift := _flat_first.distance_to(_flat_last)
+	var root_fall := absf(_root_last.y - _root_first.y)
 	# A clip that never moves is either a genuinely static POSE or a broken clip. Distinguish them by
 	# keyframe count: a pose carries at most one key per track, a broken animation carries many.
 	var anim := _ap.get_animation(_names[_clip_i])
@@ -184,6 +196,7 @@ func _close_clip() -> void:
 		"worst_bone": worst_bone,
 		"nan": _nan,
 		"root_drift": root_drift,
+		"root_fall": root_fall,
 		"bbox_delta": absf(_bbox_last - _bbox_first),
 		"dead": dead,
 		"is_pose": is_pose,
@@ -196,12 +209,12 @@ func _close_clip() -> void:
 	elif dead:
 		print("CLIPS DEAD  %-34s travel=%.3f m  motion_bones=%d  len=%.2fs  keys=%d" % [
 			nm, max_travel, moved, row["length"], max_keys])
-	elif _nan or root_drift > 0.75:
-		print("CLIPS BAD   %-34s nan=%s root_drift=%.3f m  worst=%s" % [
-			nm, str(_nan), root_drift, worst_bone])
+	elif _nan or root_drift > 0.75:   # horizontal only; see root_drift below
+		print("CLIPS BAD   %-34s nan=%s root_drift=%.3f m (horizontal)  fall=%.3f m  worst=%s" % [
+			nm, str(_nan), root_drift, root_fall, worst_bone])
 	else:
-		print("CLIPS ok    %-34s bone=%.3f m  vert=%.3f m  bones=%2d  len=%5.2fs  worst=%s" % [
-			nm, max_travel, _vertex_travel, moved, row["length"], worst_bone])
+		print("CLIPS ok    %-34s bone=%.3f m  vert=%.3f m  bones=%2d  len=%5.2fs  drift=%.3f fall=%.3f  worst=%s" % [
+			nm, max_travel, _vertex_travel, moved, row["length"], root_drift, root_fall, worst_bone])
 
 func _mesh_extent() -> float:
 	if _mi == null or _mi.mesh == null: return 0.0

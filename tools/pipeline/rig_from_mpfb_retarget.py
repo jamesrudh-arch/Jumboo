@@ -543,8 +543,28 @@ def retarget_actions(target_arm, source_arm):
                 target_arm, path, index=i, group_name=_ht) for i in range(3)]
             for c in curves:
                 c.keyframe_points.add(len(samples))
+            # DETREND the horizontal component.
+            #
+            # Carrying all three axes as-is made the character travel: clip_sweep measured root drift of
+            # 1.017 m on Death01, 1.639 m on Sword_Attack_RM and 5.519 m on Roll_RM, against a 0.75 m budget
+            # for an in-place clip. Dropping horizontal entirely is the opposite error - it breaks the
+            # pelvis-to-foot relationship and wrecks ground contact (Jog swing 0.86 m, Death range 1.49 m).
+            #
+            # The distinction that matters is OSCILLATION versus NET DISPLACEMENT. The local sway is what keeps
+            # the feet planted under the body; the accumulated trend is what makes the character slide away.
+            # Fitting a line to each horizontal axis and subtracting it keeps the first and removes the second,
+            # so the pose stays correct and the clip stays in place. Vertical is left untouched: there the
+            # trend is the animation - a jump genuinely rises and a death genuinely falls.
+            world = [((heights[k] - base) * pelvis_ratio) for k in range(len(samples))]
+            n = len(world)
+            if n >= 2:
+                for axis in (0, 1):
+                    x0, x1 = world[0][axis], world[-1][axis]
+                    for k in range(n):
+                        t = (k / float(n - 1)) if n > 1 else 0.0
+                        world[k][axis] = world[k][axis] - (x0 + (x1 - x0) * t)
             for k, (f, _row) in enumerate(samples):
-                v = basis @ ((heights[k] - base) * pelvis_ratio)
+                v = basis @ world[k]
                 for i in range(3):
                     curves[i].keyframe_points[k].co = (f, v[i])
                     curves[i].keyframe_points[k].interpolation = "LINEAR"
