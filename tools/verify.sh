@@ -186,14 +186,23 @@ run_gd opening_audio_check.gd OPENAU 600
 echo "== runtime: the district follows the mission's act =="
 run_gd district_swap_check.gd SWAP
 
-echo "== toolchain: Blender 5.2.5 LTS (the version V10 pins) =="
+echo "== toolchain: Blender 5.2.5 LTS and Godot 4.7.2 (the versions V10 pins) =="
+# Nine separate results, each proved by real execution: blender discovery/version/execution,
+# godot discovery/version/execution, project import, runtime execution, rendering capability.
+# See docs/TOOLCHAIN.md - the BLENDER AND GODOT TOOLCHAIN PRECONDITION. A failure here is never a
+# note: a milestone that depends on either application must not be reported complete while this is red.
 if [ -n "${BLENDER525_PY313:-}" ]; then
-  if ! bash tools/pipeline/blender525.sh --check; then
-    echo "GATE FAIL: Blender 5.2.5 not operational"; FAIL=1
+  if ! "$PY" tools/pipeline/toolchain_preflight.py --json /tmp/toolchain_preflight.json; then
+    echo "GATE FAIL: toolchain preflight did not pass (see docs/TOOLCHAIN.md)"; FAIL=1
   fi
 else
   # Not an error: the provision is a heavy one-off build. Report UNVERIFIED rather than silently passing.
-  echo "GATE NOTE: BLENDER525_PY313 unset; Blender 5.2.5 provision not checked in this run"
+  # The Godot half is still checked because GODOT_BIN is available even when Blender is not provisioned.
+  echo "GATE NOTE: BLENDER525_PY313 unset; the Blender half of the toolchain is UNVERIFIED in this run"
+  if ! "$PY" tools/pipeline/toolchain_preflight.py --skip-blender \
+        --json /tmp/toolchain_preflight.json; then
+    echo "GATE FAIL: Godot half of the toolchain did not pass"; FAIL=1
+  fi
 fi
 
 echo "== provenance: every shipped asset hashed and traced to its generator =="
