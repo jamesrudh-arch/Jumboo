@@ -111,6 +111,13 @@ func _build_shots() -> Dictionary:
 	# sky with no ground between them, which is exactly what "an artificial strip of buildings" looks like. At
 	# 3.4 m the camera is at eye level in the road, the road surface runs to the vanishing point, and the
 	# buildings rise on both sides instead of lying down.
+	# Eye level in the road, framed down the street: the buildings stand on both sides and the road runs to the
+	# vanishing point. Validated by rendering candidate framings, not by reasoning about coordinates.
+	#
+	# The cast is NOT staged here. Canon puts the reveal in the LEVERAGE beat (D'Youngs -> LEVERAGE + cast ->
+	# establishing shot -> call), and this district is modelled at a scale where a 1.75 m figure beside its
+	# shopfronts reads as a miniature. Staging them here made the street worse without making the reveal
+	# clearer; the reveal is the title, where title_cast_check gates all six characters by source file.
 	"city": {"from": Vector3(2.0, 1.75, 2.0), "to": Vector3(2.4, 1.68, -12.0),
 	         "look_from": Vector3(16.0, 1.6, -90.0), "look_to": Vector3(16.0, 1.75, -92.0), "fov": 62.0,
 	         "city": true, "far": 5000.0},
