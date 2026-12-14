@@ -329,7 +329,12 @@ def main(argv):
         godot = os.environ.get("GODOT_BIN", "godot")
         results = {}
         for name, (script, token) in SUITES.items():
-            cmd = [godot, "--headless", "--path", "game", "--script", "res://" + script.replace("game/", "")]
+            # The rendering driver must be named, exactly as verify.sh does. Without it this build's headless
+            # DisplayServer never registers a Vulkan device, DIST and TOUR cannot step physics, and the
+            # register reports "cited evidence failing" for two suites that pass in the gate that runs them -
+            # a provenance check lying about a provisioning detail.
+            cmd = [godot, "--headless", "--rendering-driver", "vulkan", "--path", "game",
+                   "--script", "res://" + script.replace("game/", "")]
             try:
                 out = subprocess.run(cmd, capture_output=True, text=True, timeout=600, cwd=ROOT)
                 results[name] = "PASS" if token in out.stdout else "FAIL"
