@@ -24,6 +24,7 @@ composition, not repair, and neither is a gate that went green on a technicality
 | Mesh, anatomy, face, hair | PASS | `marcus_hero.glb`: 9 meshes, 22,061 verts, 34 morph targets |
 | 52-bone Mixamo rig | PASS | `RETARGET bone pairs=52/52` |
 | 46 clips retargeted and playing | PASS | `CLIPS RESULT PASS 46 clips: 42 animated, 4 static poses, all finite` |
+| **21 required animation categories (§14.7)** | **PARTIAL — 3 of 21 covered** | `ANIMTRACE RESULT clips=46 static=4 categories=21 covered=3 partial=9 missing=9`. Nine categories the retarget source does not ship: start/stop/turn, climb, phone, knockdown/get-up, stealth takedown, surrender, panic, boating, boss performance. Not a counting error and not reduced — see the traceability note. |
 | Clips stay in place | PASS | horizontal `root_drift`: walk 0.000, jog 0.000, death 0.230 m |
 | Per-clip pelvis motion | **PASS — fixed this session** | idle 0.966 m, walk 0.997 m, crouch 0.648 m, roll 1.201 m (was a constant 1.000) |
 | **Per-clip ground contact** | **PASS — fixed this session** | `PELVIS RESULT PASS clips=46 all within ground tolerance`; frames in band 40.7% → 74.0% |
@@ -66,8 +67,8 @@ of convenience.
 | Heights in authored bounds | PASS | 1.6212–1.8295 m, each inside its declared `expect_m` |
 | Composed in the running title | PASS | `TCAST RESULT PASS checks=21`, `cast_likeness_12s.png`, `cast_grounded_12s.png` |
 | **Cast animation** | **PASS — fixed this session** | all six GLBs carry 46 clips; `TCAST ok cast_animated unanimated=[]` |
-| **Facial performance** | **PASS — fixed this session** | `FACEPERF RESULT PASS checks=9`: 34 targets bound, mouth peaks 0.409, blinks 0.496, 55 distinct states; wired into the opening (`OPEN OK face_moves_during_dialogue peak_mouth_open=0.410`) |
-| Voice for cast | **PARTIAL** | a synthesised voice performance per line (`AudioDirector.speak_voice`, gated by `voice_plays_during_lines` and `voice_has_syllable_rhythm`), but it is a formant murmur whose cadence follows the text — **not** intelligible speech and not a recorded performance. No recorded voice asset or TTS path exists in the repo; `speak_voice()` is the seam where one would drop in. |
+| **Facial performance** | **PASS — fixed this session** | `FACEPERF RESULT PASS checks=11`: 34 targets bound, mouth peaks 0.409, blinks 0.496, 55 distinct states. Five per-line performances (grief, fear, fury, resolve, flat) proved distinct **on the mesh**: `emotions_are_distinct_on_the_mesh differing_targets ["fury/grief=9", "fear/resolve=6"]` |
+| Voice for cast | **PARTIAL — 11 of 12 lines recorded** | Eleven committed MP3 recordings under `game/assets/audio/voice/`, two voices, played per line by `speak_voice()` with the synthesiser demoted to a fallback. `dialogue_used_recordings_not_fallback fallbacks=0`. The twelfth line (`caller_04_ledger`) is generated but **not yet captured** — the per-turn speech cap blocked it, and `opening_check` reports `every_line_is_recorded unrecorded=["caller_04_ledger"]` rather than passing. |
 
 Closed this session: Marcus and Theo carried **byte-identical** skin (`e3f0dbb634`), Nina and Mags shared
 another (`96aa4a96`), and all six shared one iris texture — two brothers were literally the same man. Fixed
@@ -90,8 +91,10 @@ Distinct appearance plus body animation is a cast that moves; it is not yet a ca
 |---|---|---|
 | Title composition: wordmark + 6-person cast | PASS | `production/runs/run13/evidence/title/cast_likeness_12s.png` |
 | Cast in frame, unburied, grounded | PASS | `TCAST RESULT PASS checks=21` (heads 40–72 px clear of the wordmark) |
-| Opening plays story beats and hands over | PASS | `OPENING RESULT PASS checks=36`, finishes on its own at `clock=52.6` |
+| Opening plays story beats and hands over | PASS | finishes on its own at the derived `END=55.35` |
 | Dialogue cues | PASS | `cues_fired count=11`; Marcus, Caller, Vane, Augustin, Nina and Theo all speak |
+| **Intelligible dialogue** | **PARTIAL** | recorded speech per line, not murmurs (above); one line outstanding |
+| **Timeline derives from its audio** | **PASS — fixed this session** | `INTRO timeline cues=16 END=55.35`, computed from the recordings. `END` is no longer a constant: it was 46.6 by hand, then 52.6 by hand, and each hard-coded copy made a harness report phantom failures |
 | Story beats | PASS | `beat_theo_alive`, `beat_stripped_room`, `beat_forced_window`, `beat_blue_ledger`, `beat_footprints` |
 | **Captions** | **PASS** | `cinematic_subtitles.gd` + `caption_data lines=11`; cleared at end (`subtitle_cleared`) |
 | **Audio** | **PASS — fixed this session** | `OPENAU RESULT PASS checks=13`: ambience playing, looping tension bed (`loop=1`), a voice per line (`voice_starts=26`), new `ring`/`door` story SFX; bed restores to −21 dB after dialogue |
@@ -129,10 +132,21 @@ outstanding** — the remaining work is composition, not repair.
 4. **Pelvis translation** — dropped entirely; now carried on three axes with horizontal detrending.
 5. **A mis-specified drift metric** — `root_drift` counted a death clip's fall as forbidden sliding.
 6. **Cast likeness** — three identity collisions found and closed, gated and mutation-tested.
-7. **Animation traceability** — "77 clips" has no basis in any governing document. V10 §14.7 specifies 21
-   categories; honest coverage is **3 covered, 9 partial, 9 missing**.
-8. **A build footgun** — a missing `--` made the builder parse no arguments and overwrite `marcus_hero.glb`
-   with an unanimated body. It now refuses to run with arguments it would ignore.
+7. **Animation traceability** — the "77 clips" figure has no basis in any governing document. Verified
+   independently against all nine governing HTML masters in `production/governance/` and
+   `story/STORY_VAULT/inputs/`: the literal `77` appears **zero times** in every one of them. V10 §14.7
+   states the requirement as **21 named animation categories** — "locomotion in 8 directions, start/stop/turn,
+   crouch, climb, traversal, interaction, phone, conversation gestures, five combat disciplines, hit
+   reactions, knockdown/get-up, weapon handling, stealth takedown, surrender, panic, civilian reactions,
+   driving, boating, swimming, death and boss-specific performance" — and describes the 120+ clip libraries
+   as "a source of clips to retarget and test, not as a complete combat system".
+   So the honest measure is category coverage, not a clip count. Current state, from
+   `tools/pipeline/anim_traceability.py`: **3 covered, 9 partial, 9 missing of 21**, with 46 clips shipped.
+   The nine genuinely missing categories (C02 start/stop/turn, C04 climb, C07 phone, C11 knockdown/get-up,
+   C13 stealth takedown, C14 surrender, C15 panic, C18 boating, C21 boss performance) are a **sourcing gap,
+   not a counting error**: the CC0 Universal Animation Library this project retargets from does not ship
+   them. That is a real, unresolved shortfall against §14.7 and it is not reduced here — see the P05.2
+   category row.
 
 ## Remaining work, priority order
 
