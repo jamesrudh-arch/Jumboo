@@ -18,6 +18,7 @@ MANIFEST="$ROOT/tools/pipeline/toolchain_manifest.json"
 REQUIRED_BLENDER="5.2.5"
 REQUIRED_GODOT_MINOR="4.7.2"
 FAIL=0
+GODOT_OK=0
 
 say() { printf '%s\n' "$*"; }
 
@@ -88,15 +89,29 @@ if [ -z "$GODOT_FOUND" ]; then
   say "   BOOTSTRAP FAIL: no Godot binary found at GODOT_BIN, on PATH, or at the usual locations."
   say "   This is an external dependency: the binary is not vendored in this repository on purpose."
   say "   Acquire a Godot $REQUIRED_GODOT_MINOR editor binary and set GODOT_BIN, then re-run."
-  FAIL=1
 else
   gv="$("$GODOT_FOUND" --version 2>/dev/null | head -1)"
   case "$gv" in
-    "$REQUIRED_GODOT_MINOR"|"$REQUIRED_GODOT_MINOR".*|"$REQUIRED_GODOT_MINOR"-*) say "   REUSE: Godot $gv at $GODOT_FOUND" ;;
-    "") say "   BOOTSTRAP FAIL: $GODOT_FOUND did not report a version (cannot execute)" ; FAIL=1 ;;
+    "$REQUIRED_GODOT_MINOR"|"$REQUIRED_GODOT_MINOR".*|"$REQUIRED_GODOT_MINOR"-*) say "   REUSE: Godot $gv at $GODOT_FOUND"; GODOT_OK=1 ;;
+    "") say "   BOOTSTRAP FAIL: $GODOT_FOUND did not report a version (cannot execute)" ;;
     *) say "   WRONG VERSION: found '$gv', manifest requires $REQUIRED_GODOT_MINOR"
-       say "   Refusing to accept a different version."; FAIL=1 ;;
+       say "   Refusing to accept a different version." ;;
   esac
+fi
+
+
+if [ "$GODOT_OK" -eq 0 ]; then
+  say "== attempting Godot $REQUIRED_GODOT_MINOR source recovery =="
+  if bash "$ROOT/tools/runtime/build_godot_vulkan.sh"; then
+    GODOT_FOUND="${GODOT_SRC:-/tmp/godot-4.7.2-src}/bin/godot.linuxbsd.editor.x86_64"
+    GODOT_OK=1
+  else
+    say "BOOTSTRAP FAIL: Godot recovery failed; see the build log and docs/TOOLCHAIN.md"
+    FAIL=1
+  fi
+fi
+if [ "$GODOT_OK" -eq 1 ]; then
+  export GODOT_BIN="$GODOT_FOUND"
 fi
 
 # --- Preflight -----------------------------------------------------------------------------------

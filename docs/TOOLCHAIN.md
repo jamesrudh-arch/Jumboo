@@ -90,7 +90,14 @@ records exactly which symbols are stubbed and why.
 
 ## Godot 4.7.2
 
-`GODOT_BIN` must point at a 4.7.2 editor binary. A `4.7.stable` build is not 4.7.2. Headless runs need a named Vulkan device and the X11
+`GODOT_BIN` must point at a 4.7.2 editor binary. A `4.7.stable` build is not 4.7.2.
+`tools/runtime/build_godot_vulkan.sh` fetches the 4.7.2-stable source tag, applies the committed
+headless Vulkan patch and builds it; the bootstrap attempts this route when no exact version is found.
+The build needs SCons, a C++ toolchain and the dependencies below. Set `SCONS`, `GODOT_SRC` and
+`GODOT_BUILD_JOBS` as needed. The existing sandbox also uses `/tmp/pcbin` and dependency prefixes
+(`/tmp/zlib-prefix`, `/tmp/expat-prefix`, `/tmp/drm-prefix`); those are not provisioned by this
+script. Clean-machine recovery of those dependencies and the SwiftShader/X11 runtime remains
+**UNVERIFIED**, not a claim of fresh-clone reproducibility. Headless runs need a named Vulkan device and the X11
 stubs:
 
 ```
