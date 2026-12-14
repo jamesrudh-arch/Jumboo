@@ -73,7 +73,7 @@ echo "== import pass: materialise the .import cache before any gate reads it =="
 #
 # `--import` runs the editor's import pass and exits. It is run unconditionally: on a warm tree it is fast
 # and changes nothing, which is cheaper than reasoning about whether it is needed.
-"$GODOT" --headless --path game --import >/tmp/godot_import.log 2>&1
+timeout 1200 "$GODOT" --headless --rendering-driver vulkan --path game --import >/tmp/godot_import.log 2>&1
 IMPORT_RC=$?
 if [ $IMPORT_RC -ne 0 ]; then
   echo "GATE FAIL: the Godot import pass exited $IMPORT_RC (see /tmp/godot_import.log)"
@@ -89,16 +89,18 @@ run_gd() {
   # mission through the real state machine, and a flat 400 s cap made the gate fail on a healthy suite. A
   # timeout is reported as a timeout, never as a pass.
   local script="$1" tag="$2" budget="${3:-400}"
-  local out
+  local out rc
   # The rendering driver must be explicit: this build's headless DisplayServer only registers the Vulkan
   # device when asked for it, and several harnesses step physics or capture through it.
   out=$(timeout "$budget" "$GODOT" --headless --rendering-driver vulkan --path game --script "res://tests/$script" 2>&1)
-  echo "$out" | grep -E "^(${tag})" | tail -6
+  rc=$?
+  grep -E "^(${tag})" <<< "$out" | tail -6
   # Require the terminal RESULT line specifically. An earlier version matched "${tag} RESULT PASS" anywhere,
   # which a per-check line such as "CAR PASS stops_after_exit" does not satisfy - but a suite that printed
   # both PASS and FAIL lines and never wrote a RESULT line would have slipped through.
-  if ! echo "$out" | grep -qE "^${tag} RESULT PASS"; then
-    echo "GATE FAIL: $script"
+  if [ "$rc" -ne 0 ] || ! grep -qE "^${tag} RESULT PASS([[:space:]]|$)" <<< "$out" \
+      || grep -qE "^${tag} RESULT (FAIL|BLOCKED)" <<< "$out"; then
+    echo "GATE FAIL: $script (exit=$rc)"
     echo "$out" | grep -E 'FAIL|ERROR' | head -8
     FAIL=1
   fi
