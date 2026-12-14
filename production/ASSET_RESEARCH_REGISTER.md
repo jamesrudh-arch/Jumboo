@@ -175,3 +175,14 @@ Both source and license are now in `assets_source/cc0/quaternius_ual/` and recor
 chain of custody from the original publisher. The file contains 43 animation records, not 46;
 the other three shipped clips were retained from prior character assets. This does not close the
 V10 animation-category gaps or prove mobile suitability.
+
+### Candidate animation source — UAL2
+
+The same third-party mirror and Quaternius CC0 license identify `UAL2_Standard.glb` (Git blob
+`9a30163d96d890e8849a7956e2d6a61df0276049`, SHA-256
+`8cee20ab1bc55130092447e810e26df22dd2803eccc54f52137a7d54d7ab88a8`; 8,091,444 bytes).
+The inspected GLB has 43 named animation records, including `ClimbUp_1m`,
+`Idle_TalkingPhone_Loop`, `LayToIdle` and `Hit_Knockback`, which are candidates for several
+missing V10 categories. The source and license are recorded under `assets_source/`; this is not
+proof of rig compatibility, integration, motion quality or category completion. Those require
+Blender retargeting and actual Godot playback on all characters, followed by visual review.

@@ -180,7 +180,7 @@
     "description": "Third-party mirror of Quaternius Universal Animation Library standard Unreal-Godot GLB, with accompanying author license. Blob identity matches previously used local retarget source.",
     "licence_spdx": "CC0-1.0",
     "licence_name": "CC0 1.0 Universal (per accompanying License.txt)",
-    "note": "Mirror attribution is not direct publisher verification. Source is the 43-animation UAL1 file; three survivor clips were retained separately from character assets.",
+    "note": "Mirror attribution is not direct publisher verification. Source is the 43-animation UAL1 file; three survivor clips were retained separately from character assets. UAL2 is a candidate source only; it is not yet retargeted or validated in game.",
     "files": [
       {
         "raw_path": "Universal Animation Library[Standard]/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
@@ -196,6 +196,14 @@
         "sha256": "d77329b05c4c206e76c83285ecdd1e5f2b3df2350ec80657ebdb5a706a0fc0de",
         "bytes": 320,
         "local": "cc0/quaternius_ual/LICENSE_QUATERNIUS.txt",
+        "verified_against_git_blob": true
+      },
+      {
+        "raw_path": "Universal Animation Library 2[Standard]/Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb",
+        "blob_sha1": "9a30163d96d890e8849a7956e2d6a61df0276049",
+        "sha256": "8cee20ab1bc55130092447e810e26df22dd2803eccc54f52137a7d54d7ab88a8",
+        "bytes": 8091444,
+        "local": "cc0/quaternius_ual/UAL2_Standard.glb",
         "verified_against_git_blob": true
       }
     ]
