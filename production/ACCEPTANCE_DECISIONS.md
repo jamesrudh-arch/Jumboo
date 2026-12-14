@@ -128,6 +128,41 @@ This is therefore **PARTIAL, and unlike the earlier assessment it DOES have an o
 
 ---
 
+## Full-suite result, measured from a clean clone
+
+`git clone --depth 1 -b arena/ebb627c6-jumboo` into an empty directory, `--import` from cold, then
+`tools/verify.sh` end to end. 17 gates pass; 3 fail, and every failure is a defect recorded above rather than
+an environment artefact.
+
+| Gate | Result |
+|---|---|
+| GOVERNANCE | `PASS files=4` |
+| LIKENESS | `PASS 6 characters, 3 identity materials each, all distinct` |
+| CHARACTER | `PASS checks=18` |
+| FACE | `PASS checks=66 fails=0` |
+| CLIPS | `PASS 46 clips: 42 animated, 4 static poses, all finite` |
+| PELVIS ×6 | `PASS clips=46` each — marcus, theo, nina, lila, mags, ruiz |
+| CITYDATA / MDC / MRT | `PASS fails=0` |
+| ASSET | `PASS fails=0` |
+| DIST | `PASS fails=0 checks=59` |
+| TOUR | `PASS fails=0 checks=114` |
+| TCAST | `PASS checks=21` |
+| GROUND | `PASS failures=0` |
+| M01 | `PASS checks=19 failures=0` |
+| CAR | `PASS fails=0` |
+| CAMPAIGN (48 missions) | `PASS` |
+| MANIFEST | `PASS assets=1100` |
+| TRACE | `PASS requirements=37 evidenced=27 problems=0` |
+| **ARMS** | **`FAIL checks=6 fails=5`** — five locomotion clips put a hand inside the torso |
+| **OPENING** | **`FAIL checks=38 fails=1`** — `every_line_is_recorded unrecorded=["caller_04_ledger"]` |
+| **OPENAU** | **`FAIL checks=15 fails=2`** — the same missing line, caught twice |
+| IOS-ROUTE | `BLOCKED_EXTERNAL` — no macOS/Xcode toolchain, unchanged |
+
+The two failing opening gates and the failing arms gate are the three real gaps. Nothing is failing for an
+environment reason, and nothing is passing that was not measured.
+
+---
+
 ## Genuinely closed this session
 
 1. **Provenance** — clean-clone verified. A clone exposed 10 gitignored sidecars in the manifest; the manifest
