@@ -40,14 +40,14 @@
       "pinned_by": "V10 section 14.1",
       "why_this_version": "The project's project.godot targets 4.7 and its gates are written against that runtime's class API.",
       "install_source": "prebuilt editor binary godot.linuxbsd.editor.x86_64",
-      "install_route": "GODOT_BIN must point at a 4.7.x binary; see docs/TOOLCHAIN.md for the acquisition routes that were reachable",
+      "install_route": "GODOT_BIN must point at a 4.7.2 binary; see docs/TOOLCHAIN.md for the acquisition routes that were reachable",
       "route_kind": "external-binary",
       "runtime_requirements": [
         "Vulkan loader with a named ICD (VK_ICD_FILENAMES); SwiftShader works headlessly",
         "LD_LIBRARY_PATH containing the X11 stub libraries when no display is present"
       ],
       "probe": {
-        "must_report": "4.7",
+        "must_report": "4.7.2",
         "version_expression": "godot --version",
         "real_work": "instantiate a real scene, load the imported clip library and count its animations"
       },

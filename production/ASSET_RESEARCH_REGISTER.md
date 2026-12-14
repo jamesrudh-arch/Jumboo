@@ -161,3 +161,17 @@ These are bodies with a working 52-bone mixamo-class rig, skin, hair and wardrob
 the finished characters: Theo and Nina still need face likeness work (only Marcus has the expression
 targets baked and the face gate run against him), and no cast member has dialogue, voice or a captured
 performance. `P05.2` remains IN_PROGRESS for that reason.
+
+### Retarget source recovery — UAL1
+
+The source actually used by `retarget_ual_worldspace.py` was an untracked temporary GLB, while the
+committed default pointed at a different `DEF-*` skeleton. Its SHA-256 is
+`69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997` (7,618,436 bytes).
+Its Git blob `473e59080288428d0b6da826ba19324d07b191f0` matches the UAL1 Unreal-Godot GLB in the
+third-party GitHub mirror `NafisRayan/Animate-Rigged-Humanoid-No-Blender`, commit
+`5821923af517ac5fdc82505faa92a0d575fc1b1a`; the associated Quaternius license states CC0 1.0.
+Both source and license are now in `assets_source/cc0/quaternius_ual/` and recorded in
+`assets_source/PROVENANCE.json`. The matching mirror and license do not independently establish
+chain of custody from the original publisher. The file contains 43 animation records, not 46;
+the other three shipped clips were retained from prior character assets. This does not close the
+V10 animation-category gaps or prove mobile suitability.

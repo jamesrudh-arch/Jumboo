@@ -44,7 +44,7 @@ bash tools/pipeline/blender525.sh --check 2>&1 | tee "$LOGDIR/02_blender.log" ||
 
 step 3 "Godot 4.7.2"
 if [ -z "${GODOT_BIN:-}" ]; then
-  echo "STEP FAIL: GODOT_BIN is not set; a Godot 4.7.x binary must be supplied"
+  echo "STEP FAIL: GODOT_BIN is not set; a Godot 4.7.2 binary must be supplied"
   FAIL=1
 else
   "$GODOT_BIN" --version 2>&1 | tee "$LOGDIR/03_godot.log"
@@ -64,15 +64,18 @@ python3 tools/pipeline/build_asset_manifest.py --verify 2>&1 | tee "$LOGDIR/06_m
 
 step 7 "arms + ground gates, all six characters"
 for c in marcus lila mags nina ruiz theo; do
-  CLIP_ASSET="$PWD/game/assets/models/${c}_hero.glb" "$GODOT_BIN" --headless \
-    --rendering-driver vulkan --path game --script res://tests/arms_clearance_check.gd \
-    2>&1 | grep -E "^ARMS RESULT" | tee -a "$LOGDIR/07_arms.log"
-  CLIP_ASSET="$PWD/game/assets/models/${c}_hero.glb" "$GODOT_BIN" --headless \
-    --rendering-driver vulkan --path game --script res://tests/pelvis_ground_check.gd \
-    2>&1 | grep -E "PELVIS RESULT" | tee -a "$LOGDIR/07_pelvis.log"
+  for pair in "arms_clearance_check.gd:ARMS" "pelvis_ground_check.gd:PELVIS"; do
+    script="${pair%%:*}"; tag="${pair##*:}"
+    log="$LOGDIR/07_${c}_${tag}.log"
+    if ! CLIP_ASSET="$PWD/game/assets/models/${c}_hero.glb" "$GODOT_BIN" --headless \
+      --rendering-driver vulkan --path game --script "res://tests/$script" >"$log" 2>&1; then
+      echo "STEP FAIL: $c $tag process failed (see $log)"; FAIL=1
+    fi
+    if ! grep -q "^$tag RESULT PASS" "$log"; then
+      echo "STEP FAIL: $c $tag missing PASS (see $log)"; FAIL=1
+    fi
+  done
 done
-grep -q "ARMS RESULT FAIL" "$LOGDIR/07_arms.log" && { echo "STEP FAIL: arms"; FAIL=1; }
-grep -q "PELVIS RESULT FAIL" "$LOGDIR/07_pelvis.log" && { echo "STEP FAIL: pelvis"; FAIL=1; }
 
 step 8 "mutation check: the arms gate still rejects a folded-arm asset"
 MUT="$DEST/mutant.glb"
@@ -85,7 +88,11 @@ while off < len(data):
     ln, ty = struct.unpack_from("<II", data, off)
     if ty == 0x4E4F534A:
         doc = json.loads(data[off + 8: off + 8 + ln])
+    elif ty == 0x004E4942:
+        binc = off + 8
     off += 8 + ln
+if doc is None or binc is None:
+    raise SystemExit("GLB missing JSON or BIN chunk")
 # Fold one clip's arm rotation by 80 degrees about the bone's local axis: a hand that used to hang
 # clear now sweeps into the torso. If the gate cannot see this, it is not measuring anything.
 n = 0
@@ -101,7 +108,7 @@ for a in doc["animations"]:
         s = a["samplers"][ch["sampler"]]
         acc = doc["accessors"][s["output"]]
         bv = doc["bufferViews"][acc["bufferView"]]
-        base = bv.get("byteOffset", 0) + acc.get("byteOffset", 0)
+        base = binc + bv.get("byteOffset", 0) + acc.get("byteOffset", 0)
         for k in range(acc["count"]):
             x, y, z, w = struct.unpack_from("<4f", data, base + k * 16)
             # rotate 80 deg about local X then write back
@@ -114,12 +121,15 @@ for a in doc["animations"]:
             nw = w * qw - x * qx
             struct.pack_into("<4f", data, base + k * 16, nx, ny, nz, nw)
         n += 1
+if n == 0:
+    raise SystemExit("no arm channels mutated")
 open(dst, "wb").write(data)
 print("MUTATION folded %d arm channels in ual_Sprint_Loop -> %s" % (n, dst))
 PY
 CLIP_ASSET="$MUT" "$GODOT_BIN" --headless --rendering-driver vulkan --path game \
-  --script res://tests/arms_clearance_check.gd 2>&1 | grep -E "^ARMS RESULT" | tee "$LOGDIR/08_mutation_gate.log"
-if grep -q "ARMS RESULT FAIL" "$LOGDIR/08_mutation_gate.log"; then
+  --script res://tests/arms_clearance_check.gd > "$LOGDIR/08_mutation_gate.log" 2>&1
+if grep -q "^ARMS FAIL ual_.*clearance=" "$LOGDIR/08_mutation_gate.log" && \
+   grep -q "^ARMS RESULT FAIL checks=" "$LOGDIR/08_mutation_gate.log"; then
   echo "STEP 8 PASS: the gate rejects the folded-arm mutant"
 else
   echo "STEP 8 FAIL: the gate accepted a folded-arm mutant - it is not measuring"; FAIL=1

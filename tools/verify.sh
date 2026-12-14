@@ -22,6 +22,11 @@ FAIL=0
 export VK_ICD_FILENAMES="${VK_ICD_FILENAMES:-/tmp/swiftshader/vk_swiftshader_icd.json}"
 export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-/tmp/swiftshader:/tmp/xstub2:/tmp/blendlibs}"
 
+echo "== verification infrastructure: negative controls =="
+if ! "$PY" -m unittest discover -s tools/pipeline/tests -p "test_*.py"; then
+  echo "GATE FAIL: verification infrastructure negative controls"; FAIL=1
+fi
+
 echo "== governance: the authority copies are unmodified =="
 # V1.1 §01 requires a pristine copy with its SHA-256 recorded and the prior version retained; §17
 # declares the hashes of the two embedded appendices. This checks both, and it can fail: swapping an

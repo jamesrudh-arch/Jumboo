@@ -42,16 +42,10 @@ import bpy, sys, os, math
 from mathutils import Matrix, Vector
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-# The CC0 Quaternius Universal Animation Library, vendored in the repository. The .gltf references its
-# buffer as AnimationLibrary_Godot_Standard.bin; the repo copy carries a unique prefix, so the referenced
-# name is restored beside it (same fix rig_character_ual.py uses).
+# The matched UAL1 source uses the source armature names expected by this retargeter. The
+# older Godot .gltf uses DEF-* names and is not interchangeable. See assets_source/PROVENANCE.json.
 SRC = os.environ.get('RT_SRC') or os.path.join(
-    ROOT, 'assets_source/cc0/quaternius_ual/glTF__AnimationLibrary_Godot_Standard.gltf')
-_bin_ref = os.path.join(os.path.dirname(SRC), 'AnimationLibrary_Godot_Standard.bin')
-_bin_local = os.path.join(os.path.dirname(SRC), 'glTF__AnimationLibrary_Godot_Standard.bin')
-if os.path.exists(_bin_local) and not os.path.exists(_bin_ref):
-    import shutil
-    shutil.copyfile(_bin_local, _bin_ref)
+    ROOT, 'assets_source/cc0/quaternius_ual/UAL1_Standard.glb')
 DST = os.environ.get('RT_DST') or os.path.join(ROOT, 'game/assets/models/marcus_hero.glb')
 OUT = sys.argv[-1] if sys.argv[-1].endswith('.glb') else os.path.join(ROOT, 'production/retargeted.glb')
 

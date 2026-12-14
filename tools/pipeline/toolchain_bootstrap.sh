@@ -16,7 +16,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 MANIFEST="$ROOT/tools/pipeline/toolchain_manifest.json"
 REQUIRED_BLENDER="5.2.5"
-REQUIRED_GODOT_MINOR="4.7"
+REQUIRED_GODOT_MINOR="4.7.2"
 FAIL=0
 
 say() { printf '%s\n' "$*"; }
@@ -92,7 +92,7 @@ if [ -z "$GODOT_FOUND" ]; then
 else
   gv="$("$GODOT_FOUND" --version 2>/dev/null | head -1)"
   case "$gv" in
-    "$REQUIRED_GODOT_MINOR"*) say "   REUSE: Godot $gv at $GODOT_FOUND" ;;
+    "$REQUIRED_GODOT_MINOR"|"$REQUIRED_GODOT_MINOR".*|"$REQUIRED_GODOT_MINOR"-*) say "   REUSE: Godot $gv at $GODOT_FOUND" ;;
     "") say "   BOOTSTRAP FAIL: $GODOT_FOUND did not report a version (cannot execute)" ; FAIL=1 ;;
     *) say "   WRONG VERSION: found '$gv', manifest requires $REQUIRED_GODOT_MINOR"
        say "   Refusing to accept a different version."; FAIL=1 ;;
@@ -102,7 +102,7 @@ fi
 # --- Preflight -----------------------------------------------------------------------------------
 say
 say "== bootstrap: mandatory preflight =="
-if python3 "$ROOT/tools/pipeline/toolchain_preflight.py"; then
+if python3 "$ROOT/tools/pipeline/toolchain_preflight.py" && [ "$FAIL" -eq 0 ]; then
   say "BOOTSTRAP OK: both applications verified; nine preflight results passed"
   exit 0
 fi

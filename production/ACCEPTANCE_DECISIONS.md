@@ -102,7 +102,7 @@ Distinct appearance plus body animation is a cast that moves; it is not yet a ca
 | **City establishing shots** | **PARTIAL** | the opening starts on the Ashfield street (`shot=city`, 0–6 s, `city_visible_only_for_its_shot`) with its own daylight and sky, and the shot was reframed from the road after the first version shot from 30 m up and showed the district's buildings floating in sky. It is still **not "convincingly inhabited"**: the district has no dressing, no traffic, no pedestrians, and its ground scale reads wrong against the building bases. Evidence: `production/runs/run13/evidence/anim/opening_establishing.png` |
 | **Facial coverage** | **PASS — fixed this session** | `facial_performance.gd` drives all 34 FACS targets from the cue text; every MARCUS line calls `speak(line, dur)` |
 | **Animation integration** | **PARTIAL** | Marcus animated *and* facially performing in the opening; the other five are animated only in the title |
-| **Rendered visual quality — arm chain** | **PASS — fixed in real Blender this session** | Root cause confirmed by Blender 5.2.5's own rest matrices: the retarget copied LOCAL rotations from a T-pose rig (`upperarm_l` world Y `(1.000, 0.017, 0.000)`) onto an A-pose rig (`mixamorig:LeftArm` `(0.675, 0.008, -0.738)`, ~47° down). `tools/pipeline/retarget_ual_worldspace.py` now rebuilds every clip in Blender: torso by world-space delta from rest, limbs AIMED at the source bone direction, root mixed to the destination rest, and the already-solved ground calibration carried over verbatim. Measured in Godot 4.7.2, **all six characters**: `ARMS RESULT PASS checks=6`, clearance **0.284–0.380 m** (was `Sprint 0.003 m`). Negative control: the previous asset still fails the same gate (`fails=5`). |
+| **Rendered visual quality — arm chain** | **PASS — fixed in real Blender this session** | Root cause confirmed by Blender 5.2.5's own rest matrices: the retarget copied LOCAL rotations from a T-pose rig (`upperarm_l` world Y `(1.000, 0.017, 0.000)`) onto an A-pose rig (`mixamorig:LeftArm` `(0.675, 0.008, -0.738)`, ~47° down). `tools/pipeline/retarget_ual_worldspace.py` now rebuilds every clip in Blender: torso by world-space delta from rest, limbs AIMED at the source bone direction, root mixed to the destination rest, and the already-solved ground calibration carried over verbatim. Measured in Godot 4.7.stable.custom_build, **all six characters**: `ARMS RESULT PASS checks=6`, clearance **0.284–0.380 m** (was `Sprint 0.003 m`). Negative control: the previous asset still fails the same gate (`fails=5`). |
 | **Rendered visual quality — as an image** | **UNVERIFIED** | The measurement above is numeric (gear geometry). No visual-comparison gate exists, and the earlier frames showed hair reading as black plates, a collar at the neck and scale oddities that no node/weight/buffer assertion can see. A picture-level check is still outstanding; nothing here claims the render looks right. |
 
 Why still PARTIAL: the sequence opens on the city, plays, speaks, captions, performs facially, is audible and
@@ -200,10 +200,14 @@ environment reason, and nothing is passing that was not measured.
 4. **9 of 21 animation categories absent** — climb, phone, knockdown/get-up, stealth takedown, surrender,
    panic, boating, boss performance, and 7 of the 8 locomotion directions.
 
-## Toolchain — Blender 5.2.5 LTS and Godot 4.7.2: **PASS**
+## Toolchain — Blender 5.2.5 LTS and Godot 4.7.2: **PARTIAL**
 
-Both applications were recovered, executed against the real assets, and are now proved by a standing
-preflight rather than by a one-off check.
+**Correction:** the earlier preflight accepted `4.7.stable.custom_build` using only major/minor;
+it did not establish 4.7.2. The historical output below contains a false version PASS and must not
+be taken as evidence of the required Godot version. The check is now exact. All previous runtime
+measurements in this section were taken with 4.7.stable.custom_build, not proven 4.7.2.
+
+Blender 5.2.5 and a Godot 4.7 build executed real operations. Exact Godot 4.7.2 remains unverified by the historical run.
 
 | Result | Status | Evidence |
 |---|---|---|
@@ -211,7 +215,7 @@ preflight rather than by a one-off check.
 | Blender version | PASS | `bpy.app.version_string` = `5.2.5 LTS` (V10 §14.2 pins 5.2.5) |
 | Blender execution | PASS | geometry 8→56 verts after a bevel modifier; GLB export 8 460 B |
 | Godot discovery | PASS | `godot.linuxbsd.editor.x86_64` at `GODOT_BIN` |
-| Godot version | PASS | `4.7.stable.custom_build` |
+| Godot version | FAIL (historical check was wrong) | `4.7.stable.custom_build` is not `4.7.2` |
 | Godot execution | PASS | engine ran a script and reported from inside |
 | Project import | PASS | `IMPORT ok: 2232 imported resources` |
 | Runtime execution | PASS | `res://scenes/mission.tscn` boots, `skeletons=1` |
@@ -240,7 +244,7 @@ verify, refuses a wrong version), `tools/pipeline/toolchain_preflight.py` (the n
 
 The arm-chain defect was fixed with Blender's own rest and pose matrices, not by an arithmetic approximation:
 see the `Rendered visual quality — arm chain` row. All six characters now pass the arms gate
-(`0.284–0.380 m`, was `0.003 m`) and the ground gate (`46 clips` each), measured in Godot 4.7.2.
+(`0.284–0.380 m`, was `0.003 m`) and the ground gate (`46 clips` each), measured in Godot 4.7.stable.custom_build.
 
 Two pipeline bugs were found and fixed while doing it, both recorded in `docs/TOOLCHAIN.md`: Blender 4.4+
 slotted actions silently discard `keyframe_insert`, and a rebuilt action that shares a name with an imported

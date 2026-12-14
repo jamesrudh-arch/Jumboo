@@ -33,7 +33,10 @@ for d in ashfield harbor neon hollows foundry crown; do
         "$GODOT_BIN" --headless --rendering-driver vulkan --path "$PWD/game" \
         --script res://tests/scene_district_capture.gd 2>&1)
   rc=$?
-  if [ "$rc" -eq 0 ] && grep -q "SDCAP saved" <<< "$out" && [ -s "$OUTDIR/$d.png" ]; then
+  if [ "$rc" -eq 0 ] && grep -Fq "SDCAP saved" <<< "$out" \
+      && grep -Fq "SDCAP RESULT PASS district=$d" <<< "$out" \
+      && [ -s "$OUTDIR/$d.png" ] \
+      && python3 tools/pipeline/validate_capture_png.py "$OUTDIR/$d.png"; then
     echo "CAPTURE ok   $d -> $OUTDIR/$d.png"
   else
     echo "CAPTURE FAIL $d"

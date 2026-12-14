@@ -21,7 +21,7 @@ Each is proved by real execution, never by a file existing:
 | `blender_version` | it reports the version V10 pins: `5.2.5` |
 | `blender_execution` | it creates geometry, applies a modifier and exports a GLB > 1 kB |
 | `godot_discovery` | a `godot` binary is found at `GODOT_BIN` or on PATH |
-| `godot_version` | it reports the version the project targets: `4.7` |
+| `godot_version` | it reports the exact version the project targets: `4.7.2` |
 | `godot_execution` | it runs a script and reports a result from inside the engine |
 | `project_import` | the import cache builds and the clip library is present |
 | `runtime_execution` | `res://scenes/mission.tscn` boots and yields a `Skeleton3D` |
@@ -90,7 +90,7 @@ records exactly which symbols are stubbed and why.
 
 ## Godot 4.7.2
 
-`GODOT_BIN` must point at a 4.7.x editor binary. Headless runs need a named Vulkan device and the X11
+`GODOT_BIN` must point at a 4.7.2 editor binary. A `4.7.stable` build is not 4.7.2. Headless runs need a named Vulkan device and the X11
 stubs:
 
 ```
@@ -109,10 +109,20 @@ before any measurement whose input was just written.
 
 1. `git clone` the branch and `cd` into it.
 2. `bash tools/pipeline/blender525.sh` (only if the provision is absent; it takes several minutes).
-3. `export GODOT_BIN=<a 4.7.x binary>` plus the two variables above.
+3. `export GODOT_BIN=<a 4.7.2 binary>` plus the two variables above.
 4. `python3 tools/pipeline/toolchain_preflight.py` — expect `PREFLIGHT PASS results=9 fails=0`.
 5. `bash tools/verify.sh` — the full gate set.
 6. `python3 tools/pipeline/build_asset_manifest.py --verify` — provenance.
 
 No step depends on the working directory of whoever made the assets, and no application binary is
 committed to this repository. The manifest, the bootstrap and the preflight are.
+
+## Version-check correction
+
+Earlier preflight versions incorrectly accepted `4.7.stable.custom_build` as 4.7.2 by checking
+only major/minor. Those reports are not proof of the required version. The preflight now checks
+the complete version and requires successful process exit; prior 4.7 measurements remain evidence
+only for that build. The historical preflight image (748904 bytes, SHA-256
+`5f188b61bf8bc817bed774e378e4f8b90d5b1aa9fe4bd9a72e8532d54e3811dd`) was a temporary raster,
+not visual acceptance evidence. New preflight renders default to `/tmp` and can be redirected with
+`PREFLIGHT_RENDER_OUT`.

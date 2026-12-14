@@ -173,5 +173,31 @@
         "verified_against_git_blob": true
       }
     ]
+  },
+  {
+    "repository": "NafisRayan/Animate-Rigged-Humanoid-No-Blender",
+    "repository_commit": "5821923af517ac5fdc82505faa92a0d575fc1b1a",
+    "description": "Third-party mirror of Quaternius Universal Animation Library standard Unreal-Godot GLB, with accompanying author license. Blob identity matches previously used local retarget source.",
+    "licence_spdx": "CC0-1.0",
+    "licence_name": "CC0 1.0 Universal (per accompanying License.txt)",
+    "note": "Mirror attribution is not direct publisher verification. Source is the 43-animation UAL1 file; three survivor clips were retained separately from character assets.",
+    "files": [
+      {
+        "raw_path": "Universal Animation Library[Standard]/Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+        "blob_sha1": "473e59080288428d0b6da826ba19324d07b191f0",
+        "sha256": "69591853d817488edaa8fd9bf8fc1d821eaeaf789f8627b3cd23b41c4ed67997",
+        "bytes": 7618436,
+        "local": "cc0/quaternius_ual/UAL1_Standard.glb",
+        "verified_against_git_blob": true
+      },
+      {
+        "raw_path": "Universal Animation Library[Standard]/Universal Animation Library[Standard]/License.txt",
+        "blob_sha1": "e29809e680411990a999d5a73ee134c97116d98f",
+        "sha256": "d77329b05c4c206e76c83285ecdd1e5f2b3df2350ec80657ebdb5a706a0fc0de",
+        "bytes": 320,
+        "local": "cc0/quaternius_ual/LICENSE_QUATERNIUS.txt",
+        "verified_against_git_blob": true
+      }
+    ]
   }
 ]

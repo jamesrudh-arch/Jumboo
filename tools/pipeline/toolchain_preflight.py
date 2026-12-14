@@ -27,13 +27,15 @@ import argparse
 import json
 import os
 import shutil
+import re
+import tempfile
 import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MANIFEST = os.path.join(ROOT, "tools/pipeline/toolchain_manifest.json")
 GAME = os.path.join(ROOT, "game")
-RASTER_PNG = os.path.join(ROOT, "production/runs/toolchain_preflight_render.png")
+RASTER_PNG = os.environ.get("PREFLIGHT_RENDER_OUT", os.path.join(tempfile.gettempdir(), "jumboo_toolchain_preflight_render.png"))
 
 RESULTS: list[tuple[str, str, str]] = []
 
@@ -143,6 +145,11 @@ def godot_env():
     return env
 
 
+def version_matches(reported: str, required: str) -> bool:
+    """Match the complete numeric release, not just a major/minor prefix."""
+    return bool(re.match(r"^" + re.escape(required) + r"(?:[.\-+]|$)", reported))
+
+
 def check_godot(required: str) -> None:
     g = godot_bin()
     if g is None:
@@ -154,8 +161,7 @@ def check_godot(required: str) -> None:
     env = godot_env()
     rc, out, err = run([g, "--version"], env=env, timeout=120)
     ver = (out or err).strip().splitlines()[0] if (out or err).strip() else ""
-    record("godot_version", ver.startswith(required.split(".")[0] + "." + required.split(".")[1]
-                                           if required.count(".") >= 1 else required),
+    record("godot_version", rc == 0 and version_matches(ver, required),
            "reports %r, manifest requires %r" % (ver, required))
 
     # godot_execution: run a script that does real engine work and reports back.
@@ -177,7 +183,7 @@ def check_godot(required: str) -> None:
     # project_import: the cache builds and the clip library is readable.
     rc, out, err = run([g, "--headless", "--rendering-driver", "vulkan", "--path", GAME,
                         "--import"], env=env, timeout=1200)
-    imported = "IMPORT" in out or rc == 0
+    imported = rc == 0
     clip = os.path.join(GAME, "assets/models/marcus_hero.glb")
     record("project_import", imported and os.path.exists(clip),
            "import pass exit=%s, clip library present" % rc if os.path.exists(clip)
@@ -202,13 +208,18 @@ def check_godot(required: str) -> None:
             '\tvar n := sc.instantiate()\n'
             '\troot.add_child(n)\n'
             '\tvar sk := n.find_children("*", "Skeleton3D", true, false)\n'
-            '\tprint("PREFLIGHT_RUNTIME scene=%s skeletons=%d" % [str(n.name), sk.size()])\n'
+            '\tvar aps := n.find_children("*", "AnimationPlayer", true, false)\n'
+            '\tvar clips := 0\n'
+            '\tfor ap in aps:\n'
+            '\t\tclips += ap.get_animation_list().size()\n'
+            '\tprint("PREFLIGHT_RUNTIME scene=%s skeletons=%d clips=%d" % [str(n.name), sk.size(), clips])\n'
             '\tquit(0)\n'
             '\treturn true\n')
     rc, out, err = run([g, "--headless", "--rendering-driver", "vulkan", "--path", GAME,
                         "--script", "res://tests/_preflight_runtime.gd"], env=env, timeout=600)
     hit = [l for l in out.splitlines() if l.startswith("PREFLIGHT_RUNTIME")]
-    record("runtime_execution", rc == 0 and bool(hit),
+    record("runtime_execution", rc == 0 and bool(hit) and bool(re.search(r"skeletons=[1-9][0-9]*\b", hit[0]))
+           and bool(re.search(r"clips=[1-9][0-9]*\b", hit[0])),
            hit[0] if hit else "scene failed to boot: %s" % (err.strip()[-200:]))
     os.remove(script)
 
@@ -223,7 +234,13 @@ def check_godot(required: str) -> None:
         os.remove(RASTER_PNG)
     rc, out, err = run([g, "--headless", "--rendering-driver", "vulkan", "--path", GAME,
                         "--script", "res://tests/district_capture.gd"], env=env2, timeout=900)
-    ok = os.path.exists(RASTER_PNG) and os.path.getsize(RASTER_PNG) > 5000
+    from validate_capture_png import validate
+    try:
+        validate(RASTER_PNG)
+        valid_png = True
+    except (Exception, SystemExit):
+        valid_png = False
+    ok = rc == 0 and valid_png and os.path.getsize(RASTER_PNG) > 5000
     record("rendering_capability", ok,
            "%s (%s bytes)" % (RASTER_PNG, os.path.getsize(RASTER_PNG) if os.path.exists(RASTER_PNG)
                               else 0)
