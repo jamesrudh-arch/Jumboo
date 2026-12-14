@@ -1,0 +1,29 @@
+# UAL2 retarget trial — NOT accepted
+
+**Source:** `assets_source/cc0/quaternius_ual/UAL2_Standard.glb`, as recorded in
+`assets_source/PROVENANCE.json`. Blender 5.2.5 LTS imported one armature with 65 bones and
+43 actions, including `ClimbUp_1m`, `Hit_Knockback`, `Idle_TalkingPhone_Loop` and `LayToIdle`.
+The author license in the mirrored package states CC0; the mirror is not independent proof of
+publisher chain of custody.
+
+**Trial:** ran `retarget_ual_worldspace.py` with UAL2 as `RT_SRC`, the shipped Marcus GLB as
+`RT_DST`, and a scratch output. It used 50 mapped source bones, rebuilt 43 actions and retained
+45 destination actions. The scratch export was 22,158,176 bytes. Godot
+`4.7.2.stable.custom_build` reported `CLIPS RESULT PASS 88 clips: 84 animated, 4 static poses,
+all finite`, and `ARMS RESULT PASS checks=6` for the six existing locomotion clips. These
+results do not assess the new clips' appearance or all arm poses.
+
+After importing the scratch file into a temporary project asset path, the engine ground gate
+reported `PELVIS RESULT FAIL clips=88 floating=10 penetrating=27`. The source's new actions have
+no matching pre-calibrated destination location curves; the existing retargeter preserves
+locations only when an old action matches. For example the gate reported a 100% penetrating phone
+idle and a get-up with only 8% of frames near the floor. Its apparent pass for `ClimbUp_1m` does
+not prove a convincing climb or correct root translation. An initial solver check identified a
+shared hips output accessor and multiple excessive corrections; it was **not applied**. No trial
+asset was promoted to `game/assets/models`.
+
+**Next requirement:** retain the existing 46 actions, transfer or author each new action's
+root translation against Blender's actual coordinate frames, measure the result after import,
+classify real flight/contacts, and inspect rendered motion. Repeat per character before treating
+any category as covered. Do not loosen the thresholds or infer category completion from the name
+or from finite playback.
