@@ -98,26 +98,33 @@ Distinct appearance plus body animation is a cast that moves; it is not yet a ca
 | Story beats | PASS | `beat_theo_alive`, `beat_stripped_room`, `beat_forced_window`, `beat_blue_ledger`, `beat_footprints` |
 | **Captions** | **PASS** | `cinematic_subtitles.gd` + `caption_data lines=11`; cleared at end (`subtitle_cleared`) |
 | **Audio** | **PASS — fixed this session** | `OPENAU RESULT PASS checks=13`: ambience playing, looping tension bed (`loop=1`), a voice per line (`voice_starts=26`), new `ring`/`door` story SFX; bed restores to −21 dB after dialogue |
-| **Cast reveals** | **PASS — fixed this session** | all six GLBs carry 46 clips; `TCAST ok cast_animated unanimated=[]` |
-| **City establishing shots** | **PASS — fixed this session** | the opening now starts on the Ashfield street (`shot=city`, 0–6 s, `city_visible_only_for_its_shot`), with a daylight light and sky of its own; `production/runs/run13/evidence/anim/opening_establishing.png` |
+| **Cast reveals** | **PARTIAL** | the reveal is the LEVERAGE title, which stages all six by source file and gates it: `TCAST RESULT PASS checks=21`, `cast_animated unanimated=[]`. The OPENING stages Marcus alone; two attempts to stage the other five on the street were abandoned (miniature scale against the district, and canon puts the reveal in the title beat), so the opener's own ensemble reveal is **not done** |
+| **City establishing shots** | **PARTIAL** | the opening starts on the Ashfield street (`shot=city`, 0–6 s, `city_visible_only_for_its_shot`) with its own daylight and sky, and the shot was reframed from the road after the first version shot from 30 m up and showed the district's buildings floating in sky. It is still **not "convincingly inhabited"**: the district has no dressing, no traffic, no pedestrians, and its ground scale reads wrong against the building bases. Evidence: `production/runs/run13/evidence/anim/opening_establishing.png` |
 | **Facial coverage** | **PASS — fixed this session** | `facial_performance.gd` drives all 34 FACS targets from the cue text; every MARCUS line calls `speak(line, dur)` |
-| **Animation integration** | **PARTIAL** | Marcus animated *and* now facially performing in the opening; the other five are animated only in the title |
+| **Animation integration** | **PARTIAL** | Marcus animated *and* facially performing in the opening; the other five are animated only in the title |
+| **Rendered visual quality** | **FAIL — found this session** | close shots of Marcus show hair cards reading as flat black plates, forearm and collar intersecting the torso, and detached-looking geometry breaking the silhouette. The afro texture does carry alpha (80% fully transparent, `alphaMode=BLEND`), so this is staging and shot choice, not a mask bug. **No gate covers this**, and it is the most visible defect in the sequence |
 
-Why still PARTIAL: every headline capability the milestone names now exists and is gated — the sequence opens on
-the city, plays, speaks, captions, performs facially, is audible, and hands over. One item remains open, and it is
-not a missing capability:
+Why still PARTIAL: the sequence opens on the city, plays, speaks, captions, performs facially, is audible and
+hands over — and it does not yet look right, which is the thing the milestone is actually about. Three items
+remain open:
 
 - **Cast reveals** are gated in the *title* (`cast_animated`), and all six characters are animated there, but the
   opening itself stages only Marcus.
-- ~~**City establishing shots**~~ — **CLOSED.** The film opens on the district: a 6 s dolly down the street
-  between two rows of buildings, before any dialogue, with the interior lights and night environment swapped
-  out for daylight and hidden room geometry. Asserted by `establishing_shot_present`, `city_loaded` and
-  `city_visible_only_for_its_shot`.
+- **City establishing shots** are *present* but not *convincing*. The film now opens on the district, and the
+  shot was moved from 30 m in the air (where the buildings floated) down to the road. What remains is that the
+  district is dressed geometry with no inhabitants, and the street says "set" rather than "city". A gate that
+  checks `city_visible` cannot tell those apart, and it should not pretend to.
+- **The rendered image is the weakest link in the whole sequence.** Every gate on this milestone measures the
+  state of nodes, weights, buffers and clocks. None of them looks at the picture, and the picture is where the
+  defects are: hair cards reading as black plates, a forearm through a torso, a collar cutting the neck. A
+  sequence can pass all 38 opening checks and still look wrong, and right now it does. Fixing that needs a
+  visual-comparison gate, not another assertion about a node being visible.
 
 Calling P10.1 PASS on the strength of a row of green gates would be the same error as calling it FAIL on a
-misread `find`. The milestone asks for the cast reveals *in the opening*, and the opening stages one character.
-Everything else it asks for is present and gated. This is therefore **PARTIAL with no functional defect
-outstanding** — the remaining work is composition, not repair.
+misread `find`. The milestone asks for a sequence that is visually convincing, and the sequence currently passes
+38 checks while showing a character whose hair reads as black plates and whose arm passes through his chest.
+This is therefore **PARTIAL, and unlike the earlier assessment it DOES have an outstanding functional defect** —
+`Rendered visual quality` is recorded as FAIL above. The remaining work is both composition *and* repair.
 
 ---
 
