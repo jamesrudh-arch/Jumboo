@@ -27,3 +27,18 @@ root translation against Blender's actual coordinate frames, measure the result 
 classify real flight/contacts, and inspect rendered motion. Repeat per character before treating
 any category as covered. Do not loosen the thresholds or infer category completion from the name
 or from finite playback.
+
+## Scratch root-translation and ground-solve follow-up
+
+A scratch-only second retarget carried the source pelvis world displacement through the destination
+armature and rest-bone inverse frames. The exact unmerged experiment is retained as
+`ual2_root_motion_trial.patch`; it is not an approved production change. Godot 4.7.2 again measured
+88 finite clips and passed the six-motion arm check. Before solving, ground results were **FAIL**:
+1 floating, 41 penetrating. A scratch ground solve wrote corrections for 42 clips to a separate GLB;
+a fresh project import and engine measurement then reported **FAIL: 88 clips, 2 floating, 0
+penetrating**. The reported remaining clips were `ual_NinjaJump_Idle` and `ual_NinjaJump_Start`.
+`ClimbUp_1m`, `Hit_Knockback`, `Idle_TalkingPhone` and `LayToIdle` met that numerical ground gate
+after this pass, but that is not proof of good root motion, believable climbing or performance.
+Both remaining jump clips might require genuine flight classification, but no exemption is justified
+without inspecting source and rendered timing; thresholds were not changed. The result is not
+promoted. The correction also touched other clips, so preservation must be verified in detail.
