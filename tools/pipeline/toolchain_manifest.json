@@ -1,0 +1,79 @@
+{
+  "_comment": "Single authoritative record of the two applications this project depends on. Every version below is pinned by the governing spec (V10) and enforced by tools/pipeline/toolchain_preflight.py. Nothing in this repository may silently accept a different version, and no milestone that depends on either application may be reported complete while its row here is UNVERIFIED.",
+  "schema": 1,
+  "updated": "2026-11-27",
+  "tools": [
+    {
+      "id": "blender",
+      "name": "Blender",
+      "required_version": "5.2.5 LTS",
+      "pinned_by": "V10 section 14.2",
+      "why_this_version": "V10 14.2 pins Blender 5.2.5 LTS. The PyPI 'bpy' wheel ships that exact build, but every release from 5.1 onward is CPython 3.13 only.",
+      "install_source": "PyPI package 'bpy' (wheel bpy-5.2.5-cp313-cp313-manylinux_2_28_x86_64.whl)",
+      "install_route": "tools/pipeline/blender525.sh",
+      "route_kind": "provisioned-python-module",
+      "runtime_requirements": [
+        "CPython 3.13 (bpy 5.2.5 has no cp311 wheel); built from codeload.github.com source by the route script",
+        "zlib and _ctypes built against the system libz.so.1 / libffi.so.8",
+        "numpy, cattrs, attrs, typing_extensions (pip download --python-version 3.13)",
+        "X11/GL symbol stubs generated from `nm -D --undefined-only` over the bpy shared objects"
+      ],
+      "probe": {
+        "must_report": "5.2.5",
+        "version_expression": "bpy.app.version_string",
+        "real_work": "create a mesh, apply a modifier, export a GLB that is larger than 1 kB"
+      },
+      "env_overrides": {
+        "BLENDER525_WORK": "provision root (default /tmp/b525)",
+        "BLENDER525_PY313": "path to the CPython 3.13 interpreter",
+        "BLENDER525_SITE": "site-packages holding bpy",
+        "BLENDER525_LIBDIR": "directory holding the X11/GL stubs",
+        "BOOT_PIP": "a pip that can reach PyPI (used only to download wheels)"
+      },
+      "cannot_be_faked_by": "bpy.app.version_string is the module's own compiled version; the GLB export goes through the same glTF exporter the addon ships. A stub library returns 0 for a display symbol; it cannot synthesize geometry, modifiers or an animation curve.",
+      "docs": "docs/BLENDER_TOOLCHAIN.md"
+    },
+    {
+      "id": "godot",
+      "name": "Godot",
+      "required_version": "4.7.2",
+      "pinned_by": "V10 section 14.1",
+      "why_this_version": "The project's project.godot targets 4.7 and its gates are written against that runtime's class API.",
+      "install_source": "prebuilt editor binary godot.linuxbsd.editor.x86_64",
+      "install_route": "GODOT_BIN must point at a 4.7.x binary; see docs/TOOLCHAIN.md for the acquisition routes that were reachable",
+      "route_kind": "external-binary",
+      "runtime_requirements": [
+        "Vulkan loader with a named ICD (VK_ICD_FILENAMES); SwiftShader works headlessly",
+        "LD_LIBRARY_PATH containing the X11 stub libraries when no display is present"
+      ],
+      "probe": {
+        "must_report": "4.7",
+        "version_expression": "godot --version",
+        "real_work": "instantiate a real scene, load the imported clip library and count its animations"
+      },
+      "env_overrides": {
+        "GODOT_BIN": "path to the godot executable",
+        "VK_ICD_FILENAMES": "Vulkan ICD json",
+        "LD_LIBRARY_PATH": "X11/Vulkan libraries"
+      },
+      "cannot_be_faked_by": "Every gate prints the runtime's own version and then measures a real skeleton. A headless import is NOT accepted as proof of a visual result: rendering capability is a separate preflight result.",
+      "docs": "docs/TOOLCHAIN.md"
+    }
+  ],
+  "preflight": {
+    "script": "tools/pipeline/toolchain_preflight.py",
+    "must_report_exactly": [
+      "blender_discovery",
+      "blender_version",
+      "blender_execution",
+      "godot_discovery",
+      "godot_version",
+      "godot_execution",
+      "project_import",
+      "runtime_execution",
+      "rendering_capability"
+    ],
+    "recovery_script": "tools/pipeline/blender525.sh",
+    "policy": "A failed preflight blocks every Blender- or Godot-dependent task until recovery succeeds. The preflight never returns success on a missing application; it returns FAIL with the route that was attempted."
+  }
+}
