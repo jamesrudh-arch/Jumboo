@@ -106,8 +106,13 @@ func _build_shots() -> Dictionary:
 	# NOTE: city-coordinate shots are authored directly in Godot space, not through _bl(). The _bl() helper
 	# converts Blender space to Godot space and exists for the interior, whose numbers were checked against the
 	# modelled room; running the city numbers through it put the camera inside a rooftop.
-	"city": {"from": Vector3(16.0, 30.0, 46.0), "to": Vector3(16.0, 26.0, 30.0),
-	         "look_from": Vector3(16.0, 6.0, -60.0), "look_to": Vector3(16.0, 4.5, -40.0), "fov": 55.0,
+	# Framed from the STREET, not the air. The first version sat at y=30 looking down the rooftops: the district's
+	# ground plane is y=-5.18 and its roofs top out at 9.46, so a camera above 10 m sees buildings floating in
+	# sky with no ground between them, which is exactly what "an artificial strip of buildings" looks like. At
+	# 3.4 m the camera is at eye level in the road, the road surface runs to the vanishing point, and the
+	# buildings rise on both sides instead of lying down.
+	"city": {"from": Vector3(2.0, 1.75, 2.0), "to": Vector3(2.4, 1.68, -12.0),
+	         "look_from": Vector3(16.0, 1.6, -90.0), "look_to": Vector3(16.0, 1.75, -92.0), "fov": 62.0,
 	         "city": true, "far": 5000.0},
 	# From outside the open doorway, looking in. The room reads dark; the hallway is behind the camera.
 	"establish": {"from": _bl(-5.4, -0.30, 1.98), "to": _bl(-4.3, -0.10, 1.78),
