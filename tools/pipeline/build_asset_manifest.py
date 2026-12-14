@@ -69,7 +69,11 @@ def glb_info(path):
 # sidecars (animations_manifest.json, blocks_manifest.json, the vertex map) that describe how assets were
 # built. They are tracked source, they are not assets the game loads, and listing them here made the
 # provenance register claim to describe files it has no opinion about.
-SHIPPED_SUFFIXES = (".glb", ".png", ".ttf", ".otf", ".ogg", ".wav")
+# `.mp3` was missing from this list, so the dialogue recordings added for the opening were not in the
+# provenance register at all: the manifest reported "all hashes match" while describing 1090 assets, none of
+# which were the eleven files the film actually speaks. An asset the register does not know about is an asset
+# nobody can verify, which is the exact hole provenance exists to close.
+SHIPPED_SUFFIXES = (".glb", ".png", ".ttf", ".otf", ".ogg", ".wav", ".mp3")
 
 
 def _git_ignored(path):
