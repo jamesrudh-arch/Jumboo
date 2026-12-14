@@ -196,6 +196,30 @@ def main():
             continue
         planned.append((name, anim, rec, lift))
 
+    # A glTF exporter deduplicates identical sampler data, so several animations can point at ONE hips
+    # translation accessor - measured here: 5 clips (Pistol_Aim_Down/Neutral/Up, Pistol_Idle, Pistol_Shoot)
+    # share one, and Sitting_Idle/Sitting_Talking another. Writing each clip's correction into that shared
+    # buffer applies the sum of all of them, so a single pass overshot by ~4x and repeated passes bounced
+    # between +0.09 and -0.05 forever. Each shared accessor is therefore corrected ONCE per pass, taking the
+    # largest lift any of its clips needs; the per-clip residual is left to the next pass, where it shows up
+    # as a real measurement instead of being hidden.
+    by_acc = {}
+    for item in planned:
+        found = hips_track(doc, item[1])
+        by_acc.setdefault(found[1] if found else -1, []).append(item)
+    deduped = []
+    grouped = 0
+    for acc_i, items in by_acc.items():
+        if len(items) > 1:
+            grouped += len(items) - 1
+            strongest = max(items, key=lambda it: abs(it[3]))
+            deduped.append(strongest)
+        else:
+            deduped.extend(items)
+    planned = deduped
+    if grouped:
+        print("  NOTE %d clip(s) share a deduplicated hips accessor; corrected once per group" % grouped)
+
     print("== ground solve: %d clips to correct, %d left alone ==" % (len(planned), len(skipped)))
     for name, _a, rec, lift in planned:
         print("  %-30s lift %+.3f m  (worst frame %+.3f)" % (name, lift, min(rec["samples_foot"])))

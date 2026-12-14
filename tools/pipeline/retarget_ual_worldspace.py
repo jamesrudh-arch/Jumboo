@@ -142,6 +142,7 @@ for b in bones:
         walk(b)
 rest_local = {b.name: b.matrix_local.copy() for b in bones}
 parent_of = {b.name: (b.parent.name if b.parent else None) for b in bones}
+hips = "mixamorig:Hips"
 rest_world = {b.name: (dst.matrix_world @ b.matrix_local).copy() for b in bones}
 # A glTF armature is Y-up, so the armature object carries a rotation relative to the world. pose_bone's
 # local basis lives in ARMATURE space, while the transferred delta is measured in WORLD space. Moving it
@@ -153,26 +154,31 @@ dst_arm_rot = dst.matrix_world.to_3x3().normalized().to_4x4()
 dst_arm_rot_inv = dst_arm_rot.inverted()
 rest_arm = {b.name: b.matrix_local.copy() for b in bones}
 
-# The rig already carries hand-tuned root motion (stride, bobbing, landing dips). It is the only part of
-# these clips that is NOT portable between rigs, and it is also what the foot-contact gate measures, so it
-# is lifted out of the original actions before those actions are replaced.
-orig_root = {}
-hips = "mixamorig:Hips"
+# TRANSLATION IS NOT RE-TRANSFERRED. The shipped rigs already carry a pelvis/root translation that was
+# solved against the engine's own ground measurement (tools/pipeline/ground_clips.py, driven by
+# game/tests/pelvis_ground_check.gd), including per-clip lift curves for Death01/Roll/Roll_RM. Rebuilding it
+# from the source rig's proportions was tried and failed: the crouches then floated 0.42 m and 20 clips
+# penetrated, because the destination bone's local axes do not line up with the source's (restoring only one
+# axis index restored nothing at all). So the original location curves - every bone, all three axes - are
+# carried over verbatim, and only ROTATION comes from the world-space transfer.
+orig_loc = {}
 for act in bpy.data.actions:
-    curve = None
+    n = int(act.frame_range[1]) + 1
+    per_bone = {}
     try:
         cb = act.layers[0].strips[0].channelbag(act.slots[0])
         for fc in cb.fcurves:
-            if fc.data_path.endswith('pose.bones["%s"].location' % hips) and fc.array_index == 2:
-                curve = fc
-                break
+            if not fc.data_path.startswith('pose.bones["'):
+                continue
+            if not fc.data_path.endswith(".location"):
+                continue
+            bone = fc.data_path[len('pose.bones["'):].split('"')[0]
+            per_bone.setdefault(bone, {})[fc.array_index] = [fc.evaluate(float(f)) for f in range(n)]
     except Exception:
-        curve = None
-    if curve is None:
-        continue
-    n = int(act.frame_range[1]) + 1
-    orig_root[act.name.replace("ual_", "", 1)] = [curve.evaluate(float(f)) for f in range(n)]
-print(f"RETARGET root-motion curves recovered for {len(orig_root)} clips")
+        per_bone = {}
+    if per_bone:
+        orig_loc[act.name.replace("ual_", "", 1)] = (n, per_bone)
+print(f"RETARGET original location curves recovered for {len(orig_loc)} clips")
 
 # Clips the rig ships that the source library does not contain (ual_Punch_Enter, ual_Roll_RM,
 # ual_Sword_Attack_RM - all three are referenced by game/scripts/anim_resolver.gd). They cannot be rebuilt
@@ -218,7 +224,7 @@ for clip_name, (frames, per_frame) in src_clips.items():
     dst.animation_data.action = act
     dst.animation_data.action_slot = slot
 
-    root_curve = orig_root.get(clip_name)
+    loc_rec = orig_loc.get(clip_name)
     keyed = 0
     for f in range(frames):
         bpy.context.scene.frame_set(f)
@@ -270,11 +276,17 @@ for clip_name, (frames, per_frame) in src_clips.items():
                 keyed += 1
             else:
                 actual[name] = base
-        if root_curve is not None:
-            pbh = dst.pose.bones.get(hips)
-            # array_index 2 of the hips location is the rig's own vertical root travel; restore it exactly
-            pbh.location[2] = root_curve[min(f, len(root_curve) - 1)]
-            pbh.keyframe_insert(data_path="location", index=2, frame=f)
+        if loc_rec is not None:
+            n_orig, per_bone = loc_rec
+            # Sample the original clip at the same point in time (the rebuilt clip can differ by a frame).
+            of = 0 if frames <= 1 else int(round(f * (n_orig - 1) / float(frames - 1)))
+            for bone, axes in per_bone.items():
+                pb2 = dst.pose.bones.get(bone)
+                if pb2 is None:
+                    continue
+                if len(axes) == 3:
+                    pb2.location = [axes[i][min(of, len(axes[i]) - 1)] for i in range(3)]
+                    pb2.keyframe_insert(data_path="location", frame=f)
 
     cb = act.layers[0].strips[0].channelbag(slot)
     nfc = len(cb.fcurves) if cb else 0
