@@ -27,6 +27,14 @@ func _initialize() -> void:
 
 ## Static checks run on a frame, not in _initialize: Node._ready() fires after the tree enters, so reading the
 ## director in _initialize saw null and reported "audio_bound false" on a sequence that had audio.
+func _spoken_count() -> int:
+	var n := 0
+	for c in _seq.TIMELINE:
+		if String(c.get("line", "")) != "":
+			n += 1
+	return n
+
+
 func _static_checks() -> void:
 	var a = _seq.get("_audio")
 	_ok("audio_bound", a != null and _seq.audio_bound(), "director=%s" % str(a != null))
@@ -41,6 +49,36 @@ func _static_checks() -> void:
 	_ok("bed_playing", bed != null and bed.playing, "loop=%s" % str(bed.stream.loop_mode if bed and bed.stream else -1))
 	_ok("bed_loops", bed != null and bed.stream != null and bed.stream.loop_mode == AudioStreamWAV.LOOP_FORWARD, "")
 	_ok("voice_bus_present", voice != null, "")
+	# Every spoken cue must have a committed recording that actually loads. This is the check that separates
+	# dialogue from a murmur: the synthesiser will happily produce something for any text, so "a voice played"
+	# was true of the murmur too and proved nothing about whether the line was intelligible.
+	var missing := []
+	var total := 0.0
+	for c in _seq.TIMELINE:
+		if String(c.get("line", "")) == "":
+			continue
+		var clip := String(c.get("clip", ""))
+		var path: String = a.VOICE_DIR + clip + ".mp3"
+		if not ResourceLoader.exists(path):
+			missing.append(clip)
+			continue
+		var st = load(path)
+		if st == null or not (st is AudioStream) or (st as AudioStream).get_length() <= 0.1:
+			missing.append(clip)
+			continue
+		total += (st as AudioStream).get_length()
+	_ok("every_line_has_a_recording", missing.is_empty(), "missing=%s" % str(missing))
+	# A line's slot must be its recording's length, not a number authored to suit one. If the timeline were
+	# still hand-timed, these two would disagree and the film would talk over itself.
+	var slot_mismatch := []
+	for c in _seq.TIMELINE:
+		if String(c.get("line", "")) == "":
+			continue
+		var want := _seq._clip_duration(String(c.get("clip", "")))
+		if absf(float(c["dur"]) - want) > 0.02:
+			slot_mismatch.append("%s %.2f!=%.2f" % [String(c["clip"]), float(c["dur"]), want])
+	_ok("timeline_matches_recordings", slot_mismatch.is_empty(), "mismatch=%s" % str(slot_mismatch))
+	print("OAUD dialogue lines=%d total_audio=%.2fs film=%.2fs" % [_spoken_count(), total, float(_seq.END)])
 	_ok("sfx_bus_present", sfx != null, "")
 	var vb: PackedByteArray = a._synth_voice("Theo? I'm back.", 3.0, 108.0)
 	_ok("voice_buffer_nonempty", vb.size() > 22050, "bytes=%d" % vb.size())
@@ -116,6 +154,12 @@ func _finish() -> void:
 		# quieter and quieter until it is silent.
 		_ok("bed_alive_at_end", bed != null and bed.playing, "")
 		_ok("bed_not_stuck_ducked", bed != null and bed.volume_db > -30.0, "db=%.1f" % (bed.volume_db if bed else 0.0))
+		# And which stream actually played. The synthesiser increments this counter whenever it stands in for a
+		# committed recording, so a film that quietly went back to murmuring cannot pass by being audible.
+		var fb: int = a.get("_voice_fallback_used")
+		_ok("dialogue_used_recordings_not_fallback", fb == 0, "fallbacks=%d" % fb)
+		if a != null:
+			print("OAUD last_clip=%s" % String(a.get("_voice_clip_used")))
 	if _fails == 0:
 		print("OPENAU RESULT PASS checks=%d voice_starts=%d" % [_checks, _voice_starts])
 	else:

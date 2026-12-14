@@ -11,6 +11,7 @@ extends Node
 ## subjective impression.
 
 const SAMPLE_RATE := 22050.0
+const VOICE_DIR := "res://assets/audio/voice/"
 const BED_DB := -21.0
 const BED_DUCK_DB := -30.0
 
@@ -19,6 +20,10 @@ var _sfx: AudioStreamPlayer
 var _ambience_playback: AudioStreamGeneratorPlayback
 var _voice: AudioStreamPlayer
 var _bed: AudioStreamPlayer
+## Which committed recording last played, and how often the synthesiser had to stand in. A gate can tell a
+## real performance from a fallback only if the director reports which one it used.
+var _voice_clip_used := ""
+var _voice_fallback_used := 0
 var _enabled := true
 var _seeded := false
 var _rng := RandomNumberGenerator.new()
@@ -106,9 +111,30 @@ func _fill_ambience() -> void:
 ##
 ## `voice` shifts the formant centre: MARCUS is low, the caller is narrow and higher, which is the only cue an
 ## audience gets about who is on the phone when the caller has no body on screen.
-func speak_voice(text: String, dur: float, voice: String = "MARCUS") -> void:
+## Speak one line. A committed recording wins; the synthesiser is the fallback, not the product.
+##
+## V10 14.7 requires "AI-generated, pre-rendered audio files ... review pronunciation, character identity,
+## emotion, timing, clipping, loudness and subtitle alignment, then commit the final audio assets". The
+## opening used to run entirely on the fallback: a formant murmur whose syllable rhythm followed the text.
+## It was audible and it was synced, and it did not say a single word.
+func speak_voice(text: String, dur: float, voice: String = "MARCUS", clip: String = "") -> void:
 	if not _enabled or dur <= 0.0:
 		return
+	if clip != "":
+		var path := VOICE_DIR + clip + ".mp3"
+		if ResourceLoader.exists(path):
+			var stream := load(path)
+			if stream != null:
+				_voice_stop()
+				if _bed != null and _bed.playing:
+					_bed.volume_db = BED_DUCK_DB
+					_duck_left = maxf(dur, 0.2) + 0.15
+				_voice.stream = stream
+				_voice.play()
+				_voice_clip_used = clip
+				return
+		# A committed line that will not load is a defect, not a reason to murmur over it.
+		push_warning("Audio: dialogue clip missing or unloadable: " + path)
 	var f0 := 108.0
 	if voice == "UNKNOWN CALLER":
 		f0 = 152.0
@@ -137,6 +163,8 @@ func speak_voice(text: String, dur: float, voice: String = "MARCUS") -> void:
 		_duck_left = maxf(dur, 0.2) + 0.15
 	_voice.stream = wav
 	_voice.play()
+	_voice_clip_used = ""
+	_voice_fallback_used += 1
 
 
 func _voice_stop() -> void:

@@ -153,22 +153,45 @@ func _run() -> void:
 
 	# --- captions are data, not literals ------------------------------------------------------
 	var n_lines := 0
-	for c in _seq.CUES:
+	for c in _seq.TIMELINE:
 		if String(c["line"]) != "":
 			n_lines += 1
 	_ok("caption_data", n_lines == 11, "lines=%d" % n_lines)
 	var has_dur := true
-	for c in _seq.CUES:
+	for c in _seq.TIMELINE:
 		if not c.has("dur"):
 			has_dur = false
 	_ok("cue_timings_present", has_dur)
 	# The canon opening is D'Youngs -> LEVERAGE -> establishing shot -> call. The third beat used to be missing
 	# entirely: the film started inside a bedroom with no sense of where it was.
 	var has_city := false
-	for c in _seq.CUES:
+	for c in _seq.TIMELINE:
 		if String(c["shot"]) == "city":
 			has_city = true
-	_ok("establishing_shot_present", has_city, "first shot=%s" % String(_seq.CUES[0]["shot"]))
+	_ok("establishing_shot_present", has_city, "first shot=%s" % String(_seq.TIMELINE[0]["shot"]))
+	# Every spoken line must have a committed recording that loads. The sequence pushes a hard error when one is
+	# missing, but an error on stderr and exit code 0 is not a gate - this run said PASS with a line unspoken.
+	var unspoken := []
+	for c in _seq.TIMELINE:
+		if String(c.get("line", "")) == "":
+			continue
+		var cl := String(c.get("clip", ""))
+		var pth: String = "res://assets/audio/voice/" + cl + ".mp3"
+		if not ResourceLoader.exists(pth):
+			unspoken.append(cl)
+			continue
+		var st = load(pth)
+		if st == null or not (st is AudioStream) or (st as AudioStream).get_length() <= 0.1:
+			unspoken.append(cl + "(silent)")
+	_ok("every_line_is_recorded", unspoken.is_empty(), "unrecorded=%s" % str(unspoken))
+	# The film's length is a consequence of that audio, so a timeline shorter than its own recordings means
+	# lines are being cut off, and one much longer means dead air.
+	var spoken_total := 0.0
+	for c in _seq.TIMELINE:
+		if String(c.get("line", "")) != "":
+			spoken_total += float(c["dur"])
+	_ok("film_length_follows_its_audio", float(_seq.END) >= spoken_total,
+		"film=%.2f spoken=%.2f" % [float(_seq.END), spoken_total])
 	var city: Node3D = _seq.get("_city")
 	_ok("city_loaded", city != null, "node=%s" % str(city != null))
 	if city != null:

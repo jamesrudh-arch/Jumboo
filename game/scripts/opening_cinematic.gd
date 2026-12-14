@@ -43,37 +43,44 @@ const CITY := "res://assets/models/ashfield_buildings.glb"
 
 ## Every cue: t = start second, dur = how long it holds, speaker, line, and the shot it belongs to.
 ## A shot change is authored as `shot`, so dialogue and camera cannot drift apart.
+## The screenplay. `t` is when the line starts; `lead` is how long the shot holds BEFORE the first line in it.
+##
+## `dur` is deliberately absent from every spoken cue. It is the measured duration of the committed
+## recording (see _build_timeline below), because the previous table carried hand-authored durations chosen
+## to suit a 0.9 s murmur: once real recordings existed, "They didn't take his things" ran 4.52 s inside a
+## 3.2 s slot and talked over the next line. A timeline that is authored separately from the audio will always
+## drift from it. Here the audio is the timeline.
 const CUES := [
 	# The film opens on the street. Six seconds with no dialogue: the audience needs to see where this is
 	# before it meets anyone, and the canon asks for an establishing shot between the branding and the call.
-	{"t": 0.0, "dur": 0.0, "shot": "city", "speaker": "", "line": ""},
-	{"t": 6.0, "dur": 0.0, "shot": "establish", "speaker": "", "line": ""},
-	{"t": 8.6, "dur": 3.0, "shot": "door", "speaker": "MARCUS",
+	{"t": 0.0, "dur": 6.0, "shot": "city", "speaker": "", "line": ""},
+	{"t": 6.0, "dur": 2.6, "shot": "establish", "speaker": "", "line": ""},
+	{"t": 8.6, "lead": 0.5, "shot": "door", "speaker": "MARCUS", "clip": "marcus_01_theo",
 	 "line": "Theo? ... I'm back. Theo."},
-	{"t": 12.2, "dur": 3.2, "shot": "room", "speaker": "MARCUS",
+	{"t": 0.0, "lead": 0.8, "shot": "room", "speaker": "MARCUS", "clip": "marcus_02_things",
 	 "line": "They didn't take his things. They took the time he had left."},
-	{"t": 16.0, "dur": 2.6, "shot": "window", "speaker": "MARCUS",
+	{"t": 0.0, "lead": 0.6, "shot": "window", "speaker": "MARCUS", "clip": "marcus_03_latch",
 	 "line": "Latch is torn off from the outside. Nobody came in through the door."},
-	{"t": 19.2, "dur": 0.9, "shot": "phone", "speaker": "", "line": ""},
-	{"t": 20.1, "dur": 3.4, "shot": "phone", "speaker": "MARCUS",
+	# The dresser. The phone is still lit; the ring is the turn of the scene, so it holds on its own.
+	{"t": 0.0, "dur": 1.4, "shot": "phone", "speaker": "", "line": ""},
+	{"t": 0.0, "lead": 0.3, "shot": "phone", "speaker": "MARCUS", "clip": "marcus_04_charging",
 	 "line": "Still charging. He'd have taken it. He wouldn't have left it."},
-	{"t": 23.9, "dur": 0.3, "shot": "phone", "speaker": "", "line": ""},        # the ring
-	{"t": 24.6, "dur": 3.6, "shot": "phone_low", "speaker": "UNKNOWN CALLER",
+	{"t": 0.0, "dur": 1.6, "shot": "phone", "speaker": "", "line": ""},          # the ring
+	{"t": 0.0, "lead": 0.4, "shot": "phone_low", "speaker": "UNKNOWN CALLER", "clip": "caller_01_room",
 	 "line": "You're standing in his room. Put your hand on the window frame."},
-	{"t": 28.6, "dur": 2.2, "shot": "phone_low", "speaker": "MARCUS",
+	{"t": 0.0, "lead": 0.5, "shot": "phone_low", "speaker": "MARCUS", "clip": "marcus_05_who",
 	 "line": "Who is this."},
-	{"t": 31.2, "dur": 4.4, "shot": "marcus", "speaker": "UNKNOWN CALLER",
+	{"t": 0.0, "lead": 0.4, "shot": "marcus", "speaker": "UNKNOWN CALLER", "clip": "caller_02_alive",
 	 "line": "Someone who knows what he was doing at two this morning. He's alive. That's all you get."},
-	{"t": 36.0, "dur": 3.0, "shot": "marcus", "speaker": "MARCUS",
+	{"t": 0.0, "lead": 0.5, "shot": "marcus", "speaker": "MARCUS", "clip": "marcus_06_say",
 	 "line": "Then you'll want something from me. Say what it is."},
-	{"t": 39.4, "dur": 3.6, "shot": "window_out", "speaker": "UNKNOWN CALLER",
+	{"t": 0.0, "lead": 0.5, "shot": "window_out", "speaker": "UNKNOWN CALLER", "clip": "caller_03_gate",
 	 "line": "Look at the gate. Count the prints. One set in. None out."},
-	{"t": 43.4, "dur": 2.8, "shot": "window_out", "speaker": "MARCUS",
+	{"t": 0.0, "lead": 0.6, "shot": "window_out", "speaker": "MARCUS", "clip": "marcus_07_yard",
 	 "line": "You were in the yard."},
-	{"t": 46.6, "dur": 3.2, "shot": "marcus", "speaker": "UNKNOWN CALLER",
+	{"t": 0.0, "lead": 0.4, "shot": "marcus", "speaker": "UNKNOWN CALLER", "clip": "caller_04_ledger",
 	 "line": "I was in the yard. Now bring me the Blue Ledger, or he stops being alive."},
-	{"t": 50.2, "dur": 2.4, "shot": "marcus", "speaker": "", "line": ""},
-	{"t": 52.6, "dur": 0.0, "shot": "end", "speaker": "", "line": ""},
+	{"t": 0.0, "dur": 2.4, "shot": "marcus", "speaker": "", "line": ""},
 ]
 
 ## Shots are authored in BLENDER coordinates, because that is the space the room was modelled in and the
@@ -139,9 +146,15 @@ const SHOT_ORDER := ["city", "establish", "door", "room", "window", "phone", "ph
 ## This constant is the contract the title -> cinematic -> gameplay chain rests on. It is asserted by
 ## opening_check.gd, which previously "verified" the handoff by checking that the opening scene ITSELF
 ## existed - a tautology that passed while nothing linked the cinematic to gameplay at all.
-## Total length of the film. The establishing shot shifted every cue by six seconds, and the finish test
-## was a hand-written 46.6 that would have cut the ending off mid-line.
-const END := 52.6
+## Total length of the film. DERIVED from the timeline, never authored.
+##
+## This has now been a magic number twice: it was 46.6 by hand, then 52.6 by hand after the establishing shot
+## inserted six seconds, and each time every harness holding its own copy reported phantom failures. A film's
+## length is a consequence of its content, so it is computed from the cues and the recordings they play.
+var END := 52.6
+
+## The resolved timeline: every cue with a concrete `t` and `dur`. CUES is the script; TIMELINE is the film.
+var TIMELINE: Array = []
 
 const NEXT_SCENE := "res://scenes/ashfield.tscn"
 
@@ -176,15 +189,63 @@ var _anim: AnimationPlayer
 var _shot_start := 0.0
 
 
+## Turn the screenplay into a playable film.
+##
+## Each cue starts `lead` seconds after the previous one ends, and a spoken cue lasts exactly as long as its
+## committed recording. A recording that is missing is a hard failure - not an empty slot, and not a licence to
+## run the synthesiser quietly in its place, because a film whose dialogue fell back to a murmur would still
+## render, still pass a "voice played" check, and still not say anything.
+func _build_timeline() -> void:
+	TIMELINE = []
+	var cursor := 0.0
+	for c in CUES:
+		var e: Dictionary = (c as Dictionary).duplicate()
+		var shot := String(e["shot"])
+		var line := String(e.get("line", ""))
+		if line == "":
+			# Silent beats carry their own authored length.
+			e["t"] = cursor
+			e["dur"] = float(e.get("dur", 1.0))
+		else:
+			cursor += float(e.get("lead", 0.4))
+			var clip := String(e.get("clip", ""))
+			var d := _clip_duration(clip)
+			if d <= 0.0:
+				push_error("Opening: no committed recording for '%s' (%s); the line would not be spoken" % [clip, line])
+			e["t"] = cursor
+			e["dur"] = maxf(d, 0.2)
+		cursor = float(e["t"]) + float(e["dur"])
+		TIMELINE.append(e)
+	END = cursor
+	print("INTRO timeline cues=%d END=%.2f" % [TIMELINE.size(), END])
+
+
+## Length of a committed recording, in seconds. Zero means it is not there.
+func _clip_duration(clip: String) -> float:
+	if clip == "":
+		return 0.0
+	var path := AudioDirector.VOICE_DIR + clip + ".mp3"
+	if not ResourceLoader.exists(path):
+		return 0.0
+	var st := load(path)
+	if st == null or not (st is AudioStream):
+		return 0.0
+	var s := st as AudioStream
+	if s.get_length() <= 0.0:
+		return 0.0
+	return s.get_length()
+
+
 func _ready() -> void:
 	add_to_group("opening_cinematic")
+	_build_timeline()
 	SHOTS = _build_shots()
 	_load_set()
 	_load_marcus()
 	_bind_audio()
 	# Start on the film's FIRST shot as authored in CUES. Both of these used to hard-code "establish", which
 	# silently skipped the establishing shot even after it was added to the list.
-	_apply_shot(String(CUES[0]["shot"]), 0.0)
+	_apply_shot(String(TIMELINE[0]["shot"]), 0.0)
 	running = true
 	if subtitles and subtitles.has_method("set_hint"):
 		subtitles.set_hint("Hold X to skip")
@@ -278,7 +339,7 @@ func _go_to_gameplay() -> void:
 
 func _shot_at(t: float) -> String:
 	var name := "establish"
-	for c in CUES:
+	for c in TIMELINE:
 		if float(c["t"]) <= t:
 			name = String(c["shot"])
 		else:
@@ -287,11 +348,12 @@ func _shot_at(t: float) -> String:
 
 
 func _fire_cues(t: float) -> void:
-	for i in CUES.size():
-		var c: Dictionary = CUES[i]
+	for i in TIMELINE.size():
+		var c: Dictionary = TIMELINE[i]
 		var start := float(c["t"])
 		var line := String(c["line"])
-		if t >= start and t < start + maxf(float(c["dur"]), 0.4) and line != "" and _cue_shown != i:
+		var dur := maxf(float(c["dur"]), 0.4)
+		if t >= start and t < start + dur and line != "" and _cue_shown != i:
 			_cue_shown = i
 			if subtitles:
 				subtitles.show_cue(String(c["speaker"]), line)
@@ -299,9 +361,9 @@ func _fire_cues(t: float) -> void:
 			# Only Marcus is on screen and only Marcus has a visible mouth, so only his lines move it. Driving
 			# the caller's lines onto Marcus's face would look like a badly dubbed film.
 			if String(c["speaker"]) == "MARCUS" and _face != null:
-				_face.speak(line, maxf(float(c["dur"]), 0.4))
+				_face.speak(line, dur)
 			if _audio != null:
-				_audio.speak_voice(line, maxf(float(c["dur"]), 0.4), String(c["speaker"]))
+				_audio.speak_voice(line, dur, String(c["speaker"]), String(c.get("clip", "")))
 				# The phone beats are the only story events the audience cannot see happen, so they are the
 				# ones that most need a sound.
 				if String(c["shot"]) == "phone" and String(c["speaker"]) == "MARCUS":
@@ -309,7 +371,7 @@ func _fire_cues(t: float) -> void:
 			# During a call, Marcus reacts: he is not standing still while a stranger talks about his brother.
 			if String(c["speaker"]) == "UNKNOWN CALLER":
 				_react_marcus()
-		elif _cue_shown == i and t >= start + maxf(float(c["dur"]), 0.4):
+		elif _cue_shown == i and t >= start + dur:
 			if subtitles:
 				subtitles.clear_cue()
 
@@ -508,11 +570,28 @@ func _drive_lighting(t: float) -> void:
 	if fill:
 		fill.light_energy = 1.15 + sin(t * 0.43) * 0.15
 	if ring_light:
-		# Only during the ring and the call.
-		var on := t >= 17.5 and t <= 45.0
+		# Only from the phone beat to the last caller line. These were hand-written as 17.5 and 45.0 and stopped
+		# meaning anything the moment the timeline changed length; they are now read off the shots themselves.
+		var on := t >= _shot_start_of("phone") and t <= _shot_end_of("marcus")
 		ring_light.visible = on
 		if on:
 			ring_light.light_energy = 0.9 + absf(sin(t * 6.4)) * 2.6
+
+
+## First second of a shot, and last second of a shot, both taken from the resolved timeline.
+func _shot_start_of(name: String) -> float:
+	for c in TIMELINE:
+		if String(c["shot"]) == name:
+			return float(c["t"])
+	return 0.0
+
+
+func _shot_end_of(name: String) -> float:
+	var last := -1.0
+	for c in TIMELINE:
+		if String(c["shot"]) == name:
+			last = float(c["t"]) + float(c["dur"])
+	return last if last >= 0.0 else END
 
 
 ## Plays a clip, resolving the short name against the UAL prefix.
@@ -588,6 +667,8 @@ func _load_glb(path: String) -> Node3D:
 ## Used by the title sequence to hand over into the game: the title fades, this starts at t=0.
 func start_from_beginning() -> void:
 	_bind_face()
+	if TIMELINE.is_empty():
+		_build_timeline()
 	clock = 0.0
 	skipped = false
 	running = true
@@ -595,4 +676,4 @@ func start_from_beginning() -> void:
 	shot = ""
 	# Start on the film's FIRST shot as authored in CUES. Both of these used to hard-code "establish", which
 	# silently skipped the establishing shot even after it was added to the list.
-	_apply_shot(String(CUES[0]["shot"]), 0.0)
+	_apply_shot(String(TIMELINE[0]["shot"]), 0.0)
