@@ -1,17 +1,19 @@
 extends SceneTree
-## Arms must not occupy the torso.
+## Arms must not pass through the torso.
 ##
-## Every locomotion clip in this rig folds the arms across the chest: Jog brings a hand within 0.025 m of the
-## spine axis, which is inside the ribcage. That is the defect behind "his forearm goes through his shirt" and
-## "his hair is a black plate impaled by a limb" in the rendered frames - it is not a hair problem, it is the
-## arm chain. A body gate that only checks feet on the floor cannot see it, so this checks the one relation the
-## eye notices first: hand to spine.
+## Every locomotion clip in this rig folded the arms across the chest: Jog brought a hand 0.025 m from the
+## spine, which is inside the ribcage. That is the defect behind "his forearm goes through his shirt" in the
+## rendered frames - it is not a hair problem, it is the arm chain. No gate could see it: CLIPS checks a clip is
+## finite and animated, PELVIS checks feet touch the floor, FACE checks blend shapes. The sequence passed all of
+## them and rendered a man with his hand in his chest.
 ##
-## Threshold is generous. A real jogger's hand passes 0.15-0.25 m from the spine axis at the closest point of
-## the swing; 0.12 m is comfortably inside any real pose and comfortably outside this rig's failure.
-const MIN_CLEARANCE := 0.12
-const LOCOMOTION := ["ual_Idle_Loop", "ual_Walk_Loop", "ual_Jog_Fwd_Loop", "ual_Sprint_Loop",
-                     "ual_Crouch_Idle_Loop", "ual_Crouch_Fwd_Loop"]
+## The measurement is the hand's distance to the spine SEGMENT (hips to neck), not to a point. The first version
+## of this gate used the point at Spine2, which is wrong: a jogger leans forward, so the hand swings forward and
+## its horizontal distance to one vertebra collapses even though it is well clear of the body. Measuring to the
+## segment is lean-invariant and matches what the eye sees.
+const MIN_CLEARANCE := 0.13
+const CHAIN := ["ual_Idle_Loop", "ual_Walk_Loop", "ual_Jog_Fwd_Loop", "ual_Sprint_Loop",
+                "ual_Crouch_Idle_Loop", "ual_Crouch_Fwd_Loop"]
 var _f := 0
 var _skel: Skeleton3D
 var _ap: AnimationPlayer
@@ -20,12 +22,15 @@ var _fails := 0
 
 
 func _initialize() -> void:
+	var path := OS.get_environment("CLIP_ASSET")
+	if path == "":
+		path = "res://assets/models/marcus_hero.glb"
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
-	doc.append_from_file(ProjectSettings.globalize_path("res://assets/models/marcus_hero.glb"), st)
+	doc.append_from_file(ProjectSettings.globalize_path(path), st)
 	var sc := doc.generate_scene(st)
 	if sc == null:
-		print("ARMS RESULT FAIL could not load marcus_hero.glb")
+		print("ARMS RESULT FAIL could not load " + path)
 		quit(1)
 		return
 	root.add_child(sc)
@@ -36,7 +41,7 @@ func _initialize() -> void:
 		_ap = n
 		break
 	if _skel == null or _ap == null:
-		print("ARMS RESULT FAIL no skeleton or animation player")
+		print("ARMS RESULT FAIL no skeleton or animation player in " + path)
 		quit(1)
 		return
 
@@ -49,18 +54,30 @@ func _fb(n: String) -> int:
 	return -1
 
 
+## Perpendicular distance from p to the segment a-b, in the XZ plane the eye judges the body by.
+func _seg_dist(p: Vector3, a: Vector3, b: Vector3) -> float:
+	var pa := Vector2(p.x - a.x, p.z - a.z)
+	var ba := Vector2(b.x - a.x, b.z - a.z)
+	var l2 := ba.length_squared()
+	if l2 < 1e-9:
+		return pa.length()
+	var t: float = clampf(pa.dot(ba) / l2, 0.0, 1.0)
+	return (pa - ba * t).length()
+
+
 func _process(_d: float) -> bool:
 	_f += 1
 	if _f < 3:
 		return false
 	var lh := _fb("LeftHand")
 	var rh := _fb("RightHand")
-	var sp := _fb("Spine2")
-	if lh < 0 or rh < 0 or sp < 0:
-		print("ARMS RESULT FAIL bones missing lh=%d rh=%d sp=%d" % [lh, rh, sp])
+	var hips := _fb("Hips")
+	var neck := _fb("Neck")
+	if lh < 0 or rh < 0 or hips < 0 or neck < 0:
+		print("ARMS RESULT FAIL bones missing lh=%d rh=%d hips=%d neck=%d" % [lh, rh, hips, neck])
 		quit(1)
 		return true
-	for clip in LOCOMOTION:
+	for clip in CHAIN:
 		if not _ap.has_animation(clip):
 			print("ARMS FAIL clip_missing %s" % clip)
 			_fails += 1
@@ -74,10 +91,11 @@ func _process(_d: float) -> bool:
 		while t < a.length:
 			_ap.seek(t, true)
 			_skel.force_update_all_bone_transforms()
-			var c := _skel.get_bone_global_pose(sp).origin
+			var hb := _skel.get_bone_global_pose(hips).origin
+			var nb := _skel.get_bone_global_pose(neck).origin
 			var l := _skel.get_bone_global_pose(lh).origin
 			var r := _skel.get_bone_global_pose(rh).origin
-			var d: float = min(Vector2(l.x - c.x, l.z - c.z).length(), Vector2(r.x - c.x, r.z - c.z).length())
+			var d: float = min(_seg_dist(l, hb, nb), _seg_dist(r, hb, nb))
 			if d < worst:
 				worst = d
 				at = t
