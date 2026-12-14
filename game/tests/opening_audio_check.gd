@@ -74,7 +74,7 @@ func _static_checks() -> void:
 	for c in _seq.TIMELINE:
 		if String(c.get("line", "")) == "":
 			continue
-		var want := _seq._clip_duration(String(c.get("clip", "")))
+		var want: float = _seq._clip_duration(String(c.get("clip", "")))
 		if absf(float(c["dur"]) - want) > 0.02:
 			slot_mismatch.append("%s %.2f!=%.2f" % [String(c["clip"]), float(c["dur"]), want])
 	_ok("timeline_matches_recordings", slot_mismatch.is_empty(), "mismatch=%s" % str(slot_mismatch))

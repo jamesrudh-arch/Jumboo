@@ -36,6 +36,35 @@ const COMPRESSORS := ["f", "v", "s", "z", "th", "sh", "ch"]
 
 const ATTACK := 0.055      ## seconds to reach a shape
 const RELEASE := 0.075     ## seconds to fall back toward rest
+## Per-line performances, as (blend-shape, weight) pairs, named against the rig's ACTUAL 34 targets.
+##
+## The first table was written in ARKit spellings (eye-left-wide, mouth-stretch-left) which the rig does not
+## carry, so every pair would have been dropped by _apply() and the film would have played all five moods with
+## the same face. grief = inner brows up, corners down; fear = eyes wide, outer brows up; fury = brows down,
+## nostrils flared, lips pressed; resolve = jaw set; flat = barely-held composure.
+var EMOTIONS: Dictionary = _moods()
+
+
+## Built in code, not as a const literal: a multi-line const Dictionary containing Arrays does not parse in
+## GDScript 4 ("Expected closing ) after grouping expression"), and the failure is reported against the file
+## rather than the construct, so it reads as a mystery until you bisect to it.
+static func _moods() -> Dictionary:
+	return {
+		"grief": [["eyebrows-left-inner-up", 0.72], ["eyebrows-right-inner-up", 0.72],
+		          ["mouth-depression", 0.40], ["mouth-depression-retraction", 0.34],
+		          ["eye-left-slit", 0.30], ["eye-right-slit", 0.30]],
+		"fear": [["eye-left-opened-up", 0.62], ["eye-right-opened-up", 0.62],
+		         ["eyebrows-left-extern-up", 0.58], ["eyebrows-right-extern-up", 0.58],
+		         ["mouth-part-later", 0.24]],
+		"fury": [["eyebrows-left-down", 0.66], ["eyebrows-right-down", 0.66],
+		         ["nose-left-dilatation", 0.40], ["nose-right-dilatation", 0.40],
+		         ["mouth-compression", 0.42], ["neck-platysma", 0.22]],
+		"resolve": [["mouth-compression", 0.30], ["mouth-retraction", 0.26],
+		            ["eyebrows-left-down", 0.26], ["eyebrows-right-down", 0.26]],
+		"flat": [["mouth-compression", 0.22], ["eyebrows-left-inner-up", 0.14],
+		         ["eyebrows-right-inner-up", 0.14]],
+	}
+
 const BLINK_MIN := 2.1     ## seconds between blinks (lower bound)
 const BLINK_MAX := 5.4
 
@@ -51,6 +80,7 @@ var _next_blink := 0.0
 var _rng := RandomNumberGenerator.new()
 var _weights: Dictionary = {}
 var _text := ""                   ## the line being spoken, for character-class lookup
+var _emotion := ""                ## which performance the current line is played with
 
 
 func _ready() -> void:
@@ -107,17 +137,42 @@ func mouth_open() -> float:
 	return _mesh.get_blend_shape_value(int(_shapes[_norm("mouth-open")]))
 
 
+## Which performance the current line is being played with, and the set of them. Exposed so a gate can prove
+## the film's lines are not all the same face rather than trusting that the table is populated.
+func emotion() -> String:
+	return _emotion
+
+
 func shape_count() -> int:
 	return _shapes.size()
 
 
-## Begin a line. `text` is the actual dialogue, used to derive mouth shapes and speaking rate.
-func speak(text: String, duration: float) -> void:
+## Every shape name the bound mesh carries, and the live value of one. A gate that wants to know whether an
+## expression reached the face has to read the mesh, not the intent.
+func shape_names() -> Array:
+	return _shapes.keys()
+
+
+func has_shape(name: String) -> bool:
+	return _shapes.has(_norm(name))
+
+
+func shape_value(name: String) -> float:
+	if _mesh == null or not _shapes.has(_norm(name)):
+		return 0.0
+	return _mesh.get_blend_shape_value(int(_shapes[_norm(name)]))
+
+
+## Begin a line. `text` is the actual dialogue, used to derive mouth shapes and speaking rate. `emotion` is the
+## performance the line is played with, not a decoration: without it every line in the film carries the same
+## face, which reads as a puppet mouthing words rather than a person saying them.
+func speak(text: String, duration: float, emotion: String = "") -> void:
 	_text = text
 	_speaking = true
 	_cue_t = 0.0
 	_cue_len = maxf(duration, 0.1)
 	_cue_chars = maxi(text.length(), 1)
+	_emotion = emotion if EMOTIONS.has(emotion) else ""
 
 
 func stop() -> void:
@@ -167,6 +222,18 @@ func tick(delta: float) -> void:
 		want[_norm("eyebrows-left-inner-up")] = 0.10 + 0.05 * sin(_cue_t * 2.6)
 		want[_norm("eyebrows-right-inner-up")] = 0.10 + 0.05 * sin(_cue_t * 2.6 + 0.4)
 		want[_norm("nose-compression")] = 0.05
+
+		# The performance for THIS line, layered over the viseme. Grief closes the inner brows and pulls the
+		# mouth corners down; fear opens the eyes wide and lifts the outer brow; fury drops the brows inward and
+		# flares the nostrils. Each is a slow envelope across the line so the expression arrives and leaves
+		# rather than switching on at the first frame and off at the last.
+		if _emotion != "":
+			var env := clampf(_cue_t / maxf(_cue_len * 0.22, 0.05), 0.0, 1.0)
+			if _cue_t > _cue_len * 0.82:
+				env *= clampf((_cue_len - _cue_t) / maxf(_cue_len * 0.18, 0.05), 0.0, 1.0)
+			for pair in EMOTIONS[_emotion]:
+				var k2 := _norm(String(pair[0]))
+				want[k2] = maxf(float(want.get(k2, 0.0)), float(pair[1]) * env)
 
 		if _cue_t >= _cue_len:
 			_speaking = false

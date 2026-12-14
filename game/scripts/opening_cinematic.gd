@@ -55,30 +55,30 @@ const CUES := [
 	# before it meets anyone, and the canon asks for an establishing shot between the branding and the call.
 	{"t": 0.0, "dur": 6.0, "shot": "city", "speaker": "", "line": ""},
 	{"t": 6.0, "dur": 2.6, "shot": "establish", "speaker": "", "line": ""},
-	{"t": 8.6, "lead": 0.5, "shot": "door", "speaker": "MARCUS", "clip": "marcus_01_theo",
+	{"t": 8.6, "lead": 0.5, "shot": "door", "speaker": "MARCUS", "clip": "marcus_01_theo", "mood": "grief",
 	 "line": "Theo? ... I'm back. Theo."},
-	{"t": 0.0, "lead": 0.8, "shot": "room", "speaker": "MARCUS", "clip": "marcus_02_things",
+	{"t": 0.0, "lead": 0.8, "shot": "room", "speaker": "MARCUS", "clip": "marcus_02_things", "mood": "grief",
 	 "line": "They didn't take his things. They took the time he had left."},
-	{"t": 0.0, "lead": 0.6, "shot": "window", "speaker": "MARCUS", "clip": "marcus_03_latch",
+	{"t": 0.0, "lead": 0.6, "shot": "window", "speaker": "MARCUS", "clip": "marcus_03_latch", "mood": "fury",
 	 "line": "Latch is torn off from the outside. Nobody came in through the door."},
 	# The dresser. The phone is still lit; the ring is the turn of the scene, so it holds on its own.
 	{"t": 0.0, "dur": 1.4, "shot": "phone", "speaker": "", "line": ""},
-	{"t": 0.0, "lead": 0.3, "shot": "phone", "speaker": "MARCUS", "clip": "marcus_04_charging",
+	{"t": 0.0, "lead": 0.3, "shot": "phone", "speaker": "MARCUS", "clip": "marcus_04_charging", "mood": "fear",
 	 "line": "Still charging. He'd have taken it. He wouldn't have left it."},
 	{"t": 0.0, "dur": 1.6, "shot": "phone", "speaker": "", "line": ""},          # the ring
-	{"t": 0.0, "lead": 0.4, "shot": "phone_low", "speaker": "UNKNOWN CALLER", "clip": "caller_01_room",
+	{"t": 0.0, "lead": 0.4, "shot": "phone_low", "speaker": "UNKNOWN CALLER", "clip": "caller_01_room", "mood": "flat",
 	 "line": "You're standing in his room. Put your hand on the window frame."},
-	{"t": 0.0, "lead": 0.5, "shot": "phone_low", "speaker": "MARCUS", "clip": "marcus_05_who",
+	{"t": 0.0, "lead": 0.5, "shot": "phone_low", "speaker": "MARCUS", "clip": "marcus_05_who", "mood": "flat",
 	 "line": "Who is this."},
-	{"t": 0.0, "lead": 0.4, "shot": "marcus", "speaker": "UNKNOWN CALLER", "clip": "caller_02_alive",
+	{"t": 0.0, "lead": 0.4, "shot": "marcus", "speaker": "UNKNOWN CALLER", "clip": "caller_02_alive", "mood": "fury",
 	 "line": "Someone who knows what he was doing at two this morning. He's alive. That's all you get."},
-	{"t": 0.0, "lead": 0.5, "shot": "marcus", "speaker": "MARCUS", "clip": "marcus_06_say",
+	{"t": 0.0, "lead": 0.5, "shot": "marcus", "speaker": "MARCUS", "clip": "marcus_06_say", "mood": "resolve",
 	 "line": "Then you'll want something from me. Say what it is."},
-	{"t": 0.0, "lead": 0.5, "shot": "window_out", "speaker": "UNKNOWN CALLER", "clip": "caller_03_gate",
+	{"t": 0.0, "lead": 0.5, "shot": "window_out", "speaker": "UNKNOWN CALLER", "clip": "caller_03_gate", "mood": "fury",
 	 "line": "Look at the gate. Count the prints. One set in. None out."},
-	{"t": 0.0, "lead": 0.6, "shot": "window_out", "speaker": "MARCUS", "clip": "marcus_07_yard",
+	{"t": 0.0, "lead": 0.6, "shot": "window_out", "speaker": "MARCUS", "clip": "marcus_07_yard", "mood": "resolve",
 	 "line": "You were in the yard."},
-	{"t": 0.0, "lead": 0.4, "shot": "marcus", "speaker": "UNKNOWN CALLER", "clip": "caller_04_ledger",
+	{"t": 0.0, "lead": 0.4, "shot": "marcus", "speaker": "UNKNOWN CALLER", "clip": "caller_04_ledger", "mood": "fury",
 	 "line": "I was in the yard. Now bring me the Blue Ledger, or he stops being alive."},
 	{"t": 0.0, "dur": 2.4, "shot": "marcus", "speaker": "", "line": ""},
 ]
@@ -361,7 +361,7 @@ func _fire_cues(t: float) -> void:
 			# Only Marcus is on screen and only Marcus has a visible mouth, so only his lines move it. Driving
 			# the caller's lines onto Marcus's face would look like a badly dubbed film.
 			if String(c["speaker"]) == "MARCUS" and _face != null:
-				_face.speak(line, dur)
+				_face.speak(line, dur, String(c.get("mood", "")))
 			if _audio != null:
 				_audio.speak_voice(line, dur, String(c["speaker"]), String(c.get("clip", "")))
 				# The phone beats are the only story events the audience cannot see happen, so they are the

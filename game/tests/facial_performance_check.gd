@@ -93,6 +93,16 @@ func _process(_d: float) -> bool:
 	return false
 
 
+## Blend-shape values for every target the current mood should move, read off the mesh.
+func _mood_profile() -> Dictionary:
+	var out := {}
+	for n in _face.shape_names():
+		var v: float = _face.shape_value(String(n))
+		if v > 0.02:
+			out[String(n)] = v
+	return out
+
+
 func _finish() -> bool:
 	# Something moved during the line.
 	var peak := 0.0
@@ -112,7 +122,50 @@ func _finish() -> bool:
 	# Eyes closed at least once during the window (a blink happens every 2.1-5.4 s).
 	_check(_blink_seen > 0.4, "blinks", "closure_peak=%.3f" % _blink_seen)
 
-	# Speech ends and the face settles.
+	# Expressions are different expressions, measured on the mesh.
+	#
+	# A table of emotion names proves nothing; what matters is that two differently-performed lines produce
+	# different shapes on the face. This drives the SAME text with two moods and compares which targets the
+	# mesh actually moved, so a mis-named shape (the rig's names are mouth-corner-puller, eyebrows-*-extern-up,
+	# not the ARKit spellings the first table used) shows up as "the mood did nothing".
+	var mood_diff := 0
+	var mood_detail := []
+	for pair in [["fury", "grief"], ["fear", "resolve"]]:
+		var prof := []
+		for m in pair:
+			_face.stop()
+			for i in 10:
+				_face.tick(DT)
+			_face.speak("He's alive. That's all you get.", 1.6, String(m))
+			# Sample MID-LINE. 55 ticks at DT=0.033 is 1.815 s against a 1.6 s line, so the first version
+			# measured the face after the performance had ended and read all zeros - it looked like the moods
+			# did nothing, when the driver was working exactly as written.
+			for i in 30:
+				_face.tick(DT)
+			prof.append(_mood_profile())
+		var diff := 0
+		for k in prof[0].keys():
+			if absf(float(prof[0][k]) - float(prof[1].get(k, 0.0))) > 0.08:
+				diff += 1
+		mood_detail.append("%s/%s=%d" % [pair[0], pair[1], diff])
+		if diff >= 2:
+			mood_diff += 1
+	_check(mood_diff == 2, "emotions_are_distinct_on_the_mesh", "differing_targets %s" % str(mood_detail))
+
+	# And the shapes those moods name must exist on the rig, or the expression is silently dropped by _apply().
+	var missing_shapes := []
+	for m in _face.EMOTIONS.keys():
+		for pr in _face.EMOTIONS[m]:
+			if not _face.has_shape(String(pr[0])):
+				missing_shapes.append("%s:%s" % [m, String(pr[0])])
+	_check(missing_shapes.is_empty(), "emotion_shapes_exist_on_rig", "missing=%s" % str(missing_shapes))
+
+	# The mood test above deliberately starts new lines, so the driver is speaking when we get here. A test that
+	# left the system in a different state than it found it could hide a real "never stops talking" defect, so
+	# the check is on the driver's own end-of-line logic, run on a fresh line rather than on leftover state.
+	_face.speak("Who is this.", 0.5, "")
+	for i in 30:
+		_face.tick(DT)
 	_check(not _face.is_speaking(), "speech_ends")
 	_face.stop()
 	for i in 40:
