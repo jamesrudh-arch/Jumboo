@@ -24,15 +24,16 @@ OUTDIR="$(cd "$OUTDIR" && pwd)"
 
 # Do NOT pipe Godot into `grep -q`: grep exits at the first match, closes the pipe, and Godot dies of
 # SIGPIPE (141). Under `set -o pipefail` that makes the whole pipeline non-zero and a perfectly good
-# capture reports FAIL - which is exactly what happened for 5 of 6 districts on the first run. Capture
-# to a variable first, then search it.
+# capture reports FAIL. Capture to a variable first, then search with a here-string: even piping
+# `echo "$out"` to grep -q can give echo SIGPIPE when the output is large.
 fail=0
 for d in ashfield harbor neon hollows foundry crown; do
   rm -f "$OUTDIR/$d.png"
   out=$(DISTRICT="$d" SHOT_OUT="$OUTDIR/$d.png" \
         "$GODOT_BIN" --headless --rendering-driver vulkan --path "$PWD/game" \
         --script res://tests/scene_district_capture.gd 2>&1)
-  if echo "$out" | grep -q "SDCAP saved" && [ -s "$OUTDIR/$d.png" ]; then
+  rc=$?
+  if [ "$rc" -eq 0 ] && grep -q "SDCAP saved" <<< "$out" && [ -s "$OUTDIR/$d.png" ]; then
     echo "CAPTURE ok   $d -> $OUTDIR/$d.png"
   else
     echo "CAPTURE FAIL $d"
