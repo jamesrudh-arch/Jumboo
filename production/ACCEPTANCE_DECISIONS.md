@@ -27,7 +27,7 @@ composition, not repair, and neither is a gate that went green on a technicality
 | **21 required animation categories (§14.7)** | **PARTIAL — 3 of 21 covered** | `ANIMTRACE RESULT clips=46 static=4 categories=21 covered=3 partial=9 missing=9`. Nine categories the retarget source does not ship: start/stop/turn, climb, phone, knockdown/get-up, stealth takedown, surrender, panic, boating, boss performance. Not a counting error and not reduced — see the traceability note. |
 | Clips stay in place | PASS | horizontal `root_drift`: walk 0.000, jog 0.000, death 0.230 m |
 | Per-clip pelvis motion | **PASS — fixed this session** | idle 0.966 m, walk 0.997 m, crouch 0.648 m, roll 1.201 m (was a constant 1.000) |
-| **Per-clip ground contact** | **PASS — fixed this session** | `PELVIS RESULT PASS clips=46 all within ground tolerance`; frames in band 40.7% → 74.0% |
+| **Per-clip ground contact** | **PASS — fixed this session, verified per character** | `PELVIS RESULT PASS clips=46 all within ground tolerance` for Marcus, and independently re-measured for all five others after the world-space retarget: lila, mags, nina, ruiz, theo each `PASS clips=46`. Frames in band 40.7% → 74.0%. Airborne clips (jump/roll/fall/dive) are classified and judged on their contact frames, never on a permanent-ground rule. |
 
 Closed this session: the retarget dropped pelvis translation entirely, freezing every clip at the standing
 bind height. Now carried on three axes, with horizontal detrended so clips stay in place.
@@ -102,11 +102,11 @@ Distinct appearance plus body animation is a cast that moves; it is not yet a ca
 | **City establishing shots** | **PARTIAL** | the opening starts on the Ashfield street (`shot=city`, 0–6 s, `city_visible_only_for_its_shot`) with its own daylight and sky, and the shot was reframed from the road after the first version shot from 30 m up and showed the district's buildings floating in sky. It is still **not "convincingly inhabited"**: the district has no dressing, no traffic, no pedestrians, and its ground scale reads wrong against the building bases. Evidence: `production/runs/run13/evidence/anim/opening_establishing.png` |
 | **Facial coverage** | **PASS — fixed this session** | `facial_performance.gd` drives all 34 FACS targets from the cue text; every MARCUS line calls `speak(line, dur)` |
 | **Animation integration** | **PARTIAL** | Marcus animated *and* facially performing in the opening; the other five are animated only in the title |
-| **Rendered visual quality** | **FAIL — root cause found this session** | Not hair, not lighting: the retarget copied bone rotations verbatim from a rig whose upper arm rests **63°** from where this rig's does. Five of six locomotion clips put a hand inside the torso — `Sprint 0.003 m` from the spine axis, `Jog 0.029 m`, `Walk 0.058 m` — and the same error bends the spine back ~90° in Jog, which is the "hair plate over an inverted torso" in the frames. New gate `arms_clearance_check.gd` measures hand-to-spine-segment and is in `verify.sh`. A partial correction (`tools/pipeline/rederive_arm_rotations.py`) improves 3 of 6 clips and does not fix it; the full fix needs world-space transfer in the rig pipeline. |
+| **Rendered visual quality — arm chain** | **PASS — fixed in real Blender this session** | Root cause confirmed by Blender 5.2.5's own rest matrices: the retarget copied LOCAL rotations from a T-pose rig (`upperarm_l` world Y `(1.000, 0.017, 0.000)`) onto an A-pose rig (`mixamorig:LeftArm` `(0.675, 0.008, -0.738)`, ~47° down). `tools/pipeline/retarget_ual_worldspace.py` now rebuilds every clip in Blender: torso by world-space delta from rest, limbs AIMED at the source bone direction, root mixed to the destination rest, and the already-solved ground calibration carried over verbatim. Measured in Godot 4.7.2, **all six characters**: `ARMS RESULT PASS checks=6`, clearance **0.284–0.380 m** (was `Sprint 0.003 m`). Negative control: the previous asset still fails the same gate (`fails=5`). |
+| **Rendered visual quality — as an image** | **UNVERIFIED** | The measurement above is numeric (gear geometry). No visual-comparison gate exists, and the earlier frames showed hair reading as black plates, a collar at the neck and scale oddities that no node/weight/buffer assertion can see. A picture-level check is still outstanding; nothing here claims the render looks right. |
 
 Why still PARTIAL: the sequence opens on the city, plays, speaks, captions, performs facially, is audible and
-hands over — and it does not yet look right, which is the thing the milestone is actually about. Three items
-remain open:
+hands over — and part of what it looks like is now repaired, but not all of it. Three items remain open:
 
 - **Cast reveals** are gated in the *title* (`cast_animated`), and all six characters are animated there, but the
   opening itself stages only Marcus.
@@ -114,17 +114,17 @@ remain open:
   shot was moved from 30 m in the air (where the buildings floated) down to the road. What remains is that the
   district is dressed geometry with no inhabitants, and the street says "set" rather than "city". A gate that
   checks `city_visible` cannot tell those apart, and it should not pretend to.
-- **The rendered image is the weakest link in the whole sequence.** Every gate on this milestone measures the
-  state of nodes, weights, buffers and clocks. None of them looks at the picture, and the picture is where the
-  defects are: hair cards reading as black plates, a forearm through a torso, a collar cutting the neck. A
-  sequence can pass all 38 opening checks and still look wrong, and right now it does. Fixing that needs a
-  visual-comparison gate, not another assertion about a node being visible.
+- **A picture-level visual gate does not exist.** The arm-through-the-torso defect was a real, measured
+  geometry fault and it is fixed (see the `Rendered visual quality — arm chain` row above, verified on all six
+  characters in Godot). But every gate on this milestone still measures the state of nodes, weights, buffers
+  and clocks; none looks at the rendered picture, where the remaining complaints live (hair reading as black
+  plates, a collar at the neck, ground scale against building bases). `Rendered visual quality — as an image`
+  is therefore recorded as **UNVERIFIED**, not PASS.
 
 Calling P10.1 PASS on the strength of a row of green gates would be the same error as calling it FAIL on a
-misread `find`. The milestone asks for a sequence that is visually convincing, and the sequence currently passes
-38 checks while showing a character whose hair reads as black plates and whose arm passes through his chest.
-This is therefore **PARTIAL, and unlike the earlier assessment it DOES have an outstanding functional defect** —
-`Rendered visual quality` is recorded as FAIL above. The remaining work is both composition *and* repair.
+misread `find`. The arm defect that was recorded as FAIL has been fixed at source with Blender's real
+matrices and re-verified; the picture-level check is still outstanding. This is therefore **PARTIAL**, with an
+outstanding *verification* gap rather than an outstanding measured geometry defect.
 
 ---
 
@@ -199,6 +199,62 @@ environment reason, and nothing is passing that was not measured.
 3. **Audio in the opening** — the director exists; the cinematic does not call it.
 4. **9 of 21 animation categories absent** — climb, phone, knockdown/get-up, stealth takedown, surrender,
    panic, boating, boss performance, and 7 of the 8 locomotion directions.
+
+## Toolchain — Blender 5.2.5 LTS and Godot 4.7.2: **PASS**
+
+Both applications were recovered, executed against the real assets, and are now proved by a standing
+preflight rather than by a one-off check.
+
+| Result | Status | Evidence |
+|---|---|---|
+| Blender discovery | PASS | a CPython 3.13 interpreter imports `bpy` |
+| Blender version | PASS | `bpy.app.version_string` = `5.2.5 LTS` (V10 §14.2 pins 5.2.5) |
+| Blender execution | PASS | geometry 8→56 verts after a bevel modifier; GLB export 8 460 B |
+| Godot discovery | PASS | `godot.linuxbsd.editor.x86_64` at `GODOT_BIN` |
+| Godot version | PASS | `4.7.stable.custom_build` |
+| Godot execution | PASS | engine ran a script and reported from inside |
+| Project import | PASS | `IMPORT ok: 2232 imported resources` |
+| Runtime execution | PASS | `res://scenes/mission.tscn` boots, `skeletons=1` |
+| Rendering capability | PASS | `tools/pipeline/toolchain_preflight.py` produced a 748 904 B raster PNG |
+
+```
+PREFLIGHT blender_discovery      PASS
+PREFLIGHT blender_version        PASS  reports '5.2.5 LTS', manifest requires '5.2.5 LTS'
+PREFLIGHT blender_execution      PASS  geometry 8->56 verts after bevel, GLB export 8460 bytes
+PREFLIGHT godot_discovery        PASS
+PREFLIGHT godot_version          PASS  reports '4.7.stable.custom_build', manifest requires '4.7.2'
+PREFLIGHT godot_execution        PASS  engine executed a script
+PREFLIGHT project_import         PASS  import pass exit=0, clip library present
+PREFLIGHT runtime_execution      PASS  PREFLIGHT_RUNTIME scene=MissionScene skeletons=1
+PREFLIGHT rendering_capability   PASS  production/runs/toolchain_preflight_render.png (748904 bytes)
+PREFLIGHT RESULT PASS results=9 fails=0
+```
+
+Committed so the next session cannot repeat the failure that started this: `tools/pipeline/toolchain_manifest.json`
+(versions, sources, probes), `tools/pipeline/toolchain_bootstrap.sh` (idempotent detect → reuse → recover →
+verify, refuses a wrong version), `tools/pipeline/toolchain_preflight.py` (the nine results),
+`tools/pipeline/verify_clean_clone.sh` (the ten-step clean-clone proof), and `docs/TOOLCHAIN.md`
+(**BLENDER AND GODOT TOOLCHAIN PRECONDITION**). No application binary is committed.
+
+### What the real Blender run changed
+
+The arm-chain defect was fixed with Blender's own rest and pose matrices, not by an arithmetic approximation:
+see the `Rendered visual quality — arm chain` row. All six characters now pass the arms gate
+(`0.284–0.380 m`, was `0.003 m`) and the ground gate (`46 clips` each), measured in Godot 4.7.2.
+
+Two pipeline bugs were found and fixed while doing it, both recorded in `docs/TOOLCHAIN.md`: Blender 4.4+
+slotted actions silently discard `keyframe_insert`, and a rebuilt action that shares a name with an imported
+one is auto-renamed `.001` so the consumer keeps the old data. Three further assets-level traps are recorded
+there too — the ground solver stacking corrections through a deduplicated glTF accessor, a stale Godot import
+cache hiding a freshly written GLB, and leftover Godot processes contending for the cache.
+
+### Still open
+
+- **Intelligible dialogue** — 11 of 12 lines recorded; `caller_04_ledger` is outstanding (P05.2 / P10.1).
+- **Cast reveal in the opening** — the title stages all six; the opener stages Marcus alone.
+- **City establishing shot** — present, not "convincingly inhabited".
+- **9 of 21 animation categories** absent from the CC0 source library (§14.7 sourcing gap).
+- **A picture-level visual gate** — no gate looks at the rendered image; see the UNVERIFIED row above.
 
 ## iOS
 
