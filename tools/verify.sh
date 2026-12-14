@@ -109,6 +109,13 @@ run_gd character_check.gd CHARACTER 900
 echo "== runtime: face gate (expression units, spatial locality) =="
 run_gd face_check.gd FACE 600
 
+echo "== runtime: arms do not occupy the torso =="
+# Every shot in the opening is a character standing or walking, and three locomotion clips folded the arms
+# across the chest - Jog brought a hand 0.025 m from the spine axis, inside the ribcage. No existing gate could
+# see it: CLIPS checks a clip is finite and animated, PELVIS checks feet touch the floor, FACE checks shapes.
+# The result was a sequence that passed everything and rendered a man with his forearm through his shirt.
+run_gd arms_clearance_check.gd ARMS 400
+
 echo "== runtime: all animation clips =="
 CLIP_ASSET=res://assets/models/marcus_hero.glb run_gd clip_sweep.gd CLIPS 900
 
