@@ -103,7 +103,7 @@ Distinct appearance plus body animation is a cast that moves; it is not yet a ca
 | **Facial coverage** | **PASS — fixed this session** | `facial_performance.gd` drives all 34 FACS targets from the cue text; every MARCUS line calls `speak(line, dur)` |
 | **Animation integration** | **PARTIAL** | Marcus animated *and* facially performing in the opening; the other five are animated only in the title |
 | **Rendered visual quality — arm chain** | **PASS — fixed in real Blender this session** | Root cause confirmed by Blender 5.2.5's own rest matrices: the retarget copied LOCAL rotations from a T-pose rig (`upperarm_l` world Y `(1.000, 0.017, 0.000)`) onto an A-pose rig (`mixamorig:LeftArm` `(0.675, 0.008, -0.738)`, ~47° down). `tools/pipeline/retarget_ual_worldspace.py` now rebuilds every clip in Blender: torso by world-space delta from rest, limbs AIMED at the source bone direction, root mixed to the destination rest, and the already-solved ground calibration carried over verbatim. Measured in Godot 4.7.stable.custom_build, **all six characters**: `ARMS RESULT PASS checks=6`, clearance **0.284–0.380 m** (was `Sprint 0.003 m`). Negative control: the previous asset still fails the same gate (`fails=5`). |
-| **Rendered visual quality — as an image** | **UNVERIFIED** | The measurement above is numeric (gear geometry). No visual-comparison gate exists, and the earlier frames showed hair reading as black plates, a collar at the neck and scale oddities that no node/weight/buffer assertion can see. A picture-level check is still outstanding; nothing here claims the render looks right. |
+| **Rendered visual quality — as an image** | **FAIL** | Godot 4.7.2 captures of the imported shipped Marcus rig in `production/runs/run14/evidence/shipped_marcus/` show severe stretching at the head and arms during idle, absent from the rest-pose capture. This is an isolated character harness, not the opening scene; the defect cause and full-scene impact require investigation. The arm-clearance and finite-clip checks did not catch it. |
 
 Why still PARTIAL: the sequence opens on the city, plays, speaks, captions, performs facially, is audible and
 hands over — and part of what it looks like is now repaired, but not all of it. Three items remain open:
@@ -119,12 +119,12 @@ hands over — and part of what it looks like is now repaired, but not all of it
   characters in Godot). But every gate on this milestone still measures the state of nodes, weights, buffers
   and clocks; none looks at the rendered picture, where the remaining complaints live (hair reading as black
   plates, a collar at the neck, ground scale against building bases). `Rendered visual quality — as an image`
-  is therefore recorded as **UNVERIFIED**, not PASS.
+  is therefore recorded as **FAIL**, following the new shipped-idle capture.
 
 Calling P10.1 PASS on the strength of a row of green gates would be the same error as calling it FAIL on a
 misread `find`. The arm defect that was recorded as FAIL has been fixed at source with Blender's real
-matrices and re-verified; the picture-level check is still outstanding. This is therefore **PARTIAL**, with an
-outstanding *verification* gap rather than an outstanding measured geometry defect.
+matrices and re-verified; a new imported-rig idle capture shows visible mesh stretching. This is therefore **PARTIAL**, with an
+outstanding rendered deformation defect and a broader picture-level verification gap.
 
 ---
 

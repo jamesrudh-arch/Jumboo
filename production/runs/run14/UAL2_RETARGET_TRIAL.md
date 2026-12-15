@@ -54,3 +54,16 @@ so these frames alone cannot establish correct floor contact or whether the two 
 results should be classified as flight. The obvious rendering defects are sufficient to reject
 the scratch result; the cause (retarget, skinning, export or capture) still requires diagnosis.
 No thresholds were changed and no trial clip was promoted into the shipped character assets.
+
+## Control: shipped Marcus also deforms
+
+Godot 4.7.2 renders of the shipped Marcus asset are preserved under
+`evidence/shipped_marcus/`. The rest pose has no comparable spikes; an isolated render of the
+**imported** PackedScene playing `ual_Idle` shows prominent stretching around the head and arms.
+The alternate test harness is `shipped_imported_capture.gd`. The same symptom appeared with the
+raw GLTFDocument capture. This is a real visual failure in this harness, not evidence that only
+the UAL2 scratch asset is defective. A Blender 5.2.5 evaluated-mesh probe on the original idle
+reported no multi-metre edges, so the discrepancy between Blender and Godot needs investigation.
+This isolated render does not by itself establish the exact source or its appearance in every game
+scene. The prior acceptance wording that treated only a visual verification gap as outstanding has
+been corrected.
