@@ -24,6 +24,14 @@
       "date": "2026-11-27",
       "replacement": "UNVERIFIED; shipped asset also fails visual review",
       "verification": "FAIL; scratch candidate removed, not promoted"
+    },
+    {
+      "sha256": "c9e64639c58e813be2e32926a65f8dc67c2760a05909cc0f4d02ae70345e04d0",
+      "former_path": "game/assets/models/m01_room_intro.glb",
+      "reason": "Opening room export contained flat procedural concrete floor replaced with a photographed PBR material",
+      "date": "2026-11-27",
+      "replacement": "game/assets/models/m01_room_intro.glb (Poly Haven concrete, Blender re-export)",
+      "verification": "Replaced in opening cinematic; Godot 4.7.2 rendered 14-second room shot, wider visual acceptance FAIL"
     }
   ]
 }

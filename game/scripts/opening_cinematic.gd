@@ -641,7 +641,10 @@ func _load_set() -> void:
 	if yard:
 		yard.name = "Yard"
 		# The yard sits outside the window wall, to the east (+X).
-		yard.position = Vector3(3.0, 0.0, 0.0)
+		# The yard slab extends beneath the room. Its top and the room floor were
+		# coplanar at y=0, hiding the room surface or causing z-fighting.
+		# Keep the exterior assembly in place but separate the surfaces by 2 cm.
+		yard.position = Vector3(3.0, -0.02, 0.0)
 		set_root.add_child(yard)
 	print("INTRO set room=%s yard=%s" % [room != null, yard != null])
 

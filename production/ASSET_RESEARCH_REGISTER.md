@@ -186,3 +186,17 @@ The inspected GLB has 43 named animation records, including `ClimbUp_1m`,
 missing V10 categories. The source and license are recorded under `assets_source/`; this is not
 proof of rig compatibility, integration, motion quality or category completion. Those require
 Blender retargeting and actual Godot playback on all characters, followed by visual review.
+
+## Opening room concrete — 2026-11-27
+
+Poly Haven concrete floor candidates were compared using preview images from the
+third-party `zuujis-cc0/polyhaven-textures-concrete` mirror: `concrete_floor_worn_001`
+is relatively uniform grey, while `concrete_floor_damaged_01` has visible weathering.
+The latter was selected for a worn warehouse interior, not as a blanket district
+material. The mirror credits Rob Tuytel and states CC0; three 1K maps and the mirror's
+licence text were acquired and hashes match its manifest. Independent publisher
+verification is **UNVERIFIED** because Poly Haven itself cannot be reached here.
+Exact source, mirror commit, hashes and rights limitations are recorded in
+`assets_source/cc0/polyhaven_concrete_floor_damaged_01/PROVENANCE.md`.
+The composite room's remaining materials have separate provenance; the concrete
+licence cannot establish their rights.
