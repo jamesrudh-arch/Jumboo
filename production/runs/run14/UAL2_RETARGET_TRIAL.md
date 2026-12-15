@@ -67,3 +67,10 @@ reported no multi-metre edges, so the discrepancy between Blender and Godot need
 This isolated render does not by itself establish the exact source or its appearance in every game
 scene. The prior acceptance wording that treated only a visual verification gap as outstanding has
 been corrected.
+
+A follow-up CPU-baked mesh probe (`shipped_deformation_probe.txt`) did not reproduce the large
+rendered spikes: the longest measured triangle edge in idle was 0.266 m for the garment and
+0.165 m for the body; the hair's longest measured edge was 0.095 m. This agrees with the separate
+Blender evaluation in showing no multi-metre geometric edge at that sample, but it does not
+identify the fault. GPU skinning, renderer behavior, blend shapes, materials and capture timing
+remain possible investigation paths; no specific cause is established by these probes.
