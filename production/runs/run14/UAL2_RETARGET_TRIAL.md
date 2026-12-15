@@ -42,3 +42,15 @@ after this pass, but that is not proof of good root motion, believable climbing 
 Both remaining jump clips might require genuine flight classification, but no exemption is justified
 without inspecting source and rendered timing; thresholds were not changed. The result is not
 promoted. The correction also touched other clips, so preservation must be verified in detail.
+
+## Scratch rendered poses — FAIL
+
+Six Godot 4.7.2 renders of the scratch ground-solved Marcus asset are retained in
+`evidence/ual2_trial/`, using the exploratory harness `ual2_capture_trial.gd`. They show
+sampled NinjaJump start/loop/land, phone idle and climb poses, not gameplay or video. The images
+show extreme spike-like mesh stretching around the head/hair and distorted arms. The ground and
+finite-value tests did not catch this. The harness uses an isolated light rig and no ground plane,
+so these frames alone cannot establish correct floor contact or whether the two floating jump
+results should be classified as flight. The obvious rendering defects are sufficient to reject
+the scratch result; the cause (retarget, skinning, export or capture) still requires diagnosis.
+No thresholds were changed and no trial clip was promoted into the shipped character assets.
