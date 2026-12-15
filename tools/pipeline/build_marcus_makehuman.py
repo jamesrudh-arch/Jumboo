@@ -195,6 +195,15 @@ def delete_occluded_body_faces(human, garment_parts, data_root, hide="shoes"):
 
 
 
+def point_segment_distance_squared(point, start, end):
+    """Squared Euclidean distance to a finite segment, including degenerate bones."""
+    delta = tuple(b - a for a, b in zip(start, end))
+    offset = tuple(p - a for p, a in zip(point, start))
+    length_squared = sum(x * x for x in delta)
+    t = max(0.0, min(1.0, sum(x * y for x, y in zip(offset, delta)) / length_squared)) if length_squared else 0.0
+    return sum((x - t * y) ** 2 for x, y in zip(offset, delta))
+
+
 def ensure_bone_ownership(body, arm, min_verts=24):
     """Give every deform bone real ownership of the surface nearest to it.
 
@@ -203,12 +212,9 @@ def ensure_bone_ownership(body, arm, min_verts=24):
     the character gate rightly rejects the rig. This is not a gate formality: a clavicle with
     no influence means the trapezius and deltoid never react to a shrug or a raised arm.
 
-    For each bone that owns nothing, the vertices whose nearest bone segment IS that bone are
+    For each bone with too few dominant vertices, vertices whose nearest finite bone segment is that bone are
     re-weighted to it, with the previous owners kept as a blend so no seam is introduced.
     """
-    from mathutils import Vector
-    from mathutils.geometry import intersect_point_line
-
     bone_names = {b.name for b in arm.data.bones}
     # MPFB tags every basemesh vertex with a helper "body" group at weight 1.0. Counting that
     # as an owner makes every bone look empty, so only bone-named groups are considered.
@@ -249,7 +255,7 @@ def ensure_bone_ownership(body, arm, min_verts=24):
             p = body.matrix_world @ v.co
             best, best_d = None, 1e9
             for name, a, e, _c in segs:
-                d = (intersect_point_line(p, a, e)[0] - p).length
+                d = point_segment_distance_squared(p, a, e)
                 if d < best_d:
                     best, best_d = name, d
             if best == target.name:

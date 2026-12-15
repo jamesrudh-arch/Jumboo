@@ -74,3 +74,30 @@ rendered spikes: the longest measured triangle edge in idle was 0.266 m for the 
 Blender evaluation in showing no multi-metre geometric edge at that sample, but it does not
 identify the fault. GPU skinning, renderer behavior, blend shapes, materials and capture timing
 remain possible investigation paths; no specific cause is established by these probes.
+
+## Weight investigation — root-cause evidence, assets not yet repaired
+
+A Blender 5.2.5 evaluation of shipped Marcus `ual_Idle_Loop` showed head vertices
+with 0.55 weight on `mixamorig:RightLeg` and 0.45 on `mixamorig:Head`; for
+example, vertex 1128 at approximately (-0.058, -0.073, 1.874) moved 0.187 m
+in the sampled pose. The shipped generator's `ensure_bone_ownership` used
+`intersect_point_line`, which projects onto an **infinite line**, despite describing
+the comparison as distance to a bone segment. It then assigned 0.55 to that
+selected bone. This is a concrete mechanism for distant, anatomically incorrect
+influences; it is not proof that every visible artifact shares this cause.
+
+A diagnostic scan of exported body meshes flagged dominant 0.55 influences where
+the finite-segment distance exceeded 0.2 m and was over three times the distance
+to another influencing bone: Marcus 1091, Lila 810, Mags 419, Nina 1547, Ruiz
+954, Theo 1693. These are heuristic counts, not validated defect totals; mesh
+coordinates, legitimate blends and export may affect them. Marcus included 219
+vertices each assigned to left and right lower leg under this heuristic. This
+reinforces that all six need review, not just Marcus.
+
+The generator now computes distance to finite segments and handles zero-length
+bones; unit tests cover interior, beyond-end and degenerate cases. This prevents
+the identified infinite-line error for future builds but **does not repair existing
+GLBs** or prove the ownership algorithm produces artistically acceptable weights.
+Rebuild from source, inspect the resulting weights and poses across every character
+and animation, and rerun all production gates before accepting any result. The
+existing visual FAIL and candidate rejection remain in force.
