@@ -11,7 +11,7 @@ class ExactVersionTests(unittest.TestCase):
     def test_accepts_exact_version_only(self):
         for reported in ('4.7.2', '4.7.2.stable.official', '4.7.2.stable.custom_build'):
             self.assertTrue(version_matches(reported, '4.7.2'), reported)
-        for reported in ('4.7.stable.custom_build', '4.7.20.stable', '4.7.1.stable', '', '4.8.2'):
+        for reported in ('4.7.stable.custom_build', '4.7.20.stable', '4.7.1.stable', '', '4.8.2', '4.7.2.dev', '4.7.2.rc1', '4.7.2-beta'):
             self.assertFalse(version_matches(reported, '4.7.2'), reported)
 
 

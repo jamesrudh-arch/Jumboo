@@ -103,7 +103,7 @@ def check_blender(required: str) -> None:
         return
     record("blender_discovery", True, "%s imports bpy" % py)
     ver = [l.split("VERSION", 1)[1].strip() for l in out.splitlines() if l.startswith("VERSION")][0]
-    ok = ver.startswith(required.split()[0])
+    ok = ver == required
     record("blender_version", ok, "reports %r, manifest requires %r" % (ver, required))
     probe = (
         "import bpy,os\n"
@@ -147,7 +147,7 @@ def godot_env():
 
 def version_matches(reported: str, required: str) -> bool:
     """Match the complete numeric release, not just a major/minor prefix."""
-    return bool(re.match(r"^" + re.escape(required) + r"(?:[.\-+]|$)", reported))
+    return bool(re.fullmatch(re.escape(required) + r"(?:\.stable(?:[.+-].*)?)?", reported))
 
 
 def check_godot(required: str) -> None:
