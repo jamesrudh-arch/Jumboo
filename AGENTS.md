@@ -31,3 +31,17 @@ After shared-infrastructure changes rerun affected regression. Document, commit 
 work to the current branch, maintaining PR #115; do not claim final acceptance while requirements
 remain unverified or blocked. Keep generated temporary output out of the working tree unless it is
 intentional evidence.
+
+## Asset reset continuity
+
+Read `production/ASSET_REJECTIONS.json`, `production/ASSET_RESEARCH_REGISTER.md`,
+`production/ACCEPTANCE_DECISIONS.md` and the latest run records at startup, in addition
+to the authority and toolchain records above. Preserve the remote checkpoint and verified
+evidence before deleting anything. Do not equate an unreviewed asset with an approved
+asset. Reject by documented file-level evidence, remove rejected assets from active paths,
+and record their SHA-256, reason, date and replacement status. Both GitHub acquisition
+scripts and `tools/verify.sh` check exact rejected hashes; this does not detect changed
+derivatives or visual/source identity. Continue manual provenance and visual review.
+The previous asset manifest's generic generator and licence claims are not independent
+proof of individual asset provenance. Do not claim a reset, replacement, integration,
+or mobile acceptance until actually executed and reviewed.

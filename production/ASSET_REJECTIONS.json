@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "rejections": [
+    {
+      "sha256": "b62d58b8acfec728987d81649b03acd50f908508c18f91891ba1fd9d92bab61c",
+      "former_path": "/tmp/marcus_ual2_trial.glb",
+      "reason": "Experimental retarget failed ground contact and rendered deformation review",
+      "date": "2026-11-27",
+      "replacement": "UNVERIFIED; shipped asset also fails visual review",
+      "verification": "FAIL; scratch candidate removed, not promoted"
+    },
+    {
+      "sha256": "e03be84504bb90b820e33564fa0d59e65654bd5cd8c74f87009d87f0ab1493cf",
+      "former_path": "/tmp/marcus_ual2_motion.glb",
+      "reason": "Experimental root-motion retarget failed ground contact",
+      "date": "2026-11-27",
+      "replacement": "UNVERIFIED; shipped asset also fails visual review",
+      "verification": "FAIL; scratch candidate removed, not promoted"
+    },
+    {
+      "sha256": "adc504db6361b289e95dddcc38b98a79d8b5f9e93c0f8dade2fa0920f27f7520",
+      "former_path": "/tmp/marcus_ual2_motion_ground1.glb",
+      "reason": "Ground-solved experimental retarget failed ground contact and rendered deformation review",
+      "date": "2026-11-27",
+      "replacement": "UNVERIFIED; shipped asset also fails visual review",
+      "verification": "FAIL; scratch candidate removed, not promoted"
+    }
+  ]
+}

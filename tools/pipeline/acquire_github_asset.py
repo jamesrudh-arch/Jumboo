@@ -15,6 +15,7 @@ import json
 import os
 import sys
 import urllib.request
+from rejection_registry import assert_allowed
 
 API = "https://api.github.com"
 
@@ -59,6 +60,7 @@ def acquire(repo, path, out_dir, manifest):
         print(f"ACQUIRE FAIL blob sha mismatch {path}")
         return False
 
+    assert_allowed(data, f"{repo}/{path}")
     os.makedirs(out_dir, exist_ok=True)
     dest = os.path.join(out_dir, path.replace("/", "__"))
     with open(dest, "wb") as fh:

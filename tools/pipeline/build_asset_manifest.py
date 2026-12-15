@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Builds production/ASSET_MANIFEST.csv - provenance for every shipped asset.
 
-Every model and texture in game/assets is generated in-repo from versioned Blender generators, so the
-provenance record is: which generator, which Blender version, what SHA-256, and what the file actually
-contains. Nothing is copied from a third party, which is why the licence column is uniform and why no
-attribution obligation exists.
+WARNING: generator and licence columns are historical defaults, not independently verified
+provenance. Imported third-party source material exists. A matching file hash does not establish
+authority to use or redistribute an asset; review the actual source records and licences.
 
 --verify re-hashes everything and fails if any file has drifted from the manifest, so the register cannot
 silently go stale.

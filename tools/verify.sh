@@ -28,6 +28,11 @@ if ! "$PY" -m unittest discover -s tools/pipeline/tests -p "test_*.py"; then
   echo "GATE FAIL: verification infrastructure negative controls"; FAIL=1
 fi
 
+echo "== rejected assets: exact-hash reintroduction =="
+if ! "$PY" tools/pipeline/rejection_registry.py; then
+  echo "GATE FAIL: rejected asset or invalid rejection registry"; FAIL=1
+fi
+
 echo "== governance: the authority copies are unmodified =="
 # V1.1 §01 requires a pristine copy with its SHA-256 recorded and the prior version retained; §17
 # declares the hashes of the two embedded appendices. This checks both, and it can fail: swapping an
