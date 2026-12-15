@@ -26,11 +26,12 @@ class RuntimeGateTests(unittest.TestCase):
             ]:
                 with self.subTest(status=status, prefix=output[:40]):
                     env = dict(os.environ, GODOT=str(fake), MOCK_OUTPUT=output, MOCK_STATUS=status)
-                    shell = 'set -uo pipefail\nFAIL=0\n' + function + '\nrun_gd fake.gd ARMS 10\necho VERDICT=$FAIL\n'
+                    shell = 'set -uo pipefail\nFAIL=0\ndeclare -A GATE_RESULTS=()\n' + function + '\nrun_gd fake.gd ARMS 10\necho VERDICT=$FAIL STATUS=${GATE_RESULTS[ARMS]}\n'
                     result = subprocess.run(['bash', '-c', shell], cwd=ROOT, env=env,
                                             capture_output=True, text=True)
                     self.assertEqual(result.returncode, 0, result.stderr)
                     self.assertIn('VERDICT=' + expected, result.stdout)
+                    self.assertIn('STATUS=' + ('PASS' if expected == '0' else 'FAIL'), result.stdout)
 
 
 if __name__ == '__main__':

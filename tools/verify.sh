@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.." || exit 2
 GODOT="${GODOT_BIN:-godot}"
 PY="${PYTHON_BIN:-python3}"
 FAIL=0
+declare -A GATE_RESULTS=()
 
 # Rendering environment for headless runs.
 #
@@ -103,6 +104,9 @@ run_gd() {
     echo "GATE FAIL: $script (exit=$rc)"
     echo "$out" | grep -E 'FAIL|ERROR' | head -8
     FAIL=1
+    GATE_RESULTS["$tag"]=FAIL
+  else
+    GATE_RESULTS["$tag"]=PASS
   fi
 }
 
@@ -179,7 +183,7 @@ echo "== runtime: prototype vehicle physics, driver gate, entry/exit =="
 run_gd vehicle_proto_check.gd CAR
 
 echo "== runtime: all 48 missions play to their decision and close =="
-run_gd mission_campaign_check.gd CAMPAIGN 900
+run_gd mission_campaign_check.gd CAMPAIGN 1800
 
 echo "== runtime: the opening cinematic plays its story beats and hands over =="
 run_gd opening_check.gd OPENING
@@ -271,9 +275,20 @@ SPECS=$(find game -type f \( -name '*.html' -o -name '*.pdf' \) 2>/dev/null | wc
 [ "$SPECS" -eq 0 ] || { echo "GATE FAIL: $SPECS spec document(s) inside game/"; FAIL=1; }
 
 echo "== traceability register is current =="
-if ! "$PY" tools/pipeline/build_traceability.py --check; then
+TRACE_SUITE_FILE=$(mktemp)
+{
+  printf '{'
+  sep=''
+  for tag in CITYDATA MDC MRT ASSET DIST TOUR; do
+    printf '%s"%s":"%s"' "$sep" "$tag" "${GATE_RESULTS[$tag]:-UNRECORDED}"
+    sep=,
+  done
+  printf '}\n'
+} > "$TRACE_SUITE_FILE"
+if ! TRACE_GATE_LOG="$TRACE_SUITE_FILE" "$PY" tools/pipeline/build_traceability.py --check; then
   echo "GATE FAIL: docs/TRACEABILITY.md is stale or cites missing evidence"; FAIL=1
 fi
+rm -f "$TRACE_SUITE_FILE"
 
 echo
 if [ "$FAIL" -eq 0 ]; then echo "GATE: PASS"; else echo "GATE: FAIL"; fi

@@ -264,3 +264,32 @@ cache hiding a freshly written GLB, and leftover Godot processes contending for 
 
 `BLOCKED_EXTERNAL`. `IOS-ROUTE RESULT BLOCKED_EXTERNAL` — no xcodebuild, no codesign, no reachable device.
 No compatibility claim is made for iPhone 16 or 13 mini, and none can be made from desktop testing.
+
+### Exact-version follow-up and clean-checkout result
+
+The earlier Godot version claim above was wrong. A headless Vulkan build from the Godot
+`4.7.2-stable` source tag subsequently reported `4.7.2.stable.custom_build`; Blender reported
+`5.2.5 LTS`. The stricter nine-result preflight passed against the actual project, including an
+import, a mission scene with one skeleton and 46 clips, and a rendered raster. This proves the
+execution capabilities in that environment, **not** a reproducible from-scratch provision of all
+external build and rendering dependencies.
+
+The complete suite at commit `005a683` returned **FAIL**: `opening_check.gd` and
+`opening_audio_check.gd` rejected the absent `caller_04_ledger` recording. It recorded the
+campaign sweep, six district captures, night pixel measurements and 1,100-asset manifest as PASS.
+See `production/runs/run14/verify_472_005a683.txt` for the full output. The automated campaign
+sweep drives internal events and completion methods, so it is not a 48-mission player playthrough.
+
+A fresh remote checkout of `c41e655` reused the separately installed toolchains, passed preflight
+and manifest verification, but its full suite returned **FAIL**: the campaign sweep exceeded its
+900-second timeout, the two opening-audio checks failed, and traceability depended on a missing
+ignored log. See `production/runs/run14/clean_verify_472_c41e655.txt`. This is not a clean-machine
+bootstrap proof. The traceability implementation now uses the committed historical snapshot for
+standalone checks and current run results for the full gate; missing or failed results are not
+accepted as passing. The campaign timeout is now 1,800 seconds; the acceptance criteria are unchanged.
+Neither later correction has yet been established by a completed fresh-checkout full suite.
+
+A candidate UAL2 retarget is recorded in `production/runs/run14/UAL2_RETARGET_TRIAL.md`. Its latest
+scratch ground check still fails two jump clips; it has not been integrated or accepted. Night
+capture inspection is recorded in `production/runs/run14/DISTRICT_NIGHT_REVIEW.md` and identifies
+visible defects despite the pixel gate. Daylight and real-device reviews remain unverified.
