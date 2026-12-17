@@ -1,0 +1,178 @@
+extends CanvasLayer
+## On-screen controls for touch devices, plus keyboard/mouse passthrough.
+##
+## V10 targets iPhone 16 with iPhone 13 mini support, so the game has to be playable without a keyboard.
+## This layer provides a left-thumb movement stick, a look area on the right, and buttons for interact,
+## attack, run and jump. It feeds the same InputMap actions the desktop controller reads, so gameplay code
+## has exactly one input path and the two device families cannot diverge.
+##
+## IMPORTANT: this is implemented and unit-tested for its input plumbing. It is NOT evidence of iPhone
+## qualification - that requires running on a device through Xogot, which remains BLOCKED.
+
+const STICK_RADIUS := 110.0
+
+var _stick_origin := Vector2.ZERO
+var _stick_pos := Vector2.ZERO
+var _stick_id := -1
+var _look_id := -1
+var _look_last := Vector2.ZERO
+var _look_delta := Vector2.ZERO
+
+var _stick_base: Control
+var _stick_knob: Control
+var _buttons: Dictionary = {}
+
+var enabled := false
+
+
+func _ready() -> void:
+	# Touch controls are shown when the platform reports a touchscreen, and can be forced for testing.
+	enabled = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
+	_build()
+	_apply_visibility()
+
+
+func _build() -> void:
+	var root := Control.new()
+	root.name = "TouchRoot"
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+
+	_stick_base = _circle(root, Vector2(160, 0), 130.0, Color(1, 1, 1, 0.10))
+	_stick_base.name = "StickBase"
+	_stick_knob = _circle(root, Vector2(160, 0), 54.0, Color(1, 1, 1, 0.28))
+	_stick_knob.name = "StickKnob"
+
+	# Right-hand action buttons. Positioned by anchor so they sit above the home indicator.
+	_add_button(root, "attack", "HIT", Vector2(-150, -170))
+	_add_button(root, "interact", "USE", Vector2(-150, -300))
+	_add_button(root, "jump", "JMP", Vector2(-290, -230))
+	_add_button(root, "run", "RUN", Vector2(-60, -300))
+
+
+func _circle(parent: Control, offset: Vector2, radius: float, col: Color) -> Control:
+	var c := ColorRect.new()
+	c.color = col
+	c.custom_minimum_size = Vector2(radius * 2, radius * 2)
+	c.size = Vector2(radius * 2, radius * 2)
+	c.anchor_left = 0.0
+	c.anchor_top = 1.0
+	c.anchor_right = 0.0
+	c.anchor_bottom = 1.0
+	c.offset_left = offset.x - radius
+	c.offset_top = offset.y - radius
+	c.offset_right = offset.x + radius
+	c.offset_bottom = offset.y + radius
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(c)
+	return c
+
+
+func _add_button(parent: Control, action: String, label: String, offset: Vector2) -> void:
+	var b := Button.new()
+	b.name = "Btn_" + action
+	b.text = label
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(108, 108)
+	b.size = Vector2(108, 108)
+	b.anchor_left = 1.0
+	b.anchor_top = 1.0
+	b.anchor_right = 1.0
+	b.anchor_bottom = 1.0
+	b.offset_left = offset.x - 54
+	b.offset_top = offset.y - 54
+	b.offset_right = offset.x + 54
+	b.offset_bottom = offset.y + 54
+	b.modulate = Color(1, 1, 1, 0.55)
+	b.button_down.connect(func(): _press(action, true))
+	b.button_up.connect(func(): _press(action, false))
+	parent.add_child(b)
+	_buttons[action] = b
+
+
+func _press(action: String, down: bool) -> void:
+	# Emulate the InputMap action so the rest of the game reads one input source.
+	if down:
+		Input.action_press(action)
+	else:
+		Input.action_release(action)
+
+
+func _apply_visibility() -> void:
+	visible = enabled
+
+
+func set_enabled(on: bool) -> void:
+	enabled = on
+	_apply_visibility()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not enabled:
+		return
+	if event is InputEventScreenTouch:
+		var p: Vector2 = event.position
+		if event.pressed:
+			if p.x < get_viewport().get_visible_rect().size.x * 0.45 and _stick_id == -1:
+				_stick_id = event.index
+				_stick_origin = p
+				_move_knob(p)
+			elif _look_id == -1:
+				_look_id = event.index
+				_look_last = p
+		else:
+			if event.index == _stick_id:
+				_stick_id = -1
+				_release_stick()
+			elif event.index == _look_id:
+				_look_id = -1
+	elif event is InputEventScreenDrag:
+		if event.index == _stick_id:
+			var d: Vector2 = event.position - _stick_origin
+			if d.length() > STICK_RADIUS:
+				d = d.normalized() * STICK_RADIUS
+			_move_knob(_stick_origin + d)
+			var n := d / STICK_RADIUS
+			_set_axis("move_right", "move_left", n.x)
+			_set_axis("move_back", "move_forward", n.y)
+		elif event.index == _look_id:
+			_look_delta += event.position - _look_last
+			_look_last = event.position
+
+
+func _set_axis(neg_action: String, pos_action: String, v: float) -> void:
+	var dead := 0.18
+	if absf(v) < dead:
+		Input.action_release(neg_action)
+		Input.action_release(pos_action)
+		return
+	if v > 0.0:
+		Input.action_press(pos_action, clampf(v, 0.0, 1.0))
+		Input.action_release(neg_action)
+	else:
+		Input.action_press(neg_action, clampf(-v, 0.0, 1.0))
+		Input.action_release(pos_action)
+
+
+func _move_knob(at: Vector2) -> void:
+	if _stick_knob == null:
+		return
+	_stick_pos = at
+	var half: float = _stick_knob.size.x * 0.5
+	_stick_knob.position = Vector2(at.x - half, at.y - half)
+
+
+func _release_stick() -> void:
+	for a in ["move_left", "move_right", "move_forward", "move_back"]:
+		Input.action_release(a)
+	if _stick_knob:
+		_stick_knob.position = Vector2(160 - _stick_knob.size.x * 0.5,
+			_stick_knob.get_parent().size.y - 130 - _stick_knob.size.x * 0.5)
+
+
+## Consumed by the camera each frame. Returns and clears the accumulated look delta.
+func take_look_delta() -> Vector2:
+	var d := _look_delta
+	_look_delta = Vector2.ZERO
+	return d

@@ -1,45 +1,85 @@
-; LEVERAGE: CINDER CITY
-; Engine configuration. Written by hand because no editor binary is available in this
-; environment; every key here is a documented Godot 4 project setting.
+; LEVERAGE: CINDER CITY - Engine configuration.
+;
+; Rebuilt from a clean slate per V10 section 00A.4. Nothing here is inherited from the wiped
+; implementation: every setting below is authored against the V10 specification.
+;
+; Project layout (V10 00A.4):
+;   scenes/    Godot scenes
+;   scripts/   GDScript
+;   data/      mission/objective/canon data as resources and JSON
+;   assets/    models, textures, audio, materials
+;   audio/     audio buses and state
+;   tests/     headless test harness, runs under --headless --script
+;   evidence/  generated test and capture output
+;   blender/   Blender source tree, kept OUTSIDE the import cache
 
 config_version=5
 
 [application]
 
 config/name="LEVERAGE: CINDER CITY"
-config/description="A third-person open-world crime action game built for mobile."
-run/main_scene="res://main.tscn"
-config/features=PackedStringArray("4.7", "Mobile")
-boot_splash/bg_color=Color(0.043, 0.055, 0.078, 1)
-boot_splash/show_image=false
-config/icon="res://icon.svg"
+config/description="Six districts. Forty-eight missions. Get Theo back."
+config/version="0.1.0-baseline"
+run/main_scene="res://scenes/ashfield.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon=""
 
 [display]
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/handheld/orientation=1
-window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
 
 [rendering]
 
 renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"
-textures/default_filters/use_nearest_mipmap_filter=false
-anti_aliasing/quality/msaa_3d=1
-lights_and_shadows/directional_shadow/size=2048
-environment/defaults/default_clear_color=Color(0.043, 0.055, 0.078, 1)
+textures/vram_compression/import_etc2_astc=true
 
 [physics]
 
-3d/default_gravity=22.0
 common/physics_ticks_per_second=60
 
-[input_devices]
+[input]
 
-pointing/emulate_mouse_from_touch=true
-
-[display/window]
-
-energy_saving/keep_screen_on=true
+move_forward={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":87,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+move_back={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":83,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+move_left={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":65,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+move_right={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":68,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+jump={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":32,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+run={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":4194325,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+interact={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":69,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
+attack={
+"deadzone": 0.5,
+"events": [Object(InputEventMouseButton,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"button_mask":0,"position":Vector2(0, 0),"global_position":Vector2(0, 0),"factor":1.0,"button_index":1,"canceled":false,"pressed":false,"double_click":false,"script":null)
+, Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":70,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}

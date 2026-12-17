@@ -1,0 +1,99 @@
+extends CanvasLayer
+## Cinematic subtitle track.
+##
+## Deliberately separate from MissionHUD: the HUD's `say()` auto-hides after four seconds, which is correct
+## for gameplay barks and wrong for a cutscene where the line has to stay up while the shot holds. This layer
+## shows whatever cue is active, carries a speaker label, and offers a background plate because V10 requires
+## "subtitle background options" and legibility over a dark interior is not the same problem as over sky.
+##
+## Cues come from a data array so dialogue stays language-ready rather than being string-literal in the script.
+
+@export var show_background := true
+
+var _plate: PanelContainer
+var _speaker: Label
+var _line: Label
+var _hint: Label
+
+
+func _ready() -> void:
+	layer = 5
+	_build()
+
+
+func _build() -> void:
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	margin.add_theme_constant_override("margin_left", 96)
+	margin.add_theme_constant_override("margin_right", 96)
+	margin.add_theme_constant_override("margin_bottom", 74)
+	add_child(margin)
+
+	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_END
+	col.add_theme_constant_override("separation", 6)
+	margin.add_child(col)
+
+	_plate = PanelContainer.new()
+	_plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.02, 0.022, 0.028, 0.78)
+	sb.set_corner_radius_all(3)
+	sb.content_margin_left = 22
+	sb.content_margin_right = 22
+	sb.content_margin_top = 12
+	sb.content_margin_bottom = 14
+	if show_background:
+		_plate.add_theme_stylebox_override("panel", sb)
+	col.add_child(_plate)
+
+	var inner := VBoxContainer.new()
+	inner.add_theme_constant_override("separation", 3)
+	_plate.add_child(inner)
+
+	_speaker = Label.new()
+	_speaker.add_theme_font_size_override("font_size", 17)
+	_speaker.add_theme_color_override("font_color", Color(0.95, 0.62, 0.31))
+	inner.add_child(_speaker)
+
+	_line = Label.new()
+	_line.add_theme_font_size_override("font_size", 25)
+	_line.add_theme_color_override("font_color", Color(0.94, 0.93, 0.90))
+	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_line.custom_minimum_size = Vector2(1240, 0)
+	inner.add_child(_line)
+
+	_hint = Label.new()
+	_hint.add_theme_font_size_override("font_size", 14)
+	_hint.add_theme_color_override("font_color", Color(0.55, 0.56, 0.60))
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	col.add_child(_hint)
+
+	_plate.visible = false
+	_hint.visible = false
+
+
+## Shows one cue. `speaker` is the on-screen label; `line` is the subtitle text.
+func show_cue(speaker: String, line: String) -> void:
+	if speaker.strip_edges() == "":
+		_speaker.visible = false
+	else:
+		_speaker.visible = true
+		_speaker.text = speaker
+	_line.text = line
+	_plate.visible = true
+
+
+func clear_cue() -> void:
+	_plate.visible = false
+
+
+## The skip affordance. V10 requires skip to be distinguishable from "advance dialogue", so the label is
+## persistent and explicit rather than a bare icon.
+func set_hint(text: String) -> void:
+	_hint.text = text
+	_hint.visible = text != ""
+
+
+func is_showing() -> bool:
+	return _plate.visible

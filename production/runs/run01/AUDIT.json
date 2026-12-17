@@ -1,0 +1,29 @@
+{
+  "run": "1",
+  "gate": "0",
+  "files_total": 2365,
+  "bytes_total": 286149320,
+  "protected_documents": 108,
+  "generators": {
+    "tools/pipeline/gen_city_blocks.py": {
+      "primitive_calls": 4,
+      "imports_external_mesh": false,
+      "sha256": "6569b581dac2ecc7a168e57611bd5da6d1f01cfd2a255be7cbbaaef10948b546"
+    },
+    "tools/pipeline/gen_ashfield_assets.py": {
+      "primitive_calls": 4,
+      "imports_external_mesh": false,
+      "sha256": "4730a04e018e2c416dead946a49536c513e47d9c1a55f667a6d7b53de6341c20"
+    },
+    "tools/pipeline/gen_marcus_animations.py": {
+      "primitive_calls": 2,
+      "imports_external_mesh": false,
+      "sha256": "56ab81e5b69b37c63ac4825c209041c3431581d321617f12eb5fbf82709e1a67"
+    }
+  },
+  "glb_total": 29,
+  "glb_primitive_procedural": 28,
+  "glb_from_third_party_assets": 0,
+  "verdict": "FAIL_ASSET_BASELINE",
+  "reason": "Every shipped GLB is generated from bpy primitives. Zero third-party research assets have been acquired or integrated. Per R1.6 the visual asset baseline fails and must be replaced with sourced, licence-checked assets."
+}

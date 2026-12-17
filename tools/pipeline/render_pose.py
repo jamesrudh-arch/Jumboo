@@ -1,0 +1,140 @@
+"""Renders the rigged Marcus in a chosen clip at gameplay distance, day and night.
+
+A displacement measurement shows a clip is bound; only an image shows whether the skinning is right. R1.6
+1.7 step 7 requires the asset proven at three distances under two lighting states, so this renders the
+posed character rather than the rest pose.
+"""
+import argparse
+import math
+import os
+import sys
+
+import bpy
+from mathutils import Vector
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def setup_world(night):
+    w = bpy.data.worlds.new("W")
+    bpy.context.scene.world = w
+    w.use_nodes = True
+    bg = w.node_tree.nodes["Background"]
+    if night:
+        bg.inputs[0].default_value = (0.012, 0.016, 0.030, 1)
+        bg.inputs[1].default_value = 0.9
+    else:
+        bg.inputs[0].default_value = (0.44, 0.50, 0.60, 1)
+        bg.inputs[1].default_value = 0.9
+
+
+def add_lights(night):
+    key = bpy.data.lights.new("key", "AREA")
+    key.energy = 220.0 if night else 900.0
+    key.size = 2.2
+    ko = bpy.data.objects.new("key", key)
+    bpy.context.scene.collection.objects.link(ko)
+    ko.location = (2.4, -2.6, 3.0)
+    ko.rotation_euler = (math.radians(58), 0, math.radians(42))
+    if night:
+        key.color = (0.62, 0.74, 1.0)
+    fill = bpy.data.lights.new("fill", "AREA")
+    fill.energy = 60.0 if night else 260.0
+    fill.size = 3.4
+    fo = bpy.data.objects.new("fill", fill)
+    bpy.context.scene.collection.objects.link(fo)
+    fo.location = (-2.6, -1.8, 1.9)
+    fo.rotation_euler = (math.radians(74), 0, math.radians(-52))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--clip", default="Walk_Loop")
+    ap.add_argument("--frame", type=float, default=0.35, help="fraction of clip length")
+    ap.add_argument("--out", default="docs/evidence/character")
+    ap.add_argument("--samples", type=int, default=40)
+    ap.add_argument("--tag", default="")
+    args = ap.parse_args(sys.argv[1:])
+
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    rigged = os.path.join(ROOT, "game/assets/models/marcus_ual.glb")
+    bpy.ops.import_scene.gltf(filepath=rigged)
+    arms = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
+    meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    arm = arms[0]
+    body = max(meshes, key=lambda o: len(o.data.polygons))
+
+    act = None
+    for a in bpy.data.actions:
+        if args.clip in a.name:
+            act = a
+            break
+    if act is None:
+        print(f"POSE FAIL: clip {args.clip} not found")
+        return 2
+    if not arm.animation_data:
+        arm.animation_data_create()
+    arm.animation_data.action = act
+    fr = act.frame_range
+    f = fr[0] + (fr[1] - fr[0]) * args.frame
+    bpy.context.scene.frame_set(int(f))
+    bpy.context.view_layer.update()
+    print(f"POSE clip={act.name} frame={int(f)} of {fr[0]:.0f}-{fr[1]:.0f}")
+
+    # Character extents for framing.
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = body.evaluated_get(dg)
+    me = ev.to_mesh()
+    pts = [ev.matrix_world @ v.co for v in me.vertices]
+    ev.to_mesh_clear()
+    zmin = min(p.z for p in pts)
+    zmax = max(p.z for p in pts)
+    h = zmax - zmin
+    cx = (max(p.x for p in pts) + min(p.x for p in pts)) / 2
+
+    # Ground plane so the feet have contact shadows.
+    bpy.ops.mesh.primitive_plane_add(size=14, location=(cx, 0, zmin - 0.002))
+    ground = bpy.context.active_object
+    gm = bpy.data.materials.new("ground")
+    gm.use_nodes = True
+    gm.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0.10, 0.105, 0.12, 1)
+    gm.node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 0.85
+    ground.data.materials.append(gm)
+
+    os.makedirs(os.path.join(ROOT, args.out), exist_ok=True)
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"
+    sc.cycles.device = "CPU"
+    sc.cycles.samples = args.samples
+    sc.render.resolution_x = 900
+    sc.render.resolution_y = 900
+    sc.render.film_transparent = False
+    sc.view_settings.view_transform = "AgX"
+    sc.view_settings.look = "AgX - Medium High Contrast"
+
+    tag = args.tag or args.clip
+    shots = [("gameplay", 3.4, 1.45, 0.95, 50.0), ("close", 1.9, 1.30, 1.20, 65.0)]
+    for night in (False, True):
+        add_lights(night)
+        setup_world(night)
+        for name, dist, cam_z, look_z, lens in shots:
+            cam_data = bpy.data.cameras.new("cam")
+            cam_data.lens = lens
+            cam = bpy.data.objects.new("cam", cam_data)
+            bpy.context.scene.collection.objects.link(cam)
+            cam.location = (cx + dist * 0.62, -dist * 0.78, zmin + cam_z)
+            d = Vector((cx, 0, zmin + look_z)) - cam.location
+            cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+            sc.camera = cam
+            mode = "night" if night else "day"
+            path = os.path.join(ROOT, args.out, f"marcus_{tag}_{name}_{mode}.png")
+            sc.render.filepath = path
+            bpy.ops.render.render(write_still=True)
+            size = os.path.getsize(path) if os.path.exists(path) else 0
+            print(f"POSESHOT {os.path.basename(path)} bytes={size}")
+            bpy.data.objects.remove(cam, do_unlink=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

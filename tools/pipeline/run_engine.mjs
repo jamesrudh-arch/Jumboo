@@ -24,6 +24,7 @@ const REPO = resolve(process.argv[1], '../../..');
 const WEB = join(REPO, 'tools/godot_web');
 const GAME = join(REPO, 'game');
 const ASSETS = join(REPO, 'game/assets/library');
+const CONVERTED = join(REPO, 'game/assets_converted');
 
 // ---- args ----
 const argv = process.argv.slice(2);
@@ -54,7 +55,7 @@ function walk(root, dir = root, out = []) {
 }
 // Project files (res://) plus candidate assets mounted separately under /assets for the
 // import test. Candidates are NOT part of the game tree yet.
-const files = walk(GAME).filter((f) => !f.startsWith('assets/')).sort();
+const files = walk(GAME).filter((f) => !f.startsWith('assets/') && !f.startsWith('assets_converted/')).sort();
 // Only mount what the import test needs. Mounting all 1240 candidates took over 340 s in the
 // browser and the run timed out before the engine started, so the list is passed in explicitly.
 const ASSET_FILTER = getArg('--assets', '');
@@ -62,7 +63,10 @@ let assetFiles = [];
 if (ASSET_FILTER) {
   assetFiles = ASSET_FILTER.split(',').map((f) => f.trim()).filter(Boolean);
 }
-writeFileSync(join(WEB, 'files.json'), JSON.stringify({ files, assets: assetFiles }));
+const convDir = join(REPO, 'game/assets_converted');
+const converted = existsSync(convDir)
+  ? walk(convDir).filter((f) => f.endsWith('.levm')).sort() : [];
+writeFileSync(join(WEB, 'files.json'), JSON.stringify({ files, assets: assetFiles, converted }));
 const missing = files.filter((f) => !existsSync(join(GAME, f)));
 if (missing.length) {
   console.error('MISSING PROJECT FILES:', missing.join(', '));
@@ -79,6 +83,7 @@ import { join, extname, resolve } from 'node:path';
 const WEB = ${JSON.stringify(WEB)};
 const GAME = ${JSON.stringify(GAME)};
 const ASSETS = ${JSON.stringify(ASSETS)};
+const CONVERTED = ${JSON.stringify(CONVERTED)};
 const PORT = ${PORT};
 const TYPES = {'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript',
   '.wasm':'application/wasm','.json':'application/json','.pck':'application/octet-stream',
@@ -108,7 +113,8 @@ createServer(async (req, res) => {
   }
   let full;
   // /gf/assets/ must be tested before /gf/, or it is swallowed by the game route.
-  if (u.pathname.startsWith('/gf/assets/')) full = join(ASSETS, u.pathname.slice(11));
+  if (u.pathname.startsWith('/gf/assets_converted/')) full = join(CONVERTED, u.pathname.slice(21));
+  else if (u.pathname.startsWith('/gf/assets/')) full = join(ASSETS, u.pathname.slice(11));
   else if (u.pathname.startsWith('/gf/')) full = join(GAME, u.pathname.slice(4));
   else full = join(WEB, u.pathname === '/' ? '/harness.html' : u.pathname);
   try {
