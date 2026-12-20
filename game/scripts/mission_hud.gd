@@ -81,15 +81,16 @@ func _ready() -> void:
 # ------------------------------------------------------------------ construction
 
 func _ui_scale() -> float:
-	var size := get_window().size
-	var scale := minf(size.x / 1280.0, size.y / 720.0)
-	# Web exports resize the canvas in CSS while keeping Godot's logical window at 1280x720.
-	# Read the browser viewport there, otherwise the responsive minimums never activate.
+	var logical_size := get_viewport().get_visible_rect().size
+	var window_size := get_window().size
+	var scale := minf(window_size.x / logical_size.x, window_size.y / logical_size.y)
+	# A Web export may keep a fixed logical canvas or expand it with CSS. Normalize against
+	# the actual viewport to apply the font floor in screen pixels in either configuration.
 	if OS.has_feature("web"):
-		var browser_scale = JavaScriptBridge.eval("Math.min(window.innerWidth / 1280.0, window.innerHeight / 720.0)")
-		if typeof(browser_scale) == TYPE_FLOAT or typeof(browser_scale) == TYPE_INT:
-			if float(browser_scale) > 0.0:
-				scale = float(browser_scale)
+		var browser_width = JavaScriptBridge.eval("window.innerWidth")
+		var browser_height = JavaScriptBridge.eval("window.innerHeight")
+		if (typeof(browser_width) == TYPE_FLOAT or typeof(browser_width) == TYPE_INT) and (typeof(browser_height) == TYPE_FLOAT or typeof(browser_height) == TYPE_INT):
+			scale = minf(float(browser_width) / logical_size.x, float(browser_height) / logical_size.y)
 	return maxf(0.01, scale)
 
 

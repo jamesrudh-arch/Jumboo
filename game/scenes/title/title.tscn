@@ -1,0 +1,99 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/title_sequence.gd" id="1_seq"]
+
+[sub_resource type="Environment" id="Env_title"]
+background_mode = 1
+background_color = Color(0.015, 0.017, 0.022, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.16, 0.19, 0.26, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.9
+glow_bloom = 0.28
+fog_enabled = true
+fog_light_color = Color(0.06, 0.07, 0.10, 1)
+fog_density = 0.014
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.018
+
+[sub_resource type="ParticleProcessMaterial" id="EmberProc"]
+emission_shape = 3
+emission_box_extents = Vector3(9, 0.2, 9)
+direction = Vector3(0, 1, 0)
+spread = 22.0
+initial_velocity_min = 0.35
+initial_velocity_max = 1.15
+gravity = Vector3(0, 0.22, 0)
+scale_min = 0.012
+scale_max = 0.05
+color = Color(1, 0.45, 0.14, 1)
+
+
+[sub_resource type="StandardMaterial3D" id="Mat_ember"]
+shading_mode = 0
+albedo_color = Color(1, 0.5, 0.16, 1)
+emission_enabled = true
+emission = Color(1, 0.48, 0.14, 1)
+emission_energy_multiplier = 7.0
+billboard_mode = 3
+transparency = 1
+blend_mode = 1
+
+[sub_resource type="QuadMesh" id="Quad_ember"]
+material = SubResource("Mat_ember")
+size = Vector2(0.05, 0.05)
+
+[node name="TitleSequence" type="Node3D"]
+script = ExtResource("1_seq")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_title")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+fov = 42.0
+near = 0.05
+far = 220.0
+current = true
+
+[node name="KeyLight" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.34, 0, -0.34, 0.94, -4.6, 3.1, 5.2)
+light_color = Color(1, 0.93, 0.84, 1)
+light_energy = 7.0
+spot_range = 34.0
+spot_angle = 34.0
+shadow_enabled = true
+
+[node name="RimLight" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.98, -0.19, 0, 0.19, 0.98, 6.4, 2.4, -4.6)
+light_color = Color(0.55, 0.72, 1, 1)
+light_energy = 9.0
+spot_range = 40.0
+spot_angle = 40.0
+
+[node name="EmberFill" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.4, 1.8)
+light_color = Color(1, 0.46, 0.15, 1)
+light_energy = 3.4
+omni_range = 16.0
+
+[node name="StudioMark" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="LeverageWord" type="Node3D" parent="."]
+transform = Transform3D(2.0, 0, 0, 0, 2.0, 0, 0, 0, 2.0, 0, 0.55, 0)
+
+[node name="CinderWord" type="Node3D" parent="."]
+transform = Transform3D(1.62, 0, 0, 0, 1.62, 0, 0, 0, 1.62, 0, -1.05, 0.05)
+
+[node name="Cast" type="Node3D" parent="."]
+
+[node name="Embers" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -1.5)
+amount = 260
+lifetime = 6.0
+preprocess = 3.0
+process_material = SubResource("EmberProc")
+draw_pass_1 = SubResource("Quad_ember")

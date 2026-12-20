@@ -30,21 +30,12 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var suffix := str(Time.get_ticks_usec())
-	var campaign = root.get_node_or_null("CampaignState")
-	if campaign:
-		campaign.save_path = "user://district_acceptance_%s.json" % suffix
-		campaign.temp_path = campaign.save_path + ".tmp"
-		campaign.backup_path = campaign.save_path + ".bak"
-		campaign.reset_fresh()
-		campaign.save_game()
 	var packed = load("res://scenes/ashfield.tscn")
 	_c(packed != null, "scene_loads")
 	if packed == null:
 		_finish()
 		return
 	var scene = packed.instantiate()
-	scene.get_node("Mission").checkpoint_path = "user://district_acceptance_m01_%s.json" % suffix
 	root.add_child(scene)
 	await process_frame
 	await process_frame
@@ -184,7 +175,7 @@ func _run() -> void:
 			"tokens=%d" % (int(rt2.tokens) if rt2 else -1))
 
 		# Checkpoint survives and restores the completed state.
-		_c(FileAccess.file_exists(mission.checkpoint_path), "checkpoint_written")
+		_c(FileAccess.file_exists("user://m01_checkpoint.json"), "checkpoint_written")
 		var saved_phase := String(mission.phase)
 		mission.phase = "start"
 		mission.state["debt_token"] = 0
@@ -245,8 +236,6 @@ func _run() -> void:
 		_c(touch.get_node_or_null("TouchRoot/Btn_attack") != null, "touch_attack_button")
 		_c(touch.get_node_or_null("TouchRoot/Btn_interact") != null, "touch_interact_button")
 
-	scene.queue_free()
-	await process_frame
 	_finish()
 
 

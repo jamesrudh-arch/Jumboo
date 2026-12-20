@@ -12,6 +12,7 @@ const DISPLAY_FONT: Font = preload("res://assets/fonts/BebasNeue-Regular.ttf")
 
 @export var show_background := true
 
+var _margin: MarginContainer
 var _plate: PanelContainer
 var _speaker: Label
 var _line: Label
@@ -24,19 +25,19 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	margin.offset_top = -300
-	margin.offset_bottom = -74
-	margin.add_theme_constant_override("margin_left", 96)
-	margin.add_theme_constant_override("margin_right", 96)
-	margin.add_theme_constant_override("margin_bottom", 74)
-	add_child(margin)
+	_margin = MarginContainer.new()
+	_margin.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_margin.offset_top = -300
+	_margin.offset_bottom = -74
+	_margin.add_theme_constant_override("margin_left", 96)
+	_margin.add_theme_constant_override("margin_right", 96)
+	_margin.add_theme_constant_override("margin_bottom", 74)
+	add_child(_margin)
 
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_END
 	col.add_theme_constant_override("separation", 6)
-	margin.add_child(col)
+	_margin.add_child(col)
 
 	_plate = PanelContainer.new()
 	_plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -85,7 +86,10 @@ func _sync_line_width() -> void:
 	if _line == null:
 		return
 	var viewport_width := get_viewport().get_visible_rect().size.x
-	_line.custom_minimum_size.x = maxf(320.0, viewport_width - 2.0 * 96.0 - 44.0)
+	var side_margin := 32.0 if viewport_width < 900.0 else 96.0
+	_margin.add_theme_constant_override("margin_left", roundi(side_margin))
+	_margin.add_theme_constant_override("margin_right", roundi(side_margin))
+	_line.custom_minimum_size.x = maxf(320.0, viewport_width - 2.0 * side_margin - 44.0)
 
 
 ## Shows one cue. `speaker` is the on-screen label; `line` is the subtitle text.

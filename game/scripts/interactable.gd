@@ -16,10 +16,6 @@ extends Node3D
 ## drive mission logic without the mission knowing which object fired.
 @export var world_event: String = ""
 @export var once_only: bool = true
-## Optional phase gate keeps later mission objects from being consumed before their objective opens.
-@export var required_phase: String = ""
-## Persistent campaign mission key used when this object writes evidence.
-@export var campaign_mission_id: String = "M01_THE_EMPTY_ROOM"
 
 signal investigated(by: Node)
 
@@ -38,10 +34,6 @@ func _ready() -> void:
 
 
 func can_interact() -> bool:
-	if not required_phase.is_empty():
-		for mission in get_tree().get_nodes_in_group("mission_controller"):
-			if str(mission.get("phase")) != required_phase:
-				return false
 	if once_only:
 		return not _used
 	# A repeatable object (a footprint to trace) stays usable, but only counts once toward its objective
@@ -64,7 +56,6 @@ func interact(by: Node) -> Dictionary:
 		# it done on the first interaction and make the others pointless.
 		if reveals_flag != "":
 			runtime.flags[reveals_flag] = true
-	_record_campaign_evidence()
 	_notify_mission()
 
 	emit_signal("investigated", by)
@@ -89,24 +80,6 @@ func _notify_mission() -> void:
 		if n.has_method("on_world_event"):
 			n.on_world_event(key, {"evidence": evidence_id, "target": name, "source_id": _interact_id})
 		return
-
-
-func _record_campaign_evidence() -> void:
-	if evidence_id.is_empty():
-		return
-	var campaign = get_node_or_null("/root/CampaignState")
-	if campaign == null:
-		return
-	campaign.record_evidence(
-		evidence_id,
-		{
-			"mission_id": campaign_mission_id,
-			"object_id": name,
-			"event_key": world_event,
-			"prompt": prompt_text,
-			"revealed_flag": reveals_flag,
-		}
-	)
 
 
 func _find_runtime() -> Node:

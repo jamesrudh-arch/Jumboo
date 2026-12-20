@@ -1,0 +1,12 @@
+idx,start_s,dur_s,shot,speaker,line
+1,2.6,3.0,door,MARCUS,"Theo? ... I'm back. Theo."
+2,6.2,3.2,room,MARCUS,"They didn't take his things. They took the time he had left."
+3,10.0,2.6,window,MARCUS,"Latch is torn off from the outside. Nobody came in through the door."
+4,14.1,3.4,phone,MARCUS,"Still charging. He'd have taken it. He wouldn't have left it."
+5,18.6,3.6,phone_low,UNKNOWN CALLER,"You're standing in his room. Put your hand on the window frame."
+6,22.6,2.2,phone_low,MARCUS,"Who is this."
+7,25.2,4.4,marcus,UNKNOWN CALLER,"Someone who knows what he was doing at two this morning. He's alive. That's all you get."
+8,30.0,3.0,marcus,MARCUS,"Then you'll want something from me. Say what it is."
+9,33.4,3.6,window_out,UNKNOWN CALLER,"Look at the gate. Count the prints. One set in. None out."
+10,37.4,2.8,window_out,MARCUS,"You were in the yard."
+11,40.6,3.2,marcus,UNKNOWN CALLER,"I was in the yard. Now bring me the Blue Ledger, or he stops being alive."

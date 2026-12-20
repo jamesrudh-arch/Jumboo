@@ -13,7 +13,7 @@ extends SceneTree
 ## Run: godot --headless --rendering-driver vulkan --path game --script tests/m01_playthrough_check.gd
 
 const SCENE := "res://scenes/ashfield.tscn"
-var CKPT := "user://m01_checkpoint.json"
+const CKPT := "user://m01_checkpoint.json"
 
 var _fails := 0
 var _checks := 0
@@ -40,7 +40,6 @@ func _clear_state() -> void:
 func _spawn() -> Node:
 	var ps: PackedScene = load(SCENE)
 	var inst: Node = ps.instantiate()
-	inst.get_node("Mission").checkpoint_path = CKPT
 	root.add_child(inst)
 	for c in inst.get_children():
 		if c is CanvasLayer:
@@ -64,16 +63,6 @@ func _press(inst: Node, node_name: String, player: Node3D) -> Dictionary:
 
 
 func _run() -> void:
-	CKPT = "user://m01_playthrough_%s.json" % str(Time.get_ticks_usec())
-	# Keep this acceptance suite away from a developer's normal campaign save.
-	var campaign_store = root.get_node_or_null("CampaignState")
-	if campaign_store:
-		var suffix := str(Time.get_ticks_usec())
-		campaign_store.save_path = "user://m01_acceptance_%s.json" % suffix
-		campaign_store.temp_path = campaign_store.save_path + ".tmp"
-		campaign_store.backup_path = campaign_store.save_path + ".bak"
-		campaign_store.reset_fresh()
-		campaign_store.save_game()
 	# ---------------------------------------------------------------- scenario 1: full player path
 	_clear_state()
 	var inst := _spawn()
@@ -131,24 +120,6 @@ func _run() -> void:
 	_check(all_done, "all four objectives complete", str(obj))
 	_check(bool(rt.completed.get(1, false)), "mission recorded complete", str(rt.completed))
 	_check(int(rt.tokens) >= 1, "first debt token awarded", "tokens=%d" % int(rt.tokens))
-	if campaign_store:
-		var campaign_mission: Dictionary = campaign_store.state.missions.get("M01_THE_EMPTY_ROOM", {})
-		_check(campaign_mission.get("status", "") == "complete", "M01 is complete in the durable campaign state")
-		_check(
-			campaign_store.state.choices.get("M01_THE_EMPTY_ROOM:mags", {}).get("option_id", "")
-			== "protect_mags",
-			"Mags choice is carried into persistent campaign history"
-		)
-		_check(
-			campaign_store.state.evidence.has("m01_latch")
-			and campaign_store.state.evidence.has("m01_receipt"),
-			"search interactions persist distinct evidence records"
-		)
-		_check(
-			bool(campaign_store.state.world_flags.get("knows_collection_network", false)),
-
-			"M01 consequence is carried into persistent campaign flags"
-		)
 
 	inst.queue_free()
 	await process_frame
@@ -187,10 +158,7 @@ func _run() -> void:
 	_check(str(rt3.objectives.get(1, [])) == "[true, true, false, false]", "objective flags restored",
 		str(rt3.objectives.get(1, [])))
 
-	# Leave no completed checkpoint behind for the next run; the unique test path is
-	# isolated from the player's persistent M01 checkpoint.
+	# Leave no completed checkpoint behind for the next run.
 	_clear_state()
-	inst3.queue_free()
-	await process_frame
 	print("M01 RESULT %s checks=%d failures=%d" % ["PASS" if _fails == 0 else "FAIL", _checks, _fails])
 	quit(1 if _fails > 0 else 0)

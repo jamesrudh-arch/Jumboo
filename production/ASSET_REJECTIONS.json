@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "rejections": [
+    {
+      "sha256": "b62d58b8acfec728987d81649b03acd50f908508c18f91891ba1fd9d92bab61c",
+      "former_path": "/tmp/marcus_ual2_trial.glb",
+      "reason": "Experimental retarget failed ground contact and rendered deformation review",
+      "date": "2026-11-27",
+      "replacement": "UNVERIFIED; shipped asset also fails visual review",
+      "verification": "FAIL; scratch candidate removed, not promoted"
+    },
+    {
+      "sha256": "e03be84504bb90b820e33564fa0d59e65654bd5cd8c74f87009d87f0ab1493cf",
+      "former_path": "/tmp/marcus_ual2_motion.glb",
+      "reason": "Experimental root-motion retarget failed ground contact",
+      "date": "2026-11-27",
+      "replacement": "UNVERIFIED; shipped asset also fails visual review",
+      "verification": "FAIL; scratch candidate removed, not promoted"
+    },
+    {
+      "sha256": "adc504db6361b289e95dddcc38b98a79d8b5f9e93c0f8dade2fa0920f27f7520",
+      "former_path": "/tmp/marcus_ual2_motion_ground1.glb",
+      "reason": "Ground-solved experimental retarget failed ground contact and rendered deformation review",
+      "date": "2026-11-27",
+      "replacement": "UNVERIFIED; shipped asset also fails visual review",
+      "verification": "FAIL; scratch candidate removed, not promoted"
+    },
+    {
+      "sha256": "c9e64639c58e813be2e32926a65f8dc67c2760a05909cc0f4d02ae70345e04d0",
+      "former_path": "game/assets/models/m01_room_intro.glb",
+      "reason": "Opening room export contained flat procedural concrete floor replaced with a photographed PBR material",
+      "date": "2026-11-27",
+      "replacement": "game/assets/models/m01_room_intro.glb (Poly Haven concrete, Blender re-export)",
+      "verification": "Replaced in opening cinematic; Godot 4.7.2 rendered 14-second room shot, wider visual acceptance FAIL"
+    }
+  ]
+}

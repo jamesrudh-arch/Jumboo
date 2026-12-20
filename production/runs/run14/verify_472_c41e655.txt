@@ -1,0 +1,223 @@
+Full regression output for commit c41e6558fd6a272a6f999b406f6433cc9e30b1c6; trailing whitespace normalized.
+
+== verification infrastructure: negative controls ==
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 1.082s
+
+OK
+== governance: the authority copies are unmodified ==
+GOV PASS LEVERAGE_CINDER_CITY_R1.6_COMPLETE_ASSET_FIRST_PRODUCTION_DIRECTIVE.html matches its V1.1 §17 declaration
+GOVERNANCE RESULT PASS files=4
+== canon + narrative data ==
+CITYDATA PASS districts=6 missions=48
+== cast: every character is a different person ==
+ruiz         d1d98a35d647   c0d3ac8453a1   7009cf97dd90
+LIKENESS PASS 6 characters, 3 identity materials each, all distinct
+MISSIONDATA PASS missions=48 interludes=6 endings=4
+== import pass: materialise the .import cache before any gate reads it ==
+IMPORT ok: 2232 imported resources
+== runtime: character gate (rig, clips, skin bleed through garments) ==
+CHARACTER RESULT PASS checks=18
+== runtime: face gate (expression units, spatial locality) ==
+FACE PASS region_nose-left-elevation y 1.592..1.648 m (band 1.57..1.67), 0 stray verts
+FACE PASS region_nose-right-elevation y 1.592..1.648 m (band 1.57..1.67), 0 stray verts
+FACE PASS region_neck-platysma y 1.466..1.616 m (band 1.44..1.64), 0 stray verts
+FACE PASS jaw_keeps_chin_above_collar lowest moved y=1.487 m
+FACE PASS no_nan_under_animation
+FACE RESULT PASS checks=66 fails=0
+== runtime: arms do not occupy the torso ==
+ARMS ok   ual_Walk_Loop          clearance=0.284 m at t=1.25
+ARMS ok   ual_Jog_Fwd_Loop       clearance=0.308 m at t=0.70
+ARMS ok   ual_Sprint_Loop        clearance=0.290 m at t=0.05
+ARMS ok   ual_Crouch_Idle_Loop   clearance=0.380 m at t=0.50
+ARMS ok   ual_Crouch_Fwd_Loop    clearance=0.374 m at t=0.20
+ARMS RESULT PASS checks=6
+== runtime: all animation clips ==
+CLIPS ok    ual_Sword_Attack_RM                bone=1.725 m  vert=1.049 m  bones=52  len= 1.50s  drift=0.007 fall=0.003  worst=mixamorig_RightToeBase
+CLIPS ok    ual_Sword_Idle                     bone=0.081 m  vert=0.066 m  bones=52  len= 1.67s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandPinky1
+CLIPS ok    ual_Walk_Formal_Loop               bone=0.834 m  vert=0.061 m  bones=52  len= 1.33s  drift=0.000 fall=0.000  worst=mixamorig_LeftToeBase
+CLIPS ok    ual_Walk_Loop                      bone=0.834 m  vert=0.082 m  bones=52  len= 1.33s  drift=0.000 fall=0.000  worst=mixamorig_LeftToeBase
+CLIPS wrote /tmp/clip_report.json
+CLIPS RESULT PASS 46 clips: 42 animated, 4 static poses, all finite
+PELVIS ok   ual_Sword_Attack_RM                min_foot=+0.004 pelvis=0.986
+PELVIS ok   ual_Sword_Idle                     min_foot=+0.040 pelvis=0.976
+PELVIS ok   ual_Walk                           min_foot=+0.033 pelvis=1.115
+PELVIS ok   ual_Walk_Formal                    min_foot=+0.034 pelvis=1.109
+PELVIS wrote /tmp/pelvis_report.json
+PELVIS RESULT PASS clips=46 all within ground tolerance
+PELVIS ok   ual_Sword_Attack_RM                min_foot=+0.004 pelvis=0.928
+PELVIS ok   ual_Sword_Idle                     min_foot=+0.040 pelvis=0.933
+PELVIS ok   ual_Walk                           min_foot=+0.034 pelvis=1.065
+PELVIS ok   ual_Walk_Formal                    min_foot=+0.034 pelvis=1.061
+PELVIS wrote /tmp/pelvis_theo.json
+PELVIS RESULT PASS clips=46 all within ground tolerance
+PELVIS ok   ual_Sword_Attack_RM                min_foot=+0.005 pelvis=0.909
+PELVIS ok   ual_Sword_Idle                     min_foot=+0.040 pelvis=0.873
+PELVIS ok   ual_Walk                           min_foot=+0.034 pelvis=1.015
+PELVIS ok   ual_Walk_Formal                    min_foot=+0.036 pelvis=1.008
+PELVIS wrote /tmp/pelvis_nina.json
+PELVIS RESULT PASS clips=46 all within ground tolerance
+PELVIS ok   ual_Sword_Attack_RM                min_foot=+0.002 pelvis=0.866
+PELVIS ok   ual_Sword_Idle                     min_foot=+0.040 pelvis=0.838
+PELVIS ok   ual_Walk                           min_foot=+0.034 pelvis=0.968
+PELVIS ok   ual_Walk_Formal                    min_foot=+0.036 pelvis=0.962
+PELVIS wrote /tmp/pelvis_lila.json
+PELVIS RESULT PASS clips=46 all within ground tolerance
+PELVIS ok   ual_Sword_Attack_RM                min_foot=+0.003 pelvis=0.836
+PELVIS ok   ual_Sword_Idle                     min_foot=+0.040 pelvis=0.810
+PELVIS ok   ual_Walk                           min_foot=+0.034 pelvis=0.934
+PELVIS ok   ual_Walk_Formal                    min_foot=+0.035 pelvis=0.929
+PELVIS wrote /tmp/pelvis_mags.json
+PELVIS RESULT PASS clips=46 all within ground tolerance
+PELVIS ok   ual_Sword_Attack_RM                min_foot=+0.005 pelvis=1.004
+PELVIS ok   ual_Sword_Idle                     min_foot=+0.040 pelvis=0.981
+PELVIS ok   ual_Walk                           min_foot=+0.034 pelvis=1.129
+PELVIS ok   ual_Walk_Formal                    min_foot=+0.035 pelvis=1.122
+PELVIS wrote /tmp/pelvis_ruiz.json
+PELVIS RESULT PASS clips=46 all within ground tolerance
+== runtime: canon data guard ==
+CITYDATA districts=6 missions=48 forbidden=0
+CITYDATA RESULT PASS fails=0
+== runtime: V10 mission register ==
+MDC PASS no_retired_name_glassward
+MDC PASS no_retired_name_violet_mile
+MDC PASS no_retired_name_low_cross
+MDC PASS no_retired_name_breakwater
+MDC PASS no_retired_name_foundry_reach
+MDC RESULT PASS fails=0
+== runtime: mission state machine, decisions, boss consequences, endings ==
+MRT PASS save_preserves_completed
+MRT PASS save_preserves_flags
+MRT PASS save_preserves_decisions
+MRT PASS save_preserves_ending
+MRT PASS refuses_future_save_version
+MRT RESULT PASS fails=0
+== runtime: Blender assets import with geometry and skeleton ==
+ASSET PASS vertex_count_m01_room.glb
+ASSET PASS loads_m01_yard.glb
+ASSET PASS has_mesh_m01_yard.glb
+ASSET PASS has_surfaces_m01_yard.glb
+ASSET PASS vertex_count_m01_yard.glb
+ASSET RESULT PASS fails=0
+== runtime: Ashfield district + full M01 mission integration ==
+DIST PASS audio_enabled
+DIST PASS touch_layer_present
+DIST PASS touch_can_toggle
+DIST PASS touch_attack_button
+DIST PASS touch_interact_button
+DIST RESULT PASS fails=0 checks=59
+== runtime: all six districts load with their acts ==
+TOUR PASS crown_mission_titles
+TOUR PASS districts_have_distinct_geometry
+TOUR PASS all_48_missions_covered
+TOUR PASS no_mission_double_assigned
+TOUR PASS six_distinct_power_figures
+TOUR RESULT PASS fails=0 checks=114
+== runtime: the opening title stages the ACTUAL cast, in frame and readable ==
+TCAST ok   not_buried p2/Cast_4 head=(131,295) word_top=335 clear=40px side_clear=true col=false
+TCAST ok   grounded p2/Cast_4 feet_world_y=-0.020
+TCAST ok   in_frame p2/Cast_5 head=(1166,273) feet=(1166,462) vp=(1280.0, 720.0)
+TCAST ok   not_buried p2/Cast_5 head=(1166,273) word_top=335 clear=62px side_clear=true col=false
+TCAST ok   grounded p2/Cast_5 feet_world_y=-0.037
+TCAST RESULT PASS checks=21
+== runtime: the floor is solid in every scene and the player stands on it ==
+GROUND PASS res://scenes/ashfield.tscn settled_y=0.900 on_floor=true min_y=0.900
+GROUND PASS res://scenes/mission.tscn shape=BoxShape3D
+GROUND PASS res://scenes/mission.tscn settled_y=0.911 on_floor=true min_y=0.911
+GROUND PASS res://scenes/district_tour.tscn shape=BoxShape3D
+GROUND PASS res://scenes/district_tour.tscn settled_y=0.911 on_floor=true min_y=0.911
+GROUND RESULT PASS failures=0
+== runtime: M01 completes through the PLAYER interaction route + checkpoint round trip ==
+M01 PASS advanced to objective 2 before saving
+M01 PASS checkpoint file written
+M01 PASS resumed at the saved objective
+M01 PASS resumed in the saved phase
+M01 PASS objective flags restored
+M01 RESULT PASS checks=19 failures=0
+== runtime: prototype vehicle physics, driver gate, entry/exit ==
+CAR after_brake speed=0.62 (top 22.79)
+CAR PASS brakes_slows_car speed=0.62 vs top=22.79
+CAR exited driver=CarBody
+CAR after_exit speed=0.00
+CAR PASS stops_after_exit speed=0.00
+CAR RESULT PASS fails=0
+== runtime: all 48 missions play to their decision and close ==
+CAMPAIGN PASS ending_burn_it_down_reachable
+CAMPAIGN PASS ending_iron_hand_reachable
+CAMPAIGN PASS ending_debt_paid_reachable
+CAMPAIGN PASS boss_consequence_flagged
+CAMPAIGN checks=687 fails=0
+CAMPAIGN RESULT PASS
+== runtime: the opening cinematic plays its story beats and hands over ==
+OPENING RESULT FAIL checks=38 fails=1
+GATE FAIL: opening_check.gd (exit=1)
+ERROR: A swap chain was not created for the screen.
+ERROR: Opening: no committed recording for 'caller_04_ledger' (I was in the yard. Now bring me the Blue Ledger, or he stops being alive.); the line would not be spoken
+ERROR: Opening: no committed recording for 'caller_04_ledger' (I was in the yard. Now bring me the Blue Ledger, or he stops being alive.); the line would not be spoken
+OPEN FAIL every_line_is_recorded unrecorded=["caller_04_ledger"]
+ERROR: Opening: no committed recording for 'caller_04_ledger' (I was in the yard. Now bring me the Blue Ledger, or he stops being alive.); the line would not be spoken
+OPENING RESULT FAIL checks=38 fails=1
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+ERROR: 1 RID allocations of type 'N26RendererEnvironmentStorage11EnvironmentE' were leaked at exit.
+== runtime: faces perform speech off 34 morph targets, not a still mask ==
+FACEPERF RESULT PASS checks=11 clips=n/a
+== runtime: the opening is audible - ambience, a looping bed, a voice per line, story SFX ==
+OPENAU RESULT FAIL checks=15 fails=2
+GATE FAIL: opening_audio_check.gd (exit=1)
+ERROR: A swap chain was not created for the screen.
+ERROR: Opening: no committed recording for 'caller_04_ledger' (I was in the yard. Now bring me the Blue Ledger, or he stops being alive.); the line would not be spoken
+OAUD FAIL every_line_has_a_recording missing=["caller_04_ledger"]
+OAUD FAIL timeline_matches_recordings mismatch=["caller_04_ledger 0.20!=0.00"]
+OPENAU RESULT FAIL checks=15 fails=2
+== runtime: the district follows the mission's act ==
+SWAP PASS m41_district_has_4_blocks
+SWAP PASS m41_district_has_geometry
+SWAP PASS district_follows_m09_harbor
+SWAP PASS m09_district_has_4_blocks
+SWAP PASS m09_district_has_geometry
+SWAP RESULT PASS
+== toolchain: Blender 5.2.5 LTS and Godot 4.7.2 (the versions V10 pins) ==
+PREFLIGHT blender_discovery      PASS  /tmp/py313inst/bin/python3.13 imports bpy
+PREFLIGHT blender_version        PASS  reports '5.2.5 LTS', manifest requires '5.2.5 LTS'
+PREFLIGHT blender_execution      PASS  geometry 8->56 verts after bevel, GLB export 8460 bytes
+PREFLIGHT godot_discovery        PASS  /tmp/godot472/bin/godot.linuxbsd.editor.x86_64
+PREFLIGHT godot_version          PASS  reports '4.7.2.stable.custom_build', manifest requires '4.7.2'
+PREFLIGHT godot_execution        PASS  engine executed a script
+PREFLIGHT project_import         PASS  import pass exit=0, clip library present
+PREFLIGHT runtime_execution      PASS  PREFLIGHT_RUNTIME scene=MissionScene skeletons=1 clips=46
+PREFLIGHT rendering_capability   PASS  /tmp/jumboo_toolchain_preflight_render.png (748904 bytes)
+PREFLIGHT RESULT PASS results=9 fails=0
+== provenance: every shipped asset hashed and traced to its generator ==
+MANIFEST PASS assets=1100 (all hashes match, every row resolves to a file)
+== district night grade: measured from real in-engine captures ==
+CAPTURE ok   crown -> /tmp/district_captures/crown.png
+CAPTURE RESULT PASS 6/6 districts -> /tmp/district_captures
+district     mean   p01   p99       size  verdict
+ashfield     66.8    24   136   1280x720  PASS
+harbor       67.7    23   147   1280x720  PASS
+neon         61.0    20   234   1280x720  PASS
+hollows      64.9    23   130   1280x720  PASS
+foundry      59.1    20   126   1280x720  PASS
+crown        76.2    25   154   1280x720  PASS
+
+DISTRICT LIGHT RESULT PASS 6/6 districts within the night grade
+== device route: Godot -> iOS chain (probed early, per V10.3) ==
+IOS-ROUTE 1/6 godot binary present
+IOS-ROUTE ok: 4.7.2.stable.custom_build
+IOS-ROUTE 2/6 iOS export preset accepted by the editor
+IOS-ROUTE ok: preset parsed (platform module present)
+IOS-ROUTE 3/6 export template ios.zip installed
+IOS-ROUTE BLOCKED: /home/user/.local/share/godot/export_templates/4.7.2.stable/ios.zip
+IOS-ROUTE 4/6 macOS build toolchain
+IOS-ROUTE BLOCKED: missing xcodebuild codesign xcrun
+IOS-ROUTE 5/6 physical device attached
+IOS-ROUTE BLOCKED: no iPhone reachable (xcrun devicectl unavailable or no device)
+IOS-ROUTE 6/6 project configured for a landscape touch build
+IOS-ROUTE WARN: not gl_compatibility
+IOS-ROUTE RESULT BLOCKED_EXTERNAL (see production/roadmap/IOS_DEPLOYMENT_TRAIL.md)
+== static: no retired implementation artefacts in the game tree ==
+== traceability register is current ==
+TRACE PASS requirements=37 evidenced=27 problems=0
+
+GATE: FAIL

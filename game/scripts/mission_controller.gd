@@ -20,9 +20,7 @@ signal consequence(key: String)
 signal dialogue_requested(speaker: String, line: String)
 
 const MISSION := 1
-const CAMPAIGN_MISSION_ID := "M01_THE_EMPTY_ROOM"
 const SAVE_PATH := "user://m01_checkpoint.json"
-var checkpoint_path := SAVE_PATH
 
 ## Ordered objective keys, in the order V10 lists them.
 const OBJECTIVE_KEYS := ["search_home", "reconstruct_route", "question_witness", "follow_receipt"]
@@ -75,84 +73,6 @@ func _ready() -> void:
 	if not load_checkpoint():
 		begin()
 	_start_timer()
-	_sync_campaign_start()
-
-
-func _campaign_state() -> Node:
-	return get_node_or_null("/root/CampaignState")
-
-
-## Keep the recovered M01 runtime and the versioned campaign save in agreement. The
-## mission-local checkpoint contains authored investigation detail; CampaignState
-## is the durable campaign authority for progression, choices, and world consequences.
-func _sync_campaign_start() -> void:
-	var campaign = _campaign_state()
-	if campaign == null:
-		return
-	var missions: Dictionary = campaign.state.get("missions", {})
-	var existing: Dictionary = missions.get(CAMPAIGN_MISSION_ID, {})
-	if existing.get("status", "") == "complete":
-		return
-	if existing.get("status", "") != "active":
-		if str(campaign.state.campaign.get("active_mission", "")) != "":
-			return
-		var no_prerequisites: Array[String] = []
-		var required_objectives: Array[String] = []
-		for objective_key in OBJECTIVE_KEYS:
-			required_objectives.append(str(objective_key))
-		campaign.begin_mission(CAMPAIGN_MISSION_ID, no_prerequisites, required_objectives)
-	if bool(state.get("mags_protected", false)):
-		_sync_campaign_choice("protect_mags")
-	elif bool(state.get("mags_exposed", false)):
-		_sync_campaign_choice("expose_mags")
-	for index in range(mini(current_objective, OBJECTIVE_KEYS.size())):
-		_sync_campaign_objective(index)
-	if phase == "complete":
-		_sync_campaign_completion()
-
-
-func _sync_campaign_choice(option_id: String) -> void:
-	var campaign = _campaign_state()
-	if campaign == null:
-		return
-	var choice_id := CAMPAIGN_MISSION_ID + ":mags"
-	var choices: Dictionary = campaign.state.get("choices", {})
-	if choices.has(choice_id):
-		return
-	var effects := {"m01_mags_protected": option_id == "protect_mags"}
-	if option_id == "expose_mags":
-		effects["local_heat"] = int(runtime.flags.get("local_heat", 0)) if runtime else 1
-	campaign.commit_choice(choice_id, option_id, effects)
-
-
-func _sync_campaign_objective(index: int) -> void:
-	var campaign = _campaign_state()
-	if campaign == null or index < 0 or index >= OBJECTIVE_KEYS.size():
-		return
-	var mission_states: Dictionary = campaign.state.get("missions", {})
-	var mission_state: Dictionary = mission_states.get(CAMPAIGN_MISSION_ID, {})
-	if mission_state.get("status", "") != "active":
-		return
-	campaign.set_mission_objective(
-		CAMPAIGN_MISSION_ID,
-		OBJECTIVE_KEYS[index],
-		true,
-		{"mission_number": MISSION, "phase": phase, "objective_index": index}
-	)
-	campaign.set_checkpoint(CAMPAIGN_MISSION_ID, phase)
-
-
-func _sync_campaign_completion() -> void:
-	var campaign = _campaign_state()
-	if campaign == null:
-		return
-	var mission_states: Dictionary = campaign.state.get("missions", {})
-	var mission_state: Dictionary = mission_states.get(CAMPAIGN_MISSION_ID, {})
-	if mission_state.get("status", "") != "active":
-		return
-	campaign.set_world_flag("knows_collection_network", true)
-	campaign.set_world_flag("debt_tokens", int(runtime.tokens) if runtime else 1)
-	campaign.complete_mission(CAMPAIGN_MISSION_ID)
 
 
 func _on_npc_spoken(_npc: Node, key: String) -> void:
@@ -250,7 +170,6 @@ func choose_protect_mags() -> void:
 	if runtime:
 		runtime.flags["m01_mags_protected"] = true
 		runtime.record_decision(MISSION, "protect_mags")
-	_sync_campaign_choice("protect_mags")
 	emit_signal("consequence", "mags_protected")
 	_say("Marcus", "Your name stays out of it. But you tell me what he asked.")
 	_say("Mags", "He wanted the route times. The van comes Tuesdays.")
@@ -265,7 +184,6 @@ func choose_expose_mags() -> void:
 		runtime.flags["m01_mags_exposed"] = true
 		runtime.flags["local_heat"] = int(runtime.flags.get("local_heat", 0)) + 1
 		runtime.record_decision(MISSION, "expose_mags")
-	_sync_campaign_choice("expose_mags")
 	emit_signal("consequence", "mags_exposed")
 	_say("Marcus", "Calloway. You talk to me or I give your name to the collectors.")
 	_say("Mags", "You're just like them.")
@@ -318,7 +236,6 @@ func _complete(index: int) -> void:
 		3:
 			phase = "flat_reached"
 			emit_signal("phase_changed", phase)
-	_sync_campaign_objective(index)
 	save_checkpoint()
 
 
@@ -338,7 +255,6 @@ func _finish_mission() -> void:
 			# organised collection network, not a random abduction."
 			runtime.flags["knows_collection_network"] = true
 			phase = "complete"
-			_sync_campaign_completion()
 			emit_signal("phase_changed", phase)
 			emit_signal("consequence", "first_debt_token")
 			_say("Marcus", "This isn't a kidnapping. It's a collection. And Theo is an entry in a book.")
@@ -374,7 +290,7 @@ func save_checkpoint() -> void:
 		"state": state,
 		"mission_state": runtime.save_state() if runtime else {},
 	}
-	var f := FileAccess.open(checkpoint_path, FileAccess.WRITE)
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
 		push_warning("M01: could not write checkpoint")
 		return
@@ -384,9 +300,9 @@ func save_checkpoint() -> void:
 
 
 func load_checkpoint() -> bool:
-	if not FileAccess.file_exists(checkpoint_path):
+	if not FileAccess.file_exists(SAVE_PATH):
 		return false
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(checkpoint_path))
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
 	if parsed == null or typeof(parsed) != TYPE_DICTIONARY:
 		return false
 	if int(parsed.get("version", 0)) != 1:
@@ -412,8 +328,8 @@ func load_checkpoint() -> bool:
 
 
 func clear_checkpoint() -> void:
-	if FileAccess.file_exists(checkpoint_path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(checkpoint_path))
+	if FileAccess.file_exists(SAVE_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
 
 
 func objective_label(index: int) -> String:

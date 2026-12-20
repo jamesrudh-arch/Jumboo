@@ -1,9 +1,47 @@
-# LEVERAGE production instructions
+# Mandatory production startup and continuity
 
-These instructions apply throughout the repository, not only to the intro.
+This repository's production directive and specifications in `story/STORY_VAULT/` and
+`production/governance/` govern the work. Preserve existing assets and work; inspect the current
+branch, local changes, remote tip and PR before editing. Work only on the assigned branch.
 
-- The owner requires rigorous, in-depth research and use of suitable assets, marketplaces and specialist tools where appropriate. Investigate real options and their licenses, costs, actual availability, compatibility and fitness before implementation; then apply the lessons to the rest of the project. Do not assume a listing, preview, license, technique or tool has been acquired or validated.
-- The owner's required bar is 10/10. Do not declare a result 10/10 or production-ready based on the developer's opinion, a numerical check or a low-fidelity preview. Run substantive technical and visual checks, review the result against the brief and the owner's prior feedback, iterate, and distinguish tests from finished work. Never treat a study as approved without the owner's actual approval.
-- The owner previously rejected the latest tabletop pickup as floppy, generic and AI-looking, then directed us to proceed with the existing almost-good but imperfect work. The owner subsequently directed us to continue with the existing work for the game despite imperfections. It may be used provisionally in the game workflow, but do not describe it as polished, technically validated, or approved as a finished performance. Preserve the separately approved character, body-only retarget preview, ear-hold direction, call dialogue, storyboard, and environment framing; retain and disclose any conflicts or unfinished work.
-- Preserve the approved identity, Marcus, story order, dialogue and direction. Avoid inventing canon. Use properly licensed assets and do not bypass payment or account restrictions. Record source provenance and limitations. Keep large source packs external unless the repository already has a justified convention for them.
-- Merge completed, accurately labelled work to `jamesrudh-arch/Jumboo` main through the current Arena branch when requested. Do not label research or diagnostics as a completed cinematic. Respect the owner's preference to work without unnecessary commentary.
+Before Blender- or Godot-dependent work, read `docs/TOOLCHAIN.md`, recover the exact required
+Blender 5.2.5 LTS and Godot 4.7.2 toolchains, and execute
+`bash tools/pipeline/toolchain_bootstrap.sh`. A successful version check alone is not sufficient:
+the preflight must actually execute the tools, import the project, run the scene and render.
+A failure is not a waiver: investigate and attempt the documented recovery routes; report the
+actual unresolved result rather than asserting success or substituting another version. Do not
+run imports, captures, preflights or suites concurrently against the same Godot project cache.
+
+Read the applicable authoritative story, specifications, asset provenance and acceptance records
+before changing content. Research and licence-check existing production assets first. Preserve the
+Blender-to-Godot workflow, execute the game and inspect rendered results, and test changes including
+negative controls. A data record, numerical gate, screenshot, animation count, or automated mission
+sweep alone does not prove a complete, visually acceptable, playable game.
+
+The 21 animation categories in V10 §14.7 are not interchangeable with a count of shipped clips;
+see `production/ANIMATION_TRACEABILITY.md`. Required but missing content remains open. Inspect and
+listen to dialogue and verify timing and delivery; do not treat a file or nonzero morph weights as
+proof. Test the approved iPhone 16 and iPhone 13 mini targets on real devices before claiming device
+acceptance. Preserve honest PASS, FAIL, PARTIAL, BLOCKED and UNVERIFIED statuses with execution
+and provenance evidence, including what was not tested. Avoid invented provenance or capabilities.
+
+Use `tools/pipeline/verify_clean_clone.sh` for the clean-clone proof and `tools/verify.sh` for the
+full regression, from the exact committed state; individual gate runs are not a full-suite pass.
+After shared-infrastructure changes rerun affected regression. Document, commit and push completed
+work to the current branch, maintaining PR #115; do not claim final acceptance while requirements
+remain unverified or blocked. Keep generated temporary output out of the working tree unless it is
+intentional evidence.
+
+## Asset reset continuity
+
+Read `production/ASSET_REJECTIONS.json`, `production/ASSET_RESEARCH_REGISTER.md`,
+`production/ACCEPTANCE_DECISIONS.md` and the latest run records at startup, in addition
+to the authority and toolchain records above. Preserve the remote checkpoint and verified
+evidence before deleting anything. Do not equate an unreviewed asset with an approved
+asset. Reject by documented file-level evidence, remove rejected assets from active paths,
+and record their SHA-256, reason, date and replacement status. Both GitHub acquisition
+scripts and `tools/verify.sh` check exact rejected hashes; this does not detect changed
+derivatives or visual/source identity. Continue manual provenance and visual review.
+The previous asset manifest's generic generator and licence claims are not independent
+proof of individual asset provenance. Do not claim a reset, replacement, integration,
+or mobile acceptance until actually executed and reviewed.

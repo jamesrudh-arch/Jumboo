@@ -1,35 +1,36 @@
-# Stage 3 responsive typography — after evidence
+# Stage 3 responsive typography — final evidence
 
 ## Capture set
 
-These are fresh screenshots from the actual M01 Ashfield scene, re-exported with the working typography code and captured in Chromium. The `before/` folder one level up holds the baseline captures. Opening-dialogue frames use the same initial Marcus line as the baseline pair; Mags-decision frames show the authored two-choice conversation after all four evidence items have been collected.
+These four PNGs are fresh captures of the real `res://scenes/ashfield.tscn` game running in Chromium. The opening pair shows Marcus's first dialogue. The Mags pair shows the authored two-choice decision after collecting the four M01 evidence items. Screenshots are saved at device scale factor 1; PNG dimensions were read from each file's IHDR and verified against the requested viewport.
 
-| Screenshot | Viewport | Content |
+| Screenshot | Verified dimensions | State |
 |---|---:|---|
-| `m01-opening-dialogue-1280x720.png` | 1280×720 | Opening dialogue and M01 HUD |
-| `m01-opening-dialogue-812x375.png` | 812×375 | Same opening dialogue at compact landscape size |
-| `m01-mags-decision-1280x720.png` | 1280×720 | Mags dialogue, both authored choices, evidence 4/4 |
-| `m01-mags-decision-812x375.png` | 812×375 | Same decision at compact landscape size |
+| `m01-opening-dialogue-1280x720.png` | 1280×720 | Opening Marcus dialogue and HUD |
+| `m01-opening-dialogue-812x375.png` | 812×375 | Same opening dialogue in compact landscape |
+| `m01-mags-decision-1280x720.png` | 1280×720 | Mags dialogue, both choices, evidence 4/4 |
+| `m01-mags-decision-812x375.png` | 812×375 | Same decision in compact landscape |
 
-The PNG IHDR dimensions were checked after capture; all four match their named dimensions. Chromium logs are retained as `chromium-opening-capture.log` and `chromium-mags-capture.log`.
+The capture transcripts are retained as `chromium-opening-capture.log` and `chromium-mags-capture.log`. They include the Chromium canvas CSS bounds at both viewports and the actual Mags/evidence interaction transcript.
 
-## Capture procedure
+## Reproduction notes
 
-1. Used the checked-in Godot 4.7.2 project and exported the actual `res://scenes/ashfield.tscn` to Web with the Compatibility renderer. The temporary export preset and main-scene override were restored after each export; the temporary decision-screen fixture was removed.
-2. For the opening pair, let the actual scene run through its opening Marcus dialogue. For the Mags pair, a temporary capture-only autoload called the actual M01 `Interactable.interact()` methods for the four evidence IDs, called the HUD update route, interacted with the real Mags NPC, and advanced the real Dialogue UI until its two choices appeared. The fixture did not draw or replace UI.
-3. Loaded each exported Web build in headless Chromium via Playwright at device scale factor 1. Captured once at 1280×720 and again at 812×375; the capture log records the HTML canvas CSS rectangle at both sizes.
+The Web export used Godot 4.7.2 and its Compatibility renderer, then ran in headless Chromium through the repository's Playwright capture runner at device scale factor 1. The opening export displayed the authored scene dialogue without a fixture. For the Mags export, a temporary capture-only autoload invoked the actual M01 evidence interactables, HUD interaction route, Mags NPC, and Dialogue UI until its two authored choices were visible. It did not draw or substitute UI. The temporary driver, autoload, and export preset were removed/restored after exporting; they are not part of the deliverable.
 
-This browser pass addressed the sizing discrepancy observed in headless Godot: a Web CSS resize can leave Godot's logical window at 1280×720, so its window size alone does not trigger responsive minimum font sizes. The HUDs now query the browser viewport in Web exports. M01's evidence counter now counts used interactables only when they have an evidence ID; repeatable footprints no longer make it display an impossible 7/4.
+At 812×375 the M01 objective panel is constrained to the upper-left HUD region, health is relocated to the upper-right, and the compact dialogue panel grows for choices. The objective and health rectangles are checked against the dialogue bounds by the integration test at both target viewports. Chromium captures confirm the real browser layout, rather than relying on the headless window dimensions.
 
-## Fresh test results
+## Verification
 
-Ran after the final responsive-font and evidence-counter changes:
+Logs in this folder are the outputs from the final source state:
 
-- `python3 tools/test_typography_stage.py` — **PASS, failures=0**; output retained in `typography-resource-tests.log`. This checks font hashes/licenses, theme integration, display/read sizes, and responsive choice sizing.
-- Godot 4.7.2 headless editor import — **no script parse errors**.
-- `Godot --headless --path game --script res://tests/typography_integration_smoke.gd` — **PASS, failures=0**; output retained in `typography-integration-smoke.log`. This covers Yoruba glyphs, M01 HUD/dialogue, choice targets, 4/4 evidence count, subtitle contrast and viewport checks, mobile typography sizing, and M02 shared UI.
-- Chromium exports — scene rendered at both exact viewports and the Mags choice fixture reached `STAGE3 CAPTURE READY`. There were no page errors or failed HTTP requests. The existing ambience stream produced a Godot warning because that stream cannot be sampled; it did not prevent scene rendering or capture.
+- `typography-resource-tests.log` — `python3 tools/test_typography_stage.py`: **PASS, failures=0**.
+- `godot-import.log` — Godot 4.7.2 headless editor import: **exit 0**, no script parse/load errors.
+- `typography-integration-smoke.log` — Godot headless integration smoke: **PASS, failures=0**. Includes M01 font/theme/glyph/evidence/UI checks, subtitle contrast and responsive bounds, and explicit no-overlap assertions for objective/dialogue and health/dialogue at 1280×720 and 812×375.
+- Chromium capture logs — both Web exports render at the exact requested canvas CSS bounds; the decision export reports `STAGE3 CAPTURE READY` after showing two choices and evidence 4/4.
+- PNG verification — all four files' encoded dimensions match the table above.
 
-## Limitations and acceptance
+Known non-blocking runtime warnings: the Web export falls back from three invalid external script UIDs to their valid resource paths, and the existing ambience stream cannot be sampled. Neither stopped scene rendering or capture. The headless integration harness reports an ObjectDB leak at exit; its assertions pass. The optional M02 scene is absent in this project branch and is explicitly skipped, so M02 remains unverified.
 
-The headless Godot smoke harness still reports a mismatch between requested window size `(812, 375)` and its visible rect `(1559, 720)`, plus an ObjectDB leak warning on exit. Those headless bounds are therefore not treated as proof of small-screen composition; the exact-size Chromium captures provide that visual evidence. Chromium also reports the known unsampleable ambience-stream warning. The captures/tests qualify implementation behavior only: they are **not owner/art-direction approval**. Stage 3 remains pending explicit owner acceptance.
+## Acceptance boundary
+
+These artifacts demonstrate implementation and test results; they are **not owner or art-direction acceptance**. Stage 3 remains pending explicit owner approval.

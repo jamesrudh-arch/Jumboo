@@ -12,10 +12,12 @@ var player = null
 var mission = null
 var _done: Array = []
 
+@onready var objective_panel: Control = $Root/ObjectivePanel
 @onready var objective_label: RichTextLabel = scroll_label()
 @onready var prompt_label: Label = $Root/PromptPanel/Prompt
 @onready var title_label: Label = title_label_node()
 @onready var evidence_label: Label = $Root/EvidencePanel/Evidence
+@onready var health_panel: Control = $Root/HealthPanel
 @onready var health_label: Label = $Root/HealthPanel/Health
 
 
@@ -125,16 +127,17 @@ func _on_focus(target: Node3D) -> void:
 
 
 func _ui_scale() -> float:
-	var size := get_window().size
-	var scale := minf(size.x / 1280.0, size.y / 720.0)
-	# Web exports resize the canvas in CSS while keeping Godot's logical window at 1280x720.
-	# Read the browser viewport there, otherwise the UI scales down with the canvas and the
-	# responsive minimums never activate on a phone-sized browser.
+	var logical_size := get_viewport().get_visible_rect().size
+	var window_size := get_window().size
+	var scale := minf(window_size.x / logical_size.x, window_size.y / logical_size.y)
+	# Some Web projects preserve a 1280x720 logical canvas and CSS-scale it; others expand
+	# the logical viewport with the browser. Divide browser pixels by the actual viewport so
+	# the font floor is applied in screen pixels without double-enlarging expanded canvases.
 	if OS.has_feature("web"):
-		var browser_scale = JavaScriptBridge.eval("Math.min(window.innerWidth / 1280.0, window.innerHeight / 720.0)")
-		if typeof(browser_scale) == TYPE_FLOAT or typeof(browser_scale) == TYPE_INT:
-			if float(browser_scale) > 0.0:
-				scale = float(browser_scale)
+		var browser_width = JavaScriptBridge.eval("window.innerWidth")
+		var browser_height = JavaScriptBridge.eval("window.innerHeight")
+		if (typeof(browser_width) == TYPE_FLOAT or typeof(browser_width) == TYPE_INT) and (typeof(browser_height) == TYPE_FLOAT or typeof(browser_height) == TYPE_INT):
+			scale = minf(float(browser_width) / logical_size.x, float(browser_height) / logical_size.y)
 	return maxf(0.01, scale)
 
 
@@ -143,10 +146,28 @@ func _responsive_font_size(base_size: int, minimum_screen_size: int) -> int:
 
 
 func _apply_typography() -> void:
+	var viewport_size := get_viewport().get_visible_rect().size
+	var compact := viewport_size.x < 900.0 or _ui_scale() < 0.85
+	if compact:
+		objective_panel.offset_left = 16.0
+		objective_panel.offset_top = 8.0
+		objective_panel.offset_right = maxf(320.0, minf(620.0, viewport_size.x - 200.0))
+		objective_panel.offset_bottom = minf(140.0, viewport_size.y - 24.0)
+	health_panel.anchor_left = 1.0
+	health_panel.anchor_right = 1.0
+	health_panel.anchor_top = 0.0
+	health_panel.anchor_bottom = 0.0
+	health_panel.offset_left = -220.0
+	health_panel.offset_right = -16.0
+	health_panel.offset_top = 78.0
+	health_panel.offset_bottom = 134.0
 	title_label.add_theme_font_override("font", DISPLAY_FONT)
-	title_label.add_theme_font_size_override("font_size", _responsive_font_size(36, 19))
-	objective_label.add_theme_font_size_override("normal_font_size", _responsive_font_size(20, 16))
-	prompt_label.add_theme_font_size_override("font_size", _responsive_font_size(22, 18))
+	title_label.add_theme_font_size_override("font_size", _responsive_font_size(28 if compact else 36, 19))
+	objective_label.add_theme_font_size_override("normal_font_size", _responsive_font_size(16 if compact else 20, 16))
+	objective_label.custom_minimum_size = Vector2(
+		maxf(320.0, objective_panel.offset_right - objective_panel.offset_left - 24.0), 0.0
+	)
+	prompt_label.add_theme_font_size_override("font_size", _responsive_font_size(18 if compact else 22, 18))
 	evidence_label.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
 	health_label.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
 

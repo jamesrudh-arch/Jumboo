@@ -22,15 +22,16 @@ var _choice_waiting := false
 
 
 func _ui_scale() -> float:
-	var size := get_window().size
-	var scale := minf(size.x / 1280.0, size.y / 720.0)
-	# Web exports resize the canvas in CSS while keeping Godot's logical window at 1280x720.
-	# Read the browser viewport there, otherwise the responsive minimums never activate.
+	var logical_size := get_viewport().get_visible_rect().size
+	var window_size := get_window().size
+	var scale := minf(window_size.x / logical_size.x, window_size.y / logical_size.y)
+	# A Web export may keep a fixed logical canvas or expand it with CSS. Normalize against
+	# the actual viewport to apply the font floor in screen pixels in either configuration.
 	if OS.has_feature("web"):
-		var browser_scale = JavaScriptBridge.eval("Math.min(window.innerWidth / 1280.0, window.innerHeight / 720.0)")
-		if typeof(browser_scale) == TYPE_FLOAT or typeof(browser_scale) == TYPE_INT:
-			if float(browser_scale) > 0.0:
-				scale = float(browser_scale)
+		var browser_width = JavaScriptBridge.eval("window.innerWidth")
+		var browser_height = JavaScriptBridge.eval("window.innerHeight")
+		if (typeof(browser_width) == TYPE_FLOAT or typeof(browser_width) == TYPE_INT) and (typeof(browser_height) == TYPE_FLOAT or typeof(browser_height) == TYPE_INT):
+			scale = minf(float(browser_width) / logical_size.x, float(browser_height) / logical_size.y)
 	return maxf(0.01, scale)
 
 
@@ -39,13 +40,24 @@ func _responsive_font_size(base_size: int, minimum_screen_size: int) -> int:
 
 
 func _apply_typography() -> void:
+	var viewport_size := get_viewport().get_visible_rect().size
+	var compact := viewport_size.x < 900.0 or _ui_scale() < 0.85
+	var panel_width := minf(960.0, maxf(320.0, viewport_size.x - 32.0))
+	var panel_bottom := 12.0 if compact else minf(40.0, maxf(16.0, viewport_size.y * 0.08))
+	var panel_height := minf(300.0, maxf(200.0, viewport_size.y - panel_bottom - 16.0))
+	if compact:
+		panel_height = 222.0 if _choice_waiting else 140.0
+	panel.offset_left = -panel_width * 0.5
+	panel.offset_right = panel_width * 0.5
+	panel.offset_top = -panel_height - panel_bottom
+	panel.offset_bottom = -panel_bottom
 	speaker_label.add_theme_font_override("font", DISPLAY_FONT)
-	speaker_label.add_theme_font_size_override("font_size", _responsive_font_size(24, 18))
-	line_label.add_theme_font_size_override("font_size", _responsive_font_size(22, 18))
-	hint.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
+	speaker_label.add_theme_font_size_override("font_size", _responsive_font_size(20 if compact else 24, 18))
+	line_label.add_theme_font_size_override("font_size", _responsive_font_size(18 if compact else 22, 18))
+	hint.add_theme_font_size_override("font_size", _responsive_font_size(16 if compact else 18, 16))
 	for choice in choice_box.get_children():
 		if choice is Button:
-			choice.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
+			choice.add_theme_font_size_override("font_size", _responsive_font_size(16 if compact else 18, 16))
 
 
 func _ready() -> void:
@@ -101,6 +113,7 @@ func _advance() -> void:
 			var opt := String(ch[i].get("id", ""))
 			b.pressed.connect(func(): _pick(opt))
 			choice_box.add_child(b)
+	_apply_typography()
 
 
 func _pick(option: String) -> void:

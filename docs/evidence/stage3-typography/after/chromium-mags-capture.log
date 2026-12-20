@@ -1,6 +1,12 @@
 CONSOLE log Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 CONSOLE log OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
 CONSOLE log Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+CONSOLE error WARNING: 'res://scenes/ashfield.tscn': In external resource #3, invalid UID: 'uid://cswxqosulb35d' - using text path instead: 'res://scripts/mission_controller.gd'.
+CONSOLE error    at: open (core/io/resource_format_binary.cpp:1028)
+CONSOLE error WARNING: 'res://scenes/ashfield.tscn': In external resource #9, invalid UID: 'uid://dc3jt8e3duhhu' - using text path instead: 'res://scripts/interactable.gd'.
+CONSOLE error    at: open (core/io/resource_format_binary.cpp:1028)
+CONSOLE error WARNING: 'res://scenes/ashfield.tscn': In external resource #13, invalid UID: 'uid://cx1rha44tscra' - using text path instead: 'res://scripts/touch_controls.gd'.
+CONSOLE error    at: open (core/io/resource_format_binary.cpp:1028)
 CONSOLE error WARNING: /root/Ashfield/Audio/Ambience is trying to play a sample from a stream that cannot be sampled.
 CONSOLE error    at: play_basic (scene/audio/audio_stream_player_internal.cpp:171)
 CONSOLE log [M01] Marcus: Window was forced from outside. Whoever came in knew the latch was weak.
@@ -9,9 +15,9 @@ CONSOLE log [M01] Marcus: Still charging. He left in a hurry, or someone made hi
 CONSOLE log [M01] Marcus: Collection flat. Address is three streets over.
 CONSOLE log [M01] Marcus: Four things out of place. Start with the prints outside.
 CONSOLE log [M01] Mags: I already told the other one everything. I'm not losing my flat over your brother.  (2 choices)
-CONSOLE log DISTCOL bodies=5 triangles=35704 build_ms=119 meshes_seen=5
+CONSOLE log DISTCOL bodies=5 triangles=35704 build_ms=185 meshes_seen=5
 CONSOLE log DISTCOL RESULT OK
 CONSOLE log STAGE3 CAPTURE READY: actual Mags dialogue choice UI visible
 CANVAS_DESKTOP { width: 1280, height: 720, rect: { width: 1280, height: 720 } }
 CANVAS_LANDSCAPE { width: 812, height: 375, rect: { width: 812, height: 375 } }
-SCREENSHOTS /tmp/leverage-web/regenerated-mags-1280x720.png /tmp/leverage-web/regenerated-mags-812x375.png
+SCREENSHOTS /tmp/leverage-web/committed-decision-1280x720.png /tmp/leverage-web/committed-decision-812x375.png

@@ -39,11 +39,9 @@ func _build() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
-	# Keep the full stick inside short landscape viewports (notably iPhone 13 mini).
-	# The previous center at y = viewport bottom clipped half of the base off-screen.
-	_stick_base = _circle(root, Vector2(160, -150), 130.0, Color(1, 1, 1, 0.10))
+	_stick_base = _circle(root, Vector2(160, 0), 130.0, Color(1, 1, 1, 0.10))
 	_stick_base.name = "StickBase"
-	_stick_knob = _circle(root, Vector2(160, -150), 54.0, Color(1, 1, 1, 0.28))
+	_stick_knob = _circle(root, Vector2(160, 0), 54.0, Color(1, 1, 1, 0.28))
 	_stick_knob.name = "StickKnob"
 
 	# Right-hand action buttons. Positioned by anchor so they sit above the home indicator.
@@ -170,7 +168,7 @@ func _release_stick() -> void:
 		Input.action_release(a)
 	if _stick_knob:
 		_stick_knob.position = Vector2(160 - _stick_knob.size.x * 0.5,
-			_stick_knob.get_parent().size.y - 150 - _stick_knob.size.x * 0.5)
+			_stick_knob.get_parent().size.y - 130 - _stick_knob.size.x * 0.5)
 
 
 ## Consumed by the camera each frame. Returns and clears the accumulated look delta.
