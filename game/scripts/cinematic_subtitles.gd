@@ -26,6 +26,8 @@ func _ready() -> void:
 func _build() -> void:
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	margin.offset_top = -300
+	margin.offset_bottom = -74
 	margin.add_theme_constant_override("margin_left", 96)
 	margin.add_theme_constant_override("margin_right", 96)
 	margin.add_theme_constant_override("margin_bottom", 74)
@@ -39,7 +41,7 @@ func _build() -> void:
 	_plate = PanelContainer.new()
 	_plate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.02, 0.022, 0.028, 0.78)
+	sb.bg_color = Color(0.02, 0.022, 0.028, 0.92)
 	sb.set_corner_radius_all(3)
 	sb.content_margin_left = 22
 	sb.content_margin_right = 22
@@ -63,17 +65,27 @@ func _build() -> void:
 	_line.add_theme_font_size_override("font_size", 30)
 	_line.add_theme_color_override("font_color", Color(0.94, 0.93, 0.90))
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_line.custom_minimum_size = Vector2(1240, 0)
+	_line.custom_minimum_size = Vector2.ZERO
+	_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	inner.add_child(_line)
+	get_viewport().size_changed.connect(_sync_line_width)
+	_sync_line_width()
 
 	_hint = Label.new()
 	_hint.add_theme_font_size_override("font_size", 18)
-	_hint.add_theme_color_override("font_color", Color(0.55, 0.56, 0.60))
+	_hint.add_theme_color_override("font_color", Color(0.84, 0.84, 0.82))
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	col.add_child(_hint)
+	inner.add_child(_hint)
 
 	_plate.visible = false
 	_hint.visible = false
+
+
+func _sync_line_width() -> void:
+	if _line == null:
+		return
+	var viewport_width := get_viewport().get_visible_rect().size.x
+	_line.custom_minimum_size.x = maxf(320.0, viewport_width - 2.0 * 96.0 - 44.0)
 
 
 ## Shows one cue. `speaker` is the on-screen label; `line` is the subtitle text.

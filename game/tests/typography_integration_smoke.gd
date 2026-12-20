@@ -12,7 +12,22 @@ func check(ok: bool, message: String) -> void:
 func _initialize() -> void:
 	call_deferred("run_test")
 
+func control_inside_viewport(control: Control) -> bool:
+	var rect := control.get_global_rect()
+	var bounds := root.get_viewport().get_visible_rect()
+	return rect.position.x >= 0.0 and rect.position.y >= 0.0 and rect.end.x <= bounds.size.x and rect.end.y <= bounds.size.y
+
+func relative_luminance(color: Color) -> float:
+	return 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b
+
+func contrast_ratio(first: Color, second: Color) -> float:
+	var a := relative_luminance(first)
+	var b := relative_luminance(second)
+	return (maxf(a, b) + 0.05) / (minf(a, b) + 0.05)
+
 func run_test() -> void:
+	root.size = Vector2i(1280, 720)
+	await process_frame
 	var theme := load("res://themes/leverage_theme.tres") as Theme
 	check(theme != null, "shared typography theme loads in Godot")
 	if theme == null:
@@ -29,6 +44,9 @@ func run_test() -> void:
 	root.add_child(m01)
 	await process_frame
 	await process_frame
+	var hud_root := m01.get_node("HUD/Root") as Control
+	for panel_name in ["ObjectivePanel", "EvidencePanel", "HealthPanel"]:
+		check(control_inside_viewport(hud_root.get_node(panel_name) as Control), "M01 %s fits the default 1280x720 viewport" % panel_name)
 	var title := m01.get_node("HUD/Root/ObjectivePanel/VBox/MissionTitle") as Label
 	check(title.get_theme_font("font").resource_path.ends_with("BebasNeue-Regular.ttf"), "M01 mission title uses Bebas Neue")
 	check(title.get_theme_font_size("font_size") == 36, "M01 mission title size is 36 logical pixels")
@@ -38,6 +56,8 @@ func run_test() -> void:
 	dialogue.ask("Mags", "The van comes Tuesdays.", [{"id": "protect", "text": "Keep her name out of it"}, {"id": "expose", "text": "Tell the collectors"}])
 	await process_frame
 	await process_frame
+	var dialogue_panel := dialogue.get_node("Root/DialoguePanel") as Control
+	check(control_inside_viewport(dialogue_panel), "M01 dialogue panel fits the default 1280x720 viewport")
 	var speaker := dialogue.get_node("Root/DialoguePanel/VBox/Speaker") as Label
 	check(speaker.get_theme_font("font").resource_path.ends_with("BebasNeue-Regular.ttf"), "M01 dialogue speaker uses Bebas Neue")
 	var choices := dialogue.get_node("Root/DialoguePanel/VBox/Choices") as VBoxContainer
@@ -53,7 +73,10 @@ func run_test() -> void:
 	subtitles.set_script(load("res://scripts/cinematic_subtitles.gd"))
 	root.add_child(subtitles)
 	await process_frame
-	subtitles.show_cue("MARCUS", "Ẹ̀yin, this route is watched.")
+	subtitles.show_cue(
+		"MARCUS",
+		"Ẹ̀yin, the courier uses this road every Tuesday after the market closes. Stay near the van, but keep outside the driver's mirrors; if he notices you, let him go and return to the last safe checkpoint."
+	)
 	var sub_speaker := subtitles.get("_speaker") as Label
 	var sub_line := subtitles.get("_line") as Label
 	var hint := subtitles.get("_hint") as Label
@@ -61,6 +84,36 @@ func run_test() -> void:
 	check(sub_line.get_theme_font_size("font_size") == 30, "cinematic subtitle line is 30 logical pixels")
 	check(hint.get_theme_font_size("font_size") == 18, "cinematic subtitle hint is 18 logical pixels")
 	check(sub_line.text.contains("Ẹ̀yin"), "Yoruba subtitle text survives in the active label")
+	await process_frame
+	var subtitle_plate := subtitles.get("_plate") as PanelContainer
+	print("SUBTITLE_LAYOUT default viewport=%s plate=%s" % [root.get_viewport().get_visible_rect().size, subtitle_plate.get_global_rect()])
+	var subtitle_style := subtitle_plate.get_theme_stylebox("panel") as StyleBoxFlat
+	var worst_case_backdrop := Color(
+		subtitle_style.bg_color.r * subtitle_style.bg_color.a + 1.0 - subtitle_style.bg_color.a,
+		subtitle_style.bg_color.g * subtitle_style.bg_color.a + 1.0 - subtitle_style.bg_color.a,
+		subtitle_style.bg_color.b * subtitle_style.bg_color.a + 1.0 - subtitle_style.bg_color.a,
+	)
+	var minimum_text_contrast := 100.0
+	for label in [sub_speaker, sub_line, hint]:
+		minimum_text_contrast = minf(minimum_text_contrast, contrast_ratio(label.get_theme_color("font_color"), worst_case_backdrop))
+	print("SUBTITLE_CONTRAST worst-case-white minimum=%.2f:1" % minimum_text_contrast)
+	check(minimum_text_contrast >= 4.5, "cinematic text maintains at least 4.5:1 contrast over a worst-case white scene")
+	check(control_inside_viewport(subtitle_plate), "cinematic subtitle background stays inside the default 1280x720 viewport")
+	check(control_inside_viewport(sub_speaker) and control_inside_viewport(sub_line) and control_inside_viewport(hint), "cinematic speaker, Yoruba subtitle and hint fit the default viewport")
+	check(subtitle_plate.get_global_rect().encloses(hint.get_global_rect()), "cinematic hint remains over the subtitle contrast plate")
+	root.size = Vector2i(812, 375)
+	await process_frame
+	await process_frame
+	print("SUBTITLE_LAYOUT 812x375 viewport=%s plate=%s" % [root.get_viewport().get_visible_rect().size, subtitle_plate.get_global_rect()])
+	check(control_inside_viewport(subtitle_plate), "cinematic subtitle background stays inside the 812x375 landscape layout")
+	check(control_inside_viewport(sub_speaker) and control_inside_viewport(sub_line) and control_inside_viewport(hint), "cinematic speaker, Yoruba subtitle and hint fit the landscape layout")
+	check(subtitle_plate.get_global_rect().encloses(hint.get_global_rect()), "cinematic hint remains over the plate in landscape")
+	for panel_name in ["ObjectivePanel", "EvidencePanel", "HealthPanel"]:
+		check(control_inside_viewport(hud_root.get_node(panel_name) as Control), "M01 %s fits the 812x375 landscape layout" % panel_name)
+	check(control_inside_viewport(dialogue_panel), "M01 dialogue panel fits the 812x375 landscape layout")
+	for choice in choices.get_children():
+		check(control_inside_viewport(choice as Control), "M01 choice button fits the 812x375 landscape layout")
+	root.size = Vector2i(1280, 720)
 
 	m01.queue_free()
 	subtitles.queue_free()
