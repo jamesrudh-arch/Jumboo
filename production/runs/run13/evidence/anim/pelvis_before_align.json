@@ -1,0 +1,470 @@
+{
+  "asset": "res://assets/models/marcus_hero.glb",
+  "clips": [
+    {
+      "clip": "ual_A_TPose",
+      "first_foot": -0.0356617346405983,
+      "is_pose": true,
+      "length": 0.16666667163372,
+      "min_foot": -0.0356617346405983,
+      "ok": true,
+      "pelvis": 0.999913036823273,
+      "why": ""
+    },
+    {
+      "clip": "ual_Crouch_Fwd",
+      "first_foot": -0.154480397701263,
+      "is_pose": false,
+      "length": 2.0,
+      "min_foot": -0.291183203458786,
+      "ok": false,
+      "pelvis": 0.584813594818115,
+      "why": "PENETRATES -0.291m"
+    },
+    {
+      "clip": "ual_Crouch_Idle",
+      "first_foot": -0.165037453174591,
+      "is_pose": false,
+      "length": 2.91666674613953,
+      "min_foot": -0.170403152704239,
+      "ok": false,
+      "pelvis": 0.535936415195465,
+      "why": "PENETRATES -0.170m"
+    },
+    {
+      "clip": "ual_Dance",
+      "first_foot": -0.0283982213586569,
+      "is_pose": false,
+      "length": 1.0,
+      "min_foot": -0.0508574284613132,
+      "ok": false,
+      "pelvis": 0.987557411193848,
+      "why": "PENETRATES -0.051m"
+    },
+    {
+      "clip": "ual_Death01",
+      "first_foot": -0.008641860447824,
+      "is_pose": false,
+      "length": 2.375,
+      "min_foot": -0.840891361236572,
+      "ok": false,
+      "pelvis": 0.958225727081299,
+      "why": "PENETRATES -0.841m"
+    },
+    {
+      "clip": "ual_Driving",
+      "first_foot": 0.681271255016327,
+      "is_pose": false,
+      "length": 1.66666662693024,
+      "min_foot": 0.681271255016327,
+      "ok": false,
+      "pelvis": 0.602497637271881,
+      "why": "FLOATS +0.681m"
+    },
+    {
+      "clip": "ual_Fixing_Kneeling",
+      "first_foot": -0.00700944988057017,
+      "is_pose": false,
+      "length": 5.16666650772095,
+      "min_foot": -0.120841346681118,
+      "ok": true,
+      "pelvis": 0.958273828029633,
+      "why": ""
+    },
+    {
+      "clip": "ual_Hit_Chest",
+      "first_foot": -0.0372999310493469,
+      "is_pose": false,
+      "length": 0.333333343267441,
+      "min_foot": -0.0372999310493469,
+      "ok": false,
+      "pelvis": 0.956661224365234,
+      "why": "PENETRATES -0.037m"
+    },
+    {
+      "clip": "ual_Hit_Head",
+      "first_foot": -0.00700944615527987,
+      "is_pose": false,
+      "length": 0.416666656732559,
+      "min_foot": -0.00700944615527987,
+      "ok": true,
+      "pelvis": 0.958273828029633,
+      "why": ""
+    },
+    {
+      "clip": "ual_Idle",
+      "first_foot": -0.00704793957993388,
+      "is_pose": false,
+      "length": 2.5,
+      "min_foot": -0.0113090705126524,
+      "ok": true,
+      "pelvis": 0.958271026611328,
+      "why": ""
+    },
+    {
+      "clip": "ual_Idle_Talking",
+      "first_foot": -0.0073100533336401,
+      "is_pose": false,
+      "length": 2.91666674613953,
+      "min_foot": -0.00832695141434669,
+      "ok": true,
+      "pelvis": 0.956773698329926,
+      "why": ""
+    },
+    {
+      "clip": "ual_Idle_Torch",
+      "first_foot": -0.00700944708660245,
+      "is_pose": false,
+      "length": 1.25,
+      "min_foot": -0.00765240238979459,
+      "ok": true,
+      "pelvis": 0.958273828029633,
+      "why": ""
+    },
+    {
+      "clip": "ual_Interact",
+      "first_foot": -0.00700944708660245,
+      "is_pose": false,
+      "length": 2.0,
+      "min_foot": -0.0103638330474496,
+      "ok": true,
+      "pelvis": 0.958273828029633,
+      "why": ""
+    },
+    {
+      "clip": "ual_Jog_Fwd",
+      "first_foot": 0.281690359115601,
+      "is_pose": false,
+      "length": 0.916666686534882,
+      "min_foot": -0.19601608812809,
+      "ok": false,
+      "pelvis": 1.02481245994568,
+      "why": "PENETRATES -0.196m"
+    },
+    {
+      "clip": "ual_Jump",
+      "first_foot": 0.0504454672336578,
+      "is_pose": false,
+      "length": 2.5,
+      "min_foot": 0.0354011654853821,
+      "ok": true,
+      "pelvis": 0.948980391025543,
+      "why": ""
+    },
+    {
+      "clip": "ual_Jump_Land",
+      "first_foot": 0.0971562042832375,
+      "is_pose": false,
+      "length": 1.25,
+      "min_foot": -0.2711341381073,
+      "ok": false,
+      "pelvis": 1.01034998893738,
+      "why": "PENETRATES -0.271m"
+    },
+    {
+      "clip": "ual_Jump_Start",
+      "first_foot": -0.178699165582657,
+      "is_pose": false,
+      "length": 1.33333337306976,
+      "min_foot": -0.178699165582657,
+      "ok": false,
+      "pelvis": 0.957575678825378,
+      "why": "PENETRATES -0.179m"
+    },
+    {
+      "clip": "ual_PickUp_Table",
+      "first_foot": -0.00700944848358631,
+      "is_pose": false,
+      "length": 0.833333313465118,
+      "min_foot": -0.00700944848358631,
+      "ok": true,
+      "pelvis": 0.967642545700073,
+      "why": ""
+    },
+    {
+      "clip": "ual_Pistol_Aim_Down",
+      "first_foot": -0.0086415633559227,
+      "is_pose": true,
+      "length": 0.16666667163372,
+      "min_foot": -0.0086415633559227,
+      "ok": true,
+      "pelvis": 0.958225727081299,
+      "why": ""
+    },
+    {
+      "clip": "ual_Pistol_Aim_Neutral",
+      "first_foot": -0.0086415633559227,
+      "is_pose": true,
+      "length": 0.16666667163372,
+      "min_foot": -0.0086415633559227,
+      "ok": true,
+      "pelvis": 0.958225727081299,
+      "why": ""
+    },
+    {
+      "clip": "ual_Pistol_Aim_Up",
+      "first_foot": -0.0086415633559227,
+      "is_pose": true,
+      "length": 0.16666667163372,
+      "min_foot": -0.0086415633559227,
+      "ok": true,
+      "pelvis": 0.958225727081299,
+      "why": ""
+    },
+    {
+      "clip": "ual_Pistol_Idle",
+      "first_foot": -0.0086415633559227,
+      "is_pose": false,
+      "length": 1.66666662693024,
+      "min_foot": -0.0086415633559227,
+      "ok": true,
+      "pelvis": 0.958225727081299,
+      "why": ""
+    },
+    {
+      "clip": "ual_Pistol_Reload",
+      "first_foot": -0.0086415633559227,
+      "is_pose": false,
+      "length": 1.66666662693024,
+      "min_foot": -0.0086415633559227,
+      "ok": true,
+      "pelvis": 0.958225727081299,
+      "why": ""
+    },
+    {
+      "clip": "ual_Pistol_Shoot",
+      "first_foot": -0.0086415633559227,
+      "is_pose": false,
+      "length": 0.625,
+      "min_foot": -0.0086415633559227,
+      "ok": true,
+      "pelvis": 0.958225727081299,
+      "why": ""
+    },
+    {
+      "clip": "ual_Punch_Cross",
+      "first_foot": -0.0330703221261501,
+      "is_pose": false,
+      "length": 1.0,
+      "min_foot": -0.0429610647261143,
+      "ok": false,
+      "pelvis": 0.931355595588684,
+      "why": "PENETRATES -0.043m"
+    },
+    {
+      "clip": "ual_Punch_Enter",
+      "first_foot": -0.00700944708660245,
+      "is_pose": false,
+      "length": 0.833333313465118,
+      "min_foot": -0.0330702848732471,
+      "ok": false,
+      "pelvis": 0.958273828029633,
+      "why": "PENETRATES -0.033m"
+    },
+    {
+      "clip": "ual_Punch_Jab",
+      "first_foot": -0.0330703221261501,
+      "is_pose": false,
+      "length": 0.833333313465118,
+      "min_foot": -0.0589592792093754,
+      "ok": false,
+      "pelvis": 0.904717326164246,
+      "why": "PENETRATES -0.059m"
+    },
+    {
+      "clip": "ual_Push",
+      "first_foot": -0.210114315152168,
+      "is_pose": false,
+      "length": 2.66666674613953,
+      "min_foot": -0.254364579916,
+      "ok": false,
+      "pelvis": 0.796687185764313,
+      "why": "PENETRATES -0.254m"
+    },
+    {
+      "clip": "ual_Roll",
+      "first_foot": -0.199274078011513,
+      "is_pose": false,
+      "length": 1.45833337306976,
+      "min_foot": -0.199274078011513,
+      "ok": false,
+      "pelvis": 1.19002640247345,
+      "why": "PENETRATES -0.199m"
+    },
+    {
+      "clip": "ual_Roll_RM",
+      "first_foot": -0.199274107813835,
+      "is_pose": false,
+      "length": 1.45833337306976,
+      "min_foot": -0.199274107813835,
+      "ok": false,
+      "pelvis": 1.19002628326416,
+      "why": "PENETRATES -0.199m"
+    },
+    {
+      "clip": "ual_Sitting_Enter",
+      "first_foot": -0.00700944988057017,
+      "is_pose": false,
+      "length": 1.29166662693024,
+      "min_foot": -0.01166473608464,
+      "ok": true,
+      "pelvis": 0.958273828029633,
+      "why": ""
+    },
+    {
+      "clip": "ual_Sitting_Exit",
+      "first_foot": 0.515055119991302,
+      "is_pose": false,
+      "length": 1.0,
+      "min_foot": -0.0159987006336451,
+      "ok": true,
+      "pelvis": 0.954962730407715,
+      "why": ""
+    },
+    {
+      "clip": "ual_Sitting_Idle",
+      "first_foot": 0.515055060386658,
+      "is_pose": false,
+      "length": 1.66666662693024,
+      "min_foot": 0.515055060386658,
+      "ok": false,
+      "pelvis": 0.604685008525848,
+      "why": "FLOATS +0.515m"
+    },
+    {
+      "clip": "ual_Sitting_Talking",
+      "first_foot": 0.515055060386658,
+      "is_pose": false,
+      "length": 2.91666674613953,
+      "min_foot": 0.515055060386658,
+      "ok": false,
+      "pelvis": 0.604685008525848,
+      "why": "FLOATS +0.515m"
+    },
+    {
+      "clip": "ual_Spell_Simple_Enter",
+      "first_foot": -0.0086415633559227,
+      "is_pose": false,
+      "length": 0.5,
+      "min_foot": -0.0086415633559227,
+      "ok": true,
+      "pelvis": 0.958225727081299,
+      "why": ""
+    },
+    {
+      "clip": "ual_Spell_Simple_Exit",
+      "first_foot": 0.0647414550185204,
+      "is_pose": false,
+      "length": 0.416666656732559,
+      "min_foot": -0.00402166228741407,
+      "ok": true,
+      "pelvis": 0.958304047584534,
+      "why": ""
+    },
+    {
+      "clip": "ual_Spell_Simple_Idle",
+      "first_foot": 0.0647414550185204,
+      "is_pose": false,
+      "length": 2.08333325386047,
+      "min_foot": 0.0647414550185204,
+      "ok": false,
+      "pelvis": 0.958304047584534,
+      "why": "FLOATS +0.065m"
+    },
+    {
+      "clip": "ual_Spell_Simple_Shoot",
+      "first_foot": 0.0647414550185204,
+      "is_pose": false,
+      "length": 0.5,
+      "min_foot": 0.0647414550185204,
+      "ok": false,
+      "pelvis": 0.958304047584534,
+      "why": "FLOATS +0.065m"
+    },
+    {
+      "clip": "ual_Sprint",
+      "first_foot": -0.0178408939391375,
+      "is_pose": false,
+      "length": 0.666666686534882,
+      "min_foot": -0.0981458947062492,
+      "ok": false,
+      "pelvis": 1.01141452789307,
+      "why": "PENETRATES -0.098m"
+    },
+    {
+      "clip": "ual_Swim_Fwd",
+      "first_foot": 0.709454715251923,
+      "is_pose": false,
+      "length": 1.33333337306976,
+      "min_foot": 0.498794257640839,
+      "ok": false,
+      "pelvis": 1.09034669399261,
+      "why": "FLOATS +0.499m"
+    },
+    {
+      "clip": "ual_Swim_Idle",
+      "first_foot": 0.0194828137755394,
+      "is_pose": false,
+      "length": 3.33333325386047,
+      "min_foot": -0.0994364097714424,
+      "ok": false,
+      "pelvis": 0.999982476234436,
+      "why": "PENETRATES -0.099m"
+    },
+    {
+      "clip": "ual_Sword_Attack",
+      "first_foot": 0.0601600296795368,
+      "is_pose": false,
+      "length": 1.5,
+      "min_foot": 0.0319392122328281,
+      "ok": true,
+      "pelvis": 0.871841430664062,
+      "why": ""
+    },
+    {
+      "clip": "ual_Sword_Attack_RM",
+      "first_foot": 0.0601600296795368,
+      "is_pose": false,
+      "length": 1.5,
+      "min_foot": 0.0319391898810863,
+      "ok": true,
+      "pelvis": 0.871841430664062,
+      "why": ""
+    },
+    {
+      "clip": "ual_Sword_Idle",
+      "first_foot": 0.0758164748549461,
+      "is_pose": false,
+      "length": 1.66666662693024,
+      "min_foot": 0.0306928846985102,
+      "ok": true,
+      "pelvis": 0.829202353954315,
+      "why": ""
+    },
+    {
+      "clip": "ual_Walk",
+      "first_foot": 0.0333605855703354,
+      "is_pose": false,
+      "length": 1.33333337306976,
+      "min_foot": -0.0851145908236504,
+      "ok": false,
+      "pelvis": 0.999447524547577,
+      "why": "PENETRATES -0.085m"
+    },
+    {
+      "clip": "ual_Walk_Formal",
+      "first_foot": -0.017814427614212,
+      "is_pose": false,
+      "length": 1.33333337306976,
+      "min_foot": -0.0874334797263145,
+      "ok": false,
+      "pelvis": 0.988888561725616,
+      "why": "PENETRATES -0.087m"
+    }
+  ],
+  "fails": 24,
+  "float_limit": 0.055,
+  "floating": 6,
+  "penetrating": 18,
+  "penetration_limit": -0.025
+}

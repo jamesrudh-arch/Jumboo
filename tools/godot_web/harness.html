@@ -70,6 +70,54 @@ async function main() {
 
   Module.initConfig({ canvas, canvasResizePolicy: 2 });
 
+  // ---- PACK ROUTE ----
+  // Files can reach the engine two ways. The per-file route below mirrors the project into the wasm
+  // filesystem one HTTP request at a time; that was written when the project was 16 scripts, and at
+  // ~6,400 files it is tens of thousands of requests and the browser dies long before the scene
+  // boots. `?pack=1` places the single .pck instead and boots it with --main-pack, which is how the
+  // engine is meant to receive a project.
+  if (params.get('pack') === '1') {
+    const pckName = params.get('pck') || 'game.pck';
+    const res = await fetch(location.origin + '/' + pckName);
+    if (!res.ok) { B('PCK-404 ' + pckName); window.__failed = true; return; }
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    B('PCK bytes=' + bytes.length);
+    Module.copyToFS('/game.pck', bytes);
+    B('PCK copied');
+    let frameFn0 = null;
+    const origGet0 = WebAssembly.Table.prototype.get;
+    WebAssembly.Table.prototype.get = function (i) {
+      const fn = origGet0.call(this, i);
+      if (typeof fn === 'function' && !frameFn0) frameFn0 = fn;
+      return fn;
+    };
+    Module.callMain(['--main-pack', '/game.pck', '--path', '/']);
+    WebAssembly.Table.prototype.get = origGet0;
+    B('callMain-returned frameFn=' + (frameFn0 ? 'yes' : 'no'));
+    let pumped = 0;
+    const deadline0 = Date.now() + SECONDS * 1000;
+    while (pumped < FRAMES && Date.now() < deadline0) {
+      try { frameFn0 && frameFn0(); } catch (e) { B('FRAMEERR ' + e.message); break; }
+      pumped++;
+      await sleep(1);
+    }
+    B('pumped-' + pumped);
+    const shots0 = Number(params.get('shots') || 0);
+    for (let s = 1; s <= shots0; s++) {
+      await sleep(SHOT_INTERVAL * 1000);
+      for (let k = 0; k < 3; k++) { try { frameFn0 && frameFn0(); } catch (e) {} }
+      try {
+        const data = canvas.toDataURL('image/png');
+        await fetch('/shot?n=' + s, { method: 'POST', body: data });
+        B('shot-' + s + ' bytes=' + data.length);
+      } catch (e) { B('shot-fail ' + e.message); }
+    }
+    B('harness-done');
+    window.__done = true;
+    document.title = 'DONE ' + pumped;
+    return;
+  }
+
   // ---- place the project into the engine's virtual filesystem ----
   const manifest = await (await fetch(location.origin + '/files.json')).json();
   let count = 0;
@@ -79,7 +127,6 @@ async function main() {
     const bytes = new Uint8Array(await res.arrayBuffer());
     const dst = '/' + path;
     const dir = dst.substring(0, dst.lastIndexOf('/'));
-    if (dir) { try { Module.FS.mkdirTree(dir); } catch (e) {} }
     Module.copyToFS(dst, bytes);
     count++;
   }
@@ -87,6 +134,23 @@ async function main() {
 
   // Candidate assets are mounted under /assets for the import test only.
   // They are not res:// content and are not part of the game.
+  // Converted assets (LEVM) are game content, so they live under res://assets_converted.
+  if (manifest.converted && manifest.converted.length) {
+    let cc = 0;
+    for (const path of manifest.converted) {
+      const res = await fetch(location.origin + '/gf/assets_converted/' + path);
+      if (!res.ok) { B('conv-404 ' + path); continue; }
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      const dst = '/assets_converted/' + path;
+      const dir = dst.substring(0, dst.lastIndexOf('/'));
+      try {
+        Module.copyToFS(dst, bytes);
+        cc++;
+      } catch (e) { B('conv-write-fail ' + path + ' :: ' + (e && e.message ? e.message : e)); }
+    }
+    B('vfs-converted ' + cc + '/' + manifest.converted.length);
+  }
+
   if (manifest.assets && manifest.assets.length) {
     // Parallel fetch in batches. Doing this sequentially took over four minutes for ~1200
     // files and the browser run timed out before the engine ever started.
@@ -106,8 +170,7 @@ async function main() {
         if (!b.ok) { failed++; if (failed <= 5) B('asset-404 ' + b.status + ' ' + b.path); continue; }
         const dst = '/assets/' + b.path;
         const dir = dst.substring(0, dst.lastIndexOf('/'));
-        if (dir) { try { Module.FS.mkdirTree(dir); } catch (e) {} }
-        Module.copyToFS(dst, b.bytes);
+            Module.copyToFS(dst, b.bytes);
         ac++;
       }
       if (i % (BATCH * 8) === 0) B('asset-progress ' + Math.min(i + BATCH, manifest.assets.length) + '/' + manifest.assets.length);
@@ -138,15 +201,32 @@ async function main() {
   // spamming frameFn() in a tight loop would give thousands of frames and almost no physics steps.
   // Each pump yields ~1ms, which tracks real time closely enough for deterministic tests.
   let pumped = 0;
+  let captured = 0;
+  const pending = [];
   const deadline = Date.now() + SECONDS * 1000;
   if (frameFn) {
     while (pumped < FRAMES && Date.now() < deadline) {
       try { frameFn(); } catch (e) { B('FRAMEERR ' + e.message); break; }
       pumped++;
+      // Capture immediately after the frame, before yielding. toDataURL must run in the same
+      // task as the draw or the WebGL back buffer has already been cleared and the shot is black.
+      // Engine print() arrives prefixed ("P "), so match anywhere in the line.
+      const at = log.filter((l) => l.indexOf('SHOT_AT ') >= 0);
+      if (at.length > captured) {
+        const tag = at[captured].slice(at[captured].indexOf('SHOT_AT ') + 8).trim();
+        captured++;
+        try {
+          const data = canvas.toDataURL('image/png');
+          pending.push(fetch('/shot?n=' + encodeURIComponent(tag), { method: 'POST', body: data })
+            .then(() => B('SHOT saved ' + tag))
+            .catch(() => B('SHOT fail ' + tag)));
+        } catch (e) { B('SHOT fail ' + tag + ' ' + e.message); }
+      }
       await sleep(1);
     }
   }
   B('pumped-' + pumped);
+  try { await Promise.all(pending); } catch (e) {}
 
   // ---- screenshot: real pixels out of the real renderer ----
   const shots = Number(params.get('shots') || 0);
@@ -167,9 +247,12 @@ async function main() {
 }
 
 main().catch((err) => {
-  B('HARNESS-FAIL ' + (err && err.message ? err.message : err));
+  let why = '';
+  try { why = err && err.stack ? String(err.stack) : String(err); } catch (e) { why = 'unstringifiable'; }
+  if (!why || why === '[object Object]') { try { why = JSON.stringify(err); } catch (e) {} }
+  B('HARNESS-FAIL ' + why.slice(0, 300));
   window.__done = true;
-  window.__fail = String(err);
+  window.__fail = why;
 });
 </script>
 </body>

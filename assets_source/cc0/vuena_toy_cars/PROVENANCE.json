@@ -1,0 +1,20 @@
+{
+  "asset": "muscle_blue.glb",
+  "family": "Vuena Free Low-Poly Toy Cars (5 models)",
+  "creator": "Vuena",
+  "source_url": "https://github.com/Vuena/free-low-poly-toy-cars-cc0",
+  "file_url": "https://api.github.com/repos/Vuena/free-low-poly-toy-cars-cc0/contents/GLB/02_muscle/muscle_blue.glb",
+  "retrieved": "2026-11-27",
+  "licence": "CC0-1.0",
+  "licence_evidence": "Repository LICENSE.txt: 'To the extent possible under law, Vuena has waived all copyright and related or neighbouring rights to these 5 toy car models. You can copy, modify, distribute and use them, even for commercial purposes, all without asking permission and without attribution.'",
+  "attribution_required": false,
+  "commercial_use": true,
+  "redistribution": true,
+  "modification": true,
+  "sha256": "a27f8e4db5428e74486611ce04e859dfd3579b7d88ad15d33d7e0e3107e12a7a",
+  "bytes": 325276,
+  "provenance_note": "Creator states the models are procedurally built by their own code with AI-assisted tooling, and are generic toy cars with no real vehicle makes, logos or trademarks.",
+  "production_status": "PROTOTYPE ONLY - NOT PRODUCTION QUALITY",
+  "production_status_reason": "R1.6 classifies low-poly starter packs as STUDY ONLY and requires vehicle pilot assets with cabin, glass, seats, belts, steering wheel, pedals, dashboard, gauges and mirrors. This model is a toy car silhouette. It is used ONLY as a physics, entry/exit and interaction test bed, and must never be counted as the vehicle pilot passing. VEH-04 remains the production candidate and requires owner purchase approval.",
+  "approved_by": "owner decision 2026-11-27: use a free CC0 car as an explicitly-labelled prototype"
+}

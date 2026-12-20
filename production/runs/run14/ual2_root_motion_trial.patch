@@ -1,0 +1,16 @@
+--- a/tools/pipeline/retarget_ual_worldspace.py
++++ b/tools/pipeline/retarget_ual_worldspace.py
+@@ -270,6 +270,13 @@
+                 keyed += 1
+             else:
+                 actual[name] = base
++        if loc_rec is None and 'pelvis' in src_rest and 'pelvis' in per_frame[f]:
++            # Trial: carry source pelvis world displacement into destination bone-local coordinates.
++            displacement = per_frame[f]['pelvis'].translation - src_rest['pelvis'].translation
++            local = rest_arm[hips].to_3x3().inverted() @ dst_arm_rot_inv.to_3x3() @ displacement
++            pb2 = dst.pose.bones.get(hips)
++            pb2.location = local
++            pb2.keyframe_insert(data_path="location", frame=f)
+         if loc_rec is not None:
+             n_orig, per_bone = loc_rec
+             # Sample the original clip at the same point in time (the rebuilt clip can differ by a frame).

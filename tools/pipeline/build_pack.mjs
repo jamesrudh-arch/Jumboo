@@ -42,7 +42,12 @@ function pad4(n) { return (4 - (n % 4)) % 4; }
  * `projectRoot` must contain project.godot at its root — the engine reads it from the pack root.
  */
 export function buildPack(projectRoot, outPath, opts = {}) {
-  const skip = opts.skip ?? ['tools', 'node_modules', '.git'];
+  // `assets/library` is the acquired research catalogue (166 MB of GLB/textures/sfx). Nothing in the
+  // game loads it: every runtime path is under assets_converted or assets_skinned. Shipping it made
+  // the pack 213 MB, and the wasm heap could not allocate that (measured: `alloc_static` mem null,
+  // then "Couldn't load project data"). A device build must not carry the catalogue either.
+  const skip = opts.skip ?? ['tools', 'node_modules', '.git', '.godot', 'assets/library',
+    'assets/previews'];
   const files = walk(projectRoot, skip).map((f) => {
     const data = readFileSync(f.full);
     // Stored, not compressed: the wasm runtime reads stored entries directly and the whole point

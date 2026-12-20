@@ -27,6 +27,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from rejection_registry import assert_allowed
 
 ROOT = Path(__file__).resolve().parents[2]
 LIB = ROOT / "game" / "assets" / "library"
@@ -54,6 +55,7 @@ def download(repo, path, dest):
     """Fetch one file via the blob API (contents API caps at 1 MB)."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.exists() and dest.stat().st_size > 0:
+        assert_allowed(dest.read_bytes(), str(dest))
         return "cached"
     meta = api_json(f"repos/{repo}/contents/{path}")
     sha = meta["sha"]
@@ -62,6 +64,7 @@ def download(repo, path, dest):
         return "skipped-too-large"
     raw = gh("api", f"repos/{repo}/git/blobs/{sha}", "--jq", ".content")
     data = base64.b64decode(raw.replace("\n", ""))
+    assert_allowed(data, str(dest))
     dest.write_bytes(data)
     return "ok"
 

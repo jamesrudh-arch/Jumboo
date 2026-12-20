@@ -1,0 +1,61 @@
+Godot Engine v4.7.2.stable.custom_build - https://godotengine.org
+
+PASS: shared typography theme loads in Godot
+PASS: theme provides its default font
+PASS: Inter is the global reading face
+PASS: global reading size is 20 logical pixels
+PASS: Inter has Yoruba glyph Ẹ
+PASS: Inter has Yoruba glyph Ọ
+PASS: Inter has Yoruba glyph Ṣ
+PASS: Inter has Yoruba glyph ṣ
+DISTCOL bodies=5 triangles=35704 build_ms=66 meshes_seen=5
+DISTCOL RESULT OK
+PASS: M01 ObjectivePanel fits the default 1280x720 viewport
+PASS: M01 EvidencePanel fits the default 1280x720 viewport
+PASS: M01 HealthPanel fits the default 1280x720 viewport
+PASS: M01 mission title uses Bebas Neue
+PASS: M01 mission title size is 36 logical pixels
+[M01] Marcus: Window was forced from outside. Whoever came in knew the latch was weak.
+[M01] Marcus: Every drawer opened the same careful way. This wasn't a burglary.
+[M01] Marcus: Still charging. He left in a hurry, or someone made him leave.
+[M01] Marcus: Collection flat. Address is three streets over.
+PASS: M01 evidence HUD excludes the three non-evidence footprint interactables
+PASS: M01 evidence counter stays within its authored 4-item total
+PASS: M01 dialogue panel fits the default 1280x720 viewport
+PASS: M01 objectives do not overlap dialogue at 1280x720
+PASS: M01 health readout stays clear of dialogue at 1280x720
+PASS: M01 dialogue speaker uses Bebas Neue
+PASS: M01 decision UI presents both authored choices
+PASS: M01 choice target minimum height is 56 logical pixels
+PASS: M01 choice text uses Inter
+PASS: M01 dialogue body is 22 logical pixels
+PASS: cinematic speaker uses Bebas Neue
+PASS: cinematic subtitle line is 30 logical pixels
+PASS: cinematic subtitle hint is 18 logical pixels
+PASS: Yoruba subtitle text survives in the active label
+SUBTITLE_LAYOUT default viewport=(1280.0, 720.0) plate=[P: (96.0, 420.0), S: (1088.0, 179.0)]
+SUBTITLE_CONTRAST worst-case-white minimum=4.78:1
+PASS: cinematic text maintains at least 4.5:1 contrast over a worst-case white scene
+PASS: cinematic subtitle background stays inside the default 1280x720 viewport
+PASS: cinematic speaker, Yoruba subtitle and hint fit the default viewport
+PASS: cinematic hint remains over the subtitle contrast plate
+RESPONSIVE_UI window=(812, 375) visible=(812.0, 375.0)
+PASS: M01 objective text reaches a 16 px on-screen mobile minimum
+PASS: M01 dialogue body reaches an 18 px on-screen mobile minimum
+PASS: M01 continue hint reaches a 16 px on-screen mobile minimum
+SUBTITLE_LAYOUT 812x375 viewport=(812.0, 375.0) plate=[P: (32.0, 75.0), S: (748.0, 261.0)]
+PASS: cinematic subtitle background stays inside the 812x375 landscape layout
+PASS: cinematic speaker, Yoruba subtitle and hint fit the landscape layout
+PASS: cinematic hint remains over the plate in landscape
+PASS: M01 ObjectivePanel fits the 812x375 landscape layout
+PASS: M01 EvidencePanel fits the 812x375 landscape layout
+PASS: M01 HealthPanel fits the 812x375 landscape layout
+PASS: M01 dialogue panel fits the 812x375 landscape layout
+PASS: M01 objectives do not overlap dialogue at 812x375
+PASS: M01 health readout stays clear of dialogue at 812x375
+PASS: M01 choice button fits the 812x375 landscape layout
+PASS: M01 choice button fits the 812x375 landscape layout
+SKIP: optional M02 Ashfield scene is not present in this project branch
+TYPOGRAPHY INTEGRATION RESULT: failures=0
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)

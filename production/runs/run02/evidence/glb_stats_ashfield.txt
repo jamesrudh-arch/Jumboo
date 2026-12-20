@@ -1,0 +1,5 @@
+asset                                  bytes   verts    tris    v/t extent x/y/z (m)        mat  2s img  sk anm
+ashfield_buildings.glb               2377512   41352   21356   1.94 53.67/14.64/155.93       11  11  22   0   0
+ashfield_interiors.glb                619980    7092    3456   2.05 9.23/3/47.73              7   7  14   0   0
+ashfield_props.glb                   1046016   10104    5428   1.86 17.65/3.09/132.47         6   6  12   0   0
+ashfield_street.glb                   549548    2072    1194   1.74 18.2/1.16/140.3           6   6  12   0   0

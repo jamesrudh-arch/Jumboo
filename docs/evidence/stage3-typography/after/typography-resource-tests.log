@@ -1,0 +1,19 @@
+PASS: Theme resolves the bundled Inter font
+PASS: global reading-size baseline is 20 logical px
+PASS: project selects the shared typography theme
+PASS: Inter-Variable.ttf has a valid OpenType/TrueType signature
+PASS: Inter-Variable.ttf matches the reviewed source hash
+PASS: Inter-Variable.ttf is accompanied by its OFL 1.1 text
+PASS: BebasNeue-Regular.ttf has a valid OpenType/TrueType signature
+PASS: BebasNeue-Regular.ttf matches the reviewed source hash
+PASS: BebasNeue-Regular.ttf is accompanied by its OFL 1.1 text
+PASS: mission HUD uses display face
+PASS: mission objectives keep a 16 px on-screen minimum
+PASS: choice targets retain a 56 px minimum height with responsive width
+PASS: protected M01 HUD uses display face
+PASS: M01 dialogue speakers use display face
+PASS: M01 dialogue choices have 56 px minimum height
+PASS: cinematic captions use 30 px reading text
+PASS: cinematic speaker labels use display face
+PASS: subtitle hint is not below 18 px
+TYPOGRAPHY RESOURCE CHECK: PASS failures=0
