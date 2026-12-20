@@ -1,0 +1,8 @@
+=== Specimen render ===
+WROTE docs/previews/typography/cinder-city-type-system.png 1440x900
+RENDER_EXIT_CODE=0
+=== PNG verification / font metadata / Yoruba glyph coverage ===
+PASS PNG opens: (1440, 900) RGB; 75822 bytes
+Inter-Variable.ttf: family=Inter, glyphs=2849, Yoruba precomposed letters missing=[]
+BebasNeue-Regular.ttf: family=Bebas Neue, glyphs=461, Yoruba precomposed letters missing=['0x1eb8', '0x1ecc', '0x1e62', '0x1e63']
+VERIFY_EXIT_CODE=0

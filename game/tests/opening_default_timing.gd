@@ -24,7 +24,10 @@ func run_test() -> void:
 	check(main.call_scene.phase == "establishing", "no ringing before thirty seconds")
 	await create_timer(5.5).timeout
 	check(main.call_scene.phase == "ringing", "ring begins after thirty seconds")
-	main.queue_free()
+	main.free()
+	# The ringing phase has a SceneTreeTimer; let its timeout finish after the parent is gone so
+	# the test exits without retaining pending opening coroutines or imported resources.
+	await create_timer(3.5).timeout
 	await process_frame
 	print("RESULT: %d failure(s)" % failures)
 	quit(1 if failures else 0)

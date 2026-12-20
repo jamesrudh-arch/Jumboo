@@ -1,0 +1,24 @@
+Stage 3 typography integration — Godot 4.7.2 runtime checks
+Date: 2026-11-27 UTC
+
+Environment
+- Godot source build command: PATH="$PWD/.tools/local/bin:$PATH" GODOT_BUILD_JOBS=2 bash tools/build_godot_4_7_2.sh
+- Build result: exit 0; exact runtime version `4.7.2.stable.custom_build`.
+- The established helper explicitly builds with `vulkan=no opengl3=no`; this executable has no rendering backend. The sandbox also has no DISPLAY/WAYLAND_DISPLAY, Xvfb/Xorg, GPU device, or GL/EGL/Vulkan development/runtime stack. It can import and run the project headlessly, but cannot produce genuine in-engine rendered screenshots.
+
+Commands and outcomes
+1. `.tools/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 --headless --editor --path game --import --quit`
+   Exit 0. First clean import generated the font/asset import cache. Its first startup emitted transient missing-font-cache/editor-theme diagnostics and one mesh tangent-generation diagnostic; a second import was run after cache generation.
+2. `.tools/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 --headless --editor --path game --import --quit`
+   Exit 0. No ERROR lines; two headless editor-theme color warnings remain.
+3. `.tools/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 --headless --path game --script res://tests/typography_integration_smoke.gd`
+   Exit 0; `TYPOGRAPHY INTEGRATION RESULT: failures=0`. Godot loaded the theme/fonts, verified Inter's Yoruba Ẹ/Ọ/Ṣ/ṣ support, inspected actual M01/M02 HUD mission-title font/size, M01 dialogue speaker/body font sizes, two rendered choice controls and their 56-logical-pixel minimum, and cinematic speaker/subtitle/hint sizes with Yoruba text in the active label. Godot printed a single ObjectDB-leak warning on shutdown; assertions all passed.
+4. Full production regression command:
+   `GODOT_ALLOW_CUSTOM_BUILD=1 GODOT_BIN="$PWD/.tools/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64" VALIDATION_LOG=/tmp/godot-4.7.2-full-runtime-validation.log bash game/tests/runtime_validation.sh`
+   Exit 0; final line `GODOT RUNTIME VALIDATION: PASS`. The runner completed all 20 non-typography scripts: `campaign_runtime_smoke.gd`, campaign persistence write/read, `player_interaction_smoke.gd`, `mission_runtime_check.gd`, `mission_data_check.gd`, `asset_import_check.gd`, `district_check.gd`, `m01_playthrough_check.gd`, `m01_choice_branch_check.gd`, `m01_input_effects_check.gd`, `iphone_landscape_layout_check.gd`, `opening_call_smoke.gd`, `opening_default_timing.gd`, `opening_to_gameplay_check.gd`, `call_caption_smoke.gd`, `character_motor_smoke.gd`, `identity_smoke.gd`, `provisional_call_smoke.gd`, and `touch_stick_smoke.gd`. Each returned exit 0; 48-mission/6-interlude/4-ending canon checks passed. The separate `m02_campaign_transition_check.gd` also exited 0 with 61 checks, including actual M01-to-M02 transition, M02 interactions, persistence, and both landscape sizes. No typography suite was rerun.
+
+Implementation adjustment
+- Runtime inspection exposed that `game/scripts/hud.gd` applied the documented Bebas Neue 36 px mission-heading and explicit prompt/evidence/health sizes only after focus cleared, not when the HUD first appeared. The same styling is now applied during `_ready()` through `_apply_typography()`; focus-clear uses the same helper. This corrects the initial M01 and M02 HUD hierarchy without changing fonts or retesting the completed 18-check typography suite.
+
+Acceptance boundary
+- These are genuine Godot resource-import and headless runtime/scene-tree checks, not rendered visual review. No game screenshots were captured or attached. HUD/dialogue/subtitle contrast, visual clipping, rendered spacing, cinematic presentation, and owner acceptance remain open. Stage 3 is not accepted, and no later roadmap stage is claimed complete.

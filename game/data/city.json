@@ -1,0 +1,141 @@
+{
+  "_generated_by": "tools/pipeline/build_city_data.py",
+  "_canon_source": "story/STORY_VAULT/canon/CANON_SOURCE.html",
+  "_canon_sha256": "3e34b70bdcdd433e732c9085d918591209adc327d387bfa185774d3bea02ccfb",
+  "_note": "Generated from class-1 canon. Do not hand-edit; regenerate instead.",
+  "spine": {
+    "protagonist": "Marcus",
+    "studio": "D\u2019YOUNGS GAMES",
+    "title": "LEVERAGE: CINDER CITY",
+    "objective": "Marcus must get his kidnapped younger brother Theo back",
+    "betrayal": {
+      "character": "Nina Okafor \u201cSwitch\u201d",
+      "mission": 38
+    },
+    "revelation": {
+      "mission": 46,
+      "subject": "Theo"
+    },
+    "finale": {
+      "mission": 48,
+      "antagonist": "Augustin Vane"
+    }
+  },
+  "districts": [
+    {
+      "id": "ashfield",
+      "name": "Ashfield",
+      "act": 1,
+      "power_figure": "Knuckles Dunne",
+      "mission_first": 1,
+      "mission_last": 8,
+      "missions": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "id": "harbor_row",
+      "name": "Harbor Row",
+      "act": 2,
+      "power_figure": "Tom \u201cAnchor\u201d Kessler",
+      "mission_first": 9,
+      "mission_last": 16,
+      "missions": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ]
+    },
+    {
+      "id": "neon_mile",
+      "name": "Neon Mile",
+      "act": 3,
+      "power_figure": "Madame Odessa Sable",
+      "mission_first": 17,
+      "mission_last": 24,
+      "missions": [
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
+    },
+    {
+      "id": "hollows",
+      "name": "Hollows",
+      "act": 4,
+      "power_figure": "Commissioner Corvin Hale",
+      "mission_first": 25,
+      "mission_last": 32,
+      "missions": [
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32
+      ]
+    },
+    {
+      "id": "foundry",
+      "name": "Foundry",
+      "act": 5,
+      "power_figure": "Dr. Elias Brandt",
+      "mission_first": 33,
+      "mission_last": 40,
+      "missions": [
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40
+      ]
+    },
+    {
+      "id": "crown_square",
+      "name": "Crown Square",
+      "act": 6,
+      "power_figure": "Augustin Vane",
+      "mission_first": 41,
+      "mission_last": 48,
+      "missions": [
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48
+      ]
+    }
+  ],
+  "counts": {
+    "districts": 6,
+    "missions": 48,
+    "acts": 6,
+    "interludes": 6,
+    "endings": 4
+  }
+}

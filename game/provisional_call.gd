@@ -45,6 +45,15 @@ var caption_toggle: Button
 var caption_panel: ColorRect
 var caption_label: Label
 
+func _exit_tree() -> void:
+	# Release WAV playback references explicitly. Headless smoke tests and
+	# short scene transitions can exit while a call stream is still attached.
+	for player in [ring_player, voice_player]:
+		if is_instance_valid(player):
+			player.stop()
+			player.stream = null
+
+
 func _ready() -> void:
 	_setup_stage()
 	_setup_caption_ui()
