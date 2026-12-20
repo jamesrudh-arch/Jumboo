@@ -21,12 +21,37 @@ var _choices: Array = []
 var _choice_waiting := false
 
 
+func _ui_scale() -> float:
+	var size := get_window().size
+	var scale := minf(size.x / 1280.0, size.y / 720.0)
+	# Web exports resize the canvas in CSS while keeping Godot's logical window at 1280x720.
+	# Read the browser viewport there, otherwise the responsive minimums never activate.
+	if OS.has_feature("web"):
+		var browser_scale = JavaScriptBridge.eval("Math.min(window.innerWidth / 1280.0, window.innerHeight / 720.0)")
+		if typeof(browser_scale) == TYPE_FLOAT or typeof(browser_scale) == TYPE_INT:
+			if float(browser_scale) > 0.0:
+				scale = float(browser_scale)
+	return maxf(0.01, scale)
+
+
+func _responsive_font_size(base_size: int, minimum_screen_size: int) -> int:
+	return maxi(base_size, roundi(float(minimum_screen_size) / _ui_scale()))
+
+
+func _apply_typography() -> void:
+	speaker_label.add_theme_font_override("font", DISPLAY_FONT)
+	speaker_label.add_theme_font_size_override("font_size", _responsive_font_size(24, 18))
+	line_label.add_theme_font_size_override("font_size", _responsive_font_size(22, 18))
+	hint.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
+	for choice in choice_box.get_children():
+		if choice is Button:
+			choice.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
+
+
 func _ready() -> void:
 	add_to_group("dialogue_ui")
-	speaker_label.add_theme_font_override("font", DISPLAY_FONT)
-	speaker_label.add_theme_font_size_override("font_size", 24)
-	line_label.add_theme_font_size_override("font_size", 22)
-	hint.add_theme_font_size_override("font_size", 18)
+	get_viewport().size_changed.connect(_apply_typography)
+	_apply_typography()
 	panel.visible = false
 	choice_box.visible = false
 
@@ -71,6 +96,8 @@ func _advance() -> void:
 			b.text = "%d. %s" % [i + 1, String(ch[i].get("text", ""))]
 			b.focus_mode = Control.FOCUS_NONE
 			b.custom_minimum_size = Vector2(0, 56)
+			b.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			var opt := String(ch[i].get("id", ""))
 			b.pressed.connect(func(): _pick(opt))
 			choice_box.add_child(b)

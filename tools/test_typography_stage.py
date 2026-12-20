@@ -63,8 +63,8 @@ def main() -> int:
     dialogue_ui = (ROOT / "game/scripts/dialogue_ui.gd").read_text(encoding="utf-8")
     checks = [
         ("mission HUD uses display face", "add_theme_font_override(\"font\", DISPLAY_FONT)" in mission_hud),
-        ("mission objectives are 18 px", 'l.add_theme_font_size_override("font_size", 18)' in mission_hud),
-        ("choice targets have 56 px minimum height", "Vector2(880, 56)" in mission_hud),
+        ("mission objectives keep a 16 px on-screen minimum", '_responsive_font_size(18, 16)' in mission_hud),
+        ("choice targets retain a 56 px minimum height with responsive width", "56.0" in mission_hud and "minf(880.0" in mission_hud),
         ("protected M01 HUD uses display face", "title_label.add_theme_font_override(\"font\", DISPLAY_FONT)" in hud),
         ("M01 dialogue speakers use display face", "speaker_label.add_theme_font_override(\"font\", DISPLAY_FONT)" in dialogue_ui),
         ("M01 dialogue choices have 56 px minimum height", "b.custom_minimum_size = Vector2(0, 56)" in dialogue_ui),

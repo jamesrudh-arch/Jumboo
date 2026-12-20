@@ -40,6 +40,7 @@ func _ready() -> void:
 
 	prompt_label.text = ""
 	_apply_typography()
+	get_viewport().size_changed.connect(_apply_typography)
 	if player:
 		if player.has_signal("interact_available"):
 			player.interact_available.connect(_on_focus)
@@ -110,7 +111,7 @@ func _on_swing() -> void:
 func _evidence_count() -> int:
 	var n := 0
 	for c in get_tree().get_nodes_in_group("interactable"):
-		if c.get("_used") == true:
+		if c.get("_used") == true and not str(c.get("evidence_id")).is_empty():
 			n += 1
 	return n
 
@@ -123,12 +124,31 @@ func _on_focus(target: Node3D) -> void:
 	prompt_label.text = "[E]  " + txt
 
 
+func _ui_scale() -> float:
+	var size := get_window().size
+	var scale := minf(size.x / 1280.0, size.y / 720.0)
+	# Web exports resize the canvas in CSS while keeping Godot's logical window at 1280x720.
+	# Read the browser viewport there, otherwise the UI scales down with the canvas and the
+	# responsive minimums never activate on a phone-sized browser.
+	if OS.has_feature("web"):
+		var browser_scale = JavaScriptBridge.eval("Math.min(window.innerWidth / 1280.0, window.innerHeight / 720.0)")
+		if typeof(browser_scale) == TYPE_FLOAT or typeof(browser_scale) == TYPE_INT:
+			if float(browser_scale) > 0.0:
+				scale = float(browser_scale)
+	return maxf(0.01, scale)
+
+
+func _responsive_font_size(base_size: int, minimum_screen_size: int) -> int:
+	return maxi(base_size, roundi(float(minimum_screen_size) / _ui_scale()))
+
+
 func _apply_typography() -> void:
 	title_label.add_theme_font_override("font", DISPLAY_FONT)
-	title_label.add_theme_font_size_override("font_size", 36)
-	prompt_label.add_theme_font_size_override("font_size", 22)
-	evidence_label.add_theme_font_size_override("font_size", 18)
-	health_label.add_theme_font_size_override("font_size", 18)
+	title_label.add_theme_font_size_override("font_size", _responsive_font_size(36, 19))
+	objective_label.add_theme_font_size_override("normal_font_size", _responsive_font_size(20, 16))
+	prompt_label.add_theme_font_size_override("font_size", _responsive_font_size(22, 18))
+	evidence_label.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
+	health_label.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
 
 
 func _on_blur() -> void:

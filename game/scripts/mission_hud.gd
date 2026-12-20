@@ -18,6 +18,7 @@ var runtime = null
 var player = null
 
 var _objective_box: VBoxContainer
+var _objective_panel: PanelContainer
 var _title: Label
 var _evidence: Label
 var _health: Label
@@ -54,6 +55,8 @@ func _ready() -> void:
 		player = n
 		break
 	_build()
+	get_viewport().size_changed.connect(_apply_typography)
+	_apply_typography()
 	if runner:
 		if runner.has_signal("beat_changed"):
 			runner.beat_changed.connect(_on_beat_changed)
@@ -77,6 +80,48 @@ func _ready() -> void:
 
 # ------------------------------------------------------------------ construction
 
+func _ui_scale() -> float:
+	var size := get_window().size
+	var scale := minf(size.x / 1280.0, size.y / 720.0)
+	# Web exports resize the canvas in CSS while keeping Godot's logical window at 1280x720.
+	# Read the browser viewport there, otherwise the responsive minimums never activate.
+	if OS.has_feature("web"):
+		var browser_scale = JavaScriptBridge.eval("Math.min(window.innerWidth / 1280.0, window.innerHeight / 720.0)")
+		if typeof(browser_scale) == TYPE_FLOAT or typeof(browser_scale) == TYPE_INT:
+			if float(browser_scale) > 0.0:
+				scale = float(browser_scale)
+	return maxf(0.01, scale)
+
+
+func _responsive_font_size(base_size: int, minimum_screen_size: int) -> int:
+	return maxi(base_size, roundi(float(minimum_screen_size) / _ui_scale()))
+
+
+func _apply_typography() -> void:
+	if not is_instance_valid(_title):
+		return
+	_title.add_theme_font_size_override("font_size", _responsive_font_size(34, 19))
+	_evidence.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
+	_health.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
+	_prompt.add_theme_font_size_override("font_size", _responsive_font_size(22, 18))
+	_speaker.add_theme_font_size_override("font_size", _responsive_font_size(24, 18))
+	_line.add_theme_font_size_override("font_size", _responsive_font_size(22, 18))
+	for label in _objective_box.get_children():
+		if label is Label:
+			label.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
+	var viewport_size := get_viewport().get_visible_rect().size
+	_objective_panel.custom_minimum_size.x = minf(600.0, viewport_size.x - 48.0)
+	_line.custom_minimum_size.x = minf(900.0, viewport_size.x - 80.0)
+	for label in _objective_box.get_children():
+		if label is Label:
+			label.custom_minimum_size.x = _objective_panel.custom_minimum_size.x - 24.0
+			label.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
+	for choice in _choices.get_children():
+		if choice is Button:
+			choice.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
+			choice.custom_minimum_size.x = minf(880.0, viewport_size.x - 96.0)
+
+
 func _build() -> void:
 	var root := Control.new()
 	root.name = "Root"
@@ -85,12 +130,14 @@ func _build() -> void:
 	add_child(root)
 
 	# Objectives, top-left.
-	var panel := PanelContainer.new()
-	panel.position = Vector2(24, 24)
-	panel.custom_minimum_size = Vector2(470, 0)
-	root.add_child(panel)
+	_objective_panel = PanelContainer.new()
+	_objective_panel.position = Vector2(24, 24)
+	_objective_panel.custom_minimum_size = Vector2(
+		minf(600.0, get_viewport().get_visible_rect().size.x - 48.0), 0.0
+	)
+	root.add_child(_objective_panel)
 	var v := VBoxContainer.new()
-	panel.add_child(v)
+	_objective_panel.add_child(v)
 	_title = Label.new()
 	_title.text = "MISSION"
 	_title.add_theme_font_override("font", DISPLAY_FONT)
@@ -163,10 +210,10 @@ func _refresh() -> void:
 		var l := Label.new()
 		var done: bool = _done.has(i)
 		l.text = ("[x] " if done else "[ ] ") + String(texts[i])
-		l.add_theme_font_size_override("font_size", 18)
+		l.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
 		l.modulate = Color(0.55, 0.72, 0.55) if done else Color(0.85, 0.83, 0.78)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size = Vector2(450, 0)
+		l.custom_minimum_size = Vector2(_objective_panel.custom_minimum_size.x - 24.0, 0)
 		_objective_box.add_child(l)
 	_update_health()
 	_update_evidence()
@@ -247,7 +294,10 @@ func ask(speaker: String, line: String, choices: Array) -> void:
 		var b := Button.new()
 		b.text = String(opt.get("text", ""))
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.custom_minimum_size = Vector2(880, 56)
+		b.custom_minimum_size = Vector2(
+			minf(880.0, get_viewport().get_visible_rect().size.x - 96.0), 56.0
+		)
+		b.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
 		var id := String(opt.get("id", ""))
 		b.pressed.connect(func(): _pick(id))
 		_choices.add_child(b)

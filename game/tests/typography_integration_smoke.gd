@@ -50,6 +50,17 @@ func run_test() -> void:
 	var title := m01.get_node("HUD/Root/ObjectivePanel/VBox/MissionTitle") as Label
 	check(title.get_theme_font("font").resource_path.ends_with("BebasNeue-Regular.ttf"), "M01 mission title uses Bebas Neue")
 	check(title.get_theme_font_size("font_size") == 36, "M01 mission title size is 36 logical pixels")
+	var player := m01.get_node("Player")
+	var hud := m01.get_node("HUD")
+	for target in get_nodes_in_group("interactable"):
+		if str(target.get("evidence_id")) in ["m01_latch", "m01_drawers", "m01_phone", "m01_receipt"]:
+			target.interact(player)
+	for target in get_nodes_in_group("interactable"):
+		if str(target.get("world_event")) == "footprint":
+			target.interact(player)
+	hud._refresh()
+	check(hud._evidence_count() == 4, "M01 evidence HUD excludes the three non-evidence footprint interactables")
+	check(hud.get_node("Root/EvidencePanel/Evidence").text == "EVIDENCE  4 / 4", "M01 evidence counter stays within its authored 4-item total")
 	var dialogue := m01.get_node("Dialogue")
 	while dialogue.is_active():
 		dialogue._advance()
@@ -104,6 +115,12 @@ func run_test() -> void:
 	root.size = Vector2i(812, 375)
 	await process_frame
 	await process_frame
+	print("RESPONSIVE_UI window=%s visible=%s" % [root.get_window().size, root.get_viewport().get_visible_rect().size])
+	var objective_list := hud_root.get_node("ObjectivePanel/VBox/ObjectiveList") as RichTextLabel
+	check(objective_list.get_theme_font_size("normal_font_size") >= 26, "M01 objective text grows to a legible mobile size")
+	check(m01_dialogue_line.get_theme_font_size("font_size") >= 30, "M01 dialogue body grows to a legible mobile size")
+	var dialogue_hint := dialogue.get_node("Root/DialoguePanel/VBox/Hint") as Label
+	check(dialogue_hint.get_theme_font_size("font_size") >= 24, "M01 continue hint grows to a legible mobile size")
 	print("SUBTITLE_LAYOUT 812x375 viewport=%s plate=%s" % [root.get_viewport().get_visible_rect().size, subtitle_plate.get_global_rect()])
 	check(control_inside_viewport(subtitle_plate), "cinematic subtitle background stays inside the 812x375 landscape layout")
 	check(control_inside_viewport(sub_speaker) and control_inside_viewport(sub_line) and control_inside_viewport(hint), "cinematic speaker, Yoruba subtitle and hint fit the landscape layout")
