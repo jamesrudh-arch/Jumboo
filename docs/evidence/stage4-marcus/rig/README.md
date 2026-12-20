@@ -1,0 +1,3 @@
+# Rig evidence — pending
+
+The current game GLB contains a 52-joint skin, below the Stage 4 task's stated 68-joint gate. No validated 68-joint specification or corrected export is present. The imported bone-widget `Icosphere` is an unweighted Blender helper and is not a skin joint. Do not pad the count with dummy bones. Add the resolved skeleton definition, joint list, weighting/deformation checks, and actual pose renders here.

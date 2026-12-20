@@ -1,0 +1,42 @@
+/home/user/Jumboo/tools/pipeline/render_asset.py:15: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w = bpy.data.worlds.new("W"); sc.world = w; w.use_nodes = True
+/home/user/Jumboo/tools/pipeline/render_asset.py:31: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  fm = bpy.data.materials.new("floor"); fm.use_nodes=True
+20:47:31 | INFO: Data are loaded, start creating Blender stuff
+20:47:31 | INFO: Blender create Mesh node afro01
+20:47:31 | INFO: Blender create Mesh node eyebrow001
+20:47:31 | INFO: Blender create Mesh node eyelashes01
+20:47:31 | INFO: Blender create Mesh node high-poly
+20:47:31 | INFO: Blender create Mesh node male_casualsuit04
+20:47:31 | INFO: Blender create Mesh node shoes03
+20:47:31 | INFO: Blender create Mesh node teeth_base
+20:47:31 | INFO: Blender create Mesh node tongue01
+20:47:31 | INFO: Blender create Mesh node base.001
+20:47:32 | INFO: glTF import finished in 1.20s
+00:18.200  render           | Saved: 'docs/evidence/stage4-marcus/before/marcus_hero_before_face_day.png'
+00:35.511  render           | Saved: 'docs/evidence/stage4-marcus/before/marcus_hero_before_close_day.png'
+00:49.291  render           | Saved: 'docs/evidence/stage4-marcus/before/marcus_hero_before_gameplay_day.png'
+01:01.782  render           | Saved: 'docs/evidence/stage4-marcus/before/marcus_hero_before_wide_day.png'
+ASSETSHOT marcus_hero_before_face_day.png bytes=982979
+ASSETSHOT marcus_hero_before_close_day.png bytes=1007241
+ASSETSHOT marcus_hero_before_gameplay_day.png bytes=869021
+ASSETSHOT marcus_hero_before_wide_day.png bytes=767106
+20:48:32 | INFO: Data are loaded, start creating Blender stuff
+20:48:32 | INFO: Blender create Mesh node afro01
+20:48:32 | INFO: Blender create Mesh node eyebrow001
+20:48:32 | INFO: Blender create Mesh node eyelashes01
+20:48:32 | INFO: Blender create Mesh node high-poly
+20:48:32 | INFO: Blender create Mesh node male_casualsuit04
+20:48:32 | INFO: Blender create Mesh node shoes03
+20:48:32 | INFO: Blender create Mesh node teeth_base
+20:48:32 | INFO: Blender create Mesh node tongue01
+20:48:32 | INFO: Blender create Mesh node base.001
+20:48:34 | INFO: glTF import finished in 1.21s
+01:19.366  render           | Saved: 'docs/evidence/stage4-marcus/before/marcus_hero_before_face_night.png'
+01:36.403  render           | Saved: 'docs/evidence/stage4-marcus/before/marcus_hero_before_close_night.png'
+01:50.181  render           | Saved: 'docs/evidence/stage4-marcus/before/marcus_hero_before_gameplay_night.png'
+02:02.655  render           | Saved: 'docs/evidence/stage4-marcus/before/marcus_hero_before_wide_night.png'
+ASSETSHOT marcus_hero_before_face_night.png bytes=1005937
+ASSETSHOT marcus_hero_before_close_night.png bytes=1021270
+ASSETSHOT marcus_hero_before_gameplay_night.png bytes=904891
+ASSETSHOT marcus_hero_before_wide_night.png bytes=811864
