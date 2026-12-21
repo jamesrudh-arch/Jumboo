@@ -47,3 +47,5 @@ After these comparative failures, the candidate builder was restored to the v8 t
 - Godot 4.7.2 `clip_sweep.gd`: 81 entries sampled, 77 animated / 4 poses, finite transforms and numerical sweep reports — numeric gate PASS only.
 - Godot isolated candidate scene loaded all 68 joints and 81 clips; a walk action could be selected and sampled headless. This is loader/runtime plumbing, **not** screenshot/visual deformation acceptance.
 - V10 and V11–V14 clips were not rerun through the complete 81-entry Godot sweep; they are short-lived retarget experiments, not candidates.
+
+**Follow-up (2026-11-27):** v9–v14 remain accurate as records of rejected experiments, but do not treat the preceding statement that retarget-space transfer is the remaining root cause as established. Neutral-bind versus animated renders, source/GLB parity, exact frame-23 garment/body triangle localization, and failed v15/v16 weight probes are recorded in [`phone-deformation-localization-2026-11-27.md`](phone-deformation-localization-2026-11-27.md). The exact cause and a valid correction remain open.

@@ -1,6 +1,6 @@
 # Stage 4 — Marcus hero character
 
-**Status: IN PROGRESS. This is not an acceptance package.** Stage 3 remains closed at PR #115 / merge `2281bebc88875a2fc84c87960bb4846598f00815` and is not being rebuilt. On 2026-11-27, `origin/main` was fetched and confirmed at that merge commit. The session's current branch is `arena/ebb627c6-jumboo`, the already-merged Stage 3 branch; no Stage 4-specific branch or PR exists, and none has been opened from this work.
+**Status: IN PROGRESS. This is not an acceptance package.** Stage 3 remains closed at PR #115 / merge `2281bebc88875a2fc84c87960bb4846598f00815` and is not being rebuilt. Stage 4 work continues on `arena/ebb627c6-jumboo`; PR #116 is open and unmerged. The Marcus phone-loop deformation is still unresolved; no corrective candidate has been accepted, and this evidence does not authorize merging.
 
 ## Authority and reference handling
 
@@ -57,5 +57,9 @@ BLENDER525_WORK=/tmp/b525 bash tools/pipeline/blender525.sh --run \
 - `godot-runtime/` — screenshots and test logs from the actual integrated Godot scene.
 - `tests/` — commands and raw logs, including failed cases.
 - `reports/` — machine-readable inventory, source/asset versions and production notes.
+
+## Phone-loop deformation investigation
+
+The latest diagnostic update is [`phone-deformation-localization-2026-11-27.md`](phone-deformation-localization-2026-11-27.md). It reconciles v8–v14, records the v15/v16 rejected tests, includes neutral-bind versus animated close renders, full-loop contact sheets, frame-specific mesh/triangle/weight evidence, Blender source/GLB parity checks, and the Godot 4.7.2 clip sweep. The evidence narrows the failure to animated mesh deformation but does not yet prove the exact causal skinning/topology mechanism or provide an accepted correction. Keep PR #116 open and unmerged.
 
 Stage 4 remains open until the specified appearance, 68-bone rig, 77 real individually verified clips, Blender→Godot integration, mobile checks and owner visual acceptance are complete. A count, successful import or test pass alone does not close the visual acceptance gate.
