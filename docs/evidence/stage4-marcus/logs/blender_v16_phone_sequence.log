@@ -1,0 +1,98 @@
+10:39:22 | INFO: Data are loaded, start creating Blender stuff
+10:39:22 | INFO: Blender create Mesh node afro01
+10:39:22 | INFO: Blender create Mesh node eyebrow001
+10:39:22 | INFO: Blender create Mesh node eyelashes01
+10:39:22 | INFO: Blender create Mesh node high-poly
+10:39:22 | INFO: Blender create Mesh node male_casualsuit04
+10:39:22 | INFO: Blender create Mesh node shoes03
+10:39:22 | INFO: Blender create Mesh node teeth_base
+10:39:22 | INFO: Blender create Mesh node tongue01
+10:39:22 | INFO: Blender create Mesh node base.001
+10:39:25 | INFO: glTF import finished in 2.56s
+00:08.783  render           | Saved: '/tmp/v16_phone_sequence/frame_000.png'
+00:11.201  render           | Saved: '/tmp/v16_phone_sequence/frame_001.png'
+00:13.653  render           | Saved: '/tmp/v16_phone_sequence/frame_002.png'
+00:16.080  render           | Saved: '/tmp/v16_phone_sequence/frame_003.png'
+00:18.530  render           | Saved: '/tmp/v16_phone_sequence/frame_004.png'
+00:20.983  render           | Saved: '/tmp/v16_phone_sequence/frame_005.png'
+00:23.403  render           | Saved: '/tmp/v16_phone_sequence/frame_006.png'
+00:25.882  render           | Saved: '/tmp/v16_phone_sequence/frame_007.png'
+00:28.346  render           | Saved: '/tmp/v16_phone_sequence/frame_008.png'
+00:30.813  render           | Saved: '/tmp/v16_phone_sequence/frame_009.png'
+00:33.267  render           | Saved: '/tmp/v16_phone_sequence/frame_010.png'
+00:35.669  render           | Saved: '/tmp/v16_phone_sequence/frame_011.png'
+00:38.088  render           | Saved: '/tmp/v16_phone_sequence/frame_012.png'
+00:40.483  render           | Saved: '/tmp/v16_phone_sequence/frame_013.png'
+00:42.914  render           | Saved: '/tmp/v16_phone_sequence/frame_014.png'
+00:45.323  render           | Saved: '/tmp/v16_phone_sequence/frame_015.png'
+00:47.745  render           | Saved: '/tmp/v16_phone_sequence/frame_016.png'
+00:50.157  render           | Saved: '/tmp/v16_phone_sequence/frame_017.png'
+00:52.604  render           | Saved: '/tmp/v16_phone_sequence/frame_018.png'
+00:54.989  render           | Saved: '/tmp/v16_phone_sequence/frame_019.png'
+00:57.405  render           | Saved: '/tmp/v16_phone_sequence/frame_020.png'
+00:59.797  render           | Saved: '/tmp/v16_phone_sequence/frame_021.png'
+01:02.245  render           | Saved: '/tmp/v16_phone_sequence/frame_022.png'
+01:04.674  render           | Saved: '/tmp/v16_phone_sequence/frame_023.png'
+01:07.100  render           | Saved: '/tmp/v16_phone_sequence/frame_024.png'
+01:09.549  render           | Saved: '/tmp/v16_phone_sequence/frame_025.png'
+01:11.976  render           | Saved: '/tmp/v16_phone_sequence/frame_026.png'
+01:14.396  render           | Saved: '/tmp/v16_phone_sequence/frame_027.png'
+01:16.814  render           | Saved: '/tmp/v16_phone_sequence/frame_028.png'
+01:19.238  render           | Saved: '/tmp/v16_phone_sequence/frame_029.png'
+01:21.630  render           | Saved: '/tmp/v16_phone_sequence/frame_030.png'
+01:24.033  render           | Saved: '/tmp/v16_phone_sequence/frame_031.png'
+01:26.410  render           | Saved: '/tmp/v16_phone_sequence/frame_032.png'
+01:28.781  render           | Saved: '/tmp/v16_phone_sequence/frame_033.png'
+01:31.177  render           | Saved: '/tmp/v16_phone_sequence/frame_034.png'
+01:33.549  render           | Saved: '/tmp/v16_phone_sequence/frame_035.png'
+01:35.953  render           | Saved: '/tmp/v16_phone_sequence/frame_036.png'
+01:38.419  render           | Saved: '/tmp/v16_phone_sequence/frame_037.png'
+01:40.811  render           | Saved: '/tmp/v16_phone_sequence/frame_038.png'
+01:43.198  render           | Saved: '/tmp/v16_phone_sequence/frame_039.png'
+01:45.588  render           | Saved: '/tmp/v16_phone_sequence/frame_040.png'
+01:48.099  render           | Saved: '/tmp/v16_phone_sequence/frame_041.png'
+01:50.546  render           | Saved: '/tmp/v16_phone_sequence/frame_042.png'
+01:53.061  render           | Saved: '/tmp/v16_phone_sequence/frame_043.png'
+01:55.493  render           | Saved: '/tmp/v16_phone_sequence/frame_044.png'
+01:57.925  render           | Saved: '/tmp/v16_phone_sequence/frame_045.png'
+02:00.491  render           | Saved: '/tmp/v16_phone_sequence/frame_046.png'
+02:02.937  render           | Saved: '/tmp/v16_phone_sequence/frame_047.png'
+02:05.379  render           | Saved: '/tmp/v16_phone_sequence/frame_048.png'
+02:07.839  render           | Saved: '/tmp/v16_phone_sequence/frame_049.png'
+02:10.273  render           | Saved: '/tmp/v16_phone_sequence/frame_050.png'
+02:12.741  render           | Saved: '/tmp/v16_phone_sequence/frame_051.png'
+02:15.485  render           | Saved: '/tmp/v16_phone_sequence/frame_052.png'
+02:18.008  render           | Saved: '/tmp/v16_phone_sequence/frame_053.png'
+02:20.499  render           | Saved: '/tmp/v16_phone_sequence/frame_054.png'
+02:22.978  render           | Saved: '/tmp/v16_phone_sequence/frame_055.png'
+02:25.371  render           | Saved: '/tmp/v16_phone_sequence/frame_056.png'
+02:27.776  render           | Saved: '/tmp/v16_phone_sequence/frame_057.png'
+02:30.245  render           | Saved: '/tmp/v16_phone_sequence/frame_058.png'
+02:32.659  render           | Saved: '/tmp/v16_phone_sequence/frame_059.png'
+02:35.039  render           | Saved: '/tmp/v16_phone_sequence/frame_060.png'
+02:37.436  render           | Saved: '/tmp/v16_phone_sequence/frame_061.png'
+02:39.955  render           | Saved: '/tmp/v16_phone_sequence/frame_062.png'
+02:42.391  render           | Saved: '/tmp/v16_phone_sequence/frame_063.png'
+02:44.829  render           | Saved: '/tmp/v16_phone_sequence/frame_064.png'
+02:47.221  render           | Saved: '/tmp/v16_phone_sequence/frame_065.png'
+02:49.607  render           | Saved: '/tmp/v16_phone_sequence/frame_066.png'
+02:51.999  render           | Saved: '/tmp/v16_phone_sequence/frame_067.png'
+02:54.539  render           | Saved: '/tmp/v16_phone_sequence/frame_068.png'
+02:56.980  render           | Saved: '/tmp/v16_phone_sequence/frame_069.png'
+02:59.412  render           | Saved: '/tmp/v16_phone_sequence/frame_070.png'
+03:01.812  render           | Saved: '/tmp/v16_phone_sequence/frame_071.png'
+SEQUENCE asset=/tmp/marcus_corrective_v16.glb clip=ual2_Idle_TalkingPhone_Loop frames=0-71 fps=24 duration=2.9583s camera=gameplay resolution=480 samples=2
+SEQUENCE_FRAME 0 of 71
+SEQUENCE_FRAME 6 of 71
+SEQUENCE_FRAME 12 of 71
+SEQUENCE_FRAME 18 of 71
+SEQUENCE_FRAME 24 of 71
+SEQUENCE_FRAME 30 of 71
+SEQUENCE_FRAME 36 of 71
+SEQUENCE_FRAME 42 of 71
+SEQUENCE_FRAME 48 of 71
+SEQUENCE_FRAME 54 of 71
+SEQUENCE_FRAME 60 of 71
+SEQUENCE_FRAME 66 of 71
+SEQUENCE_FRAME 71 of 71
+SEQUENCE_RESULT PASS frames= 72

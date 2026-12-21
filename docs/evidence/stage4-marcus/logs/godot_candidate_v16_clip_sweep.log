@@ -1,0 +1,86 @@
+Godot Engine v4.7.2.stable.custom_build - https://godotengine.org
+
+CLIPS asset=res://assets/models/marcus_stage4_candidate_v16_validation_tmp.glb bones=68 clips=81 mesh=yes
+CLIPS ok    ual2_Chest_Open                    bone=0.625 m  vert=0.408 m  bones=66  len= 1.38s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandPinky2
+CLIPS ok    ual2_ClimbUp_1m                    bone=1.402 m  vert=0.654 m  bones=66  len= 0.67s  drift=0.000 fall=0.000  worst=mixamorig_RightToeTip
+CLIPS ok    ual2_Consume                       bone=1.069 m  vert=0.081 m  bones=66  len= 1.33s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandRing4
+CLIPS ok    ual2_Farm_Harvest                  bone=0.899 m  vert=1.075 m  bones=66  len= 2.50s  drift=0.000 fall=0.000  worst=mixamorig_Eye_Left
+CLIPS ok    ual2_Farm_PlantSeed                bone=0.794 m  vert=0.587 m  bones=66  len= 2.79s  drift=0.000 fall=0.000  worst=mixamorig_RightToeTip
+CLIPS ok    ual2_Farm_Watering                 bone=0.718 m  vert=0.199 m  bones=66  len= 3.83s  drift=0.000 fall=0.000  worst=mixamorig_RightHandRing1
+CLIPS ok    ual2_Hit_Knockback                 bone=1.514 m  vert=1.352 m  bones=66  len= 0.83s  drift=0.000 fall=0.000  worst=mixamorig_RightToeTip
+CLIPS ok    ual2_Idle_FoldArms_Loop            bone=0.054 m  vert=0.028 m  bones=63  len= 2.50s  drift=0.000 fall=0.000  worst=mixamorig_LeftToeTip
+CLIPS ok    ual2_Idle_Lantern_Loop             bone=0.039 m  vert=0.023 m  bones=63  len= 2.50s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandPinky2
+CLIPS ok    ual2_Idle_No_Loop                  bone=0.084 m  vert=0.113 m  bones=63  len= 2.50s  drift=0.000 fall=0.000  worst=mixamorig_Eye_Left
+CLIPS ok    ual2_Idle_Rail_Call                bone=0.528 m  vert=0.046 m  bones=66  len= 2.50s  drift=0.000 fall=0.000  worst=mixamorig_RightHandMiddle4
+CLIPS ok    ual2_Idle_Rail_Loop                bone=0.035 m  vert=0.043 m  bones=46  len= 2.50s  drift=0.000 fall=0.000  worst=mixamorig_Eye_Right
+CLIPS ok    ual2_Idle_Shield_Break             bone=1.142 m  vert=0.546 m  bones=66  len= 1.08s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandIndex1
+CLIPS ok    ual2_Idle_Shield_Loop              bone=0.044 m  vert=0.023 m  bones=63  len= 2.50s  drift=0.000 fall=0.000  worst=mixamorig_RightHandPinky2
+CLIPS ok    ual2_Idle_TalkingPhone_Loop        bone=0.176 m  vert=0.038 m  bones=63  len= 2.96s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandMiddle4
+CLIPS ok    ual2_LayToIdle                     bone=1.655 m  vert=1.140 m  bones=66  len= 1.54s  drift=0.000 fall=0.000  worst=mixamorig_RightToeTip
+CLIPS ok    ual2_Melee_Hook                    bone=1.152 m  vert=0.549 m  bones=66  len= 0.50s  drift=0.000 fall=0.000  worst=mixamorig_RightHandMiddle1
+CLIPS ok    ual2_Melee_Hook_Rec                bone=1.011 m  vert=0.520 m  bones=66  len= 0.62s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandRing2
+CLIPS ok    ual2_NinjaJump_Idle_Loop           bone=0.097 m  vert=0.035 m  bones=66  len= 2.00s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandMiddle4
+CLIPS ok    ual2_NinjaJump_Land                bone=1.109 m  vert=0.331 m  bones=66  len= 1.29s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandMiddle2
+CLIPS ok    ual2_NinjaJump_Start               bone=0.869 m  vert=0.231 m  bones=66  len= 1.00s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandIndex2
+CLIPS ok    ual2_OverhandThrow                 bone=1.310 m  vert=0.696 m  bones=66  len= 1.33s  drift=0.000 fall=0.000  worst=mixamorig_RightHandMiddle4
+CLIPS ok    ual2_Shield_Dash                   bone=1.161 m  vert=0.606 m  bones=66  len= 1.12s  drift=0.000 fall=0.000  worst=mixamorig_RightHandIndex1
+CLIPS ok    ual2_Shield_OneShot                bone=0.959 m  vert=0.124 m  bones=66  len= 0.83s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandRing1
+CLIPS ok    ual2_Slide_Exit                    bone=2.168 m  vert=0.594 m  bones=66  len= 0.50s  drift=0.000 fall=0.000  worst=mixamorig_RightToeTip
+CLIPS ok    ual2_Slide_Loop                    bone=0.246 m  vert=0.024 m  bones=66  len= 2.00s  drift=0.000 fall=0.000  worst=mixamorig_RightHandPinky2
+CLIPS ok    ual2_Slide_Start                   bone=2.145 m  vert=0.782 m  bones=66  len= 0.83s  drift=0.000 fall=0.000  worst=mixamorig_RightToeTip
+CLIPS ok    ual2_Sword_Block                   bone=0.849 m  vert=0.228 m  bones=66  len= 1.25s  drift=0.000 fall=0.000  worst=mixamorig_RightHandRing1
+CLIPS ok    ual2_Sword_Dash                    bone=1.074 m  vert=0.767 m  bones=66  len= 1.58s  drift=0.000 fall=0.000  worst=mixamorig_RightHandRing1
+CLIPS ok    ual2_Sword_Heavy_Combo             bone=1.306 m  vert=0.843 m  bones=66  len= 4.33s  drift=0.000 fall=0.000  worst=mixamorig_RightHandRing2
+CLIPS ok    ual2_Sword_Regular_A               bone=1.257 m  vert=0.539 m  bones=66  len= 0.46s  drift=0.000 fall=0.000  worst=mixamorig_RightHandIndex1
+CLIPS ok    ual2_Sword_Regular_A_Rec           bone=1.300 m  vert=0.304 m  bones=66  len= 1.00s  drift=0.000 fall=0.000  worst=mixamorig_RightHandMiddle1
+CLIPS ok    ual2_Sword_Regular_B               bone=1.658 m  vert=0.775 m  bones=66  len= 0.54s  drift=0.000 fall=0.000  worst=mixamorig_RightHandMiddle1
+CLIPS ok    ual2_Sword_Regular_B_Rec           bone=1.136 m  vert=0.504 m  bones=66  len= 1.04s  drift=0.000 fall=0.000  worst=mixamorig_LeftToeTip
+CLIPS ok    ual2_Sword_Regular_C               bone=1.730 m  vert=0.673 m  bones=66  len= 2.00s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandMiddle4
+CLIPS ok    ual2_Sword_Regular_Combo           bone=1.332 m  vert=0.574 m  bones=66  len= 3.00s  drift=0.000 fall=0.000  worst=mixamorig_RightHandMiddle1
+CLIPS ok    ual2_TreeChopping_Loop             bone=1.507 m  vert=0.354 m  bones=66  len= 1.00s  drift=0.000 fall=0.000  worst=mixamorig_RightHandIndex1
+CLIPS ok    ual2_Walk_Carry_Loop               bone=0.886 m  vert=0.143 m  bones=66  len= 2.00s  drift=0.000 fall=0.000  worst=mixamorig_LeftToeTip
+CLIPS ok    ual2_Yes                           bone=1.011 m  vert=0.054 m  bones=66  len= 2.50s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandThumb4
+CLIPS pose  ual_A_TPose                        static pose, 76 keys  len=2.50s
+CLIPS ok    ual_Crouch_Fwd_Loop                bone=0.846 m  vert=0.156 m  bones=67  len= 2.00s  drift=0.000 fall=0.000  worst=mixamorig_LeftToeTip
+CLIPS ok    ual_Crouch_Idle_Loop               bone=0.085 m  vert=0.034 m  bones=67  len= 2.92s  drift=0.000 fall=0.000  worst=mixamorig_RightHandMiddle3
+CLIPS ok    ual_Dance_Loop                     bone=0.457 m  vert=0.112 m  bones=67  len= 1.00s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandRing2
+CLIPS ok    ual_Death01                        bone=1.766 m  vert=1.949 m  bones=67  len= 2.38s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandMiddle4
+CLIPS ok    ual_Driving_Loop                   bone=0.016 m  vert=0.011 m  bones=54  len= 1.67s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandIndex2
+CLIPS ok    ual_Fixing_Kneeling                bone=1.183 m  vert=1.007 m  bones=67  len= 5.17s  drift=0.000 fall=0.000  worst=mixamorig_RightHandRing4
+CLIPS ok    ual_Hit_Chest                      bone=0.317 m  vert=0.391 m  bones=67  len= 0.33s  drift=0.000 fall=0.000  worst=mixamorig_Eye_Right
+CLIPS ok    ual_Hit_Head                       bone=0.139 m  vert=0.182 m  bones=67  len= 0.42s  drift=0.000 fall=0.000  worst=mixamorig_Eye_Right
+CLIPS ok    ual_Idle_Loop                      bone=0.052 m  vert=0.025 m  bones=67  len= 2.50s  drift=0.000 fall=0.000  worst=mixamorig_RightHandPinky2
+CLIPS ok    ual_Idle_Talking_Loop              bone=0.174 m  vert=0.050 m  bones=67  len= 2.92s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandMiddle4
+CLIPS ok    ual_Idle_Torch_Loop                bone=0.091 m  vert=0.033 m  bones=67  len= 1.25s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandPinky3
+CLIPS ok    ual_Interact                       bone=0.881 m  vert=0.034 m  bones=67  len= 2.00s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandIndex4
+CLIPS ok    ual_Jog_Fwd_Loop                   bone=1.654 m  vert=0.257 m  bones=67  len= 0.92s  drift=0.000 fall=0.000  worst=mixamorig_RightToeTip
+CLIPS ok    ual_Jump_Land                      bone=1.212 m  vert=0.493 m  bones=67  len= 1.25s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandMiddle2
+CLIPS ok    ual_Jump_Loop                      bone=0.180 m  vert=0.060 m  bones=67  len= 2.50s  drift=0.000 fall=0.000  worst=mixamorig_RightHandMiddle4
+CLIPS ok    ual_Jump_Start                     bone=1.063 m  vert=0.592 m  bones=67  len= 1.33s  drift=0.000 fall=0.000  worst=mixamorig_RightHandMiddle2
+CLIPS ok    ual_PickUp_Table                   bone=1.120 m  vert=0.208 m  bones=67  len= 0.83s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandPinky1
+CLIPS pose  ual_Pistol_Aim_Down                static pose, 6 keys  len=0.17s
+CLIPS pose  ual_Pistol_Aim_Neutral             static pose, 6 keys  len=0.17s
+CLIPS pose  ual_Pistol_Aim_Up                  static pose, 6 keys  len=0.17s
+CLIPS ok    ual_Pistol_Idle_Loop               bone=0.045 m  vert=0.036 m  bones=54  len= 1.67s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandIndex4
+CLIPS ok    ual_Pistol_Reload                  bone=0.691 m  vert=0.108 m  bones=64  len= 1.67s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandPinky3
+CLIPS ok    ual_Pistol_Shoot                   bone=0.052 m  vert=0.026 m  bones=47  len= 0.62s  drift=0.000 fall=0.000  worst=mixamorig_RightForeArm
+CLIPS ok    ual_Punch_Cross                    bone=0.682 m  vert=0.243 m  bones=67  len= 1.00s  drift=0.000 fall=0.000  worst=mixamorig_RightForeArm
+CLIPS ok    ual_Punch_Enter                    bone=0.642 m  vert=0.538 m  bones=67  len= 0.83s  drift=0.000 fall=0.000  worst=mixamorig_RightHandPinky1
+CLIPS ok    ual_Punch_Jab                      bone=0.618 m  vert=0.081 m  bones=67  len= 0.83s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandPinky2
+CLIPS ok    ual_Push_Loop                      bone=0.637 m  vert=0.124 m  bones=67  len= 2.67s  drift=0.000 fall=0.000  worst=mixamorig_LeftToeTip
+CLIPS ok    ual_Roll                           bone=1.572 m  vert=1.367 m  bones=67  len= 1.46s  drift=0.000 fall=0.000  worst=mixamorig_LeftToeTip
+CLIPS ok    ual_Roll_RM                        bone=2.536 m  vert=1.725 m  bones=67  len= 1.46s  drift=0.000 fall=0.000  worst=mixamorig_RightToeTip
+CLIPS ok    ual_Sitting_Enter                  bone=0.633 m  vert=0.488 m  bones=67  len= 1.29s  drift=0.000 fall=0.000  worst=mixamorig_RightToeTip
+CLIPS ok    ual_Sitting_Exit                   bone=0.631 m  vert=0.456 m  bones=67  len= 1.00s  drift=0.000 fall=0.000  worst=mixamorig_RightToeTip
+CLIPS ok    ual_Sitting_Idle_Loop              bone=0.017 m  vert=0.016 m  bones=54  len= 1.67s  drift=0.000 fall=0.000  worst=mixamorig_Head
+CLIPS ok    ual_Sitting_Talking_Loop           bone=0.174 m  vert=0.047 m  bones=58  len= 2.92s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandMiddle4
+CLIPS ok    ual_Sprint_Loop                    bone=1.402 m  vert=0.145 m  bones=67  len= 0.67s  drift=0.000 fall=0.000  worst=mixamorig_RightToeTip
+CLIPS ok    ual_Swim_Fwd_Loop                  bone=0.912 m  vert=0.069 m  bones=67  len= 1.33s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandMiddle4
+CLIPS ok    ual_Swim_Idle_Loop                 bone=0.730 m  vert=0.088 m  bones=67  len= 3.33s  drift=0.000 fall=0.000  worst=mixamorig_LeftToeTip
+CLIPS ok    ual_Sword_Attack                   bone=1.713 m  vert=0.492 m  bones=67  len= 1.50s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandMiddle4
+CLIPS ok    ual_Sword_Attack_RM                bone=1.922 m  vert=1.049 m  bones=67  len= 1.50s  drift=0.000 fall=0.000  worst=mixamorig_RightToeTip
+CLIPS ok    ual_Sword_Idle                     bone=0.081 m  vert=0.066 m  bones=67  len= 1.67s  drift=0.000 fall=0.000  worst=mixamorig_LeftHandPinky1
+CLIPS ok    ual_Walk_Formal_Loop               bone=0.917 m  vert=0.061 m  bones=67  len= 1.33s  drift=0.000 fall=0.000  worst=mixamorig_LeftToeTip
+CLIPS ok    ual_Walk_Loop                      bone=0.916 m  vert=0.082 m  bones=67  len= 1.33s  drift=0.000 fall=0.000  worst=mixamorig_LeftToeTip
+CLIPS wrote /tmp/v16_godot_clip_sweep.json
+CLIPS RESULT PASS 81 clips: 77 animated, 4 static poses, all finite

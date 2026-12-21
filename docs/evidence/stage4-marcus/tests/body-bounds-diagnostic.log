@@ -1,0 +1,22 @@
+21:00:10 | INFO: Data are loaded, start creating Blender stuff
+21:00:10 | INFO: Blender create Mesh node afro01
+21:00:10 | INFO: Blender create Mesh node eyebrow001
+21:00:10 | INFO: Blender create Mesh node eyelashes01
+21:00:10 | INFO: Blender create Mesh node high-poly
+21:00:10 | INFO: Blender create Mesh node male_casualsuit04
+21:00:10 | INFO: Blender create Mesh node shoes03
+21:00:10 | INFO: Blender create Mesh node teeth_base
+21:00:10 | INFO: Blender create Mesh node tongue01
+21:00:10 | INFO: Blender create Mesh node base.001
+21:00:11 | INFO: glTF import finished in 1.26s
+BOUNDS asset=game/assets/models/marcus_hero.glb blender=5.2.5 LTS meshes=10 weighted=9 unweighted=1
+BOUNDS mesh=Human.afro01 verts=2200 groups=52 dims=[0.188854, 0.243059, 0.211641] min=[-0.094427, -0.153552, 1.577794] max=[0.094427, 0.089507, 1.789435]
+BOUNDS mesh=Human.eyebrow001 verts=124 groups=52 dims=[0.114881, 0.032162, 0.008487] min=[-0.057441, -0.15683, 1.664486] max=[0.057441, -0.124668, 1.672973]
+BOUNDS mesh=Human.eyelashes01 verts=250 groups=52 dims=[0.09161, 0.017411, 0.012416] min=[-0.045805, -0.151341, 1.651025] max=[0.045805, -0.13393, 1.663441]
+BOUNDS mesh=Human.high-poly verts=1076 groups=52 dims=[0.087331, 0.028197, 0.030457] min=[-0.043666, -0.147148, 1.647474] max=[0.043666, -0.118951, 1.677932]
+BOUNDS mesh=Human.male_casualsuit04 verts=1852 groups=52 dims=[0.574303, 0.285151, 1.495788] min=[-0.287151, -0.150123, 0.053744] max=[0.287151, 0.135029, 1.549532]
+BOUNDS mesh=Human.shoes03 verts=2510 groups=52 dims=[0.473418, 0.28428, 0.235853] min=[-0.236709, -0.238501, -0.035662] max=[0.236709, 0.045779, 0.200191]
+BOUNDS mesh=Human.teeth_base verts=4494 groups=52 dims=[0.05988, 0.06292, 0.048559] min=[-0.02994, -0.148175, 1.554421] max=[0.02994, -0.085255, 1.602981]
+BOUNDS mesh=Human.tongue01 verts=253 groups=52 dims=[0.038909, 0.059082, 0.018568] min=[-0.019454, -0.144328, 1.581095] max=[0.019454, -0.085246, 1.599663]
+BOUNDS mesh=Human_export verts=9302 groups=52 dims=[1.240938, 0.516591, 0.870915] min=[-0.620469, -0.431666, 0.887144] max=[0.620469, 0.084925, 1.758059]
+BOUNDS mesh=Icosphere verts=42 groups=0 dims=[1.902116, 2.0, 2.0] min=[-0.951058, -1.0, -1.0] max=[0.951058, 1.0, 1.0]

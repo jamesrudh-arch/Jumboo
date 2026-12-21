@@ -49,51 +49,106 @@ def add_lights(night):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--asset", default="game/assets/models/marcus_ual.glb",
+                    help="GLB or Blender source file to render (supports isolated candidates)")
     ap.add_argument("--clip", default="Walk_Loop")
+    ap.add_argument("--bind-pose", action="store_true", help="render neutral armature transforms without playing an animation")
+    ap.add_argument("--show-only", default="", help="comma-separated mesh object names to render; other meshes are hidden")
+    ap.add_argument("--hide-mesh", action="append", default=[], help="mesh object name to hide (repeatable)")
+    ap.add_argument("--disable-armature", action="store_true", help="disable Armature modifiers for mesh-deformation isolation")
     ap.add_argument("--frame", type=float, default=0.35, help="fraction of clip length")
     ap.add_argument("--out", default="docs/evidence/character")
     ap.add_argument("--samples", type=int, default=40)
+    ap.add_argument("--lighting", choices=("day", "night", "both"), default="both")
+    ap.add_argument("--views", default="gameplay,close", help="comma-separated subset of gameplay,close")
+    ap.add_argument("--resolution", type=int, default=900)
     ap.add_argument("--tag", default="")
     args = ap.parse_args(sys.argv[1:])
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    rigged = os.path.join(ROOT, "game/assets/models/marcus_ual.glb")
-    bpy.ops.import_scene.gltf(filepath=rigged)
+    rigged = os.path.abspath(os.path.join(ROOT, args.asset))
+    if rigged.lower().endswith(".blend"):
+        bpy.ops.wm.open_mainfile(filepath=rigged)
+    else:
+        bpy.ops.import_scene.gltf(filepath=rigged)
     arms = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
     meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    if not arms or not meshes:
+        raise RuntimeError(f"asset has no armature or meshes: {rigged}")
     arm = arms[0]
-    body = max(meshes, key=lambda o: len(o.data.polygons))
+    wanted = {name.strip() for name in args.show_only.split(",") if name.strip()}
+    for mesh_obj in meshes:
+        hidden = (bool(wanted) and mesh_obj.name not in wanted) or mesh_obj.name in args.hide_mesh
+        mesh_obj.hide_render = hidden
+        if args.disable_armature:
+            for modifier in mesh_obj.modifiers:
+                if modifier.type == "ARMATURE":
+                    modifier.show_render = False
+                    modifier.show_viewport = False
+    visible_meshes = [o for o in meshes if not o.hide_render]
+    if not visible_meshes:
+        raise RuntimeError("mesh isolation selected no visible mesh")
+    body = max(visible_meshes, key=lambda o: len(o.data.polygons))
 
     act = None
-    for a in bpy.data.actions:
-        if args.clip in a.name:
-            act = a
-            break
-    if act is None:
-        print(f"POSE FAIL: clip {args.clip} not found")
-        return 2
+    if not args.bind_pose:
+        for a in bpy.data.actions:
+            if args.clip in a.name:
+                act = a
+                break
+        if act is None:
+            print(f"POSE FAIL: clip {args.clip} not found")
+            return 2
     if not arm.animation_data:
         arm.animation_data_create()
-    arm.animation_data.action = act
-    fr = act.frame_range
-    f = fr[0] + (fr[1] - fr[0]) * args.frame
-    bpy.context.scene.frame_set(int(f))
+    # GLB imports may leave an earlier action's unkeyed transforms in Blender's pose state. Mute all imported
+    # NLA tracks and explicitly restore neutral transforms before applying exactly one requested action.
+    for track in arm.animation_data.nla_tracks:
+        track.mute = True
+    arm.animation_data.action = None
+    for pb in arm.pose.bones:
+        pb.rotation_mode = "QUATERNION"
+        pb.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
+        pb.location = (0.0, 0.0, 0.0)
+        pb.scale = (1.0, 1.0, 1.0)
+    if args.bind_pose:
+        frame = 0
+        description = "neutral bind-pose"
+    else:
+        arm.animation_data.action = act
+        if act.slots:
+            arm.animation_data.action_slot = act.slots[0]
+        fr = act.frame_range
+        frame = int(fr[0] + (fr[1] - fr[0]) * args.frame)
+        description = f"clip={act.name} frame={frame} of {fr[0]:.0f}-{fr[1]:.0f}"
+    bpy.context.scene.frame_set(frame)
     bpy.context.view_layer.update()
-    print(f"POSE clip={act.name} frame={int(f)} of {fr[0]:.0f}-{fr[1]:.0f}")
+    print(f"POSE {description}")
 
-    # Character extents for framing.
+    # Use the union of every actual character mesh. The old renderer framed only Human_export (skin), whose
+    # bounds stop around the waist; that cropped the clothed legs and made close shots appear empty.
     dg = bpy.context.evaluated_depsgraph_get()
-    ev = body.evaluated_get(dg)
-    me = ev.to_mesh()
-    pts = [ev.matrix_world @ v.co for v in me.vertices]
-    ev.to_mesh_clear()
+    pts = []
+    for mesh_obj in visible_meshes:
+        if mesh_obj.name == "Icosphere":
+            continue
+        ev = mesh_obj.evaluated_get(dg)
+        me = ev.to_mesh()
+        pts.extend(ev.matrix_world @ v.co for v in me.vertices)
+        ev.to_mesh_clear()
+    if len(pts) < 1000:
+        raise RuntimeError(f"render bounds invalid: only {len(pts)} evaluated character vertices")
     zmin = min(p.z for p in pts)
     zmax = max(p.z for p in pts)
     h = zmax - zmin
+    minimum_h = 0.25 if wanted else 0.8
+    if h < minimum_h:
+        raise RuntimeError(f"render bounds invalid: visible mesh height only {h:.3f} m (< {minimum_h:.2f})")
     cx = (max(p.x for p in pts) + min(p.x for p in pts)) / 2
+    cy = (max(p.y for p in pts) + min(p.y for p in pts)) / 2
 
     # Ground plane so the feet have contact shadows.
-    bpy.ops.mesh.primitive_plane_add(size=14, location=(cx, 0, zmin - 0.002))
+    bpy.ops.mesh.primitive_plane_add(size=14, location=(cx, cy, zmin - 0.002))
     ground = bpy.context.active_object
     gm = bpy.data.materials.new("ground")
     gm.use_nodes = True
@@ -106,15 +161,21 @@ def main():
     sc.render.engine = "CYCLES"
     sc.cycles.device = "CPU"
     sc.cycles.samples = args.samples
-    sc.render.resolution_x = 900
-    sc.render.resolution_y = 900
+    sc.render.resolution_x = args.resolution
+    sc.render.resolution_y = args.resolution
     sc.render.film_transparent = False
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.look = "AgX - Medium High Contrast"
 
     tag = args.tag or args.clip
-    shots = [("gameplay", 3.4, 1.45, 0.95, 50.0), ("close", 1.9, 1.30, 1.20, 65.0)]
-    for night in (False, True):
+    all_shots = [("gameplay", max(3.2, h * 1.85), h * 0.76, h * 0.52, 50.0),
+                 ("close", max(1.55, h * 0.88), h * 0.91, h * 0.86, 65.0)]
+    requested_views = {x.strip() for x in args.views.split(",") if x.strip()}
+    shots = [x for x in all_shots if x[0] in requested_views]
+    if not shots:
+        raise RuntimeError(f"no requested camera views matched: {requested_views}")
+    lighting = [False, True] if args.lighting == "both" else [args.lighting == "night"]
+    for night in lighting:
         add_lights(night)
         setup_world(night)
         for name, dist, cam_z, look_z, lens in shots:
@@ -122,9 +183,11 @@ def main():
             cam_data.lens = lens
             cam = bpy.data.objects.new("cam", cam_data)
             bpy.context.scene.collection.objects.link(cam)
-            cam.location = (cx + dist * 0.62, -dist * 0.78, zmin + cam_z)
-            d = Vector((cx, 0, zmin + look_z)) - cam.location
+            cam.location = (cx + dist * 0.62, cy - dist * 0.78, zmin + cam_z)
+            d = Vector((cx, cy, zmin + look_z)) - cam.location
             cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+            print(f"POSECAM shot={name} resolution={args.resolution}x{args.resolution} position={tuple(round(v, 3) for v in cam.location)} "
+                  f"target={tuple(round(v, 3) for v in (cx, cy, zmin + look_z))}")
             sc.camera = cam
             mode = "night" if night else "day"
             path = os.path.join(ROOT, args.out, f"marcus_{tag}_{name}_{mode}.png")

@@ -1,0 +1,30 @@
+00:00.457  blend            | Read blend: "/home/user/Jumboo/game/assets/source_blend/marcus_sourced.blend"
+BLENDER 5.2.5 LTS background= True
+OPEN_BLEND {'FINISHED'} 725814
+SCENE objects= 2 meshes= 2 armatures= 0 actions= 0
+SOURCE_MESH Marcus verts 14144 faces 14022 mats ['marcus_skin', 'marcus_cloth', 'marcus_boot', 'marcus_sclera', 'marcus_iris', 'marcus_teeth', 'marcus_tongue', 'marcus_hair'] groups 0 arm_mods [] shape_keys 0
+SOURCE_MESH marcus_col verts 24 faces 14 mats ['proxy_mat'] groups 0 arm_mods [] shape_keys 0
+SOURCE_ACTIONS []
+20:54:11 | INFO: Data are loaded, start creating Blender stuff
+20:54:11 | INFO: Blender create Mesh node afro01
+20:54:11 | INFO: Blender create Mesh node eyebrow001
+20:54:11 | INFO: Blender create Mesh node eyelashes01
+20:54:11 | INFO: Blender create Mesh node high-poly
+20:54:11 | INFO: Blender create Mesh node male_casualsuit04
+20:54:11 | INFO: Blender create Mesh node shoes03
+20:54:11 | INFO: Blender create Mesh node teeth_base
+20:54:11 | INFO: Blender create Mesh node tongue01
+20:54:11 | INFO: Blender create Mesh node base.001
+20:54:12 | INFO: glTF import finished in 1.22s
+GLB_RIG Armature bones 52 names ['mixamorig:Hips', 'mixamorig:LeftUpLeg', 'mixamorig:LeftLeg', 'mixamorig:LeftFoot', 'mixamorig:LeftToeBase', 'mixamorig:RightUpLeg', 'mixamorig:RightLeg', 'mixamorig:RightFoot', 'mixamorig:RightToeBase', 'mixamorig:Spine', 'mixamorig:Spine1', 'mixamorig:Spine2', 'mixamorig:LeftShoulder', 'mixamorig:LeftArm', 'mixamorig:LeftForeArm', 'mixamorig:LeftHand', 'mixamorig:LeftHandIndex1', 'mixamorig:LeftHandIndex2', 'mixamorig:LeftHandIndex3', 'mixamorig:LeftHandMiddle1', 'mixamorig:LeftHandMiddle2', 'mixamorig:LeftHandMiddle3', 'mixamorig:LeftHandPinky1', 'mixamorig:LeftHandPinky2', 'mixamorig:LeftHandPinky3', 'mixamorig:LeftHandRing1', 'mixamorig:LeftHandRing2', 'mixamorig:LeftHandRing3', 'mixamorig:LeftHandThumb1', 'mixamorig:LeftHandThumb2', 'mixamorig:LeftHandThumb3', 'mixamorig:Neck', 'mixamorig:Head', 'mixamorig:RightShoulder', 'mixamorig:RightArm', 'mixamorig:RightForeArm', 'mixamorig:RightHand', 'mixamorig:RightHandIndex1', 'mixamorig:RightHandIndex2', 'mixamorig:RightHandIndex3', 'mixamorig:RightHandMiddle1', 'mixamorig:RightHandMiddle2', 'mixamorig:RightHandMiddle3', 'mixamorig:RightHandPinky1', 'mixamorig:RightHandPinky2', 'mixamorig:RightHandPinky3', 'mixamorig:RightHandRing1', 'mixamorig:RightHandRing2', 'mixamorig:RightHandRing3', 'mixamorig:RightHandThumb1', 'mixamorig:RightHandThumb2', 'mixamorig:RightHandThumb3']
+GLB_MESH Human.afro01 v 2200 f 2192 mats ['M_afro01'] groups 52 shape_keys 0
+GLB_MESH Human.eyebrow001 v 124 f 192 mats ['M_eyebrow001'] groups 52 shape_keys 0
+GLB_MESH Human.eyelashes01 v 250 f 368 mats ['M_eyelashes01'] groups 52 shape_keys 0
+GLB_MESH Human.high-poly v 1076 f 2040 mats ['M_iris'] groups 52 shape_keys 0
+GLB_MESH Human.male_casualsuit04 v 1852 f 3298 mats ['M_male_casualsuit04'] groups 52 shape_keys 0
+GLB_MESH Human.shoes03 v 2510 f 4160 mats ['M_shoes03'] groups 52 shape_keys 0
+GLB_MESH Human.teeth_base v 4494 f 7120 mats ['Human.teeth_base'] groups 52 shape_keys 0
+GLB_MESH Human.tongue01 v 253 f 448 mats ['M_tongue01'] groups 52 shape_keys 0
+GLB_MESH Human_export v 9302 f 17092 mats ['M_skin'] groups 52 shape_keys 35
+GLB_MESH Icosphere v 42 f 80 mats [] groups 0 shape_keys 0
+GLB_ACTIONS 46 ['ual_A_TPose', 'ual_Crouch_Fwd_Loop', 'ual_Crouch_Idle_Loop', 'ual_Dance_Loop', 'ual_Death01', 'ual_Driving_Loop', 'ual_Fixing_Kneeling', 'ual_Hit_Chest', 'ual_Hit_Head', 'ual_Idle_Loop', 'ual_Idle_Talking_Loop', 'ual_Idle_Torch_Loop', 'ual_Interact', 'ual_Jog_Fwd_Loop', 'ual_Jump_Land', 'ual_Jump_Loop', 'ual_Jump_Start', 'ual_PickUp_Table', 'ual_Pistol_Aim_Down', 'ual_Pistol_Aim_Neutral', 'ual_Pistol_Aim_Up', 'ual_Pistol_Idle_Loop', 'ual_Pistol_Reload', 'ual_Pistol_Shoot', 'ual_Punch_Cross', 'ual_Punch_Enter', 'ual_Punch_Jab', 'ual_Push_Loop', 'ual_Roll', 'ual_Roll_RM', 'ual_Sitting_Enter', 'ual_Sitting_Exit', 'ual_Sitting_Idle_Loop', 'ual_Sitting_Talking_Loop', 'ual_Spell_Simple_Enter', 'ual_Spell_Simple_Exit', 'ual_Spell_Simple_Idle_Loop', 'ual_Spell_Simple_Shoot', 'ual_Sprint_Loop', 'ual_Swim_Fwd_Loop', 'ual_Swim_Idle_Loop', 'ual_Sword_Attack', 'ual_Sword_Attack_RM', 'ual_Sword_Idle', 'ual_Walk_Formal_Loop', 'ual_Walk_Loop']

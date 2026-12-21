@@ -1,0 +1,220 @@
+{
+  "asset": "game/assets/models/marcus_hero.glb",
+  "blender": "5.2.5 LTS",
+  "coordinate_units": "metres (Blender scene units after glTF import)",
+  "mesh_count": 10,
+  "weighted_mesh_count": 9,
+  "unweighted_mesh_count": 1,
+  "meshes": [
+    {
+      "name": "Human.afro01",
+      "vertex_count": 2200,
+      "vertex_group_count": 52,
+      "bounds_min_xyz_m": [
+        -0.094427,
+        -0.153552,
+        1.577794
+      ],
+      "bounds_max_xyz_m": [
+        0.094427,
+        0.089507,
+        1.789435
+      ],
+      "dimensions_xyz_m": [
+        0.188854,
+        0.243059,
+        0.211641
+      ],
+      "imported_helper_candidate": false
+    },
+    {
+      "name": "Human.eyebrow001",
+      "vertex_count": 124,
+      "vertex_group_count": 52,
+      "bounds_min_xyz_m": [
+        -0.057441,
+        -0.15683,
+        1.664486
+      ],
+      "bounds_max_xyz_m": [
+        0.057441,
+        -0.124668,
+        1.672973
+      ],
+      "dimensions_xyz_m": [
+        0.114881,
+        0.032162,
+        0.008487
+      ],
+      "imported_helper_candidate": false
+    },
+    {
+      "name": "Human.eyelashes01",
+      "vertex_count": 250,
+      "vertex_group_count": 52,
+      "bounds_min_xyz_m": [
+        -0.045805,
+        -0.151341,
+        1.651025
+      ],
+      "bounds_max_xyz_m": [
+        0.045805,
+        -0.13393,
+        1.663441
+      ],
+      "dimensions_xyz_m": [
+        0.09161,
+        0.017411,
+        0.012416
+      ],
+      "imported_helper_candidate": false
+    },
+    {
+      "name": "Human.high-poly",
+      "vertex_count": 1076,
+      "vertex_group_count": 52,
+      "bounds_min_xyz_m": [
+        -0.043666,
+        -0.147148,
+        1.647474
+      ],
+      "bounds_max_xyz_m": [
+        0.043666,
+        -0.118951,
+        1.677932
+      ],
+      "dimensions_xyz_m": [
+        0.087331,
+        0.028197,
+        0.030457
+      ],
+      "imported_helper_candidate": false
+    },
+    {
+      "name": "Human.male_casualsuit04",
+      "vertex_count": 1852,
+      "vertex_group_count": 52,
+      "bounds_min_xyz_m": [
+        -0.287151,
+        -0.150123,
+        0.053744
+      ],
+      "bounds_max_xyz_m": [
+        0.287151,
+        0.135029,
+        1.549532
+      ],
+      "dimensions_xyz_m": [
+        0.574303,
+        0.285151,
+        1.495788
+      ],
+      "imported_helper_candidate": false
+    },
+    {
+      "name": "Human.shoes03",
+      "vertex_count": 2510,
+      "vertex_group_count": 52,
+      "bounds_min_xyz_m": [
+        -0.236709,
+        -0.238501,
+        -0.035662
+      ],
+      "bounds_max_xyz_m": [
+        0.236709,
+        0.045779,
+        0.200191
+      ],
+      "dimensions_xyz_m": [
+        0.473418,
+        0.28428,
+        0.235853
+      ],
+      "imported_helper_candidate": false
+    },
+    {
+      "name": "Human.teeth_base",
+      "vertex_count": 4494,
+      "vertex_group_count": 52,
+      "bounds_min_xyz_m": [
+        -0.02994,
+        -0.148175,
+        1.554421
+      ],
+      "bounds_max_xyz_m": [
+        0.02994,
+        -0.085255,
+        1.602981
+      ],
+      "dimensions_xyz_m": [
+        0.05988,
+        0.06292,
+        0.048559
+      ],
+      "imported_helper_candidate": false
+    },
+    {
+      "name": "Human.tongue01",
+      "vertex_count": 253,
+      "vertex_group_count": 52,
+      "bounds_min_xyz_m": [
+        -0.019454,
+        -0.144328,
+        1.581095
+      ],
+      "bounds_max_xyz_m": [
+        0.019454,
+        -0.085246,
+        1.599663
+      ],
+      "dimensions_xyz_m": [
+        0.038909,
+        0.059082,
+        0.018568
+      ],
+      "imported_helper_candidate": false
+    },
+    {
+      "name": "Human_export",
+      "vertex_count": 9302,
+      "vertex_group_count": 52,
+      "bounds_min_xyz_m": [
+        -0.620469,
+        -0.431666,
+        0.887144
+      ],
+      "bounds_max_xyz_m": [
+        0.620469,
+        0.084925,
+        1.758059
+      ],
+      "dimensions_xyz_m": [
+        1.240938,
+        0.516591,
+        0.870915
+      ],
+      "imported_helper_candidate": false
+    },
+    {
+      "name": "Icosphere",
+      "vertex_count": 42,
+      "vertex_group_count": 0,
+      "bounds_min_xyz_m": [
+        -0.951058,
+        -1.0,
+        -1.0
+      ],
+      "bounds_max_xyz_m": [
+        0.951058,
+        1.0,
+        1.0
+      ],
+      "dimensions_xyz_m": [
+        1.902116,
+        2.0,
+        2.0
+      ],
+      "imported_helper_candidate": true
+    }
+  ]
+}

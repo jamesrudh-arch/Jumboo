@@ -29,6 +29,8 @@ tools/godot_web/game.pck
 blender/renders/
 
 # ---- Scratch and tooling --------------------------------------------------
+# Locally provisioned Blender/Godot toolchains and source builds are not project deliverables.
+.tools/
 __pycache__/
 *.pyc
 .venv/
