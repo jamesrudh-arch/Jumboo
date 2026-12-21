@@ -49,6 +49,8 @@ def add_lights(night):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--asset", default="game/assets/models/marcus_ual.glb",
+                    help="GLB to render (supports temporary candidate assets)")
     ap.add_argument("--clip", default="Walk_Loop")
     ap.add_argument("--frame", type=float, default=0.35, help="fraction of clip length")
     ap.add_argument("--out", default="docs/evidence/character")
@@ -57,7 +59,7 @@ def main():
     args = ap.parse_args(sys.argv[1:])
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    rigged = os.path.join(ROOT, "game/assets/models/marcus_ual.glb")
+    rigged = os.path.abspath(os.path.join(ROOT, args.asset))
     bpy.ops.import_scene.gltf(filepath=rigged)
     arms = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
     meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
@@ -74,26 +76,48 @@ def main():
         return 2
     if not arm.animation_data:
         arm.animation_data_create()
+    # GLB imports may leave an earlier action's unkeyed transforms in Blender's pose state. Mute all imported
+    # NLA tracks and explicitly restore neutral transforms before applying exactly one requested action.
+    for track in arm.animation_data.nla_tracks:
+        track.mute = True
+    arm.animation_data.action = None
+    for pb in arm.pose.bones:
+        pb.rotation_mode = "QUATERNION"
+        pb.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
+        pb.location = (0.0, 0.0, 0.0)
+        pb.scale = (1.0, 1.0, 1.0)
     arm.animation_data.action = act
+    if act.slots:
+        arm.animation_data.action_slot = act.slots[0]
     fr = act.frame_range
     f = fr[0] + (fr[1] - fr[0]) * args.frame
     bpy.context.scene.frame_set(int(f))
     bpy.context.view_layer.update()
     print(f"POSE clip={act.name} frame={int(f)} of {fr[0]:.0f}-{fr[1]:.0f}")
 
-    # Character extents for framing.
+    # Use the union of every actual character mesh. The old renderer framed only Human_export (skin), whose
+    # bounds stop around the waist; that cropped the clothed legs and made close shots appear empty.
     dg = bpy.context.evaluated_depsgraph_get()
-    ev = body.evaluated_get(dg)
-    me = ev.to_mesh()
-    pts = [ev.matrix_world @ v.co for v in me.vertices]
-    ev.to_mesh_clear()
+    pts = []
+    for mesh_obj in meshes:
+        if mesh_obj.name == "Icosphere":
+            continue
+        ev = mesh_obj.evaluated_get(dg)
+        me = ev.to_mesh()
+        pts.extend(ev.matrix_world @ v.co for v in me.vertices)
+        ev.to_mesh_clear()
+    if len(pts) < 1000:
+        raise RuntimeError(f"render bounds invalid: only {len(pts)} evaluated character vertices")
     zmin = min(p.z for p in pts)
     zmax = max(p.z for p in pts)
     h = zmax - zmin
+    if h < 0.8:
+        raise RuntimeError(f"render bounds invalid: character height only {h:.3f} m")
     cx = (max(p.x for p in pts) + min(p.x for p in pts)) / 2
+    cy = (max(p.y for p in pts) + min(p.y for p in pts)) / 2
 
     # Ground plane so the feet have contact shadows.
-    bpy.ops.mesh.primitive_plane_add(size=14, location=(cx, 0, zmin - 0.002))
+    bpy.ops.mesh.primitive_plane_add(size=14, location=(cx, cy, zmin - 0.002))
     ground = bpy.context.active_object
     gm = bpy.data.materials.new("ground")
     gm.use_nodes = True
@@ -113,7 +137,8 @@ def main():
     sc.view_settings.look = "AgX - Medium High Contrast"
 
     tag = args.tag or args.clip
-    shots = [("gameplay", 3.4, 1.45, 0.95, 50.0), ("close", 1.9, 1.30, 1.20, 65.0)]
+    shots = [("gameplay", max(3.2, h * 1.85), h * 0.76, h * 0.52, 50.0),
+             ("close", max(1.55, h * 0.88), h * 0.91, h * 0.86, 65.0)]
     for night in (False, True):
         add_lights(night)
         setup_world(night)
@@ -122,9 +147,11 @@ def main():
             cam_data.lens = lens
             cam = bpy.data.objects.new("cam", cam_data)
             bpy.context.scene.collection.objects.link(cam)
-            cam.location = (cx + dist * 0.62, -dist * 0.78, zmin + cam_z)
-            d = Vector((cx, 0, zmin + look_z)) - cam.location
+            cam.location = (cx + dist * 0.62, cy - dist * 0.78, zmin + cam_z)
+            d = Vector((cx, cy, zmin + look_z)) - cam.location
             cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+            print(f"POSECAM shot={name} resolution=900x900 position={tuple(round(v, 3) for v in cam.location)} "
+                  f"target={tuple(round(v, 3) for v in (cx, cy, zmin + look_z))}")
             sc.camera = cam
             mode = "night" if night else "day"
             path = os.path.join(ROOT, args.out, f"marcus_{tag}_{name}_{mode}.png")
