@@ -56,6 +56,8 @@ def main():
     ap.add_argument("--show-only", default="", help="comma-separated mesh object names to render; other meshes are hidden")
     ap.add_argument("--hide-mesh", action="append", default=[], help="mesh object name to hide (repeatable)")
     ap.add_argument("--disable-armature", action="store_true", help="disable Armature modifiers for mesh-deformation isolation")
+    ap.add_argument("--disable-armature-mesh", action="append", default=[],
+                    help="disable only a named mesh's Armature modifier (repeatable; keeps mesh visible)")
     ap.add_argument("--frame", type=float, default=0.35, help="fraction of clip length")
     ap.add_argument("--out", default="docs/evidence/character")
     ap.add_argument("--samples", type=int, default=40)
@@ -77,10 +79,13 @@ def main():
         raise RuntimeError(f"asset has no armature or meshes: {rigged}")
     arm = arms[0]
     wanted = {name.strip() for name in args.show_only.split(",") if name.strip()}
+    unknown_isolation = set(args.disable_armature_mesh) - {o.name for o in meshes}
+    if unknown_isolation:
+        raise RuntimeError(f"unknown meshes for armature isolation: {sorted(unknown_isolation)}")
     for mesh_obj in meshes:
         hidden = (bool(wanted) and mesh_obj.name not in wanted) or mesh_obj.name in args.hide_mesh
         mesh_obj.hide_render = hidden
-        if args.disable_armature:
+        if args.disable_armature or mesh_obj.name in args.disable_armature_mesh:
             for modifier in mesh_obj.modifiers:
                 if modifier.type == "ARMATURE":
                     modifier.show_render = False
