@@ -1,0 +1,7 @@
+qualification_date=2026-11-27 (Arena task date, UTC)
+sandbox_clock_observed=2026-12-23T23:13:42Z (inconsistent with Arena task date; not used as an acceptance timestamp)
+Godot=4.7.2.stable.custom_build
+browser=Chromium via Playwright + @sparticuz/chromium (headless WebGL 2, SwiftShader)
+export=Web Recovery, debug, temporary artifact .tools/visual-qualification/public/M01-acceptance-v4.html
+browser_probe=3 captures; load + short early interaction only; not full mission; not 8 minutes; no verified audio output
+headless_regression=PLAYERPATH RESULT PASS checks=78 failures=0

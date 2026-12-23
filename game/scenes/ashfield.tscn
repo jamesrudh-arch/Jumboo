@@ -193,7 +193,8 @@ once_only = false
 world_event = "footprint"
 
 [node name="FlatDoor" type="Node3D" parent="." groups=["interactable"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.0, 1.1, -30.0)
+; Street-facing interaction anchor stays in navigable space outside the solid terrace frontage.
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.0, 1.1, -30.0)
 script = ExtResource("4_interact")
 prompt_text = "Enter the collection flat"
 mission_number = 1

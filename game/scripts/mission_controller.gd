@@ -97,9 +97,58 @@ func _on_npc_spoken(_npc: Node, key: String) -> void:
 		on_world_event(key)
 
 
+## The player and interactable both consult this gate, so out-of-order objects have no prompt and a
+## direct world-event delivery cannot bypass the authored sequence.
+func can_interact_objective(index: int) -> bool:
+	return index >= 0 and index < OBJECTIVE_KEYS.size() and index == current_objective
+
+
+func can_interact_world_event(key: String, index: int, source_id: String) -> bool:
+	if not can_interact_objective(index):
+		return false
+	if key.begins_with("found_"):
+		return not bool(state.get(key, false))
+	if key == "footprint":
+		return not _footprint_sources.has(source_id)
+	return true
+
+
+func has_mags_decision() -> bool:
+	return (runtime != null and runtime.decisions.has(MISSION)) \
+		or bool(state["mags_protected"]) or bool(state["mags_exposed"])
+
+
+func can_interact_npc(key: String) -> bool:
+	match key:
+		"talk_mags":
+			return current_objective == 2 and not has_mags_decision()
+		"talk_calloway":
+			return current_objective == 2 and has_mags_decision() \
+				and not bool(state["calloway_witness"])
+		_:
+			return true
+
+
+func _world_event_is_in_order(key: String) -> bool:
+	if key.begins_with("found_"):
+		return current_objective == 0
+	if key.begins_with("footprint"):
+		return current_objective == 1
+	match key:
+		"talk_mags":
+			return can_interact_npc(key)
+		"talk_calloway":
+			return can_interact_npc(key)
+		"reach_flat":
+			return can_interact_objective(3)
+	return true
+
+
 ## Called by interactables with a stable key, so world objects drive the mission rather than the mission
 ## polling the world.
 func on_world_event(key: String, payload: Dictionary = {}) -> void:
+	if not _world_event_is_in_order(key):
+		return
 	match key:
 		"found_latch":
 			state["found_latch"] = true
@@ -120,7 +169,9 @@ func on_world_event(key: String, payload: Dictionary = {}) -> void:
 		_ when key.begins_with("footprint"):
 			# Count DISTINCT footprint objects. Keys arrive as "footprint:<id>" so pressing the same print
 			# twice cannot satisfy an objective that requires three separate traces.
-			var src: int = int(payload.get("source_id", -1))
+			var src := str(payload.get("source_id", ""))
+			if src.is_empty():
+				return
 			if not _footprint_sources.has(src):
 				_footprint_sources[src] = true
 				state["footprints_traced"] = int(state["footprints_traced"]) + 1
@@ -154,8 +205,8 @@ func _check_search() -> void:
 ## closes a lead and preserves trust; exposing her opens the lead and raises heat. Both are recorded as
 ## flags the rest of the campaign reads.
 func _open_mags_choice() -> void:
-	if runtime and runtime.decisions.has(MISSION):
-		return  # a saved branch is terminal; never reopen the same decision
+	if current_objective != 2 or has_mags_decision():
+		return  # the decision is available only after both investigation objectives and is terminal
 	phase = "decision_mags"
 	emit_signal("phase_changed", phase)
 	_ask("Mags",
@@ -167,30 +218,36 @@ func _open_mags_choice() -> void:
 
 
 func choose_protect_mags() -> void:
-	if bool(state["mags_exposed"]):
-		return  # the choice is irreversible, as V10 requires
+	if current_objective != 2 or has_mags_decision():
+		return  # first decision wins; repeated or conflicting input has no consequence
+	if runtime and not runtime.record_decision(MISSION, "protect_mags"):
+		return
 	state["mags_protected"] = true
 	if runtime:
 		runtime.flags["m01_mags_protected"] = true
-		runtime.record_decision(MISSION, "protect_mags")
 	emit_signal("consequence", "mags_protected")
+	phase = "question_calloway"
+	emit_signal("phase_changed", phase)
 	_say("Marcus", "Your name stays out of it. But you tell me what he asked.")
 	_say("Mags", "He wanted the route times. The van comes Tuesdays.")
-	_complete(2)
+	save_checkpoint()
 
 
 func choose_expose_mags() -> void:
-	if bool(state["mags_protected"]):
+	if current_objective != 2 or has_mags_decision():
+		return  # first decision wins; repeated or conflicting input has no consequence
+	if runtime and not runtime.record_decision(MISSION, "expose_mags"):
 		return
 	state["mags_exposed"] = true
 	if runtime:
 		runtime.flags["m01_mags_exposed"] = true
 		runtime.flags["local_heat"] = int(runtime.flags.get("local_heat", 0)) + 1
-		runtime.record_decision(MISSION, "expose_mags")
 	emit_signal("consequence", "mags_exposed")
+	phase = "question_calloway"
+	emit_signal("phase_changed", phase)
 	_say("Marcus", "Calloway. You talk to me or I give your name to the collectors.")
 	_say("Mags", "You're just like them.")
-	_complete(2)
+	save_checkpoint()
 
 
 func _open_calloway() -> void:
@@ -215,8 +272,9 @@ func on_dialogue_choice(option: String) -> void:
 # ------------------------------------------------------------------ objectives
 
 func _complete(index: int) -> void:
-	# Objectives complete in authored order; re-completing a finished one is a no-op.
-	if index < current_objective:
+	# Objectives complete in authored order. Neither a repeated event nor a later objective can skip the
+	# player's current step.
+	if index != current_objective:
 		return
 	if runtime:
 		# M01's authored sequence has four clauses; mark the matching objective index done.
@@ -291,21 +349,25 @@ func save_checkpoint() -> void:
 		"phase": phase,
 		"current_objective": current_objective,
 		"state": state,
+		"footprint_sources": _footprint_sources.keys(),
 		"mission_state": runtime.save_state() if runtime else {},
 	}
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f == null:
 		push_warning("M01: could not write checkpoint")
 		return
-	f.store_string(JSON.stringify(payload))
+	var serialized := JSON.stringify(payload)
+	f.store_string(serialized)
 	f.close()
+	print("[M01_CHECKPOINT] action=save path=%s data=%s" % [SAVE_PATH, serialized])
 	emit_signal("checkpoint_saved", phase)
 
 
 func load_checkpoint() -> bool:
 	if not FileAccess.file_exists(SAVE_PATH):
 		return false
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	var serialized := FileAccess.get_file_as_string(SAVE_PATH)
+	var parsed = JSON.parse_string(serialized)
 	if parsed == null or typeof(parsed) != TYPE_DICTIONARY:
 		return false
 	if int(parsed.get("version", 0)) != 1:
@@ -324,8 +386,28 @@ func load_checkpoint() -> bool:
 				state[k] = bool(st[k])
 			else:
 				state[k] = st[k]
+	_footprint_sources.clear()
+	var saved_sources = parsed.get("footprint_sources", [])
+	if saved_sources is Array:
+		for source in saved_sources:
+			_footprint_sources[String(source)] = true
+	if current_objective == 1:
+		# Older partial-route checkpoints did not preserve trace identities. Discard their unprovable partial
+		# count rather than letting a previously traced mark be reused to skip the route investigation.
+		state["footprints_traced"] = _footprint_sources.size()
 	if runtime:
 		runtime.load_from_state(parsed.get("mission_state", {}))
+	# Pre-gate v1 checkpoints marked the witness objective complete immediately after Mags. Migrate a save
+	# that has a Mags decision but no Calloway witness back to the still-required two-witness step.
+	if current_objective >= 3 and has_mags_decision() and not bool(state["calloway_witness"]):
+		current_objective = 2
+		phase = "question_calloway"
+		if runtime:
+			var saved_objectives: Array = runtime.objectives.get(MISSION, [])
+			if saved_objectives.size() > 2:
+				saved_objectives[2] = false
+				runtime.objectives[MISSION] = saved_objectives
+	print("[M01_CHECKPOINT] action=load path=%s data=%s" % [SAVE_PATH, serialized])
 	emit_signal("phase_changed", phase)
 	return true
 

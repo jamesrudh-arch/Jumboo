@@ -107,9 +107,12 @@ func _run() -> void:
 	_check(String(rt.decisions.get(1, "")) == "protect_mags", "decision recorded",
 		str(rt.decisions))
 	_check(bool(mc.state["mags_protected"]), "protecting Mags sets its consequence")
-	_check(int(mc.current_objective) == 3, "decision completes objective 2",
+	_check(int(mc.current_objective) == 2, "Mags decision alone does not complete the two-witness objective",
 		"objective=%d" % int(mc.current_objective))
 	_press(inst, "NPC_Calloway", player)
+	_check(int(mc.current_objective) == 3 and bool(mc.state["calloway_witness"]),
+		"questioning Calloway completes objective 2 in order",
+		"objective=%d witness=%s" % [int(mc.current_objective), str(mc.state["calloway_witness"])])
 
 	# Objective 3: the flat.
 	_press(inst, "FlatDoor", player)

@@ -128,9 +128,14 @@ func objectives_done(number: int) -> bool:
 ## Records the player's choice for a mission. V10 gives every mission exactly one decision point, so a
 ## mission cannot complete without one recorded - that is what makes the choice meaningful rather than
 ## decorative.
-func record_decision(number: int, option: String) -> void:
+func record_decision(number: int, option: String) -> bool:
+	# Decisions are terminal campaign facts. Repeating the same input is a no-op; a later caller can never
+	# replace the first recorded branch with another option.
+	if decisions.has(number) or option.strip_edges().is_empty():
+		return false
 	decisions[number] = option
 	emit_signal("decision_recorded", number, option)
+	return true
 
 
 func finish(number: int) -> Dictionary:

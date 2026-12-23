@@ -1,12 +1,11 @@
 extends SceneTree
-## Runtime-facing input/focus/interact smoke test for the actual Ashfield scene.
-## This complements, but does not replace, the M01 mission acceptance suite: it verifies that a gameplay
-## action moves the real CharacterBody3D and that the real player's interaction signal reaches the HUD,
-## which dispatches the world event to the mission controller. No objective helper is called directly.
+## End-to-end engine-input path through M01's investigation, Mags choice UI, production checkpoint,
+## scene reload, repeat-interaction rejection, Calloway, and the collection flat.
 
 const CKPT := "user://m01_checkpoint.json"
 var checks := 0
 var failures := 0
+
 
 func _check(ok: bool, label: String, detail := "") -> void:
 	checks += 1
@@ -16,8 +15,6 @@ func _check(ok: bool, label: String, detail := "") -> void:
 		failures += 1
 		print("PLAYERPATH FAIL ", label, " ", detail)
 
-func _initialize() -> void:
-	call_deferred("_run")
 
 func _send_key(physical_key: Key, pressed: bool) -> void:
 	var event := InputEventKey.new()
@@ -27,185 +24,344 @@ func _send_key(physical_key: Key, pressed: bool) -> void:
 	Input.parse_input_event(event)
 
 
-func _walk_to_mags(scene: Node) -> CharacterBody3D:
-	for i in 45:
-		await physics_frame
-	var player: CharacterBody3D = scene.get_node("Player")
-	var dialogue: Node = scene.get_node("Dialogue")
-	# Advance the authored opening lines using the same E key event the player uses in-game.
-	for i in 6:
+func _advance_dialogue(dialogue: Node) -> void:
+	for _i in 12:
 		if not dialogue.is_active():
-			break
+			return
 		_send_key(KEY_E, true)
 		await process_frame
 		_send_key(KEY_E, false)
 		await process_frame
-	_check(not dialogue.is_active(), "opening dialogue advances via dispatched interact input")
-	var start := player.global_position
-	_send_key(KEY_W, true)
-	for i in 24:
-		await physics_frame
-	_send_key(KEY_W, false)
-	for i in 3:
-		await physics_frame
-	var moved := start.distance_to(player.global_position)
-	_check(moved > 0.15, "move_forward moves live player body", "distance=%0.3f" % moved)
-	_check(player.current_focus() == null, "out-of-range world object is not focused")
 
-	# Walk to Mags with engine-dispatched S+D inputs from her authored approach; no teleporting the
-	# player or invoking interaction functions. This proves movement and target detection compose.
+
+func _walk_to(player: CharacterBody3D, destination: Vector3) -> float:
+	var pivot: Node3D = player.get_node("CameraPivot")
+	for _attempt in 220:
+		var delta := destination - player.global_position
+		delta.y = 0.0
+		if delta.length() <= 1.45:
+			break
+		var basis := pivot.global_transform.basis
+		var forward := -basis.z
+		var right := basis.x
+		forward.y = 0.0
+		right.y = 0.0
+		forward = forward.normalized()
+		right = right.normalized()
+		var fwd_amount := delta.dot(forward)
+		var right_amount := delta.dot(right)
+		var keys: Array[Key] = []
+		if fwd_amount > 0.1:
+			keys.append(KEY_W)
+		elif fwd_amount < -0.1:
+			keys.append(KEY_S)
+		if right_amount > 0.1:
+			keys.append(KEY_D)
+		elif right_amount < -0.1:
+			keys.append(KEY_A)
+		for key in keys:
+			_send_key(key, true)
+		for _frame in 8:
+			await physics_frame
+		for key in keys:
+			_send_key(key, false)
+		for _frame in 2:
+			await physics_frame
+	for _frame in 4:
+		await physics_frame
+	var remaining := destination - player.global_position
+	remaining.y = 0.0
+	return remaining.length()
+
+
+func _walk_to_node(player: CharacterBody3D, target: Node3D, label: String) -> bool:
+	var distance := await _walk_to(player, target.global_position)
+	for _frame in 4:
+		await physics_frame
+	var reached: bool = distance <= 2.2 and player.current_focus() == target
+	_check(reached, "engine input reaches/focuses " + label,
+		"distance=%.3f focus=%s player=%s target=%s" % [
+			distance, str(player.current_focus()), str(player.global_position), str(target.global_position)])
+	return reached
+
+
+func _interact_node(player: CharacterBody3D, scene: Node, target: Node3D, label: String) -> bool:
+	if not await _walk_to_node(player, target, label):
+		return false
+	_send_key(KEY_E, true)
+	await process_frame
+	_send_key(KEY_E, false)
+	for _frame in 5:
+		await physics_frame
+	await _advance_dialogue(scene.get_node("Dialogue"))
+	return true
+
+
+func _fresh_scene(packed: PackedScene) -> Node:
+	if FileAccess.file_exists(CKPT):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(CKPT))
+	print("PLAYERPATH FRESH_SAVE path=%s absent=%s" % [CKPT, str(not FileAccess.file_exists(CKPT))])
+	var scene := packed.instantiate()
+	root.add_child(scene)
+	for _frame in 45:
+		await physics_frame
+	return scene
+
+
+func _complete_investigation_via_input(scene: Node) -> CharacterBody3D:
+	var player: CharacterBody3D = scene.get_node("Player")
+	var dialogue: Node = scene.get_node("Dialogue")
+	await _advance_dialogue(dialogue)
+	var search_names := ["Interact_Latch", "Interact_Drawers", "Interact_Phone", "Interact_Receipt"]
+	for node_name in search_names:
+		await _interact_node(player, scene, scene.get_node(node_name), node_name)
+	var mission: Node = scene.get_node("Mission")
+	_check(int(mission.current_objective) == 1, "four player-driven search interactions complete objective 1",
+		"objective=%d" % int(mission.current_objective))
 	var mags: Node3D = scene.get_node("NPC_Mags")
-	_send_key(KEY_S, true)
-	_send_key(KEY_D, true)
-	for i in 85:
+	await _walk_to(player, mags.global_position + Vector3(-2.2, 0.0, 0.0))
+	for _frame in 4:
 		await physics_frame
-	_send_key(KEY_S, false)
-	_send_key(KEY_D, false)
-	_send_key(KEY_S, true)
-	for i in 32:
-		await physics_frame
-	_send_key(KEY_S, false)
-	for i in 4:
-		await physics_frame
-	var mags_distance := player.global_position.distance_to(mags.global_position)
-	_check(mags_distance <= 2.6 and player.current_focus() == mags,
-		"engine input approaches and focuses Mags", "distance=%0.3f focus=%s player=%s mags=%s" % [
-		mags_distance, str(player.current_focus()), str(player.global_position), str(mags.global_position)])
+	_check(player.current_focus() != mags, "Mags remains gated after search but before route traces")
+	_send_key(KEY_E, true)
+	await process_frame
+	_send_key(KEY_E, false)
+	await _advance_dialogue(dialogue)
+	_check(int(mission.current_objective) == 1 and not dialogue.has_choices(),
+		"real E input cannot skip the route-trace objective", "objective=%d" % int(mission.current_objective))
+	for node_name in ["Trace_Print_0", "Trace_Print_1", "Trace_Print_2"]:
+		await _interact_node(player, scene, scene.get_node(node_name), node_name)
+	_check(int(mission.current_objective) == 2, "three distinct player-driven traces complete objective 2",
+		"objective=%d traces=%d" % [int(mission.current_objective), int(mission.state["footprints_traced"])])
 	return player
 
 
-func _run() -> void:
-	if FileAccess.file_exists(CKPT):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(CKPT))
-	var packed: PackedScene = load("res://scenes/ashfield.tscn")
-	var scene := packed.instantiate()
-	root.add_child(scene)
-	var player: CharacterBody3D = await _walk_to_mags(scene)
+func _checkpoint_decision(path: String) -> String:
+	if not FileAccess.file_exists(path):
+		_check(false, "production M01 checkpoint exists", path)
+		return ""
+	var raw := FileAccess.get_file_as_string(path)
+	var parsed = JSON.parse_string(raw)
+	if not (parsed is Dictionary):
+		_check(false, "production checkpoint parses as JSON", raw)
+		return ""
+	var mission_state: Dictionary = parsed.get("mission_state", {})
+	var decisions: Dictionary = mission_state.get("decisions", {})
+	var value := String(decisions.get("1", decisions.get(1, "")))
+	_check(not value.is_empty(), "exact branch value is stored at mission_state.decisions[1]",
+		"path=%s value=%s" % [path, value])
+	print("PLAYERPATH SAVED_STATE path=%s field=mission_state.decisions[1] value=%s raw=%s" % [path, value, raw])
+	return value
+
+
+func _attempt_mags_again(player: CharacterBody3D, scene: Node, label: String, expected: String) -> void:
 	var mission: Node = scene.get_node("Mission")
+	var dialogue: Node = scene.get_node("Dialogue")
 	var hud: Node = scene.get_node("HUD")
 	var mags: Node3D = scene.get_node("NPC_Mags")
-	_check(String(hud.prompt_label.text) == "[E]  Talk to Mags",
-		"HUD shows Mags-specific interaction prompt", hud.prompt_label.text)
+	# Move fully away, then return through ordinary movement input to Mags' quiet west approach.
+	await _walk_to(player, mags.global_position + Vector3(-8.0, 0.0, 0.0))
+	await _walk_to(player, mags.global_position + Vector3(-2.2, 0.0, 0.0))
+	for _frame in 4:
+		await physics_frame
+	_check(player.current_focus() != mags and not hud.prompt_label.text.contains("Talk to Mags"),
+		label + ": no Mags prompt/focus", "focus=%s prompt=%s" % [str(player.current_focus()), hud.prompt_label.text])
 	_send_key(KEY_E, true)
+	await process_frame
 	_send_key(KEY_E, false)
-	for i in 3:
-		await process_frame
-	var mags_dialogue: Node = scene.get_node("Dialogue")
-	var choices: Array = mags_dialogue.current_choices()
-	_check(String(mission.phase) == "decision_mags", "Mags conversation opens authored decision",
-		String(mission.phase))
-	_check(mags_dialogue.has_choices() and mags_dialogue.panel.visible,
-		"real dialogue UI presents decision choices")
-	_check(String(hud.prompt_label.text) == "",
-		"modal dialogue hides unrelated nearby world prompt", hud.prompt_label.text)
-	_check(choices.size() == 2, "decision UI exposes both canonical choices", str(choices))
-	if choices.size() == 2:
-		_check(String(choices[0].get("id")) == "protect_mags"
-			and String(choices[1].get("id")) == "expose_mags",
-			"choice IDs preserve M01 branch semantics", str(choices))
-	# Select option one using a real key event sent through Godot's input dispatcher. The actual dialogue
-	# UI handles its keyboard-accessible numbered choice and applies the selected branch.
-	_send_key(KEY_1, true)
-	_send_key(KEY_1, false)
-	for i in 3:
-		await process_frame
+	await _advance_dialogue(dialogue)
 	var runtime: Node = scene.get_node("MissionRuntime")
-	_check(String(runtime.decisions.get(1, "")) == "protect_mags",
-		"real UI selection records protect_mags", str(runtime.decisions))
-	_check(bool(mission.state.get("mags_protected", false))
-		and bool(runtime.flags.get("m01_mags_protected", false)),
-		"protect choice applies persistent trust consequence")
-	_check(int(mission.current_objective) == 3,
-		"choice advances M01 witness objective", str(mission.current_objective))
-	_check(String(mags_dialogue.line_label.text).contains("Your name stays out of it"),
-		"choice produces canonical narrative response", mags_dialogue.line_label.text)
-	_check(FileAccess.file_exists(CKPT), "decision automatically writes production checkpoint")
-	_check(not mags.can_interact(), "completed Mags interaction cannot be replayed in current scene")
+	_check(not dialogue.has_choices() and String(runtime.decisions.get(1, "")) == expected,
+		label + ": repeated input cannot reopen/overwrite branch",
+		"decision=%s choices=%s" % [str(runtime.decisions), str(dialogue.has_choices())])
+	if expected == "protect_mags":
+		_check(bool(mission.state.get("mags_protected", false))
+			and not bool(mission.state.get("mags_exposed", false)),
+			label + ": repeat did not add a conflicting consequence")
+	else:
+		_check(bool(mission.state.get("mags_exposed", false))
+			and int(runtime.flags.get("local_heat", 0)) == 1,
+			label + ": repeat did not duplicate expose heat")
 
-	# Reload the actual production PackedScene. Its _ready path restores the checkpoint; the test never
-	# assigns mission fields or calls load_checkpoint itself.
+
+func _run_branch(packed: PackedScene, choice_key: Key, expected: String) -> void:
+	var scene: Node = await _fresh_scene(packed)
+	var player: CharacterBody3D = await _complete_investigation_via_input(scene)
+	var mags: Node3D = scene.get_node("NPC_Mags")
+	var dialogue: Node = scene.get_node("Dialogue")
+	var mission: Node = scene.get_node("Mission")
+	var hud: Node = scene.get_node("HUD")
+	_check(await _walk_to_node(player, mags, "Mags"), "Mags reachable after objective order")
+	_check(String(hud.prompt_label.text) == "[E]  Talk to Mags", "HUD shows Mags prompt after both preceding objectives",
+		hud.prompt_label.text)
+	_send_key(KEY_E, true)
+	await process_frame
+	_send_key(KEY_E, false)
+	for _frame in 3:
+		await process_frame
+	var choices: Array = dialogue.current_choices()
+	_check(dialogue.has_choices() and choices.size() == 2 and dialogue.panel.visible,
+		"real Mags interaction opens the actual two-choice dialogue UI", str(choices))
+	_check(String(hud.prompt_label.text) == "", "modal dialogue hides nearby world prompt", hud.prompt_label.text)
+	if choices.size() == 2:
+		_check(String(choices[0].get("id")) == "protect_mags" and String(choices[1].get("id")) == "expose_mags",
+			"choice IDs match authored branches", str(choices))
+	_send_key(choice_key, true)
+	await process_frame
+	_send_key(choice_key, false)
+	for _frame in 3:
+		await process_frame
+	await _advance_dialogue(dialogue)
+	var runtime: Node = scene.get_node("MissionRuntime")
+	_check(String(runtime.decisions.get(1, "")) == expected, "actual UI selection records " + expected,
+		str(runtime.decisions))
+	_check(int(mission.current_objective) == 2,
+		"Mags alone cannot mark the Mags-and-Calloway objective complete",
+		"objective=%d" % int(mission.current_objective))
+	if expected == "protect_mags":
+		_check(bool(mission.state.get("mags_protected", false)) and bool(runtime.flags.get("m01_mags_protected", false)),
+			"protect-specific consequence is active")
+	else:
+		_check(bool(mission.state.get("mags_exposed", false)) and int(runtime.flags.get("local_heat", 0)) == 1,
+			"expose-specific consequence and one heat increment are active")
+	var saved_decision := _checkpoint_decision(CKPT)
+	_check(saved_decision == expected, "on-disk branch exactly matches the selected UI option",
+		"saved=%s expected=%s" % [saved_decision, expected])
+	_check(not mags.can_interact(), "Mags is unavailable after the first decision")
+	await _attempt_mags_again(player, scene, "same-session leave-and-re-enter", expected)
+
+	# Destroy the actual gameplay scene, then let its normal _ready path reopen the same production checkpoint.
 	scene.queue_free()
-	for i in 3:
+	for _frame in 3:
 		await process_frame
 	var reloaded := packed.instantiate()
 	root.add_child(reloaded)
-	for i in 45:
+	for _frame in 45:
 		await physics_frame
-	var restored_mission: Node = reloaded.get_node("Mission")
+	var restored: Node = reloaded.get_node("Mission")
 	var restored_runtime: Node = reloaded.get_node("MissionRuntime")
-	var restored_hud: Node = reloaded.get_node("HUD")
-	var restored_mags: Node3D = reloaded.get_node("NPC_Mags")
-	_check(int(restored_mission.current_objective) == 3
-		and String(restored_mission.phase) == "follow_receipt",
-		"scene reload restores mission progression",
-		"objective=%s phase=%s" % [restored_mission.current_objective, restored_mission.phase])
-	_check(String(restored_runtime.decisions.get(1, "")) == "protect_mags"
-		and bool(restored_mission.state.get("mags_protected", false))
-		and bool(restored_runtime.flags.get("m01_mags_protected", false)),
-		"scene reload preserves Mags decision and consequence")
-	_check(restored_hud.objective_label.text.contains("[x] Question Mags and Calloway"),
-		"restored HUD reflects completed witness objective", restored_hud.objective_label.text)
-	_check(not restored_mags.can_interact(),
-		"restored Mags cannot reopen an already recorded decision")
-	_check(not reloaded.get_node("Dialogue").is_active(),
-		"restored mission does not replay opening dialogue")
+	var restored_dialogue: Node = reloaded.get_node("Dialogue")
+	var restored_player: CharacterBody3D = reloaded.get_node("Player")
+	_check(String(restored_runtime.decisions.get(1, "")) == expected,
+		"production scene reload restores exact decision", str(restored_runtime.decisions))
+	var disk_after := _checkpoint_decision(CKPT)
+	_check(disk_after == expected, "saved decision remains byte-source value after reload", disk_after)
+	if expected == "protect_mags":
+		_check(bool(restored.state.get("mags_protected", false))
+			and bool(restored_runtime.flags.get("m01_mags_protected", false)),
+			"protect consequence survives production reload")
+	else:
+		_check(bool(restored.state.get("mags_exposed", false))
+			and int(restored_runtime.flags.get("local_heat", 0)) == 1,
+			"expose consequence/heat survive production reload")
+	_check(int(restored.current_objective) == 2
+		and not restored_dialogue.has_choices()
+		and not restored_dialogue.is_active(),
+		"reload resumes at Calloway without replaying Mags decision")
+	await _attempt_mags_again(restored_player, reloaded, "post-reload re-approach", expected)
 
-	# Start a clean second playthrough to cover the other canonical branch through the same live input/UI
-	# route, then verify its distinct persistent local-heat consequence across another scene reload.
-	if FileAccess.file_exists(CKPT):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(CKPT))
+	# Continue the second witness and final destination through the same player HUD/input route.
+	await _interact_node(restored_player, reloaded, reloaded.get_node("NPC_Calloway"), "Calloway")
+	_check(int(restored.current_objective) == 3 and bool(restored.state.get("calloway_witness", false)),
+		"Calloway completes witness objective after saved Mags branch")
+	await _interact_node(restored_player, reloaded, reloaded.get_node("FlatDoor"), "collection flat")
+	_check(int(restored.current_objective) == 4 and bool(restored_runtime.completed.get(1, false)),
+		"player reaches flat and completes mission through production inputs",
+		"objective=%d completed=%s" % [int(restored.current_objective), str(restored_runtime.completed.get(1, false))])
+	_check(String(restored_runtime.decisions.get(1, "")) == expected,
+		"later mission completion cannot overwrite original branch", str(restored_runtime.decisions))
 	reloaded.queue_free()
-	for i in 3:
+	for _frame in 3:
 		await process_frame
-	var expose_scene := packed.instantiate()
-	root.add_child(expose_scene)
-	await _walk_to_mags(expose_scene)
-	var expose_mission: Node = expose_scene.get_node("Mission")
-	var expose_dialogue: Node = expose_scene.get_node("Dialogue")
+
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+
+func _process_save_branch(packed: PackedScene, choice_key: Key, expected: String) -> void:
+	var scene: Node = await _fresh_scene(packed)
+	var player: CharacterBody3D = await _complete_investigation_via_input(scene)
+	var mags: Node3D = scene.get_node("NPC_Mags")
+	var dialogue: Node = scene.get_node("Dialogue")
+	await _walk_to_node(player, mags, "Mags")
 	_send_key(KEY_E, true)
+	await process_frame
 	_send_key(KEY_E, false)
-	for i in 3:
+	for _frame in 3:
 		await process_frame
-	_check(expose_dialogue.has_choices() and expose_dialogue.current_choices().size() == 2,
-		"alternate run reaches the actual two-choice Mags UI")
-	_send_key(KEY_2, true)
-	_send_key(KEY_2, false)
-	for i in 3:
-		await process_frame
-	var expose_runtime: Node = expose_scene.get_node("MissionRuntime")
-	_check(String(expose_runtime.decisions.get(1, "")) == "expose_mags",
-		"real UI selection records expose_mags", str(expose_runtime.decisions))
-	_check(bool(expose_mission.state.get("mags_exposed", false))
-		and not bool(expose_mission.state.get("mags_protected", false))
-		and int(expose_runtime.flags.get("local_heat", 0)) == 1,
-		"expose choice applies its distinct persistent heat consequence")
-	_check(String(expose_dialogue.line_label.text).contains("Calloway"),
-		"expose branch shows its authored response", expose_dialogue.line_label.text)
-	_check(not expose_scene.get_node("NPC_Mags").can_interact(),
-		"exposed Mags decision is not replayable")
+	_send_key(choice_key, true)
+	await process_frame
+	_send_key(choice_key, false)
+	await _advance_dialogue(dialogue)
+	var saved := _checkpoint_decision(CKPT)
+	var passed := saved == expected and String(scene.get_node("MissionRuntime").decisions.get(1, "")) == expected
+	print("BRANCH_PROCESS SAVE_RESULT expected=%s actual=%s pass=%s" % [expected, saved, str(passed)])
+	quit(0 if passed else 1)
 
-	expose_scene.queue_free()
-	for i in 3:
-		await process_frame
-	var expose_reloaded := packed.instantiate()
-	root.add_child(expose_reloaded)
-	for i in 45:
+
+func _process_reload_branch(packed: PackedScene, expected: String) -> void:
+	_check(FileAccess.file_exists(CKPT), "process-reload fixture contains production save", CKPT)
+	var scene := packed.instantiate()
+	root.add_child(scene)
+	for _frame in 45:
 		await physics_frame
-	var expose_restored: Node = expose_reloaded.get_node("Mission")
-	var expose_restored_rt: Node = expose_reloaded.get_node("MissionRuntime")
-	_check(String(expose_restored_rt.decisions.get(1, "")) == "expose_mags"
-		and bool(expose_restored.state.get("mags_exposed", false))
-		and int(expose_restored_rt.flags.get("local_heat", 0)) == 1,
-		"expose decision and heat survive scene reload")
-	_check(expose_reloaded.get_node("HUD").objective_label.text.contains("[x] Question Mags and Calloway"),
-		"expose-branch HUD restores objective completion")
-	_check(not expose_reloaded.get_node("NPC_Mags").can_interact(),
-		"reloaded expose branch cannot reopen Mags decision")
+	var runtime: Node = scene.get_node("MissionRuntime")
+	var mission: Node = scene.get_node("Mission")
+	_check(String(runtime.decisions.get(1, "")) == expected,
+		"new process restores exact branch through production scene startup", str(runtime.decisions))
+	var raw_decision := _checkpoint_decision(CKPT)
+	_check(raw_decision == expected, "on-disk decision matches restored branch exactly", raw_decision)
+	if expected == "protect_mags":
+		_check(bool(mission.state.get("mags_protected", false))
+			and bool(runtime.flags.get("m01_mags_protected", false)), "new process restores protect consequence")
+	else:
+		_check(bool(mission.state.get("mags_exposed", false))
+			and int(runtime.flags.get("local_heat", 0)) == 1, "new process restores expose consequence and heat")
+	var player: CharacterBody3D = scene.get_node("Player")
+	var mags: Node3D = scene.get_node("NPC_Mags")
+	var hud: Node = scene.get_node("HUD")
+	var dialogue: Node = scene.get_node("Dialogue")
+	await _walk_to(player, mags.global_position + Vector3(-2.2, 0.0, 0.0))
+	for _frame in 4:
+		await physics_frame
+	_check(player.current_focus() != mags and not hud.prompt_label.text.contains("Talk to Mags"),
+		"new process re-approach has no Mags prompt", hud.prompt_label.text)
+	_send_key(KEY_E, true)
+	await process_frame
+	_send_key(KEY_E, false)
+	await _advance_dialogue(dialogue)
+	_check(not dialogue.has_choices() and String(runtime.decisions.get(1, "")) == expected,
+		"post-process repeated input cannot replay or overwrite decision", str(runtime.decisions))
+	print("BRANCH_PROCESS RELOAD_RESULT expected=%s actual=%s pass=%s" % [
+		expected, str(runtime.decisions.get(1, "")), str(failures == 0)])
+	if OS.get_cmdline_user_args().has("--cleanup-save") and FileAccess.file_exists(CKPT):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(CKPT))
+		print("BRANCH_PROCESS CLEANUP removed_test_fixture=%s" % CKPT)
+	quit(0 if failures == 0 else 1)
 
+
+func _run() -> void:
+	var packed: PackedScene = load("res://scenes/ashfield.tscn")
+	var args := OS.get_cmdline_user_args()
+	if args.has("--save-protect"):
+		await _process_save_branch(packed, KEY_1, "protect_mags")
+		return
+	if args.has("--load-protect"):
+		await _process_reload_branch(packed, "protect_mags")
+		return
+	if args.has("--save-expose"):
+		await _process_save_branch(packed, KEY_2, "expose_mags")
+		return
+	if args.has("--load-expose"):
+		await _process_reload_branch(packed, "expose_mags")
+		return
+	if args.has("--protect-only"):
+		await _run_branch(packed, KEY_1, "protect_mags")
+	else:
+		await _run_branch(packed, KEY_1, "protect_mags")
+		await _run_branch(packed, KEY_2, "expose_mags")
 	if FileAccess.file_exists(CKPT):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(CKPT))
-	expose_reloaded.queue_free()
-	for i in 2:
-		await process_frame
 	print("PLAYERPATH RESULT %s checks=%d failures=%d" % ["PASS" if failures == 0 else "FAIL", checks, failures])
 	quit(1 if failures else 0)
