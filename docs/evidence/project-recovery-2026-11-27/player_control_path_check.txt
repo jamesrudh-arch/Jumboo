@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.custom_build - https://godotengine.org
+
+DISTCOL bodies=5 triangles=35704 build_ms=64 meshes_seen=5
+DISTCOL RESULT OK
+[M01] Marcus: They didn't take his things. They took the time he had left.
+PLAYERPATH PASS move_forward moves live player body
+PLAYERPATH PASS out-of-range world object is not focused
+PLAYERPATH PASS nearby latch becomes current focus
+[M01] Marcus: Window was forced from outside. Whoever came in knew the latch was weak.
+PLAYERPATH PASS interact action uses focused latch
+PLAYERPATH PASS HUD routes interaction event into mission
+PLAYERPATH PASS HUD prompt follows live player focus
+PLAYERPATH PASS one investigation cannot prematurely finish search
+PLAYERPATH RESULT PASS checks=7 failures=0

@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.custom_build - https://godotengine.org
+
+MDC PASS data_parses
+MDC PASS 48_missions
+MDC PASS 6_interludes
+MDC PASS 4_endings
+MDC PASS numbering_is_1_to_48_ordered
+MDC PASS all_fields_populated
+MDC PASS no_placeholder_fields
+MDC PASS m01_title
+MDC PASS m48_present
+MDC PASS anchor_mission_38
+MDC PASS anchor_mission_46
+MDC PASS anchor_mission_48
+MDC PASS interludes_after_boss_missions
+MDC PASS three_public_endings_named
+MDC PASS hidden_ending_named
+MDC PASS ending_Clean Hands_has_body
+MDC PASS ending_Iron Hand_has_body
+MDC PASS ending_Burn It Down_has_body
+MDC PASS ending_Debt Paid · Hidden_has_body
+MDC PASS no_retired_name_hearthline
+MDC PASS no_retired_name_glassward
+MDC PASS no_retired_name_violet_mile
+MDC PASS no_retired_name_low_cross
+MDC PASS no_retired_name_breakwater
+MDC PASS no_retired_name_foundry_reach
+MDC RESULT PASS fails=0
