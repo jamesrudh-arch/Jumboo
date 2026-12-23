@@ -142,7 +142,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					get_viewport().set_input_as_handled()
 					return
 		for i in _choices.size():
-			if event.is_action_pressed("choice_%d" % (i + 1)):
+			var action := "choice_%d" % (i + 1)
+			if InputMap.has_action(action) and event.is_action_pressed(action):
 				_pick(String(_choices[i].get("id", "")))
 				get_viewport().set_input_as_handled()
 				return

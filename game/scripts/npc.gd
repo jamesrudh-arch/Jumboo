@@ -58,10 +58,23 @@ func _physics_process(delta: float) -> void:
 
 
 func can_interact() -> bool:
+	if _talked:
+		return false
+	# Mission-critical conversations are one-shot interactions. Keep Mags unavailable after her
+	# decision is recorded even after a scene reload, so a restored checkpoint cannot reopen/replay it.
+	for mission in get_tree().get_nodes_in_group("mission_controller"):
+		if dialogue_key == "talk_mags":
+			var rt = mission.get("runtime")
+			if rt != null and rt.decisions.has(1):
+				return false
+		if dialogue_key == "talk_calloway" and bool(mission.state.get("calloway_witness", false)):
+			return false
 	return true
 
 
 func interact(by: Node) -> Dictionary:
+	if not can_interact():
+		return {"ok": false, "why": "already_talked"}
 	_talked = true
 	emit_signal("spoken_to", self, dialogue_key)
 	return {"ok": true, "npc": npc_name, "key": dialogue_key}

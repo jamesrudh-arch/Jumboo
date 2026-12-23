@@ -185,6 +185,24 @@ func _on_press(target: Node3D) -> void:
 
 func _process(_delta: float) -> void:
 	_update_health()
+	# Do not stack an unrelated world prompt under the modal dialogue choice box. Focus continues
+	# updating while the conversation is open (for example it may move from Mags to a nearby receipt),
+	# so derive the visible prompt from live focus and modal state every frame.
+	var next_prompt := ""
+	if player and not _dialogue_is_active():
+		var target: Node3D = player.current_focus()
+		if target:
+			var text := String(target.get("prompt_text"))
+			next_prompt = "[E]  " + (text if text != "" else "Inspect")
+	if prompt_label.text != next_prompt:
+		prompt_label.text = next_prompt
+
+
+func _dialogue_is_active() -> bool:
+	for ui in get_tree().get_nodes_in_group("dialogue_ui"):
+		if ui.has_method("is_active") and bool(ui.is_active()):
+			return true
+	return false
 
 
 func _escape(s: String) -> String:
@@ -197,6 +215,10 @@ func _escape(s: String) -> String:
 ## mission functions directly.
 func _route_interaction(result: Dictionary) -> void:
 	if not bool(result.get("ok", false)):
+		return
+	# Story NPCs emit a typed `spoken_to` signal that the mission controller consumes. Do not also
+	# dispatch their response key here or a single interact input will queue the same dialogue twice.
+	if result.has("npc"):
 		return
 	var key := String(result.get("key", ""))
 	if key.is_empty():

@@ -1,0 +1,33 @@
+CONSOLE log Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+CONSOLE log OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+CONSOLE log Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+CONSOLE error WARNING: 'res://scenes/ashfield.tscn': In external resource #9, invalid UID: 'uid://dc3jt8e3duhhu' - using text path instead: 'res://scripts/interactable.gd'.
+CONSOLE error    at: open (core/io/resource_format_binary.cpp:1028)
+CONSOLE error WARNING: 'res://scenes/ashfield.tscn': In external resource #13, invalid UID: 'uid://cx1rha44tscra' - using text path instead: 'res://scripts/touch_controls.gd'.
+CONSOLE error    at: open (core/io/resource_format_binary.cpp:1028)
+CONSOLE error WARNING: /root/Ashfield/Audio/Ambience is trying to play a sample from a stream that cannot be sampled.
+CONSOLE error    at: play_basic (scene/audio/audio_stream_player_internal.cpp:171)
+CONSOLE log DISTCOL bodies=5 triangles=35704 build_ms=211 meshes_seen=5
+CONSOLE log DISTCOL RESULT OK
+CONSOLE log [M01] Marcus: They didn't take his things. They took the time he had left.
+SHOT 01-launch
+SHOT 02-player-movement
+SHOT 03-mags-contextual-prompt
+CONSOLE log [M01] Mags: I already told the other one everything. I'm not losing my flat over your brother.  (2 choices)
+SHOT 04-protect-decision-ui
+CONSOLE log [M01] Marcus: Your name stays out of it. But you tell me what he asked.
+CONSOLE log [M01] Mags: He wanted the route times. The van comes Tuesdays.
+CONSOLE log [M01] Marcus: Kesler Row. Go now, before the shift changes.
+SHOT 05-protect-narrative-consequence
+CONSOLE log Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+CONSOLE log OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+CONSOLE log Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+CONSOLE error WARNING: 'res://scenes/ashfield.tscn': In external resource #9, invalid UID: 'uid://dc3jt8e3duhhu' - using text path instead: 'res://scripts/interactable.gd'.
+CONSOLE error    at: open (core/io/resource_format_binary.cpp:1028)
+CONSOLE error WARNING: 'res://scenes/ashfield.tscn': In external resource #13, invalid UID: 'uid://cx1rha44tscra' - using text path instead: 'res://scripts/touch_controls.gd'.
+CONSOLE error    at: open (core/io/resource_format_binary.cpp:1028)
+CONSOLE error WARNING: /root/Ashfield/Audio/Ambience is trying to play a sample from a stream that cannot be sampled.
+CONSOLE error    at: play_basic (scene/audio/audio_stream_player_internal.cpp:171)
+CONSOLE log DISTCOL bodies=5 triangles=35704 build_ms=92 meshes_seen=5
+CONSOLE log DISTCOL RESULT OK
+SHOT 06-protect-save-reload

@@ -66,18 +66,14 @@ func _ready() -> void:
 			prints += 1
 	state["footprints_total"] = prints
 	state["footprints_traced"] = 0
-	# NPCs announce who spoke; route that into the mission so talking is what drives the story beats.
+	# NPC conversations emit their event from the actor. The HUD skips the returned `npc` event payload
+	# to keep this signal path single-delivery; investigatable props continue through its generic router.
 	for npc in get_tree().get_nodes_in_group("npc"):
 		if npc.has_signal("spoken_to") and not npc.spoken_to.is_connected(_on_npc_spoken):
 			npc.spoken_to.connect(_on_npc_spoken)
 	if not load_checkpoint():
 		begin()
 	_start_timer()
-
-
-func _on_npc_spoken(_npc: Node, key: String) -> void:
-	if key != "":
-		on_world_event(key)
 
 
 ## Starts the mission once the tree is live, so dialogue can find the UI.
@@ -94,6 +90,11 @@ func begin() -> void:
 	emit_signal("dialogue_requested", "VOICE (unseen)",
 		"Your brother owes a collection. Be at the flat before it closes.")
 	_say("Marcus", "They didn't take his things. They took the time he had left.")
+
+
+func _on_npc_spoken(_npc: Node, key: String) -> void:
+	if key != "":
+		on_world_event(key)
 
 
 ## Called by interactables with a stable key, so world objects drive the mission rather than the mission
@@ -153,6 +154,8 @@ func _check_search() -> void:
 ## closes a lead and preserves trust; exposing her opens the lead and raises heat. Both are recorded as
 ## flags the rest of the campaign reads.
 func _open_mags_choice() -> void:
+	if runtime and runtime.decisions.has(MISSION):
+		return  # a saved branch is terminal; never reopen the same decision
 	phase = "decision_mags"
 	emit_signal("phase_changed", phase)
 	_ask("Mags",
@@ -335,4 +338,16 @@ func clear_checkpoint() -> void:
 func objective_label(index: int) -> String:
 	var labels := ["Search the warehouse and yard", "Reconstruct the forced-entry route",
 		"Question Mags and Calloway", "Follow the delivery receipt to the flat"]
-	return labels[index] if index < labels.size() else ""
+	return labels[index] if index >= 0 and index < labels.size() else ""
+
+
+func objective_count() -> int:
+	return OBJECTIVE_KEYS.size()
+
+
+## The HUD asks the mission authority for objective state so restored checkpoints render accurately.
+func objective_is_done(index: int) -> bool:
+	if runtime == null or index < 0:
+		return false
+	var objectives: Array = runtime.objectives.get(MISSION, [])
+	return index < objectives.size() and bool(objectives[index])

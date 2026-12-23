@@ -62,6 +62,11 @@ func _ready() -> void:
 	_bed.stream = bed_wav
 	add_child(_bed)
 
+	# A headless run has no audio output. Do not start a generator stream there: AudioServer keeps the
+	# playback reference alive until process shutdown, triggering a genuine ObjectDB leak report. Desktop
+	# and browser builds still start the bed and retain normal playback.
+	if DisplayServer.get_name() == "headless":
+		return
 	_ambience.play()
 	_ambience_playback = _ambience.get_stream_playback()
 

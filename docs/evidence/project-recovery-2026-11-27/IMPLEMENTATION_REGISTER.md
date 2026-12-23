@@ -6,7 +6,7 @@
 
 ## Evidence and snapshot hygiene
 
-- Current branch: `arena/ebb627c6-jumboo`; preserve its open PR #116 and existing work. No branch switch, reset, staging, commit, or push was performed.
+- Verified working branch: `arena/ebb627c6-jumboo`; baseline HEAD at start of this pass `7386957272c4d2aa91c46560fd380373d4a33390`; PR #116 remains open. Existing tracked edits and unrelated untracked diagnostics/assets were present; preserve them and stage only explicitly reviewed in-scope files.
 - `production/roadmap/MASTER_ROADMAP_STATUS.json` is a 41-row input inventory, but is **not a current status authority**: it says `generated_at` `2026-12-10T03:45:55Z`, later than this session date (2026-11-27), and its recorded HEAD is `6c398c3468c848bb55ec399919aaed27ffdaf4d4`, not a verified current HEAD. Treat every imported status/evidence/commit as stale and re-verify before acting on it. The table preserves IDs and wording as leads, not accepted claims.
 - No earlier gate is retroactively promoted by the direct engine run. Toolchain bootstrap remains **FAIL** (Blender follow-up probe and four Godot preflight checks); headless gameplay execution is a separate verified capability. The first M01 checkpoint run timed out; a later clean rerun reached all assertions and exited 0. The cause of the earlier timeout is undetermined.
 
@@ -15,17 +15,17 @@
 | Gate | Status | Reproducible result | Boundary |
 |---|---|---|---|
 | Godot binary invocation | PASS (headless only) | Godot `4.7.2.stable.custom_build`; `Godot --headless --path game --script res://tests/...` | Not editor, GPU/Vulkan, Mobile render output, export, or iOS proof. |
-| Main project scene smoke | PASS (headless) | `Godot --headless --path game --quit-after 120`, exit 0 | Startup/runtime only; exits with an ObjectDB instance leak warning. |
+| Main project scene smoke | PASS (headless, no audio playback) | Godot `4.7.2.stable.custom_build` `--verbose --headless --path game --quit-after 120`, exit 0; final scan had no ObjectDB/leak/error/warning lines | The dummy headless backend has no audio output. Starting its `AudioStreamGeneratorPlayback` reproduces a real ObjectDB leak at exit; the headless-only audio guard avoids creating that unused stream. This does not qualify desktop/browser audio or prove the underlying backend teardown issue is fixed. |
 | `city_data_check.gd` | PASS | `CITYDATA RESULT PASS fails=0` | Data test only. |
 | `mission_data_check.gd` | PASS | `MDC RESULT PASS fails=0` | Data/canon checks only; not 48 playable missions. |
 | `mission_runtime_check.gd` | PASS | `MRT RESULT PASS fails=0`; save/load checks pass | Runtime unit tests, not campaign acceptance. |
 | `m01_playthrough_check.gd` | PASS | `M01 RESULT PASS checks=19 failures=0`; mission completion/token and checkpoint resume | Script drives interactables and mission/controller APIs; not a recorded human playthrough or physical-device test. |
-| `player_control_path_check.gd` | PASS | `PLAYERPATH RESULT PASS checks=7 failures=0`; live movement input, out-of-range rejection, focus, interact action, HUD event routing and focus-matched prompt | One in-game investigation path; no complete movement-to-choice manual run. |
+| `player_control_path_check.gd` | PASS | `PLAYERPATH RESULT PASS checks=33 failures=0`; engine-dispatched key input drives movement/interact, focus/range, NPC event routing, HUD prompt and modal suppression assertions | Headless integration test, not rendered-device acceptance. Browser captures now show real Mags choice UI and each authored consequence, but required prior objectives and a branch-specific consequence reload check remain incomplete. |
 | `district_check.gd` | PASS | `DIST RESULT PASS fails=0 checks=59` | Automated scene/system checks; not visual-owner signoff or full M01 playable acceptance. |
 | Earlier bootstrap / rendering preflight | FAIL | Blender follow-up `bpy` probe failed; Godot execution/import/runtime/render checks failed | Preserve this negative result; do not infer renderer readiness. |
 | iPhone 16 / iPhone 13 mini, Xogot, signed iOS | UNVERIFIED / BLOCKED | No physical device/Xogot/Xcode acceptance evidence in this environment | Automated tests cannot be represented as device validation. |
 
-Fresh test rerun logs are in `docs/evidence/project-recovery-2026-11-27/` (version and complete logs). No production asset was replaced and no Marcus candidate was accepted.
+Fresh targeted test/smoke rerun: `docs/evidence/project-recovery-2026-11-27/m01-vertical-slice-rerun-2026-11-27.txt`. Browser output from the exported game is captured under `rendered/current-production-v3/` (protect) and `rendered/current-production-v4/` (expose): real keyboard movement, Mags prompt/choice UI, each narrative consequence, and reload restoring the Mags objective check. This remains PARTIAL: the browser route did not complete the preceding investigation objectives, and the branch-specific saved decision/non-replay consequence was not verified after reload. WebGL/SwiftShader is not native renderer/device acceptance; export logs still include invalid-UID fallback and unsampleable ambience warnings. No production asset was replaced and no Marcus candidate was accepted.
 
 ## Workstreams and dependency order
 
