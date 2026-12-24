@@ -1,6 +1,9 @@
 name: M01 production qualification
 
 on:
+  push:
+    branches:
+      - arena/ebb627c6-jumboo
   workflow_dispatch:
     inputs:
       source_sha:
@@ -23,7 +26,7 @@ jobs:
       GODOT_COMMIT: ed1daf0bf001b61586d9930840f2f1394092c079
       GODOT_LINUX_SHA256: cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
       GODOT_TEMPLATES_SHA256: f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011
-      REQUESTED_SOURCE_SHA: ${{ inputs.source_sha }}
+      REQUESTED_SOURCE_SHA: ${{ github.event.inputs.source_sha || '8ba2ca71bb77cd7c38d389c26f29a4cd3dab747d' }}
 
     steps:
       - name: Checkout workflow and build configuration
