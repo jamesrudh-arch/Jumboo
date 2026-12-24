@@ -11,8 +11,10 @@ Scope: inspect the actual Ashfield launch camera at 1280x720 and a narrow-mobile
 - The available Playwright Chromium bundle at `.tools/visual-qualification/node_modules/@sparticuz/chromium` could not start: `/tmp/chromium: error while loading shared libraries: libnspr4.so: cannot open shared object file` (exit 127). The current exported build was therefore not opened by this runner.
 - The bundled Chromium arguments include `--mute-audio`; even if it launched, that runner would not qualify real audible output.
 
-3) Display/device availability
+3) Display/device and CI availability
 - `DISPLAY` and `WAYLAND_DISPLAY` are unset; `Xvfb`, `xvfb-run`, and `weston` are absent; no `/dev/dri` device was present.
 - No physical audio output/capture, iOS toolchain/device, Xogot, iPhone 16, or iPhone 13 mini was available in this sandbox.
+- GitHub runner check on this branch: there are no repository workflow files and `gh workflow list` returned no configured workflows. `gh run list` showed one historical `Fetch model library` run, not a game/browser/audio qualification job. No audio-enabled CI runner was established. The installed Playwright Chromium bundle is the only located browser candidate, but it cannot start because `libnspr4.so` is missing.
+- No supported remote desktop or audio-enabled CI environment is configured in the repository or this sandbox. The reproducible user-operated browser/device handoff is `../../M01-production-qualification-handoff.md`.
 
 Required next step: run the exact exported build in a supported desktop browser/native Godot window with a real display and audio output. Capture fresh-save gameplay continuously; separately capture desktop and narrow-mobile launch frames and attach runtime logs. Do not infer a visual or audio pass from these failed attempts or from headless scene/test results.
