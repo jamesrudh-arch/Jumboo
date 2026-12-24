@@ -210,24 +210,25 @@ jobs:
           find "$result_dir" -type f ! -name 'bundle-sha256.txt' -print0 | sort -z | xargs -0 -r sha256sum > "$result_dir/bundle-sha256.txt"
           cat "$result_dir/bundle-sha256.txt"
           python3 - "$result_dir" "$GITHUB_SHA" "$EXPECTED_SOURCE_SHA" "$GODOT_COMMIT" "$GODOT_LINUX_SHA256" "$GODOT_TEMPLATES_SHA256" <<'PY'
-          import json, pathlib, sys
+          import hashlib, json, pathlib, sys
           root = pathlib.Path(sys.argv[1])
-          def text(name):
+          def hashes(name):
               p = root / name
-              return p.read_text().strip().replace("\\n", "; ") if p.exists() else "unavailable"
-          audio = ""
-          try:
-              data = json.loads((root / "browser-loopback-analysis.json").read_text())
-              audio = "; audio_loopback=" + json.dumps(data, separators=(",", ":"))
-          except Exception:
-              audio = "; audio_loopback=unavailable"
-          identity = f"source={sys.argv[3]}; workflow={sys.argv[2]}; Godot={text('godot-version.txt')}; official_source_commit={sys.argv[4]}; engine_release_asset_sha256={sys.argv[5]}; templates_release_asset_sha256={sys.argv[6]}; installed_engine_template_sha256={text('installed-engine-template-sha256.txt')}; export_config_sha256={text('build-config-sha256.txt')}; human_listening=NOT_PERFORMED{audio}"
-          print("::notice title=M01 source, tool, config and audio identity::" + identity)
+              if not p.exists(): return "unavailable"
+              return ",".join(f"{line.split()[0]}:{pathlib.Path(line.split()[-1]).name}" for line in p.read_text().splitlines() if line.split())
+          audio = {}
+          try: audio = json.loads((root / "browser-loopback-analysis.json").read_text())
+          except Exception: pass
+          wav = root / "browser-loopback.wav"
+          wav_hash = hashlib.sha256(wav.read_bytes()).hexdigest() if wav.exists() else "unavailable"
+          audio_info = ",".join(f"{k}={audio.get(k, 'n/a')}" for k in ("status", "sample_rate_hz", "duration_seconds", "peak_pcm16", "rms_dbfs"))
+          identity = f"source={sys.argv[3]};workflow={sys.argv[2]};Godot={((root/'godot-version.txt').read_text().strip() if (root/'godot-version.txt').exists() else 'unavailable')};official_commit={sys.argv[4]};release_asset_sha256={sys.argv[5]};templates_archive_sha256={sys.argv[6]};installed_sha256={hashes('installed-engine-template-sha256.txt')};config_sha256={hashes('build-config-sha256.txt')};audio={audio_info};loopback_wav_sha256={wav_hash};human_listening=NOT_PERFORMED"
+          print("::notice title=M01 qualification identity::" + identity)
           PY
           if [[ -f "$result_dir/export-sha256.txt" ]]; then
             while read -r digest filename; do printf '::notice title=M01 exported asset SHA-256::%s %s\n' "$digest" "${filename##*/}"; done < "$result_dir/export-sha256.txt"
           fi
-          for file in captures/desktop-1280x720.png captures/narrow-mobile-390x844-emulated.png browser-loopback.wav; do
+          for file in captures/desktop-1280x720.png captures/narrow-mobile-390x844-emulated.png; do
             if [[ -f "$result_dir/$file" ]]; then digest="$(sha256sum "$result_dir/$file" | awk '{print $1}')"; printf '::notice title=M01 capture SHA-256::%s %s\n' "$digest" "${file##*/}"; fi
           done
           df -h "$RUNNER_TEMP" > "$result_dir/disk-final.txt"
