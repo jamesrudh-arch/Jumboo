@@ -209,7 +209,27 @@ jobs:
           if [[ -d "$result_dir/export" ]]; then find "$result_dir/export" -maxdepth 1 -type f -printf '%f %s bytes\n' | sort > "$result_dir/export-file-list-final.txt"; fi
           find "$result_dir" -type f ! -name 'bundle-sha256.txt' -print0 | sort -z | xargs -0 -r sha256sum > "$result_dir/bundle-sha256.txt"
           cat "$result_dir/bundle-sha256.txt"
-          while IFS= read -r hash_line; do printf '::notice title=M01 SHA-256 manifest::%s\n' "$hash_line"; done < "$result_dir/bundle-sha256.txt"
+          python3 - "$result_dir" "$GITHUB_SHA" "$EXPECTED_SOURCE_SHA" "$GODOT_COMMIT" "$GODOT_LINUX_SHA256" "$GODOT_TEMPLATES_SHA256" <<'PY'
+          import json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          def text(name):
+              p = root / name
+              return p.read_text().strip().replace("\\n", "; ") if p.exists() else "unavailable"
+          audio = ""
+          try:
+              data = json.loads((root / "browser-loopback-analysis.json").read_text())
+              audio = "; audio_loopback=" + json.dumps(data, separators=(",", ":"))
+          except Exception:
+              audio = "; audio_loopback=unavailable"
+          identity = f"source={sys.argv[3]}; workflow={sys.argv[2]}; Godot={text('godot-version.txt')}; official_source_commit={sys.argv[4]}; engine_release_asset_sha256={sys.argv[5]}; templates_release_asset_sha256={sys.argv[6]}; installed_engine_template_sha256={text('installed-engine-template-sha256.txt')}; export_config_sha256={text('build-config-sha256.txt')}; human_listening=NOT_PERFORMED{audio}"
+          print("::notice title=M01 source, tool, config and audio identity::" + identity)
+          PY
+          if [[ -f "$result_dir/export-sha256.txt" ]]; then
+            while read -r digest filename; do printf '::notice title=M01 exported asset SHA-256::%s %s\n' "$digest" "${filename##*/}"; done < "$result_dir/export-sha256.txt"
+          fi
+          for file in captures/desktop-1280x720.png captures/narrow-mobile-390x844-emulated.png browser-loopback.wav; do
+            if [[ -f "$result_dir/$file" ]]; then digest="$(sha256sum "$result_dir/$file" | awk '{print $1}')"; printf '::notice title=M01 capture SHA-256::%s %s\n' "$digest" "${file##*/}"; fi
+          done
           df -h "$RUNNER_TEMP" > "$result_dir/disk-final.txt"
           {
             echo '# M01 automated qualification run (launch/export scope only)'
