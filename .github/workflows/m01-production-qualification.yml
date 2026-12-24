@@ -30,7 +30,7 @@ jobs:
 
     steps:
       - name: Checkout workflow and build configuration
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -153,10 +153,25 @@ jobs:
           find "$result_dir" -type f ! -name 'bundle-sha256.txt' -print0 | sort -z | xargs -0 -r sha256sum > "$result_dir/bundle-sha256.txt"
           cat "$result_dir/bundle-sha256.txt"
           df -h "$RUNNER_TEMP" > "$result_dir/disk-final.txt"
+          {
+            echo '# M01 automated qualification run (launch/export scope only)'
+            echo
+            echo 'This does not qualify the M01 mission, human visual/audio review, physical mobile, or non-browser platforms.'
+            echo
+            echo '## Identity and step outcomes'
+            echo '```text'
+            cat "$result_dir/identity.txt"
+            echo '```'
+            echo
+            echo '## SHA-256 manifest'
+            echo '```text'
+            cat "$result_dir/bundle-sha256.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Web export, captures, logs, and manifests
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: M01-qualification-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/qualification/
@@ -165,7 +180,7 @@ jobs:
 
       - name: Upload lightweight report and browser captures
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: M01-qualification-report-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
