@@ -65,7 +65,7 @@ script = ExtResource("6_mission")
 script = ExtResource("8_audio")
 
 [node name="Player" type="CharacterBody3D" parent="." groups=["player"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0.6, 6.0)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14.1, 0.6, 6.0)
 collision_layer = 2
 collision_mask = 1
 script = ExtResource("2_player")
@@ -98,7 +98,7 @@ script = ExtResource("99_ground")
 [node name="Shape" type="CollisionShape3D" parent="Ground"]
 
 [node name="NPC_Mags" type="CharacterBody3D" parent="." groups=["interactable", "npc"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.0, 9.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.0, 1.6)
 collision_layer = 2
 collision_mask = 1
 script = ExtResource("11_npc")
@@ -126,9 +126,9 @@ shape = SubResource("Capsule_npc")
 [node name="Body" parent="NPC_Calloway/Model" instance=ExtResource("12_marcus")]
 
 [node name="Interact_Latch" type="Node3D" parent="." groups=["interactable"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.4, 8.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.05, 1.4, 6.0)
 script = ExtResource("4_interact")
-prompt_text = "Examine the forced window latch"
+prompt_text = "Inspect the forced window latch"
 mission_number = 1
 objective_index = 0
 reveals_flag = "found_latch"
@@ -136,7 +136,7 @@ evidence_id = "m01_latch"
 world_event = "found_latch"
 
 [node name="Interact_Drawers" type="Node3D" parent="." groups=["interactable"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0.8, 10.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.8, 0.8, 5.0)
 script = ExtResource("4_interact")
 prompt_text = "Search the open drawers"
 mission_number = 1
@@ -146,9 +146,9 @@ evidence_id = "m01_drawers"
 world_event = "found_drawers"
 
 [node name="Interact_Phone" type="Node3D" parent="." groups=["interactable"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.85, 10.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.6, 0.85, 7.7)
 script = ExtResource("4_interact")
-prompt_text = "Take the still-charging phone"
+prompt_text = "Check Theo's still-charging phone"
 mission_number = 1
 objective_index = 0
 reveals_flag = "found_phone"
@@ -156,7 +156,7 @@ evidence_id = "m01_phone"
 world_event = "found_phone"
 
 [node name="Interact_Receipt" type="Node3D" parent="." groups=["interactable"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.1, 7.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4, 0.1, 8.4)
 script = ExtResource("4_interact")
 prompt_text = "Read the delivery receipt"
 mission_number = 1
@@ -165,32 +165,72 @@ reveals_flag = "found_receipt"
 evidence_id = "m01_receipt"
 world_event = "found_receipt"
 
-[node name="Trace_Print_0" type="Node3D" parent="." groups=["interactable"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0.1, 4.2)
+[node name="Interact_Clothing" type="Node3D" parent="." groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.8, 0.2, 8.2)
 script = ExtResource("4_interact")
-prompt_text = "Trace the footprints"
+prompt_text = "Search the clothes left behind"
+mission_number = 1
+objective_index = 0
+reveals_flag = "found_clothing"
+evidence_id = "m01_clothing"
+world_event = "found_clothing"
+
+[node name="Interact_YardGate" type="Node3D" parent="." groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 0.5, 2.5)
+script = ExtResource("4_interact")
+prompt_text = "Inspect the chain on the yard gate"
+mission_number = 1
+objective_index = 0
+reveals_flag = "found_yard_gate"
+evidence_id = "m01_yard_gate"
+world_event = "inspect_gate_chain"
+
+[node name="Trace_Print_0" type="Node3D" parent="." groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0.1, 6.0)
+script = ExtResource("4_interact")
+prompt_text = "Examine the first print below the window"
 mission_number = 1
 objective_index = 1
 once_only = false
+evidence_id = "m01_trace_window"
 world_event = "footprint"
 
 [node name="Trace_Print_1" type="Node3D" parent="." groups=["interactable"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.1, 2.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0.1, 5.2)
 script = ExtResource("4_interact")
-prompt_text = "Trace the footprints"
+prompt_text = "Follow the prints across the yard"
 mission_number = 1
 objective_index = 1
 once_only = false
+evidence_id = "m01_trace_yard"
 world_event = "footprint"
 
 [node name="Trace_Print_2" type="Node3D" parent="." groups=["interactable"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.1, 0.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0.1, 3.6)
 script = ExtResource("4_interact")
-prompt_text = "Trace the footprints"
+prompt_text = "Check where the prints reach the gate"
 mission_number = 1
 objective_index = 1
 once_only = false
+evidence_id = "m01_trace_gate"
 world_event = "footprint"
+
+[node name="Route_Reconstruction" type="Node3D" parent="." groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0.8, 1.6)
+script = ExtResource("4_interact")
+prompt_text = "Reconstruct the forced-entry route"
+mission_number = 1
+objective_index = 1
+evidence_id = "m01_route_reconstruction"
+world_event = "reconstruct_route"
+
+[node name="RouteBoard" type="Label3D" parent="Route_Reconstruction"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+billboard = 1
+text = "ROUTE NOTES"
+font_size = 48
+outline_size = 8
+modulate = Color(0.86, 0.72, 0.48, 1)
 
 [node name="FlatDoor" type="Node3D" parent="." groups=["interactable"]]
 ; Street-facing interaction anchor stays in navigable space outside the solid terrace frontage.

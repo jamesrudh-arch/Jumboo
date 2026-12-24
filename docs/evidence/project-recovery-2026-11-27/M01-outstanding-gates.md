@@ -26,6 +26,15 @@
 - Save schema persisted `mission_state.decisions[1]` exactly as `protect_mags` or `expose_mags`. Expose reloaded with `local_heat = 1`; protect reloaded with the protected flag. Input/re-approach checks rejected replay.
 - Browser warning change is implemented and the Web v4 browser probe shows no former unsampleable-stream warning. **This is not evidence of audible output, correct lifecycle, or teardown.**
 
+## Latest closeout regression refresh — 2026-11-27
+
+After updating `game/tests/district_check.gd` to advance the production dialogue between authored beats, the closeout regressions pass:
+
+- `m01-closeout-round1/district_check.txt`: **62 checks, 0 failures** (`DIST RESULT PASS`).
+- `m01-closeout-round1/scene_collision_check.txt`: **0 failures** (`DISTCOL RESULT OK`; `COL RESULT PASS`).
+- The same closeout evidence directory contains passing M01 progression (**26/0**), early-Mags (**6/0**), protect and expose player paths (**45/0 each**), and mission-runtime (**0 failures**).
+- These are headless checks, not clearance of G01 or any native/browser-audio/mobile gate. The working tree still has uncommitted work.
+
 ## Keep-open rule
 
 Do not close M01 or merge PR #116 until G01 and every applicable target-platform gate are cleared by the explicitly named environment/action. This register is the current evidence boundary, not an acceptance declaration.

@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.custom_build - https://godotengine.org
+
+EARLYMAGS FIXTURE fresh_checkpoint_absent=true
+DISTCOL bodies=5 triangles=35434 build_ms=113 meshes_seen=6
+DISTCOL RESULT OK
+[M01] Marcus: I came back to the room Theo and I shared. The drawers are open, the window's forced, and his phone is still charging.
+[M01] Marcus: They didn't take his things. They took the time he had left.
+EARLYMAGS PASS fresh production scene remains at first search objective
+EARLYMAGS PASS player physically reached Mags before prerequisites | distance=2.532
+EARLYMAGS PASS production focus/HUD hides Mags until preceding objectives are done | focus=Interact_YardGate:<Node3D#38285608581> prompt=[E]  Inspect the chain on the yard gate
+[M01] Marcus: The chain is hanging on the yard side. The gate never opened from here; whoever came in crossed the fence line.
+[M01_CHECKPOINT] action=save path=user://m01_checkpoint.json data={"current_objective":0,"footprint_sources":[],"mission_state":{"completed":{},"decisions":{},"ending":"","flags":{"found_yard_gate":true},"interludes":[],"objectives":{"1":[false,false,false,false]},"tokens":0,"version":1},"phase":"search_home","state":{"calloway_witness":false,"debt_token":0,"footprints_total":3,"footprints_traced":0,"found_clothing":false,"found_drawers":false,"found_latch":false,"found_phone":false,"found_receipt":false,"found_yard_gate":true,"mags_exposed":false,"mags_protected":false,"reached_flat":false,"route_reconstructed":false,"unknown_call_heard":false},"version":1}
+EARLYMAGS PASS real E input cannot advance the mission through early Mags interaction | objective=0 phase=search_home
+EARLYMAGS PASS early E input does not open Mags dialogue or decision UI
+EARLYMAGS PASS mission event router independently rejects out-of-order talk_mags
+EARLYMAGS RESULT PASS checks=6 failures=0

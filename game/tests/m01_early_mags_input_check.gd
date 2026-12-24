@@ -91,8 +91,10 @@ func _run() -> void:
 	_check(int(mission.current_objective) == 0 and String(mission.phase) == "search_home",
 		"fresh production scene remains at first search objective")
 
-	# Stand 2.2 m from Mags on the side away from the nearby receipt/drawers. Movement arrives through
-	# mapped W/A/S/D events; neither player.position nor mission progress is assigned by this test.
+	# Traverse the room opening and follow the yard's open side to Mags. Movement arrives through mapped
+	# W/A/S/D events; neither player.position nor mission progress is assigned by this test.
+	await _walk_to(player, scene.get_node("Trace_Print_0").global_position)
+	await _walk_to(player, scene.get_node("Trace_Print_1").global_position)
 	var early_stand := mags.global_position + Vector3(-2.2, 0.0, 0.0)
 	await _walk_to(player, early_stand)
 	var distance := player.global_position.distance_to(mags.global_position)

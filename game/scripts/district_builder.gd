@@ -33,6 +33,7 @@ func build() -> Dictionary:
 	_place(PROPS, "Props", Vector3.ZERO, 0.0)
 	_place_interiors()
 	_place_home_shell()
+	_place_m01_yard()
 	emit_signal("district_built", _report)
 	return _report
 
@@ -102,14 +103,65 @@ func _place_home_shell() -> void:
 		var ps: PackedScene = load(path)
 		var inst := ps.instantiate()
 		inst.name = "HomeRoom"
-		# The M01 room measures 6.15 x 6.43 x 3.0 m from its own AABB, so a placement derived from the door
-		# position put a room-sized solid box down in the middle of the carriageway: HOME_DOOR.x is -9.4 and
-		# adding 4.6 landed it at x = -4.8, inside the 11 m road. Position the room by its own extents so its
-		# street-facing face sits just behind the left-hand facade line (facades at x = -9.6, mass extends
-		# outward to negative X), which is where the mission flat belongs.
+		# The M01 room measures 6.15 x 6.43 x 3.0 m from its own AABB. Its single merged visual mesh
+		# cannot provide a navigable collision shell: a full trimesh traps the player when spawned inside.
+		# Keep the authored visual mesh and build explicit perimeter proxies with the forced window left open.
 		inst.position = Vector3(-12.9, 0.0, 6.0)
+		for mesh in inst.find_children("*", "MeshInstance3D", true, false):
+			mesh.set_meta("collision_proxy_excluded", true)
 		add_child(inst)
+		_add_m01_room_walls()
 		_report["blocks"] = int(_report["blocks"]) + 1
+
+
+func _add_m01_room_walls() -> void:
+	# The GLB bounds are x=-3.075..3.075, z=-3.215..3.215, y=0..3 around the room origin.
+	# A 1.8 m broken window opening in the east wall lets the player physically follow the prints into the
+	# yard. All other sides remain solid; the floor is the district's continuous ground collision.
+	_add_m01_wall("RoomWestWall", Vector3(-15.975, 1.5, 6.0), Vector3(0.2, 3.0, 6.43))
+	_add_m01_wall("RoomNorthWall", Vector3(-12.9, 1.5, 2.785), Vector3(6.15, 3.0, 0.2))
+	_add_m01_wall("RoomSouthWall", Vector3(-12.9, 1.5, 9.215), Vector3(6.15, 3.0, 0.2))
+	# The broken window opening on the east wall is centered on z=6.0 and 1.8 m wide.
+	_add_m01_wall("RoomEastWallNorth", Vector3(-9.825, 1.5, 3.985), Vector3(0.2, 3.0, 2.4))
+	_add_m01_wall("RoomEastWallSouth", Vector3(-9.825, 1.5, 8.035), Vector3(0.2, 3.0, 2.33))
+
+
+func _add_m01_wall(wall_name: String, center: Vector3, size: Vector3) -> void:
+	var wall := StaticBody3D.new()
+	wall.name = wall_name
+	wall.collision_layer = 1
+	wall.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	wall.add_child(shape)
+	wall.position = center
+	add_child(wall)
+
+
+## The authored M01 room window faces east into this separate yard set. Its gate and ground marks are the
+## physical continuation of the room scene, not free-standing test interactables.
+func _place_m01_yard() -> void:
+	var path := "res://assets/models/m01_yard.glb"
+	if not ResourceLoader.exists(path):
+		push_warning("District: missing M01 yard set " + path)
+		return
+	var ps: PackedScene = load(path)
+	if ps == null:
+		push_warning("District: could not load M01 yard set " + path)
+		return
+	var inst := ps.instantiate()
+	inst.name = "M01Yard"
+	inst.position = Vector3(-4.9, 0.0, 6.0)
+	add_child(inst)
+	_report["blocks"] = int(_report["blocks"]) + 1
+	var meshes: Array = inst.find_children("*", "MeshInstance3D", true, false)
+	_report["meshes"] = int(_report["meshes"]) + meshes.size()
+	for mesh in meshes:
+		if mesh.mesh:
+			for surface in mesh.mesh.get_surface_count():
+				_report["verts"] = int(_report["verts"]) + mesh.mesh.surface_get_array_len(surface)
 
 
 func report() -> Dictionary:

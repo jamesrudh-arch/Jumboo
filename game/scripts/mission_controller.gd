@@ -27,6 +27,7 @@ const OBJECTIVE_KEYS := ["search_home", "reconstruct_route", "question_witness",
 
 var runtime = null
 var current_objective: int = 0
+var _mission_started_msec := 0
 ## Distinct footprint objects already traced, so repeats do not inflate progress.
 var _footprint_sources := {}
 var phase: String = "start"
@@ -37,8 +38,12 @@ var state := {
 	"found_drawers": false,
 	"found_phone": false,
 	"found_receipt": false,
+	"found_clothing": false,
+	"found_yard_gate": false,
+	"unknown_call_heard": false,
 	"footprints_traced": 0,
 	"footprints_total": 0,
+	"route_reconstructed": false,
 	"mags_protected": false,
 	"mags_exposed": false,
 	"calloway_witness": false,
@@ -51,6 +56,7 @@ var witnesses := {}
 
 
 func _ready() -> void:
+	_mission_started_msec = Time.get_ticks_msec()
 	add_to_group("mission_controller")
 	for n in get_tree().get_nodes_in_group("mission_runtime"):
 		runtime = n
@@ -87,8 +93,7 @@ func begin() -> void:
 	phase = "search_home"
 	current_objective = 0
 	emit_signal("phase_changed", phase)
-	emit_signal("dialogue_requested", "VOICE (unseen)",
-		"Your brother owes a collection. Be at the flat before it closes.")
+	_say("Marcus", "I came back to the room Theo and I shared. The drawers are open, the window's forced, and his phone is still charging.")
 	_say("Marcus", "They didn't take his things. They took the time he had left.")
 
 
@@ -110,6 +115,12 @@ func can_interact_world_event(key: String, index: int, source_id: String) -> boo
 		return not bool(state.get(key, false))
 	if key == "footprint":
 		return not _footprint_sources.has(source_id)
+	if key == "inspect_gate_chain":
+		return not bool(state["found_yard_gate"])
+	if key == "reconstruct_route":
+		return not bool(state["route_reconstructed"]) \
+			and bool(state["found_yard_gate"]) \
+			and int(state["footprints_traced"]) >= int(state["footprints_total"])
 	return true
 
 
@@ -132,6 +143,12 @@ func can_interact_npc(key: String) -> bool:
 func _world_event_is_in_order(key: String) -> bool:
 	if key.begins_with("found_"):
 		return current_objective == 0
+	if key == "inspect_gate_chain":
+		return current_objective == 0 and not bool(state["found_yard_gate"])
+	if key == "reconstruct_route":
+		return current_objective == 1 and not bool(state["route_reconstructed"]) \
+			and bool(state["found_yard_gate"]) \
+			and int(state["footprints_traced"]) >= int(state["footprints_total"])
 	if key.begins_with("footprint"):
 		return current_objective == 1
 	match key:
@@ -154,32 +171,64 @@ func on_world_event(key: String, payload: Dictionary = {}) -> void:
 			state["found_latch"] = true
 			_say("Marcus", "Window was forced from outside. Whoever came in knew the latch was weak.")
 			_check_search()
+			if current_objective == 0: save_checkpoint()
 		"found_drawers":
 			state["found_drawers"] = true
 			_say("Marcus", "Every drawer opened the same careful way. This wasn't a burglary.")
 			_check_search()
+			if current_objective == 0: save_checkpoint()
 		"found_phone":
 			state["found_phone"] = true
-			_say("Marcus", "Still charging. He left in a hurry, or someone made him leave.")
+			_say("Marcus", "Still charging. There's an unknown number in the recent call log.")
+			state["unknown_call_heard"] = true
+			if runtime: runtime.flags["m01_unknown_call_heard"] = true
+			_say("UNKNOWN CALLER", "You're at the warehouse window. Theo used to tap the frame twice before he came in.")
+			_say("MARCUS", "Who is this?")
+			_say("UNKNOWN CALLER", "Someone who knows he's alive. You weren't meant to hear that from me.")
+			_say("MARCUS", "Where is he?")
+			_say("UNKNOWN CALLER", "Look at the yard. The prints tell you how they came and went.")
 			_check_search()
+			if current_objective == 0: save_checkpoint()
 		"found_receipt":
 			state["found_receipt"] = true
-			_say("Marcus", "Collection flat. Address is three streets over.")
+			_say("Marcus", "A delivery receipt. Collection flat, three streets over.")
 			_check_search()
+			if current_objective == 0: save_checkpoint()
+		"found_clothing":
+			state["found_clothing"] = true
+			_say("Marcus", "The clothes are still here. Whoever searched this room was looking for Theo, not valuables.")
+			_check_search()
+			if current_objective == 0: save_checkpoint()
 		_ when key.begins_with("footprint"):
-			# Count DISTINCT footprint objects. Keys arrive as "footprint:<id>" so pressing the same print
-			# twice cannot satisfy an objective that requires three separate traces.
+			# Each point is a different part of the window-to-gate trail. The player must inspect the trail,
+			# then make the route deduction at the gate; collecting markers alone is not a reconstruction.
 			var src := str(payload.get("source_id", ""))
 			if src.is_empty():
 				return
 			if not _footprint_sources.has(src):
 				_footprint_sources[src] = true
 				state["footprints_traced"] = int(state["footprints_traced"]) + 1
-			# Objective 1 is "reconstruct the forced-entry route" - the prints. An earlier revision
-			# completed index 2 here, which skipped the witness step and left the mission unable to close.
-			if int(state["footprints_total"]) > 0 \
-					and int(state["footprints_traced"]) >= int(state["footprints_total"]):
-				_complete(1)
+				var target := String(payload.get("target", ""))
+				match target:
+					"Trace_Print_0": _say("Marcus", "The first clear print is under the window. Its toe points out toward the yard.")
+					"Trace_Print_1": _say("Marcus", "Same tread, same direction. The trail crosses the yard without a second set.")
+					"Trace_Print_2": _say("Marcus", "One set reaches the gate. There is no return print on the inside.")
+				if int(state["footprints_traced"]) >= int(state["footprints_total"]):
+					_say("Marcus", "The caller was right about the count. I still need to place the route.")
+				else:
+					_say("Marcus", "The trail continues. I need the next clear impression.")
+				save_checkpoint()
+		"inspect_gate_chain":
+			state["found_yard_gate"] = true
+			_say("Marcus", "The chain is hanging on the yard side. The gate never opened from here; whoever came in crossed the fence line.")
+			_check_search()
+			if current_objective == 0: save_checkpoint()
+		"reconstruct_route":
+			_ask("MARCUS", "The latch was forced from outside. The prints run from the window across the yard to the gate, and the chain is hanging on the yard side. Which route fits the evidence?", [
+				{"id": "route_window_to_gate", "text": "In through the window, across the yard, out through the gate."},
+				{"id": "route_gate_to_window", "text": "In through the gate, then back out through the window."},
+				{"id": "route_unknown", "text": "The marks do not establish a route yet."},
+			])
 		"talk_mags":
 			_open_mags_choice()
 		"talk_calloway":
@@ -193,9 +242,12 @@ func on_world_event(key: String, payload: Dictionary = {}) -> void:
 
 
 func _check_search() -> void:
+	# Inspecting the phone plays the call in-scene; five room findings plus the yard gate complete the
+	# authored warehouse-and-yard search before the separate route-reconstruction objective begins.
 	var n := int(state["found_latch"]) + int(state["found_drawers"]) \
-		+ int(state["found_phone"]) + int(state["found_receipt"])
-	if n >= 4:
+		+ int(state["found_phone"]) + int(state["found_receipt"]) \
+		+ int(state["found_clothing"]) + int(state["found_yard_gate"])
+	if n >= 6:
 		_complete(0)
 
 
@@ -267,6 +319,20 @@ func on_dialogue_choice(option: String) -> void:
 			choose_protect_mags()
 		"expose_mags":
 			choose_expose_mags()
+		"route_window_to_gate":
+			if current_objective == 1 and not bool(state["route_reconstructed"]) \
+					and bool(state["found_yard_gate"]) \
+					and int(state["footprints_traced"]) >= int(state["footprints_total"]):
+				state["route_reconstructed"] = true
+				if runtime: runtime.flags["m01_route_reconstructed"] = true
+				_say("MARCUS", "In through the forced window, across the yard, out through the gate. That's the route.")
+				_complete(1)
+		"route_gate_to_window":
+			if current_objective == 1 and not bool(state["route_reconstructed"]):
+				_say("MARCUS", "The prints point away from the window. Reverse the direction and check the impressions again.")
+		"route_unknown":
+			if current_objective == 1 and not bool(state["route_reconstructed"]):
+				_say("MARCUS", "The glass, latch and continuous tread are enough to place it. Check the direction of the prints.")
 
 
 # ------------------------------------------------------------------ objectives
@@ -285,11 +351,11 @@ func _complete(index: int) -> void:
 		0:
 			phase = "reconstruct_route"
 			emit_signal("phase_changed", phase)
-			_say("Marcus", "Four things out of place. Start with the prints outside.")
+			_say("Marcus", "The room was searched, but some things were left. I need to follow the prints from the window to the yard gate.")
 		1:
 			phase = "question_witness"
 			emit_signal("phase_changed", phase)
-			_say("Marcus", "Route goes out the yard, round the back. Someone walked it recently.")
+			_say("Marcus", "The route is clear. Mags and Calloway know who has been using the back streets.")
 		2:
 			phase = "follow_receipt"
 			emit_signal("phase_changed", phase)
@@ -297,6 +363,8 @@ func _complete(index: int) -> void:
 		3:
 			phase = "flat_reached"
 			emit_signal("phase_changed", phase)
+	print("[M01_OBJECTIVE] monotonic_ms=%d index=%d key=%s next_objective=%d phase=%s" % [
+		Time.get_ticks_msec() - _mission_started_msec, index, OBJECTIVE_KEYS[index], current_objective, phase])
 	save_checkpoint()
 
 

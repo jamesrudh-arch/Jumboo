@@ -36,11 +36,13 @@ func _advance_dialogue(dialogue: Node) -> void:
 
 func _walk_to(player: CharacterBody3D, destination: Vector3) -> float:
 	var pivot: Node3D = player.get_node("CameraPivot")
+	var stalled := 0
 	for _attempt in 220:
 		var delta := destination - player.global_position
 		delta.y = 0.0
 		if delta.length() <= 1.45:
 			break
+		var before := player.global_position
 		var basis := pivot.global_transform.basis
 		var forward := -basis.z
 		var right := basis.x
@@ -61,14 +63,16 @@ func _walk_to(player: CharacterBody3D, destination: Vector3) -> float:
 			keys.append(KEY_A)
 		for key in keys:
 			_send_key(key, true)
-		for _frame in 8:
+		for _frame in 12:
 			await physics_frame
 		for key in keys:
 			_send_key(key, false)
 		for _frame in 2:
 			await physics_frame
-	for _frame in 4:
-		await physics_frame
+		var moved := player.global_position.distance_to(before)
+		stalled = stalled + 1 if moved < 0.01 else 0
+		if stalled >= 12:
+			break
 	var remaining := destination - player.global_position
 	remaining.y = 0.0
 	return remaining.length()
@@ -112,11 +116,18 @@ func _complete_investigation_via_input(scene: Node) -> CharacterBody3D:
 	var player: CharacterBody3D = scene.get_node("Player")
 	var dialogue: Node = scene.get_node("Dialogue")
 	await _advance_dialogue(dialogue)
-	var search_names := ["Interact_Latch", "Interact_Drawers", "Interact_Phone", "Interact_Receipt"]
+	var search_names := [
+		"Interact_Latch", "Interact_Drawers", "Interact_Phone",
+		"Interact_Clothing", "Interact_Receipt",
+	]
 	for node_name in search_names:
 		await _interact_node(player, scene, scene.get_node(node_name), node_name)
+	# Walk the window-to-yard route and inspect the chained gate as part of the warehouse-and-yard search.
+	await _walk_to(player, scene.get_node("Trace_Print_0").global_position)
+	await _walk_to(player, scene.get_node("Trace_Print_1").global_position)
+	await _interact_node(player, scene, scene.get_node("Interact_YardGate"), "yard gate chain")
 	var mission: Node = scene.get_node("Mission")
-	_check(int(mission.current_objective) == 1, "four player-driven search interactions complete objective 1",
+	_check(int(mission.current_objective) == 1, "five room finds plus yard-gate evidence complete objective 1",
 		"objective=%d" % int(mission.current_objective))
 	var mags: Node3D = scene.get_node("NPC_Mags")
 	await _walk_to(player, mags.global_position + Vector3(-2.2, 0.0, 0.0))
@@ -131,8 +142,21 @@ func _complete_investigation_via_input(scene: Node) -> CharacterBody3D:
 		"real E input cannot skip the route-trace objective", "objective=%d" % int(mission.current_objective))
 	for node_name in ["Trace_Print_0", "Trace_Print_1", "Trace_Print_2"]:
 		await _interact_node(player, scene, scene.get_node(node_name), node_name)
-	_check(int(mission.current_objective) == 2, "three distinct player-driven traces complete objective 2",
+	_check(int(mission.current_objective) == 1 and not bool(mission.state["route_reconstructed"]),
+		"three physical traces alone do not reconstruct the route",
 		"objective=%d traces=%d" % [int(mission.current_objective), int(mission.state["footprints_traced"])])
+	_check(bool(mission.state["found_yard_gate"]), "yard-side chain was examined during the authored search")
+	var route_board: Node3D = scene.get_node("Route_Reconstruction")
+	await _interact_node(player, scene, route_board, "route reconstruction board")
+	_check(dialogue.has_choices(), "physical evidence opens the actual route deduction UI")
+	_send_key(KEY_1, true)
+	await process_frame
+	_send_key(KEY_1, false)
+	await process_frame
+	await _advance_dialogue(dialogue)
+	_check(int(mission.current_objective) == 2 and bool(mission.state["route_reconstructed"]),
+		"real UI deduction completes the forced-entry route objective",
+		"objective=%d" % int(mission.current_objective))
 	return player
 
 
@@ -159,9 +183,15 @@ func _attempt_mags_again(player: CharacterBody3D, scene: Node, label: String, ex
 	var dialogue: Node = scene.get_node("Dialogue")
 	var hud: Node = scene.get_node("HUD")
 	var mags: Node3D = scene.get_node("NPC_Mags")
-	# Move fully away, then return through ordinary movement input to Mags' quiet west approach.
-	await _walk_to(player, mags.global_position + Vector3(-8.0, 0.0, 0.0))
-	await _walk_to(player, mags.global_position + Vector3(-2.2, 0.0, 0.0))
+	# A save restores mission state, not player position. Re-enter the yard by the broken window and follow
+	# the same open traversal corridor before testing the post-reload approach.
+	if player.global_position.distance_to(mags.global_position) > 7.0:
+		await _walk_to(player, scene.get_node("Trace_Print_0").global_position)
+		await _walk_to(player, scene.get_node("Trace_Print_1").global_position)
+		await _walk_to(player, mags.global_position + Vector3(0.0, 0.0, 1.8))
+	# Leave interaction range along the open yard axis, then return through ordinary movement input.
+	await _walk_to(player, mags.global_position + Vector3(0.0, 0.0, 6.0))
+	await _walk_to(player, mags.global_position + Vector3(0.0, 0.0, 1.8))
 	for _frame in 4:
 		await physics_frame
 	_check(player.current_focus() != mags and not hud.prompt_label.text.contains("Talk to Mags"),
@@ -322,7 +352,12 @@ func _process_reload_branch(packed: PackedScene, expected: String) -> void:
 	var mags: Node3D = scene.get_node("NPC_Mags")
 	var hud: Node = scene.get_node("HUD")
 	var dialogue: Node = scene.get_node("Dialogue")
-	await _walk_to(player, mags.global_position + Vector3(-2.2, 0.0, 0.0))
+	if player.global_position.distance_to(mags.global_position) > 7.0:
+		await _walk_to(player, scene.get_node("Trace_Print_0").global_position)
+		await _walk_to(player, scene.get_node("Trace_Print_1").global_position)
+		await _walk_to(player, mags.global_position + Vector3(0.0, 0.0, 1.8))
+	await _walk_to(player, mags.global_position + Vector3(0.0, 0.0, 6.0))
+	await _walk_to(player, mags.global_position + Vector3(0.0, 0.0, 1.8))
 	for _frame in 4:
 		await physics_frame
 	_check(player.current_focus() != mags and not hud.prompt_label.text.contains("Talk to Mags"),
@@ -358,6 +393,8 @@ func _run() -> void:
 		return
 	if args.has("--protect-only"):
 		await _run_branch(packed, KEY_1, "protect_mags")
+	elif args.has("--expose-only"):
+		await _run_branch(packed, KEY_2, "expose_mags")
 	else:
 		await _run_branch(packed, KEY_1, "protect_mags")
 		await _run_branch(packed, KEY_2, "expose_mags")

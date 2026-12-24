@@ -37,6 +37,25 @@ func _clear_state() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(CKPT))
 
 
+func _send_key(key: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.keycode = key
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+
+func _advance_dialogue(inst: Node) -> void:
+	var dialogue: Node = inst.get_node("Dialogue")
+	for _step in 24:
+		if not dialogue.is_active() or dialogue.has_choices():
+			return
+		_send_key(KEY_E, true)
+		await process_frame
+		_send_key(KEY_E, false)
+		await process_frame
+
+
 func _spawn() -> Node:
 	var ps: PackedScene = load(SCENE)
 	var inst: Node = ps.instantiate()
@@ -78,16 +97,19 @@ func _run() -> void:
 	_check(int(mc.state["footprints_total"]) == 3, "world reports 3 footprint traces",
 		"got %d" % int(mc.state["footprints_total"]))
 
-	# Objective 0: four search finds.
-	for nm in ["Interact_Latch", "Interact_Drawers", "Interact_Phone", "Interact_Receipt"]:
+	# Objective 0: warehouse findings; inspecting Theo's phone plays the unknown call.
+	for nm in ["Interact_Latch", "Interact_Drawers", "Interact_Phone", "Interact_Receipt", "Interact_Clothing"]:
 		_press(inst, nm, player)
-	_check(int(mc.current_objective) == 1, "searching four items completes objective 0",
+	_check(bool(mc.state["unknown_call_heard"]), "finding the phone plays the unknown call and confirms Theo is alive")
+	_press(inst, "Interact_YardGate", player)
+	_check(bool(mc.state["found_yard_gate"]), "searching the yard includes examining the chained gate")
+	_check(int(mc.current_objective) == 1, "five warehouse finds plus yard gate complete objective 0",
 		"objective=%d" % int(mc.current_objective))
 	var again := _press(inst, "Interact_Latch", player)
 	_check(again.get("ok", true) == false, "a used object cannot be farmed", str(again))
 
-	# Objective 1: three DISTINCT prints, one pressed repeatedly.
-	var p0 := _press(inst, "Trace_Print_0", player)
+	# Objective 1: three DISTINCT prints, followed by a physical route deduction.
+	_press(inst, "Trace_Print_0", player)
 	_press(inst, "Trace_Print_0", player)
 	_press(inst, "Trace_Print_0", player)
 	_check(int(mc.state["footprints_traced"]) == 1,
@@ -96,7 +118,14 @@ func _run() -> void:
 	_check(int(mc.current_objective) == 1, "objective 1 not satisfied by one print")
 	_press(inst, "Trace_Print_1", player)
 	_press(inst, "Trace_Print_2", player)
-	_check(int(mc.current_objective) == 2, "three distinct prints complete objective 1",
+	_check(int(mc.current_objective) == 1, "three distinct prints alone do not complete objective 1")
+	_check(bool(mc.state["found_yard_gate"]), "yard gate evidence is retained through route reconstruction")
+	_check(mc.can_interact_world_event("reconstruct_route", 1, "Route_Reconstruction"),
+		"all physical route evidence unlocks reconstruction")
+	var route := _press(inst, "Route_Reconstruction", player)
+	_check(route.get("ok", false), "prints and gate-chain evidence unlock route reconstruction")
+	mc.on_dialogue_choice("route_window_to_gate")
+	_check(int(mc.current_objective) == 2, "correct physical route reconstruction completes objective 1",
 		"objective=%d" % int(mc.current_objective))
 
 	# Objective 2: talking to Mags must open the decision (this is the defect this suite exists for).
@@ -135,11 +164,13 @@ func _run() -> void:
 		await process_frame
 	var mc2 := inst2.get_node("Mission")
 	var rt2 := inst2.get_node("MissionRuntime")
-	for k in ["found_latch", "found_drawers", "found_phone", "found_receipt"]:
+	for k in ["found_latch", "found_drawers", "found_phone", "found_receipt", "found_clothing"]:
 		mc2.on_world_event(k)
+	mc2.on_world_event("inspect_gate_chain")
 	mc2.on_world_event("footprint", {"source_id": 11})
 	mc2.on_world_event("footprint", {"source_id": 12})
 	mc2.on_world_event("footprint", {"source_id": 13})
+	mc2.on_dialogue_choice("route_window_to_gate")
 	_check(int(mc2.current_objective) == 2, "advanced to objective 2 before saving",
 		"objective=%d" % int(mc2.current_objective))
 	mc2.save_checkpoint()

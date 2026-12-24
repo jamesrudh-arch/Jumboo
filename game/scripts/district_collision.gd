@@ -25,6 +25,12 @@ var built_bodies := 0
 var built_triangles := 0
 var build_msec := 0
 var _seen := 0
+## The M01 warehouse is embedded behind the Ashfield frontage. Remove only triangles inside its walkable
+## room volume from the broad terrace proxy; the dedicated room perimeter walls replace those surfaces.
+const M01_ROOM_CLEARANCE := AABB(Vector3(-16.1, 0.0, 2.75), Vector3(7.7, 3.1, 6.5))
+## The yard gate is chained from the yard side. The GLB is a single merged fence mesh, so leave a
+## player-width opening in its collision proxy to represent the damaged, passable gate for the route.
+const M01_GATE_PASSAGE := AABB(Vector3(-6.2, 0.0, -0.2), Vector3(2.6, 2.6, 1.4))
 
 
 func _ready() -> void:
@@ -53,7 +59,7 @@ func _build(node: Node) -> void:
 
 
 func _add_body_for(mi: MeshInstance3D) -> void:
-	if mi.mesh == null:
+	if mi.mesh == null or bool(mi.get_meta("collision_proxy_excluded", false)):
 		return
 	if _is_filtered_out(mi):
 		return
@@ -63,7 +69,7 @@ func _add_body_for(mi: MeshInstance3D) -> void:
 		return
 	if String(mi.name).begins_with("Col_"):
 		return
-	var shape := mi.mesh.create_trimesh_shape()
+	var shape := _collision_shape_for(mi)
 	if shape == null:
 		return
 	var body := StaticBody3D.new()
@@ -82,6 +88,30 @@ func _add_body_for(mi: MeshInstance3D) -> void:
 	mi.get_parent().add_child(body)
 	built_bodies += 1
 	built_triangles += shape.get_faces().size() / 3
+
+
+func _collision_shape_for(mi: MeshInstance3D) -> ConcavePolygonShape3D:
+	var source := mi.mesh.create_trimesh_shape()
+	if source == null:
+		return null
+	var world_bounds: AABB = mi.global_transform * mi.get_aabb()
+	if not world_bounds.intersects(M01_ROOM_CLEARANCE):
+		return source
+	var source_faces := source.get_faces()
+	var kept := PackedVector3Array()
+	for i in range(0, source_faces.size(), 3):
+		var a := mi.to_global(source_faces[i])
+		var b := mi.to_global(source_faces[i + 1])
+		var c := mi.to_global(source_faces[i + 2])
+		var triangle_bounds := AABB(a, Vector3.ZERO).expand(b).expand(c)
+		if triangle_bounds.intersects(M01_ROOM_CLEARANCE) or triangle_bounds.intersects(M01_GATE_PASSAGE):
+			continue
+		kept.append_array([source_faces[i], source_faces[i + 1], source_faces[i + 2]])
+	if kept.is_empty():
+		return null
+	var filtered := ConcavePolygonShape3D.new()
+	filtered.set_faces(kept)
+	return filtered
 
 
 func _is_filtered_out(mi: MeshInstance3D) -> bool:
