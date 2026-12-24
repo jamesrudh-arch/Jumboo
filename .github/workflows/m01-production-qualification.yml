@@ -118,6 +118,7 @@ jobs:
           find "$export_dir" -maxdepth 1 -type f -printf '%f %s bytes\n' | sort | tee "$RUNNER_TEMP/qualification/export-file-list.txt"
           (cd "$export_dir" && sha256sum * > "$RUNNER_TEMP/qualification/export-sha256.txt")
           cp "$RUNNER_TEMP/qualification/export-sha256.txt" "$export_dir/"
+          cat "$RUNNER_TEMP/qualification/export-sha256.txt"
           printf 'export_status=PASS\n' >> "$RUNNER_TEMP/qualification/identity.txt"
 
       - name: Capture exported browser launch at desktop and narrow-mobile viewports
@@ -150,6 +151,7 @@ jobs:
           printf 'godot_export_step=%s\nbrowser_capture_step=%s\n' '${{ steps.godot_export.outcome }}' '${{ steps.browser_capture.outcome }}' >> "$result_dir/identity.txt"
           if [[ -d "$result_dir/export" ]]; then find "$result_dir/export" -maxdepth 1 -type f -printf '%f %s bytes\n' | sort > "$result_dir/export-file-list-final.txt"; fi
           find "$result_dir" -type f ! -name 'bundle-sha256.txt' -print0 | sort -z | xargs -0 -r sha256sum > "$result_dir/bundle-sha256.txt"
+          cat "$result_dir/bundle-sha256.txt"
           df -h "$RUNNER_TEMP" > "$result_dir/disk-final.txt"
 
       - name: Upload Web export, captures, logs, and manifests
@@ -159,6 +161,19 @@ jobs:
           name: M01-qualification-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/qualification/
           if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload lightweight report and browser captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: M01-qualification-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/qualification/*.txt
+            ${{ runner.temp }}/qualification/*.json
+            ${{ runner.temp }}/qualification/*.log
+            ${{ runner.temp }}/qualification/captures/
+          if-no-files-found: warn
           retention-days: 30
 
       - name: Fail run if export or browser capture failed
