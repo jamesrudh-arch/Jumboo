@@ -1,0 +1,165 @@
+name: M01 production qualification
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact game-source revision to import and export
+        required: true
+        default: 8ba2ca71bb77cd7c38d389c26f29a4cd3dab747d
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  export-and-browser-smoke:
+    name: Official Web export and browser launch captures
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      EXPECTED_SOURCE_SHA: 8ba2ca71bb77cd7c38d389c26f29a4cd3dab747d
+      GODOT_VERSION: 4.7.2-stable
+      GODOT_COMMIT: ed1daf0bf001b61586d9930840f2f1394092c079
+      GODOT_LINUX_SHA256: cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
+      GODOT_TEMPLATES_SHA256: f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011
+      REQUESTED_SOURCE_SHA: ${{ inputs.source_sha }}
+
+    steps:
+      - name: Checkout workflow and build configuration
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate exact source revision and prepare isolated build tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          requested="$REQUESTED_SOURCE_SHA"
+          [[ "$requested" == "$EXPECTED_SOURCE_SHA" ]] || { echo "Refusing unqualified source SHA: $requested"; exit 2; }
+          git fetch --no-tags origin "$requested"
+          resolved="$(git rev-parse "$requested^{commit}")"
+          [[ "$resolved" == "$EXPECTED_SOURCE_SHA" ]] || { echo "Resolved source mismatch: $resolved"; exit 2; }
+          mkdir -p "$RUNNER_TEMP/source/game" "$RUNNER_TEMP/qualification"
+          git archive "$resolved" game | tar -x -C "$RUNNER_TEMP/source"
+          # The export preset and HTML shell are explicit build configuration from this workflow revision;
+          # game source itself is archived only from the pinned SHA above.
+          install -m 0644 game/export_presets.cfg "$RUNNER_TEMP/source/game/export_presets.cfg"
+          mkdir -p "$RUNNER_TEMP/source/.tools/visual-qualification"
+          install -m 0644 .tools/visual-qualification/godot-web-shell.html "$RUNNER_TEMP/source/.tools/visual-qualification/godot-web-shell.html"
+          test -s "$RUNNER_TEMP/source/game/project.godot"
+          test -s "$RUNNER_TEMP/source/game/export_presets.cfg"
+          printf 'source_sha=%s\nworkflow_config_sha=%s\n' "$resolved" "$GITHUB_SHA" | tee "$RUNNER_TEMP/qualification/identity.txt"
+          sha256sum game/export_presets.cfg .tools/visual-qualification/godot-web-shell.html | tee "$RUNNER_TEMP/qualification/build-config-sha256.txt"
+          # The preserved preset uses this existing absolute shell path; provide it only on the ephemeral runner.
+          sudo mkdir -p /home/user
+          sudo ln -s "$GITHUB_WORKSPACE" /home/user/Jumboo
+          df -h "$RUNNER_TEMP" | tee "$RUNNER_TEMP/qualification/disk-before.txt"
+
+      - name: Safely reclaim runner-only package cache and verify disk headroom
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get clean
+          sudo rm -rf /var/lib/apt/lists/*
+          available_kib="$(df -Pk "$RUNNER_TEMP" | awk 'NR==2 {print $4}')"
+          echo "Available after runner-only cache cleanup: ${available_kib} KiB"
+          (( available_kib >= 8388608 )) || { echo 'Need at least 8 GiB free before installing official engine/templates.'; exit 3; }
+          df -h "$RUNNER_TEMP" | tee "$RUNNER_TEMP/qualification/disk-after-cleanup.txt"
+
+      - name: Install and verify official Godot 4.7.2 and matching export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://github.com/godotengine/godot/releases/download/4.7.2-stable"
+          engine_zip="$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64.zip"
+          templates_tpz="$RUNNER_TEMP/Godot_v4.7.2-stable_export_templates.tpz"
+          curl --fail --location --retry 3 "$base/Godot_v4.7.2-stable_linux.x86_64.zip" -o "$engine_zip"
+          curl --fail --location --retry 3 "$base/Godot_v4.7.2-stable_export_templates.tpz" -o "$templates_tpz"
+          echo "$GODOT_LINUX_SHA256  $engine_zip" | sha256sum --check
+          echo "$GODOT_TEMPLATES_SHA256  $templates_tpz" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/godot/bin" "$RUNNER_TEMP/template-tpz" "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          unzip -q "$engine_zip" -d "$RUNNER_TEMP/godot/bin"
+          unzip -q "$templates_tpz" -d "$RUNNER_TEMP/template-tpz"
+          test -f "$RUNNER_TEMP/template-tpz/templates/web_release.zip"
+          install -m 0755 "$RUNNER_TEMP/godot/bin/Godot_v4.7.2-stable_linux.x86_64" "$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          cp -a "$RUNNER_TEMP/template-tpz/templates/." "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
+          godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          "$godot" --version | tee "$RUNNER_TEMP/qualification/godot-version.txt"
+          grep -E '^4[.]7[.]2[.]stable[.]official([.]|$)' "$RUNNER_TEMP/qualification/godot-version.txt"
+          printf 'official_source_commit=%s\n' "$GODOT_COMMIT" >> "$RUNNER_TEMP/qualification/identity.txt"
+          sha256sum "$godot" "$HOME/.local/share/godot/export_templates/4.7.2.stable/web_release.zip" | tee "$RUNNER_TEMP/qualification/installed-engine-template-sha256.txt"
+          df -h "$RUNNER_TEMP" | tee "$RUNNER_TEMP/qualification/disk-after-install.txt"
+
+      - name: Install browser runtime libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y libnspr4 libnss3
+          ldconfig -p | grep -F 'libnspr4.so' | tee "$RUNNER_TEMP/qualification/browser-libraries.txt"
+
+      - name: Import project and export Web preset
+        id: godot_export
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          project="$RUNNER_TEMP/source/game"
+          export_dir="$RUNNER_TEMP/qualification/export"
+          godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          mkdir -p "$export_dir"
+          "$godot" --headless --editor --path "$project" --import 2>&1 | tee "$RUNNER_TEMP/qualification/import.log"
+          "$godot" --headless --path "$project" --export-release 'Web Recovery' "$export_dir/M01-production-qualification.html" 2>&1 | tee "$RUNNER_TEMP/qualification/export.log"
+          test -s "$export_dir/M01-production-qualification.html"
+          find "$export_dir" -maxdepth 1 -type f -printf '%f %s bytes\n' | sort | tee "$RUNNER_TEMP/qualification/export-file-list.txt"
+          (cd "$export_dir" && sha256sum * > "$RUNNER_TEMP/qualification/export-sha256.txt")
+          cp "$RUNNER_TEMP/qualification/export-sha256.txt" "$export_dir/"
+          printf 'export_status=PASS\n' >> "$RUNNER_TEMP/qualification/identity.txt"
+
+      - name: Capture exported browser launch at desktop and narrow-mobile viewports
+        id: browser_capture
+        if: steps.godot_export.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          browser_dir="$RUNNER_TEMP/browser"
+          mkdir -p "$browser_dir" "$RUNNER_TEMP/qualification/captures"
+          npm install --prefix "$browser_dir" --no-save playwright@1.58.2
+          "$browser_dir/node_modules/.bin/playwright" install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/qualification/export" > "$RUNNER_TEMP/qualification/http-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8765/M01-production-qualification.html >/dev/null && break; sleep 1; done
+          cp .github/scripts/m01-browser-launch-capture.mjs "$browser_dir/capture.mjs"
+          node "$browser_dir/capture.mjs" http://127.0.0.1:8765/M01-production-qualification.html "$RUNNER_TEMP/qualification/captures" | tee "$RUNNER_TEMP/qualification/browser-capture.log"
+          printf 'browser_launch_capture=PASS\n' >> "$RUNNER_TEMP/qualification/identity.txt"
+
+      - name: Finalize result identity and hashes
+        if: always()
+        shell: bash
+        run: |
+          set -u
+          result_dir="$RUNNER_TEMP/qualification"
+          mkdir -p "$result_dir"
+          printf 'workflow_run=%s\nworkflow_run_attempt=%s\nworkflow_sha=%s\nrequested_source_sha=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" "$REQUESTED_SOURCE_SHA" >> "$result_dir/identity.txt"
+          printf 'godot_export_step=%s\nbrowser_capture_step=%s\n' '${{ steps.godot_export.outcome }}' '${{ steps.browser_capture.outcome }}' >> "$result_dir/identity.txt"
+          if [[ -d "$result_dir/export" ]]; then find "$result_dir/export" -maxdepth 1 -type f -printf '%f %s bytes\n' | sort > "$result_dir/export-file-list-final.txt"; fi
+          find "$result_dir" -type f ! -name 'bundle-sha256.txt' -print0 | sort -z | xargs -0 -r sha256sum > "$result_dir/bundle-sha256.txt"
+          df -h "$RUNNER_TEMP" > "$result_dir/disk-final.txt"
+
+      - name: Upload Web export, captures, logs, and manifests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: M01-qualification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/qualification/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Fail run if export or browser capture failed
+        if: always()
+        shell: bash
+        run: |
+          [[ '${{ steps.godot_export.outcome }}' == 'success' && '${{ steps.browser_capture.outcome }}' == 'success' ]]
