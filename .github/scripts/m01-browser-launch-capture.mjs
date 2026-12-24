@@ -7,7 +7,7 @@ if (!url || !outputDir) throw new Error('usage: capture.mjs <export-url> <output
 await fs.mkdir(outputDir, { recursive: true });
 const browser = await chromium.launch({
   headless: true,
-  args: ['--enable-webgl', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+  args: ['--enable-webgl', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'],
 });
 const errors = [];
 const captures = [];

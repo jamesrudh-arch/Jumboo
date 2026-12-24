@@ -99,8 +99,24 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y libnspr4 libnss3
+          sudo apt-get install -y libnspr4 libnss3 pulseaudio pulseaudio-utils
           ldconfig -p | grep -F 'libnspr4.so' | tee "$RUNNER_TEMP/qualification/browser-libraries.txt"
+
+      - name: Prepare isolated PulseAudio loopback sink
+        id: audio_setup
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          runtime="$RUNNER_TEMP/pulse-runtime"
+          mkdir -p "$runtime"
+          chmod 700 "$runtime"
+          echo "XDG_RUNTIME_DIR=$runtime" >> "$GITHUB_ENV"
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=m01_loopback rate=48000 channels=2 | tee "$RUNNER_TEMP/qualification/pulse-module-id.txt"
+          pactl list short sinks | tee "$RUNNER_TEMP/qualification/pulse-sinks.txt"
+          echo 'PULSE_SINK=m01_loopback' >> "$GITHUB_ENV"
+          echo 'M01_AUDIO_LOOPBACK_READY=1' >> "$GITHUB_ENV"
 
       - name: Import project and export Web preset
         id: godot_export
@@ -134,10 +150,51 @@ jobs:
           "$browser_dir/node_modules/.bin/playwright" install --with-deps chromium
           python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/qualification/export" > "$RUNNER_TEMP/qualification/http-server.log" 2>&1 &
           server_pid=$!
-          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          audio_pid=''
+          cleanup() {
+            if [[ -n "$audio_pid" ]]; then kill -INT "$audio_pid" 2>/dev/null || true; wait "$audio_pid" 2>/dev/null || true; fi
+            kill "$server_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
           for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8765/M01-production-qualification.html >/dev/null && break; sleep 1; done
+          if [[ "${M01_AUDIO_LOOPBACK_READY:-0}" == 1 ]]; then
+            parec --device=m01_loopback.monitor --file-format=wav --rate=48000 --channels=2 > "$RUNNER_TEMP/qualification/browser-loopback.wav" 2> "$RUNNER_TEMP/qualification/parec.log" &
+            audio_pid=$!
+          else
+            printf '{"status":"UNAVAILABLE","human_listening":"NOT PERFORMED"}\n' > "$RUNNER_TEMP/qualification/browser-loopback-analysis.json"
+          fi
           cp .github/scripts/m01-browser-launch-capture.mjs "$browser_dir/capture.mjs"
           node "$browser_dir/capture.mjs" http://127.0.0.1:8765/M01-production-qualification.html "$RUNNER_TEMP/qualification/captures" | tee "$RUNNER_TEMP/qualification/browser-capture.log"
+          if [[ -n "$audio_pid" ]]; then
+            kill -INT "$audio_pid" 2>/dev/null || true
+            set +e
+            wait "$audio_pid"
+            recorder_status=$?
+            set -e
+            audio_pid=''
+            python3 - "$RUNNER_TEMP/qualification/browser-loopback.wav" "$recorder_status" <<'PY'
+          import array, json, math, pathlib, sys, wave
+          path = pathlib.Path(sys.argv[1])
+          recorder_status = int(sys.argv[2])
+          result = {"capture_file": path.name, "source": "Chromium routed to PulseAudio null-sink monitor (digital loopback; not speakers)", "human_listening": "NOT PERFORMED"}
+          try:
+              with wave.open(str(path), "rb") as wav:
+                  raw = wav.readframes(wav.getnframes())
+                  width, channels, rate = wav.getsampwidth(), wav.getnchannels(), wav.getframerate()
+              samples = array.array("h")
+              if width != 2: raise ValueError(f"expected 16-bit PCM, got {width * 8}-bit")
+              samples.frombytes(raw)
+              if sys.byteorder != "little": samples.byteswap()
+              peak = max((abs(value) for value in samples), default=0)
+              rms = math.sqrt(sum(value * value for value in samples) / len(samples)) if samples else 0.0
+              result.update({"status": "SIGNAL_CAPTURED" if peak else "SILENT_OR_AUTOPLAY_BLOCKED", "sample_rate_hz": rate, "channels": channels, "sample_count": len(samples), "duration_seconds": len(samples) / rate / channels if rate else 0, "peak_pcm16": peak, "rms_pcm16": round(rms, 3), "rms_dbfs": round(20 * math.log10(rms / 32768), 2) if rms else None, "recorder_exit_status": recorder_status})
+          except Exception as exc:
+              result.update({"status": "CAPTURE_INVALID", "error": str(exc), "recorder_exit_status": recorder_status})
+          path.with_name("browser-loopback-analysis.json").write_text(json.dumps(result, indent=2) + "\n")
+          print(json.dumps(result))
+          PY
+            printf 'browser_loopback_analysis=RECORDED; human_listening=NOT_PERFORMED\n' >> "$RUNNER_TEMP/qualification/identity.txt"
+          fi
           printf 'browser_launch_capture=PASS\n' >> "$RUNNER_TEMP/qualification/identity.txt"
 
       - name: Finalize result identity and hashes
@@ -148,10 +205,11 @@ jobs:
           result_dir="$RUNNER_TEMP/qualification"
           mkdir -p "$result_dir"
           printf 'workflow_run=%s\nworkflow_run_attempt=%s\nworkflow_sha=%s\nrequested_source_sha=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" "$REQUESTED_SOURCE_SHA" >> "$result_dir/identity.txt"
-          printf 'godot_export_step=%s\nbrowser_capture_step=%s\n' '${{ steps.godot_export.outcome }}' '${{ steps.browser_capture.outcome }}' >> "$result_dir/identity.txt"
+          printf 'godot_export_step=%s\nbrowser_capture_step=%s\naudio_setup_step=%s\n' '${{ steps.godot_export.outcome }}' '${{ steps.browser_capture.outcome }}' '${{ steps.audio_setup.outcome }}' >> "$result_dir/identity.txt"
           if [[ -d "$result_dir/export" ]]; then find "$result_dir/export" -maxdepth 1 -type f -printf '%f %s bytes\n' | sort > "$result_dir/export-file-list-final.txt"; fi
           find "$result_dir" -type f ! -name 'bundle-sha256.txt' -print0 | sort -z | xargs -0 -r sha256sum > "$result_dir/bundle-sha256.txt"
           cat "$result_dir/bundle-sha256.txt"
+          while IFS= read -r hash_line; do printf '::notice title=M01 SHA-256 manifest::%s\n' "$hash_line"; done < "$result_dir/bundle-sha256.txt"
           df -h "$RUNNER_TEMP" > "$result_dir/disk-final.txt"
           {
             echo '# M01 automated qualification run (launch/export scope only)'
@@ -187,6 +245,7 @@ jobs:
             ${{ runner.temp }}/qualification/*.txt
             ${{ runner.temp }}/qualification/*.json
             ${{ runner.temp }}/qualification/*.log
+            ${{ runner.temp }}/qualification/*.wav
             ${{ runner.temp }}/qualification/captures/
           if-no-files-found: warn
           retention-days: 30
