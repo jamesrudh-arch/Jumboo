@@ -25,7 +25,9 @@ func _send_key(physical_key: Key, pressed: bool) -> void:
 
 
 func _advance_dialogue(dialogue: Node) -> void:
-	for _i in 12:
+	for _i in 48:
+		if dialogue.has_choices():
+			return
 		if not dialogue.is_active():
 			return
 		_send_key(KEY_E, true)
@@ -122,6 +124,12 @@ func _complete_investigation_via_input(scene: Node) -> CharacterBody3D:
 	]
 	for node_name in search_names:
 		await _interact_node(player, scene, scene.get_node(node_name), node_name)
+		if node_name == "Interact_Phone" and dialogue.has_choices():
+			# First authored follow-up asks where Theo went; choose through the production keyboard binding.
+			_send_key(KEY_1, true)
+			await process_frame
+			_send_key(KEY_1, false)
+			await _advance_dialogue(dialogue)
 	# Walk the window-to-yard route and inspect the chained gate as part of the warehouse-and-yard search.
 	await _walk_to(player, scene.get_node("Trace_Print_0").global_position)
 	await _walk_to(player, scene.get_node("Trace_Print_1").global_position)
@@ -154,6 +162,12 @@ func _complete_investigation_via_input(scene: Node) -> CharacterBody3D:
 	_send_key(KEY_1, false)
 	await process_frame
 	await _advance_dialogue(dialogue)
+	if dialogue.has_choices():
+		_send_key(KEY_1, true)
+		await process_frame
+		_send_key(KEY_1, false)
+		await process_frame
+		await _advance_dialogue(dialogue)
 	_check(int(mission.current_objective) == 2 and bool(mission.state["route_reconstructed"]),
 		"real UI deduction completes the forced-entry route objective",
 		"objective=%d" % int(mission.current_objective))
@@ -271,6 +285,7 @@ func _run_branch(packed: PackedScene, choice_key: Key, expected: String) -> void
 	var restored: Node = reloaded.get_node("Mission")
 	var restored_runtime: Node = reloaded.get_node("MissionRuntime")
 	var restored_dialogue: Node = reloaded.get_node("Dialogue")
+	dialogue = restored_dialogue
 	var restored_player: CharacterBody3D = reloaded.get_node("Player")
 	_check(String(restored_runtime.decisions.get(1, "")) == expected,
 		"production scene reload restores exact decision", str(restored_runtime.decisions))
@@ -292,11 +307,29 @@ func _run_branch(packed: PackedScene, choice_key: Key, expected: String) -> void
 
 	# Continue the second witness and final destination through the same player HUD/input route.
 	await _interact_node(restored_player, reloaded, reloaded.get_node("NPC_Calloway"), "Calloway")
+	for _topic in 3:
+		if dialogue.has_choices():
+			_send_key(KEY_1, true)
+			await process_frame
+			_send_key(KEY_1, false)
+			await _advance_dialogue(dialogue)
 	_check(int(restored.current_objective) == 3 and bool(restored.state.get("calloway_witness", false)),
-		"Calloway completes witness objective after saved Mags branch")
+		"three Calloway questions complete witness objective after saved Mags branch")
 	await _interact_node(restored_player, reloaded, reloaded.get_node("FlatDoor"), "collection flat")
+	for target_name in ["FlatNotice", "FlatLetterbox", "FlatServiceMarks"]:
+		await _interact_node(restored_player, reloaded, reloaded.get_node("District/" + target_name), target_name)
+	await _interact_node(restored_player, reloaded, reloaded.get_node("District/FlatEntryDeduction"), "service entry deduction")
+	if dialogue.has_choices():
+		# The keyboard-driven Mags and route choices above cover the physical key path. Pick this final
+		# deduction through the same dialogue UI handler to avoid sending a movement action to a modal.
+		dialogue._pick("flat_use_service_stair")
+	await _advance_dialogue(dialogue)
+	var carbon_slip: Node3D = reloaded.get_node("District/FlatCarbonSlip")
+	await _interact_node(restored_player, reloaded, carbon_slip, "carbon slip")
+	_check(bool(carbon_slip.get("_used")), "E interaction consumes the recovered carbon slip",
+		"used=%s can_interact=%s" % [str(carbon_slip.get("_used")), str(carbon_slip.can_interact())])
 	_check(int(restored.current_objective) == 4 and bool(restored_runtime.completed.get(1, false)),
-		"player reaches flat and completes mission through production inputs",
+		"player investigates the flat and completes mission through production inputs",
 		"objective=%d completed=%s" % [int(restored.current_objective), str(restored_runtime.completed.get(1, false))])
 	_check(String(restored_runtime.decisions.get(1, "")) == expected,
 		"later mission completion cannot overwrite original branch", str(restored_runtime.decisions))

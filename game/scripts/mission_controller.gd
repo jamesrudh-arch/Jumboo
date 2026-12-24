@@ -41,13 +41,23 @@ var state := {
 	"found_clothing": false,
 	"found_yard_gate": false,
 	"unknown_call_heard": false,
+	"phone_followup_answered": false,
 	"footprints_traced": 0,
 	"footprints_total": 0,
+	"route_origin_identified": false,
 	"route_reconstructed": false,
 	"mags_protected": false,
 	"mags_exposed": false,
+	"calloway_route_asked": false,
+	"calloway_address_asked": false,
+	"calloway_ledger_asked": false,
 	"calloway_witness": false,
 	"reached_flat": false,
+	"flat_notice_checked": false,
+	"flat_letterbox_checked": false,
+	"flat_service_marks_checked": false,
+	"flat_entry_reconstructed": false,
+	"flat_carbon_slip_recovered": false,
 	"debt_token": 0,
 }
 
@@ -121,6 +131,21 @@ func can_interact_world_event(key: String, index: int, source_id: String) -> boo
 		return not bool(state["route_reconstructed"]) \
 			and bool(state["found_yard_gate"]) \
 			and int(state["footprints_traced"]) >= int(state["footprints_total"])
+	if key == "inspect_flat_notice":
+		return current_objective == 3 and bool(state["reached_flat"]) and not bool(state["flat_notice_checked"])
+	if key == "inspect_flat_letterbox":
+		return current_objective == 3 and bool(state["reached_flat"]) and not bool(state["flat_letterbox_checked"])
+	if key == "inspect_flat_service_marks":
+		return current_objective == 3 and bool(state["reached_flat"]) and not bool(state["flat_service_marks_checked"])
+	if key == "deduce_flat_entry":
+		return current_objective == 3 and bool(state["reached_flat"]) \
+			and bool(state["flat_notice_checked"]) and bool(state["flat_letterbox_checked"]) \
+			and bool(state["flat_service_marks_checked"]) and not bool(state["flat_entry_reconstructed"])
+	if key == "reach_flat":
+		return current_objective == 3 and not bool(state["reached_flat"])
+	if key == "recover_flat_carbon_slip":
+		return current_objective == 3 and bool(state["flat_entry_reconstructed"]) \
+			and not bool(state["flat_carbon_slip_recovered"])
 	return true
 
 
@@ -151,6 +176,21 @@ func _world_event_is_in_order(key: String) -> bool:
 			and int(state["footprints_traced"]) >= int(state["footprints_total"])
 	if key.begins_with("footprint"):
 		return current_objective == 1
+	if key == "reach_flat":
+		return current_objective == 3 and not bool(state["reached_flat"])
+	if key == "inspect_flat_notice":
+		return current_objective == 3 and bool(state["reached_flat"]) and not bool(state["flat_notice_checked"])
+	if key == "inspect_flat_letterbox":
+		return current_objective == 3 and bool(state["reached_flat"]) and not bool(state["flat_letterbox_checked"])
+	if key == "inspect_flat_service_marks":
+		return current_objective == 3 and bool(state["reached_flat"]) and not bool(state["flat_service_marks_checked"])
+	if key == "deduce_flat_entry":
+		return current_objective == 3 and bool(state["reached_flat"]) \
+			and bool(state["flat_notice_checked"]) and bool(state["flat_letterbox_checked"]) \
+			and bool(state["flat_service_marks_checked"]) and not bool(state["flat_entry_reconstructed"])
+	if key == "recover_flat_carbon_slip":
+		return current_objective == 3 and bool(state["flat_entry_reconstructed"]) \
+			and not bool(state["flat_carbon_slip_recovered"])
 	match key:
 		"talk_mags":
 			return can_interact_npc(key)
@@ -186,8 +226,12 @@ func on_world_event(key: String, payload: Dictionary = {}) -> void:
 			_say("MARCUS", "Who is this?")
 			_say("UNKNOWN CALLER", "Someone who knows he's alive. You weren't meant to hear that from me.")
 			_say("MARCUS", "Where is he?")
-			_say("UNKNOWN CALLER", "Look at the yard. The prints tell you how they came and went.")
-			_check_search()
+			_say("UNKNOWN CALLER", "The answer is in what he left behind. Ask one thing before I hang up.")
+			_ask("MARCUS", "What do you ask the caller?", [
+				{"id": "phone_ask_route", "text": "Where did Theo go after the room?"},
+				{"id": "phone_ask_tap", "text": "How do you know his old signal?"},
+				{"id": "phone_ask_reason", "text": "Why risk calling me?"},
+			])
 			if current_objective == 0: save_checkpoint()
 		"found_receipt":
 			state["found_receipt"] = true
@@ -224,28 +268,50 @@ func on_world_event(key: String, payload: Dictionary = {}) -> void:
 			_check_search()
 			if current_objective == 0: save_checkpoint()
 		"reconstruct_route":
-			_ask("MARCUS", "The latch was forced from outside. The prints run from the window across the yard to the gate, and the chain is hanging on the yard side. Which route fits the evidence?", [
-				{"id": "route_window_to_gate", "text": "In through the window, across the yard, out through the gate."},
-				{"id": "route_gate_to_window", "text": "In through the gate, then back out through the window."},
-				{"id": "route_unknown", "text": "The marks do not establish a route yet."},
+			_ask_route_origin()
+		"inspect_flat_notice":
+			state["flat_notice_checked"] = true
+			_say("Marcus", "The building notice lists 12 Kesler Row, but the front units are residential. The delivery times are handwritten beside the rear-stair column.")
+			save_checkpoint()
+		"inspect_flat_letterbox":
+			state["flat_letterbox_checked"] = true
+			_say("Marcus", "The slot marked 3B has a fresh carbon edge caught under the lip. The receipt's ink transfer is the same blue-black.")
+			save_checkpoint()
+		"inspect_flat_service_marks":
+			state["flat_service_marks_checked"] = true
+			_say("Marcus", "New scrape on the service-side jamb, old dust on the street door. The delivery went up the rear stair.")
+			save_checkpoint()
+		"deduce_flat_entry":
+			_ask("MARCUS", "The notice points to the rear stair, the letterbox matches the receipt, and the scrape is on the service jamb. Which entrance did the collector use?", [
+				{"id": "flat_use_service_stair", "text": "The service stair to 3B; the marks and paper match."},
+				{"id": "flat_use_front_door", "text": "The street door; it is the most direct entrance."},
+				{"id": "flat_no_route", "text": "The receipt does not identify an entrance."},
 			])
+		"recover_flat_carbon_slip":
+			state["flat_carbon_slip_recovered"] = true
+			_say("Marcus", "A carbon slip is tucked behind the slot. Theo's account is marked OPEN and routed through the collection network. This wasn't a random abduction.")
+			_complete(3)
+			_finish_mission()
 		"talk_mags":
 			_open_mags_choice()
 		"talk_calloway":
 			_open_calloway()
 		"reach_flat":
 			state["reached_flat"] = true
-			# The final objective is "follow the delivery receipt to the flat", so arriving completes it;
-			# only then can the mission close.
-			_complete(3)
-			_finish_mission()
+			_say("Marcus", "Kesler Row, number 12. The receipt gets me to the building, not through the door. I need to match the delivery notice, the letterbox and the fresh marks before I choose an entrance.")
+			if bool(state["mags_protected"]):
+				_say("Marcus", "Calloway kept Mags out of it. No code, no shortcut. The paper trail has to be enough.")
+			else:
+				_say("Marcus", "I used Mags's name. The heat is up; someone may already know I'm here. I still need the right entry, not a fight in the street.")
+			save_checkpoint()
 
 
 func _check_search() -> void:
 	# Inspecting the phone plays the call in-scene; five room findings plus the yard gate complete the
 	# authored warehouse-and-yard search before the separate route-reconstruction objective begins.
+	var phone_investigation_done := bool(state["found_phone"]) and bool(state["phone_followup_answered"])
 	var n := int(state["found_latch"]) + int(state["found_drawers"]) \
-		+ int(state["found_phone"]) + int(state["found_receipt"]) \
+		+ int(phone_investigation_done) + int(state["found_receipt"]) \
 		+ int(state["found_clothing"]) + int(state["found_yard_gate"])
 	if n >= 6:
 		_complete(0)
@@ -306,10 +372,66 @@ func _open_calloway() -> void:
 	if not (bool(state["mags_protected"]) or bool(state["mags_exposed"])):
 		_say("Calloway", "I don't talk to people who haven't asked nicely.")
 		return
-	state["calloway_witness"] = true
-	_say("Calloway",
-		"Collection flat on Kesler Row. The ledger's not there, but the man who keeps it visits.")
-	_complete(2)
+	_say("Calloway", "Three questions. Ask about the route, the address, and what was left behind. Then I am done.")
+	_ask_calloway_topic()
+
+
+func _ask_calloway_topic() -> void:
+	if current_objective != 2 or bool(state["calloway_witness"]):
+		return
+	var choices: Array = []
+	if not bool(state["calloway_route_asked"]):
+		choices.append({"id": "calloway_ask_route", "text": "Which route did the collection van use?"})
+	if not bool(state["calloway_address_asked"]):
+		choices.append({"id": "calloway_ask_address", "text": "Where did the delivery go?"})
+	if not bool(state["calloway_ledger_asked"]):
+		choices.append({"id": "calloway_ask_ledger", "text": "What did the collector leave behind?"})
+	if choices.is_empty():
+		state["calloway_witness"] = true
+		_complete(2)
+		return
+	_ask("CALLOWAY", "What do you press him on?", choices)
+
+
+func _resolve_calloway_topic(option: String) -> void:
+	if current_objective != 2 or bool(state["calloway_witness"]):
+		return
+	match option:
+		"calloway_ask_route":
+			state["calloway_route_asked"] = true
+			if bool(state["mags_protected"]):
+				_say("Calloway", "The van uses the rear lane on Tuesdays. Mags told you the day; she never saw who rode in it.")
+			else:
+				_say("Calloway", "You said Mags's name out loud. The crew will change the hour, but the Tuesday rear-lane mark is still on the receipt.")
+		"calloway_ask_address":
+			state["calloway_address_asked"] = true
+			_say("Calloway", "Number 12, Kesler Row, unit 3B. The slip is a delivery loop, not a front-door call.")
+		"calloway_ask_ledger":
+			state["calloway_ledger_asked"] = true
+			_say("Calloway", "The ledger travels with its keeper. He leaves a carbon copy in the unit's service letterbox after the last round.")
+	if bool(state["calloway_route_asked"]) and bool(state["calloway_address_asked"]) \
+			and bool(state["calloway_ledger_asked"]):
+		state["calloway_witness"] = true
+		_complete(2)
+	else:
+		save_checkpoint()
+		_ask_calloway_topic()
+
+
+func _ask_route_origin() -> void:
+	_ask("MARCUS", "The first print is under the forced window. The tread points out, not in. Where did the set begin?", [
+		{"id": "route_origin_window", "text": "At the window; the toe points into the yard."},
+		{"id": "route_origin_gate", "text": "At the gate; the person came in from the lane."},
+		{"id": "route_origin_unsure", "text": "There is not enough evidence to tell."},
+	])
+
+
+func _ask_route_exit() -> void:
+	_ask("MARCUS", "The chain hangs on the yard side and the prints continue to the fence. How did the person leave?", [
+		{"id": "route_exit_gate", "text": "Out through the yard gate; the chain was never opened from the street."},
+		{"id": "route_exit_window", "text": "Back out through the forced window."},
+		{"id": "route_exit_unsure", "text": "The exit cannot be placed yet."},
+	])
 
 
 ## Single entry point for a chosen dialogue option, so the UI and any script share one path.
@@ -319,20 +441,61 @@ func on_dialogue_choice(option: String) -> void:
 			choose_protect_mags()
 		"expose_mags":
 			choose_expose_mags()
-		"route_window_to_gate":
-			if current_objective == 1 and not bool(state["route_reconstructed"]) \
-					and bool(state["found_yard_gate"]) \
+		"phone_ask_route":
+			state["phone_followup_answered"] = true
+			_say("UNKNOWN CALLER", "Kesler Row, unit 3B. The receipt will get you to the building; follow the rear-lane marks to the service entry.")
+			if runtime: runtime.flags["m01_phone_route_hint"] = true
+			_check_search()
+			save_checkpoint()
+		"phone_ask_tap":
+			state["phone_followup_answered"] = true
+			_say("UNKNOWN CALLER", "Theo kept the two-tap signal after you both left the room. Someone close enough to know that has been watching the back lane.")
+			_check_search()
+			save_checkpoint()
+		"phone_ask_reason":
+			state["phone_followup_answered"] = true
+			_say("UNKNOWN CALLER", "I carried the return slips. I called because Theo's name is still open in their book, and that means he is alive for now.")
+			_check_search()
+			save_checkpoint()
+		"route_origin_window":
+			if current_objective == 1 and not bool(state["route_origin_identified"]):
+				state["route_origin_identified"] = true
+				_say("MARCUS", "Out through the window. The tread keeps that direction across the yard.")
+				save_checkpoint()
+				_ask_route_exit()
+		"route_origin_gate", "route_origin_unsure":
+			if current_objective == 1 and not bool(state["route_reconstructed"]):
+				_say("MARCUS", "The first print's toe faces away from the window. Start with direction, then test the chain against the last mark.")
+				_ask_route_origin()
+		"route_exit_gate":
+			if current_objective == 1 and bool(state["route_origin_identified"]) \
+					and not bool(state["route_reconstructed"]) and bool(state["found_yard_gate"]) \
 					and int(state["footprints_traced"]) >= int(state["footprints_total"]):
 				state["route_reconstructed"] = true
 				if runtime: runtime.flags["m01_route_reconstructed"] = true
-				_say("MARCUS", "In through the forced window, across the yard, out through the gate. That's the route.")
+				_say("MARCUS", "In through the forced window, across the yard, out through the gate. The chain and one-way tread agree.")
 				_complete(1)
-		"route_gate_to_window":
-			if current_objective == 1 and not bool(state["route_reconstructed"]):
-				_say("MARCUS", "The prints point away from the window. Reverse the direction and check the impressions again.")
-		"route_unknown":
-			if current_objective == 1 and not bool(state["route_reconstructed"]):
-				_say("MARCUS", "The glass, latch and continuous tread are enough to place it. Check the direction of the prints.")
+		"route_exit_window", "route_exit_unsure":
+			if current_objective == 1 and bool(state["route_origin_identified"]) and not bool(state["route_reconstructed"]):
+				_say("MARCUS", "The chain is still hooked on the yard side. Compare that with the last print at the fence.")
+				_ask_route_exit()
+		"calloway_ask_route", "calloway_ask_address", "calloway_ask_ledger":
+			_resolve_calloway_topic(option)
+		"flat_use_service_stair":
+			if current_objective == 3 and bool(state["reached_flat"]) \
+					and bool(state["flat_notice_checked"]) and bool(state["flat_letterbox_checked"]) \
+					and bool(state["flat_service_marks_checked"]) and not bool(state["flat_entry_reconstructed"]):
+				state["flat_entry_reconstructed"] = true
+				_say("MARCUS", "Service stair to 3B. The notice, carbon edge and jamb scrape all point to the same delivery path.")
+				save_checkpoint()
+		"flat_use_front_door", "flat_no_route":
+			if current_objective == 3 and bool(state["reached_flat"]) and not bool(state["flat_entry_reconstructed"]):
+				_say("MARCUS", "The front has old dust and no delivery mark. Check what the back stair and slot have in common.")
+				_ask("MARCUS", "Which entry matches the evidence?", [
+					{"id": "flat_use_service_stair", "text": "The service stair to 3B; the marks and paper match."},
+					{"id": "flat_use_front_door", "text": "The street door; it is the most direct entrance."},
+					{"id": "flat_no_route", "text": "The receipt does not identify an entrance."},
+				])
 
 
 # ------------------------------------------------------------------ objectives
@@ -454,6 +617,10 @@ func load_checkpoint() -> bool:
 				state[k] = bool(st[k])
 			else:
 				state[k] = st[k]
+	# Older v1 checkpoints saved the phone as found before the caller's follow-up had become an
+	# authored choice. Reopen that single clue on load rather than silently counting an unanswered call.
+	if bool(state.get("found_phone", false)) and not bool(state.get("phone_followup_answered", false)):
+		state["found_phone"] = false
 	_footprint_sources.clear()
 	var saved_sources = parsed.get("footprint_sources", [])
 	if saved_sources is Array:

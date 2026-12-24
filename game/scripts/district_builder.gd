@@ -34,6 +34,7 @@ func build() -> Dictionary:
 	_place_interiors()
 	_place_home_shell()
 	_place_m01_yard()
+	_place_m01_flat_evidence()
 	emit_signal("district_built", _report)
 	return _report
 
@@ -111,7 +112,52 @@ func _place_home_shell() -> void:
 			mesh.set_meta("collision_proxy_excluded", true)
 		add_child(inst)
 		_add_m01_room_walls()
+		_add_m01_room_practical()
 		_report["blocks"] = int(_report["blocks"]) + 1
+
+
+## The phone is still on charge, so the room has mains power. A real warm ceiling practical lights the
+## room geometry and the physical clues; this is local scene lighting, not a post-process exposure lift.
+func _add_m01_room_practical() -> void:
+	var fixture := Node3D.new()
+	fixture.name = "M01RoomPractical"
+	fixture.position = Vector3(-12.9, 2.78, 6.0)
+	add_child(fixture)
+
+	var light := OmniLight3D.new()
+	light.name = "WarmRoomLight"
+	light.light_color = Color(1.0, 0.78, 0.56)
+	light.light_energy = 2.0
+	light.omni_range = 7.2
+	light.omni_attenuation = 1.35
+	light.shadow_enabled = false
+	fixture.add_child(light)
+
+	var housing := MeshInstance3D.new()
+	housing.name = "PracticalHousing"
+	var housing_mesh := BoxMesh.new()
+	housing_mesh.size = Vector3(0.78, 0.09, 0.18)
+	housing.mesh = housing_mesh
+	var housing_material := StandardMaterial3D.new()
+	housing_material.albedo_color = Color(0.19, 0.18, 0.16)
+	housing_material.roughness = 0.78
+	housing.material_override = housing_material
+	fixture.add_child(housing)
+
+	var diffuser := MeshInstance3D.new()
+	diffuser.name = "WarmDiffuser"
+	diffuser.position.y = -0.055
+	var diffuser_mesh := BoxMesh.new()
+	diffuser_mesh.size = Vector3(0.62, 0.025, 0.10)
+	diffuser.mesh = diffuser_mesh
+	var diffuser_material := StandardMaterial3D.new()
+	diffuser_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	diffuser_material.albedo_color = Color(1.0, 0.76, 0.48)
+	diffuser_material.emission_enabled = true
+	diffuser_material.emission = Color(1.0, 0.55, 0.22)
+	diffuser_material.emission_energy_multiplier = 1.0
+	diffuser.material_override = diffuser_material
+	fixture.add_child(diffuser)
 
 
 func _add_m01_room_walls() -> void:
@@ -162,6 +208,75 @@ func _place_m01_yard() -> void:
 		if mesh.mesh:
 			for surface in mesh.mesh.get_surface_count():
 				_report["verts"] = int(_report["verts"]) + mesh.mesh.surface_get_array_len(surface)
+
+
+## The final address is a small field-investigation site rather than a single invisible trigger. Each clue
+## occupies a distinct place around the service entrance and is needed before Marcus can make the entry
+## deduction; the carbon slip appears as a physical evidence point only after that deduction.
+func _place_m01_flat_evidence() -> void:
+	_add_flat_evidence("FlatNotice", "inspect_flat_notice", "Read the building notice and delivery times", Vector3(-10.0, 0.0, -27.2), "BUILDING NOTICE", "12 KESLER ROW  ·  REAR STAIR")
+	_add_flat_evidence("FlatLetterbox", "inspect_flat_letterbox", "Compare the 3B letterbox with the receipt", Vector3(-7.0, 0.0, -27.0), "UNIT 3B", "DELIVERY SLOT  ·  CARBON EDGE")
+	_add_flat_evidence("FlatServiceMarks", "inspect_flat_service_marks", "Inspect the service-side jamb and scrape", Vector3(-7.0, 0.0, -24.0), "SERVICE ENTRY", "FRESH JAMB SCRAPE")
+	_add_flat_evidence("FlatEntryDeduction", "deduce_flat_entry", "Reconstruct the collector's entry route", Vector3(-10.0, 0.0, -24.0), "ENTRY NOTES", "NOTICE  +  SLOT  +  JAMB")
+	_add_flat_evidence("FlatCarbonSlip", "recover_flat_carbon_slip", "Recover the carbon copy from the service slot", Vector3(-11.0, 0.0, -24.0), "CARBON COPY", "ACCOUNT OPEN  ·  3B")
+
+
+func _add_flat_evidence(node_name: String, event: String, prompt: String, at: Vector3, title: String, detail: String) -> void:
+	var evidence := Node3D.new()
+	evidence.name = node_name
+	evidence.position = at
+	evidence.set_script(load("res://scripts/interactable.gd"))
+	evidence.set("prompt_text", prompt)
+	evidence.set("mission_number", 1)
+	evidence.set("objective_index", 3)
+	evidence.set("evidence_id", "m01_" + event)
+	evidence.set("world_event", event)
+	add_child(evidence)
+
+	var frame := MeshInstance3D.new()
+	frame.name = "FieldObject"
+	var frame_mesh := BoxMesh.new()
+	frame_mesh.size = Vector3(0.72, 0.78, 0.10)
+	frame.mesh = frame_mesh
+	var frame_mat := StandardMaterial3D.new()
+	frame_mat.albedo_color = Color(0.20, 0.17, 0.13) if title != "UNIT 3B" else Color(0.22, 0.25, 0.28)
+	frame_mat.roughness = 0.86
+	frame.material_override = frame_mat
+	frame.position.y = 0.42
+	evidence.add_child(frame)
+
+	var face := MeshInstance3D.new()
+	face.name = "EvidenceFace"
+	var face_mesh := BoxMesh.new()
+	face_mesh.size = Vector3(0.62, 0.60, 0.025)
+	face.mesh = face_mesh
+	var face_mat := StandardMaterial3D.new()
+	face_mat.albedo_color = Color(0.73, 0.66, 0.52) if event != "inspect_flat_letterbox" else Color(0.48, 0.55, 0.59)
+	face_mat.roughness = 0.92
+	face.material_override = face_mat
+	face.position = Vector3(0.0, 0.42, 0.063)
+	evidence.add_child(face)
+
+	var label := Label3D.new()
+	label.name = "EvidenceTitle"
+	label.text = title
+	label.font_size = 28
+	label.outline_size = 5
+	label.modulate = Color(0.12, 0.10, 0.08)
+	label.position = Vector3(0.0, 0.52, 0.081)
+	label.pixel_size = 0.004
+	label.no_depth_test = false
+	evidence.add_child(label)
+
+	var sublabel := Label3D.new()
+	sublabel.name = "EvidenceDetail"
+	sublabel.text = detail
+	sublabel.font_size = 18
+	sublabel.outline_size = 4
+	sublabel.modulate = Color(0.20, 0.16, 0.11)
+	sublabel.position = Vector3(0.0, 0.25, 0.082)
+	sublabel.pixel_size = 0.003
+	evidence.add_child(sublabel)
 
 
 func report() -> Dictionary:

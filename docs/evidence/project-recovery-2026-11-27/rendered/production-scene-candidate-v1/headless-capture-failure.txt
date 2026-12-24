@@ -1,0 +1,17 @@
+Godot Engine v4.7.2.stable.custom_build - https://godotengine.org
+
+ERROR: Condition "!is_inside_tree()" is true. Returning: Transform3D()
+   at: get_global_transform (scene/3d/node_3d.cpp:649)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://tests/scene_capture.gd:53)
+SCAP mode=player scene=res://scenes/ashfield.tscn cam_pos=(0.0, 0.0, 0.0)
+DISTCOL bodies=15 triangles=35554 build_ms=100 meshes_seen=18
+DISTCOL RESULT OK
+[M01] Marcus: I came back to the room Theo and I shared. The drawers are open, the window's forced, and his phone is still charging.
+[M01] Marcus: They didn't take his things. They took the time he had left.
+SCAP meshes=63 surfaces=102 textured=78
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (./servers/rendering/dummy/storage/texture_storage.h:110)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://tests/scene_capture.gd:81)
+SCAP FAIL no viewport image

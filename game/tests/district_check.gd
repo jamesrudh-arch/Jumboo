@@ -136,6 +136,11 @@ func _run() -> void:
 			if o:
 				o.interact(player)
 				searched += 1
+		var dialogue = scene.get_node_or_null("Dialogue")
+		if dialogue: _drain_dialogue_lines(dialogue)
+		_c(dialogue != null and dialogue.has_choices(), "phone_followup_is_a_real_choice")
+		if dialogue and dialogue.has_choices():
+			dialogue._pick("phone_ask_route")
 		var gate = scene.get_node_or_null("Interact_YardGate")
 		if gate:
 			gate.interact(player)
@@ -144,7 +149,6 @@ func _run() -> void:
 		_c(bool(mission.state["unknown_call_heard"]), "phone_call_confirms_theo_alive")
 		_c(int(mission.current_objective) == 1, "search_objective_completed_after_warehouse_and_yard",
 			"obj=%d" % int(mission.current_objective))
-		var dialogue = scene.get_node_or_null("Dialogue")
 		if dialogue: _drain_dialogue_lines(dialogue)
 
 		# Three distinct prints are evidence, but the route is not complete until the player makes the deduction.
@@ -162,7 +166,10 @@ func _run() -> void:
 			route_board.interact(player)
 		_c(dialogue != null and dialogue.has_choices(), "physical_route_evidence_opens_choice_ui")
 		if dialogue and dialogue.has_choices():
-			dialogue._pick("route_window_to_gate")
+			dialogue._pick("route_origin_window")
+		if dialogue: _drain_dialogue_lines(dialogue)
+		if dialogue and dialogue.has_choices():
+			dialogue._pick("route_exit_gate")
 		_c(int(mission.current_objective) == 2 and bool(mission.state["route_reconstructed"]),
 			"route_deduction_completes_second_objective", str(mission.state))
 		if dialogue: _drain_dialogue_lines(dialogue)
@@ -187,14 +194,27 @@ func _run() -> void:
 		var cal = scene.get_node_or_null("NPC_Calloway")
 		if cal:
 			cal.interact(player)
-		_c(int(mission.current_objective) >= 3, "calloway_completes_witness_objective",
+		for topic in ["calloway_ask_route", "calloway_ask_address", "calloway_ask_ledger"]:
+			if dialogue: _drain_dialogue_lines(dialogue)
+			if dialogue and dialogue.has_choices(): dialogue._pick(topic)
+		_c(int(mission.current_objective) >= 3, "all three Calloway questions complete witness objective",
 			"obj=%d" % int(mission.current_objective))
 
-		# Enter the flat: mission completes and the consequence lands.
+		# Reach the address, inspect its distinct physical clues, deduce the service entry, and recover the slip.
 		var flat = scene.get_node_or_null("FlatDoor")
-		if flat:
-			flat.interact(player)
-		_c(String(mission.phase) == "complete", "mission_completes", String(mission.phase))
+		if flat: flat.interact(player)
+		for node_name in ["FlatNotice", "FlatLetterbox", "FlatServiceMarks"]:
+			var evidence = scene.get_node_or_null("District/" + node_name)
+			if evidence: evidence.interact(player)
+		if dialogue: _drain_dialogue_lines(dialogue)
+		var entry = scene.get_node_or_null("District/FlatEntryDeduction")
+		if entry: entry.interact(player)
+		if dialogue: _drain_dialogue_lines(dialogue)
+		if dialogue and dialogue.has_choices(): dialogue._pick("flat_use_service_stair")
+		if dialogue: _drain_dialogue_lines(dialogue)
+		var slip = scene.get_node_or_null("District/FlatCarbonSlip")
+		if slip: slip.interact(player)
+		_c(String(mission.phase) == "complete", "mission completes after flat evidence and deduction", String(mission.phase))
 		var rt2 = scene.get_node_or_null("MissionRuntime")
 		_c(rt2 != null and bool(rt2.flags.get("knows_collection_network", false)),
 			"consequence_flag_set")

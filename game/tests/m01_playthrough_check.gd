@@ -101,6 +101,8 @@ func _run() -> void:
 	for nm in ["Interact_Latch", "Interact_Drawers", "Interact_Phone", "Interact_Receipt", "Interact_Clothing"]:
 		_press(inst, nm, player)
 	_check(bool(mc.state["unknown_call_heard"]), "finding the phone plays the unknown call and confirms Theo is alive")
+	mc.on_dialogue_choice("phone_ask_route")
+	_check(bool(mc.state["phone_followup_answered"]), "phone follow-up is answered before the warehouse search can close")
 	_press(inst, "Interact_YardGate", player)
 	_check(bool(mc.state["found_yard_gate"]), "searching the yard includes examining the chained gate")
 	_check(int(mc.current_objective) == 1, "five warehouse finds plus yard gate complete objective 0",
@@ -124,7 +126,8 @@ func _run() -> void:
 		"all physical route evidence unlocks reconstruction")
 	var route := _press(inst, "Route_Reconstruction", player)
 	_check(route.get("ok", false), "prints and gate-chain evidence unlock route reconstruction")
-	mc.on_dialogue_choice("route_window_to_gate")
+	mc.on_dialogue_choice("route_origin_window")
+	mc.on_dialogue_choice("route_exit_gate")
 	_check(int(mc.current_objective) == 2, "correct physical route reconstruction completes objective 1",
 		"objective=%d" % int(mc.current_objective))
 
@@ -139,12 +142,23 @@ func _run() -> void:
 	_check(int(mc.current_objective) == 2, "Mags decision alone does not complete the two-witness objective",
 		"objective=%d" % int(mc.current_objective))
 	_press(inst, "NPC_Calloway", player)
+	mc.on_dialogue_choice("calloway_ask_route")
+	mc.on_dialogue_choice("calloway_ask_address")
+	mc.on_dialogue_choice("calloway_ask_ledger")
 	_check(int(mc.current_objective) == 3 and bool(mc.state["calloway_witness"]),
 		"questioning Calloway completes objective 2 in order",
 		"objective=%d witness=%s" % [int(mc.current_objective), str(mc.state["calloway_witness"])])
 
-	# Objective 3: the flat.
+	# Objective 3: reach the address, inspect distinct paper and entry clues, deduce the access route,
+	# then recover the carbon copy that connects Theo to the collection network.
 	_press(inst, "FlatDoor", player)
+	for node_name in ["FlatNotice", "FlatLetterbox", "FlatServiceMarks"]:
+		_press(inst, "District/" + node_name, player)
+	_check(not bool(mc.state["flat_entry_reconstructed"]), "flat clues alone do not bypass the entry deduction")
+	_press(inst, "District/FlatEntryDeduction", player)
+	mc.on_dialogue_choice("flat_use_service_stair")
+	_check(bool(mc.state["flat_entry_reconstructed"]), "correct service-stair deduction recorded")
+	_press(inst, "District/FlatCarbonSlip", player)
 	var obj: Array = rt.objectives.get(1, [])
 	var all_done := obj.size() == 4
 	for b in obj:
@@ -166,11 +180,13 @@ func _run() -> void:
 	var rt2 := inst2.get_node("MissionRuntime")
 	for k in ["found_latch", "found_drawers", "found_phone", "found_receipt", "found_clothing"]:
 		mc2.on_world_event(k)
+	mc2.on_dialogue_choice("phone_ask_route")
 	mc2.on_world_event("inspect_gate_chain")
 	mc2.on_world_event("footprint", {"source_id": 11})
 	mc2.on_world_event("footprint", {"source_id": 12})
 	mc2.on_world_event("footprint", {"source_id": 13})
-	mc2.on_dialogue_choice("route_window_to_gate")
+	mc2.on_dialogue_choice("route_origin_window")
+	mc2.on_dialogue_choice("route_exit_gate")
 	_check(int(mc2.current_objective) == 2, "advanced to objective 2 before saving",
 		"objective=%d" % int(mc2.current_objective))
 	mc2.save_checkpoint()

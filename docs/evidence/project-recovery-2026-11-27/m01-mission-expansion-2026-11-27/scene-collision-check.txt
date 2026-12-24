@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.custom_build - https://godotengine.org
+
+COL PASS scene_loads:ashfield.tscn
+COL PASS scene_loads:mission.tscn
+COL PASS scene_loads:district_tour.tscn
+DISTCOL bodies=15 triangles=35554 build_ms=108 meshes_seen=18
+DISTCOL RESULT OK
+[M01_CHECKPOINT] action=load path=user://m01_checkpoint.json data={"current_objective":0,"footprint_sources":[],"mission_state":{"completed":{},"decisions":{},"ending":"","flags":{"found_yard_gate":true},"interludes":[],"objectives":{"1":[false,false,false,false]},"tokens":0,"version":1},"phase":"search_home","state":{"calloway_address_asked":false,"calloway_ledger_asked":false,"calloway_route_asked":false,"calloway_witness":false,"debt_token":0,"flat_carbon_slip_recovered":false,"flat_entry_reconstructed":false,"flat_letterbox_checked":false,"flat_notice_checked":false,"flat_service_marks_checked":false,"footprints_total":3,"footprints_traced":0,"found_clothing":false,"found_drawers":false,"found_latch":false,"found_phone":false,"found_receipt":false,"found_yard_gate":true,"mags_exposed":false,"mags_protected":false,"phone_followup_answered":false,"reached_flat":false,"route_origin_identified":false,"route_reconstructed":false,"unknown_call_heard":false},"version":1}
+COL PASS collision_shapes_found
+COL PASS no_collisionshape_without_shape
+COL PASS every_scene_has_ground
+COL PASS every_ground_has_collision
+COL RESULT PASS fails=0
