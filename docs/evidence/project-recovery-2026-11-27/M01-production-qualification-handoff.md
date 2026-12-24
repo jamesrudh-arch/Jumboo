@@ -7,22 +7,26 @@
 Fill these fields from the final source commit and export manifest before distributing the build. Never substitute the branch name or a headless test result for the artifact identity.
 
 - Source branch: `arena/ebb627c6-jumboo`
-- Source commit: `PENDING_IMPLEMENTATION_COMMIT`
-- Godot export engine: `Godot 4.7.2 stable custom Linux build` (record full `--version` output in the evidence bundle)
+- Source commit: `8ba2ca71bb77cd7c38d389c26f29a4cd3dab747d` (`Expand M01 investigation and qualification handoff`).
+- Godot export engine: `Godot 4.7.2.stable.custom_build` (full version recorded by the evidence bundle's editor log)
 - Export preset: `Web Recovery`
-- Export HTML: `.tools/visual-qualification/public/M01-production-qualification-v2.html`
-- Export file SHA-256 manifest: `PENDING_FINAL_EXPORT_MANIFEST`
-- Repository tree state: export must be regenerated from the identified source commit; do not use a build left over from an earlier commit.
+- Intended export HTML: `.tools/visual-qualification/public/M01-production-qualification-v2.html`
+- Export file SHA-256 manifest: **NONE — export failed before completion; no current-build hashes exist.**
+- Repository tree state: source implementation is commit `8ba2ca7`; regenerate the export from exactly that commit in a workspace with adequate free space. Do not use `M01-production-qualification-v1` (prior-source build) or the truncated v2 PCK.
 
-Rebuild from repository root:
+The first current-source export attempt on 2026-11-27 **failed**: the sandbox filesystem reached 100% (20 KB available) while writing the approximately 220 MB partial PCK; Godot reported `ERR_FILE_CANT_WRITE`. No current HTML/JS/WASM/PCK set or hash manifest is accepted. The partial `.tools/visual-qualification/public/M01-production-qualification-v2.pck` was truncated and not usable; only that current-turn failed export artifact was removed after recording its failure, to reclaim space. No pre-existing or user workspace files were removed. The previous v1 output belongs to a different source revision and is not a substitute.
+
+In an adequately provisioned workspace with at least 1 GB free, verify `git rev-parse HEAD` is the source commit above and rebuild from repository root:
 
 ```sh
+df -h .
+git rev-parse HEAD
 .tools/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 --headless --path game --export-release "Web Recovery" ../.tools/visual-qualification/public/M01-production-qualification-v2.html
 sha256sum .tools/visual-qualification/public/M01-production-qualification-v2.html \
   .tools/visual-qualification/public/M01-production-qualification-v2.*
 ```
 
-Keep the generated HTML/JS/WASM/PCK/worklets together. Do not commit the large PCK or other build products. Serve the export over HTTP(S), not `file://`. Preserve the exact export directory and checksum manifest with submitted evidence.
+Require exit code 0 and all expected HTML/JS/WASM/PCK/worklet outputs before use. Keep those files together; do not commit the large PCK or other build products. Serve the complete export over HTTP(S), not `file://`. Preserve the exact export directory and checksum manifest with submitted evidence.
 
 ## 2. Clean-save setup
 

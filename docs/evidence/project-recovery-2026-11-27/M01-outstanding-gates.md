@@ -64,7 +64,7 @@ Latest regression and environment evidence is under `m01-mission-expansion-2026-
 - `branch-process/`: protect and expose each save in one process and restore the exact branch/consequence in a separate process; all four commands exited 0.
 - `scene-collision-check.txt`: **0 failures**; `godot-editor-parse.txt` records editor parse/import success.
 
-These are Godot headless/engine-input tests, not production browser rendering, audio output, or timed human gameplay. The capture attempt and missing runtime prerequisites are in `rendered/production-scene-candidate-v1/`. Desktop and narrow-mobile current-build screenshots, real browser audio/video, full 8-minute timing evidence, and all non-browser platform gates remain open. Historical test records remain in place and are not reclassified as current-build production evidence.
+These are Godot headless/engine-input tests, not production browser rendering, audio output, or timed human gameplay. The capture attempt and missing runtime prerequisites are in `rendered/production-scene-candidate-v1/`. A current-source Web Recovery export from commit `8ba2ca71bb77cd7c38d389c26f29a4cd3dab747d` also failed with `ERR_FILE_CANT_WRITE` when the filesystem reached 100%; no current export or hashes exist (`m01-mission-expansion-2026-11-27/export-v2-failure.txt`). The invalid partial PCK from that attempt was removed; no pre-existing workspace files were removed. Desktop and narrow-mobile current-build screenshots, real browser audio/video, full 8-minute timing evidence, and all non-browser platform gates remain open. Historical test records remain in place and are not reclassified as current-build production evidence.
 
 ## Keep-open rule
 
