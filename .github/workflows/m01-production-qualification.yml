@@ -113,8 +113,11 @@ jobs:
           chmod 700 "$runtime"
           echo "XDG_RUNTIME_DIR=$runtime" >> "$GITHUB_ENV"
           pulseaudio --start --exit-idle-time=-1
+          echo "PULSE_SERVER=unix:$runtime/pulse/native" >> "$GITHUB_ENV"
+          pactl info | tee "$RUNNER_TEMP/qualification/pulse-info.txt"
           pactl load-module module-null-sink sink_name=m01_loopback rate=48000 channels=2 | tee "$RUNNER_TEMP/qualification/pulse-module-id.txt"
           pactl list short sinks | tee "$RUNNER_TEMP/qualification/pulse-sinks.txt"
+          pactl list short sources | tee "$RUNNER_TEMP/qualification/pulse-sources.txt"
           echo 'PULSE_SINK=m01_loopback' >> "$GITHUB_ENV"
           echo 'M01_AUDIO_LOOPBACK_READY=1' >> "$GITHUB_ENV"
 
@@ -158,8 +161,10 @@ jobs:
           trap cleanup EXIT
           for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8765/M01-production-qualification.html >/dev/null && break; sleep 1; done
           if [[ "${M01_AUDIO_LOOPBACK_READY:-0}" == 1 ]]; then
-            parec --device=m01_loopback.monitor --file-format=wav --rate=48000 --channels=2 > "$RUNNER_TEMP/qualification/browser-loopback.wav" 2> "$RUNNER_TEMP/qualification/parec.log" &
+            parec --record --device=m01_loopback.monitor --raw --format=s16le --rate=48000 --channels=2 > "$RUNNER_TEMP/qualification/browser-loopback.pcm" 2> "$RUNNER_TEMP/qualification/parec.log" &
             audio_pid=$!
+            for i in $(seq 1 20); do [[ -s "$RUNNER_TEMP/qualification/browser-loopback.pcm" ]] && break; kill -0 "$audio_pid" 2>/dev/null || break; sleep 0.25; done
+            pactl list short sources > "$RUNNER_TEMP/qualification/pulse-sources-during-capture.txt"
           else
             printf '{"status":"UNAVAILABLE","human_listening":"NOT PERFORMED"}\n' > "$RUNNER_TEMP/qualification/browser-loopback-analysis.json"
           fi
@@ -172,22 +177,21 @@ jobs:
             recorder_status=$?
             set -e
             audio_pid=''
-            python3 - "$RUNNER_TEMP/qualification/browser-loopback.wav" "$recorder_status" <<'PY'
-          import array, json, math, pathlib, sys, wave
+            python3 - "$RUNNER_TEMP/qualification/browser-loopback.pcm" "$recorder_status" <<'PY'
+          import array, json, math, pathlib, sys
           path = pathlib.Path(sys.argv[1])
           recorder_status = int(sys.argv[2])
           result = {"capture_file": path.name, "source": "Chromium routed to PulseAudio null-sink monitor (digital loopback; not speakers)", "human_listening": "NOT PERFORMED"}
           try:
-              with wave.open(str(path), "rb") as wav:
-                  raw = wav.readframes(wav.getnframes())
-                  width, channels, rate = wav.getsampwidth(), wav.getnchannels(), wav.getframerate()
+              raw = path.read_bytes()
+              if len(raw) % 2: raise ValueError("odd byte count for signed 16-bit PCM")
               samples = array.array("h")
-              if width != 2: raise ValueError(f"expected 16-bit PCM, got {width * 8}-bit")
               samples.frombytes(raw)
               if sys.byteorder != "little": samples.byteswap()
               peak = max((abs(value) for value in samples), default=0)
               rms = math.sqrt(sum(value * value for value in samples) / len(samples)) if samples else 0.0
-              result.update({"status": "SIGNAL_CAPTURED" if peak else "SILENT_OR_AUTOPLAY_BLOCKED", "sample_rate_hz": rate, "channels": channels, "sample_count": len(samples), "duration_seconds": len(samples) / rate / channels if rate else 0, "peak_pcm16": peak, "rms_pcm16": round(rms, 3), "rms_dbfs": round(20 * math.log10(rms / 32768), 2) if rms else None, "recorder_exit_status": recorder_status})
+              status = "CAPTURE_EMPTY" if not samples else ("SIGNAL_CAPTURED" if peak else "SILENCE_CAPTURED_OR_AUTOPLAY_BLOCKED")
+              result.update({"status": status, "sample_format": "s16le", "sample_rate_hz": 48000, "channels": 2, "sample_count": len(samples), "duration_seconds": len(samples) / 96000, "peak_pcm16": peak, "rms_pcm16": round(rms, 3), "rms_dbfs": round(20 * math.log10(rms / 32768), 2) if rms else None, "recorder_exit_status": recorder_status})
           except Exception as exc:
               result.update({"status": "CAPTURE_INVALID", "error": str(exc), "recorder_exit_status": recorder_status})
           path.with_name("browser-loopback-analysis.json").write_text(json.dumps(result, indent=2) + "\n")
@@ -219,10 +223,10 @@ jobs:
           audio = {}
           try: audio = json.loads((root / "browser-loopback-analysis.json").read_text())
           except Exception: pass
-          wav = root / "browser-loopback.wav"
+          wav = root / "browser-loopback.pcm"
           wav_hash = hashlib.sha256(wav.read_bytes()).hexdigest() if wav.exists() else "unavailable"
           audio_info = ",".join(f"{k}={audio.get(k, 'n/a')}" for k in ("status", "sample_rate_hz", "duration_seconds", "peak_pcm16", "rms_dbfs"))
-          identity = f"source={sys.argv[3]};workflow={sys.argv[2]};Godot={((root/'godot-version.txt').read_text().strip() if (root/'godot-version.txt').exists() else 'unavailable')};official_commit={sys.argv[4]};release_asset_sha256={sys.argv[5]};templates_archive_sha256={sys.argv[6]};installed_sha256={hashes('installed-engine-template-sha256.txt')};config_sha256={hashes('build-config-sha256.txt')};audio={audio_info};loopback_wav_sha256={wav_hash};human_listening=NOT_PERFORMED"
+          identity = f"source={sys.argv[3]};workflow={sys.argv[2]};Godot={((root/'godot-version.txt').read_text().strip() if (root/'godot-version.txt').exists() else 'unavailable')};official_commit={sys.argv[4]};release_asset_sha256={sys.argv[5]};templates_archive_sha256={sys.argv[6]};installed_sha256={hashes('installed-engine-template-sha256.txt')};config_sha256={hashes('build-config-sha256.txt')};audio={audio_info};loopback_pcm_sha256={wav_hash};human_listening=NOT_PERFORMED"
           print("::notice title=M01 qualification identity::" + identity)
           PY
           if [[ -f "$result_dir/export-sha256.txt" ]]; then
@@ -266,7 +270,7 @@ jobs:
             ${{ runner.temp }}/qualification/*.txt
             ${{ runner.temp }}/qualification/*.json
             ${{ runner.temp }}/qualification/*.log
-            ${{ runner.temp }}/qualification/*.wav
+            ${{ runner.temp }}/qualification/*.pcm
             ${{ runner.temp }}/qualification/captures/
           if-no-files-found: warn
           retention-days: 30
