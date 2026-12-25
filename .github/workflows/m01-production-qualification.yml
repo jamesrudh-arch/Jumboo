@@ -113,7 +113,6 @@ jobs:
           chmod 700 "$runtime"
           echo "XDG_RUNTIME_DIR=$runtime" >> "$GITHUB_ENV"
           pulseaudio --start --exit-idle-time=-1
-          echo "PULSE_SERVER=unix:$runtime/pulse/native" >> "$GITHUB_ENV"
           pactl info | tee "$RUNNER_TEMP/qualification/pulse-info.txt"
           pactl load-module module-null-sink sink_name=m01_loopback rate=48000 channels=2 | tee "$RUNNER_TEMP/qualification/pulse-module-id.txt"
           pactl list short sinks | tee "$RUNNER_TEMP/qualification/pulse-sinks.txt"
@@ -164,7 +163,7 @@ jobs:
             parec --record --device=m01_loopback.monitor --raw --format=s16le --rate=48000 --channels=2 > "$RUNNER_TEMP/qualification/browser-loopback.pcm" 2> "$RUNNER_TEMP/qualification/parec.log" &
             audio_pid=$!
             for i in $(seq 1 20); do [[ -s "$RUNNER_TEMP/qualification/browser-loopback.pcm" ]] && break; kill -0 "$audio_pid" 2>/dev/null || break; sleep 0.25; done
-            pactl list short sources > "$RUNNER_TEMP/qualification/pulse-sources-during-capture.txt"
+            pactl list short sources > "$RUNNER_TEMP/qualification/pulse-sources-during-capture.txt" 2>&1 || true
           else
             printf '{"status":"UNAVAILABLE","human_listening":"NOT PERFORMED"}\n' > "$RUNNER_TEMP/qualification/browser-loopback-analysis.json"
           fi
