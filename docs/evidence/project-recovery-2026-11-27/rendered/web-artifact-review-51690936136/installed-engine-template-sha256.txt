@@ -1,0 +1,2 @@
+8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e  /home/runner/work/_temp/godot/Godot_v4.7.2-stable_linux.x86_64
+02f0dca13ed3d8343fa68f8f88ac80295562408d71aa67157e8b96ddebaa67a3  /home/runner/.local/share/godot/export_templates/4.7.2.stable/web_release.zip
