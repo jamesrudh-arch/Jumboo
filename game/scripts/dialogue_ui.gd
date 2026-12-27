@@ -19,7 +19,7 @@ var _queue: Array = []
 var _active := false
 var _choices: Array = []
 var _choice_waiting := false
-var _last_tap_advance_usec := 0
+var _last_tap_advance_usec := -80000
 
 
 func _ui_scale() -> float:

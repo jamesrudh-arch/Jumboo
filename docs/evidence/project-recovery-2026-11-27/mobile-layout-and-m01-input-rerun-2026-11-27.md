@@ -16,7 +16,7 @@ The archived screenshots from run `51690936136` remain immutable and are not rec
 
 | Check | Result | Evidence / limits |
 |---|---|---|
-| Godot typography/mobile geometry integration | **PASS** — `TYPOGRAPHY INTEGRATION RESULT: failures=0` | `mobile-ui-typography-smoke-round4.txt`; Godot `4.7.2.stable.custom_build`, headless. Checks 812×375 landscape and 390×844 portrait card/control bounds, including tap-to-advance, single-tap coalescing, and protected decision behavior. It does not render pixels or qualify browser/mobile visuals. Round 2 caught a stale touch hint after viewport resize; later rounds fixed and rechecked it. |
+| Godot typography/mobile geometry integration | **PASS** — `TYPOGRAPHY INTEGRATION RESULT: failures=0` | `mobile-ui-typography-smoke-round5.txt`; Godot `4.7.2.stable.custom_build`, headless. Checks 812×375 landscape and 390×844 portrait card/control bounds, including tap-to-advance, single-tap coalescing, and protected decision behavior. It does not render pixels or qualify browser/mobile visuals. Round 2 caught a stale touch hint after viewport resize; later rounds fixed and rechecked it. |
 | M01 full player-input route | **PASS (engine-dispatched inputs)** — `PLAYERPATH RESULT PASS checks=102 failures=0` | `player_control_path_check-round5.txt`; fresh isolated user-data directory. Exercises objective order, authored route/UI choices, protect and expose branches, objective completion, checkpoint/scene reload and anti-replay assertions. The final flat-entry choice is selected through the dialogue handler by the test; this is not a human/browser playthrough. Both branch runs occur in the same engine process; independent OS-process restart evidence was not produced here. |
 | Patch formatting | **PASS** | `git diff --check`. |
 
@@ -34,4 +34,5 @@ The archived screenshots from run `51690936136` remain immutable and are not rec
 - `mobile-ui-typography-smoke-round2.txt` — SHA-256 `7914e5300fe21cce1fdeb1eeacfb8efec9dca4709feba89fe82680ad4c5adbf6` (failed hint-after-resize assertion; retained as regression evidence)
 - `mobile-ui-typography-smoke-round3.txt` — SHA-256 `6527e10745b4dda079e4c97edfa690d0e1775e67265622a70e2cca2626a854de`
 - `mobile-ui-typography-smoke-round4.txt` — SHA-256 `e1fd013192d87b844d8f099007dee7a5e6c5cf7f0c9e4910708bd55f8e174ec5`
+- `mobile-ui-typography-smoke-round5.txt` — SHA-256 `a1e42f26a3d6b90ace0e5645e2b47134d6d2ddc4dd00bae37f1e747383f3d1c9` (passes with first-tap guard)
 - `player_control_path_check-round5.txt` — SHA-256 `07326a4ceca677e285004a5964d2825eba840e168acb3b17eec058c8fc75c3c3`
