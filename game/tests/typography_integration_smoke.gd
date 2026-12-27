@@ -77,6 +77,11 @@ func run_test() -> void:
 	check(speaker.get_theme_font("font").resource_path.ends_with("BebasNeue-Regular.ttf"), "M01 dialogue speaker uses Bebas Neue")
 	var choices := dialogue.get_node("Root/DialoguePanel/VBox/Choices") as VBoxContainer
 	check(choices.get_child_count() == 2, "M01 decision UI presents both authored choices")
+	var choice_surface_tap := InputEventMouseButton.new()
+	choice_surface_tap.button_index = MOUSE_BUTTON_LEFT
+	choice_surface_tap.pressed = true
+	dialogue._on_panel_gui_input(choice_surface_tap)
+	check(dialogue.has_choices(), "tapping the modal choice plate cannot dismiss an unresolved decision")
 	if choices.get_child_count() > 0:
 		var first_choice := choices.get_child(0) as Button
 		check(first_choice.custom_minimum_size.y == 56.0, "M01 choice target minimum height is 56 logical pixels")
@@ -119,6 +124,8 @@ func run_test() -> void:
 	root.size = Vector2i(812, 375)
 	await process_frame
 	await process_frame
+	hud._apply_typography()
+	dialogue._apply_typography()
 	print("RESPONSIVE_UI window=%s visible=%s" % [root.get_window().size, root.get_viewport().get_visible_rect().size])
 	var objective_list := hud_root.get_node("ObjectivePanel/VBox/ObjectiveList") as RichTextLabel
 	var visible_size := root.get_viewport().get_visible_rect().size
@@ -134,10 +141,53 @@ func run_test() -> void:
 	for panel_name in ["ObjectivePanel", "EvidencePanel", "HealthPanel"]:
 		check(control_inside_viewport(hud_root.get_node(panel_name) as Control), "M01 %s fits the 812x375 landscape layout" % panel_name)
 	check(control_inside_viewport(dialogue_panel), "M01 dialogue panel fits the 812x375 landscape layout")
-	check(not objective_panel.get_global_rect().intersects(dialogue_panel.get_global_rect()), "M01 objectives do not overlap dialogue at 812x375")
-	check(not health_panel.get_global_rect().intersects(dialogue_panel.get_global_rect()), "M01 health readout stays clear of dialogue at 812x375")
+	check(not objective_panel.visible and not hud_root.get_node("EvidencePanel").visible and not health_panel.visible,
+		"M01 compact HUD yields the 812x375 landscape viewport to modal dialogue")
 	for choice in choices.get_children():
 		check(control_inside_viewport(choice as Control), "M01 choice button fits the 812x375 landscape layout")
+	root.size = Vector2i(390, 844)
+	await process_frame
+	await process_frame
+	hud._apply_typography()
+	dialogue._apply_typography()
+	var evidence_panel := hud_root.get_node("EvidencePanel") as Control
+	print("PORTRAIT_HUD objective=%s evidence=%s health=%s viewport=%s" % [
+		objective_panel.get_global_rect(), evidence_panel.get_global_rect(), health_panel.get_global_rect(),
+		root.get_viewport().get_visible_rect()])
+	check(control_inside_viewport(objective_panel) and control_inside_viewport(evidence_panel)
+		and control_inside_viewport(health_panel), "M01 portrait objective and status cards fit 390x844")
+	check(not objective_panel.get_global_rect().intersects(evidence_panel.get_global_rect())
+		and not objective_panel.get_global_rect().intersects(health_panel.get_global_rect()),
+		"M01 portrait objective card has clear separation from evidence and health")
+	check(not evidence_panel.get_global_rect().intersects(health_panel.get_global_rect()),
+		"M01 portrait evidence and health share a non-overlapping status row")
+	check(not objective_panel.visible and not evidence_panel.visible and not health_panel.visible,
+		"M01 portrait HUD remains hidden behind modal dialogue")
+	var touch_controls: Node = m01.get_node("Touch")
+	touch_controls.set_enabled(true)
+	touch_controls._layout_controls()
+	var touch_root := touch_controls.get_node("TouchRoot") as Control
+	for control_name in ["StickBase", "StickKnob", "Btn_attack", "Btn_interact", "Btn_jump", "Btn_run"]:
+		check(control_inside_viewport(touch_root.get_node(control_name) as Control),
+			"M01 portrait touch control %s stays inside 390x844" % control_name)
+	var portrait_hint := dialogue.get_node("Root/DialoguePanel/VBox/Hint") as Label
+	check(portrait_hint.text == "Tap a choice", "compact decision hint explains touch selection")
+	dialogue._pick("ui_smoke_choice")
+	dialogue.say("Marcus", "First tap advances one line.")
+	dialogue.say("Marcus", "Second tap advances the next line.")
+	await process_frame
+	var continue_tap := InputEventMouseButton.new()
+	continue_tap.button_index = MOUSE_BUTTON_LEFT
+	continue_tap.pressed = true
+	dialogue._on_panel_gui_input(continue_tap)
+	var emulated_touch := InputEventScreenTouch.new()
+	emulated_touch.pressed = true
+	dialogue._on_panel_gui_input(emulated_touch)
+	check(dialogue.is_active() and dialogue.line_label.text == "Second tap advances the next line.",
+		"one compact-UI tap advances only one queued dialogue line")
+	await create_timer(0.09).timeout
+	dialogue._on_panel_gui_input(emulated_touch)
+	check(not dialogue.is_active(), "a subsequent touch advances the next ordinary dialogue line")
 	root.size = Vector2i(1280, 720)
 
 	m01.queue_free()

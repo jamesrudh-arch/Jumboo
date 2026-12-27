@@ -21,6 +21,7 @@ var _look_delta := Vector2.ZERO
 var _stick_base: Control
 var _stick_knob: Control
 var _buttons: Dictionary = {}
+var _touch_root: Control
 
 var enabled := false
 
@@ -29,26 +30,40 @@ func _ready() -> void:
 	# Touch controls are shown when the platform reports a touchscreen, and can be forced for testing.
 	enabled = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
 	_build()
+	get_viewport().size_changed.connect(_layout_controls)
+	_layout_controls()
 	_apply_visibility()
 
 
-func _build() -> void:
-	var root := Control.new()
-	root.name = "TouchRoot"
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(root)
+func _process(_delta: float) -> void:
+	# Dialogue buttons must remain the only visible interaction surface in a conversation; otherwise
+	# the portrait layout stacks the virtual buttons over the actual choices.
+	var modal := false
+	for dialogue in get_tree().get_nodes_in_group("dialogue_ui"):
+		if dialogue.has_method("is_active") and dialogue.is_active():
+			modal = true
+			break
+	visible = enabled and not modal
 
-	_stick_base = _circle(root, Vector2(160, 0), 130.0, Color(1, 1, 1, 0.10))
+
+func _build() -> void:
+	_touch_root = Control.new()
+	_touch_root.name = "TouchRoot"
+	_touch_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_touch_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_touch_root)
+
+	_stick_base = _circle(_touch_root, Vector2.ZERO, 52.0, Color(1, 1, 1, 0.10))
 	_stick_base.name = "StickBase"
-	_stick_knob = _circle(root, Vector2(160, 0), 54.0, Color(1, 1, 1, 0.28))
+	_stick_knob = _circle(_touch_root, Vector2.ZERO, 23.0, Color(1, 1, 1, 0.28))
 	_stick_knob.name = "StickKnob"
 
-	# Right-hand action buttons. Positioned by anchor so they sit above the home indicator.
-	_add_button(root, "attack", "HIT", Vector2(-150, -170))
-	_add_button(root, "interact", "USE", Vector2(-150, -300))
-	_add_button(root, "jump", "JMP", Vector2(-290, -230))
-	_add_button(root, "run", "RUN", Vector2(-60, -300))
+	# Compact, edge-anchored action cluster. _layout_controls adapts these hit targets to portrait
+	# phones and larger touch displays without hard-coding a desktop-sized 108 px button.
+	_add_button(_touch_root, "attack", "HIT", Vector2.ZERO)
+	_add_button(_touch_root, "interact", "USE", Vector2.ZERO)
+	_add_button(_touch_root, "jump", "JMP", Vector2.ZERO)
+	_add_button(_touch_root, "run", "RUN", Vector2.ZERO)
 
 
 func _circle(parent: Control, offset: Vector2, radius: float, col: Color) -> Control:
@@ -89,6 +104,55 @@ func _add_button(parent: Control, action: String, label: String, offset: Vector2
 	b.button_up.connect(func(): _press(action, false))
 	parent.add_child(b)
 	_buttons[action] = b
+
+
+func _layout_controls() -> void:
+	if _touch_root == null or _stick_base == null or _stick_knob == null:
+		return
+	var viewport_size := get_viewport().get_visible_rect().size
+	var compact := viewport_size.x < 900.0
+	var stick_center := Vector2(78.0, viewport_size.y - (112.0 if compact else 150.0))
+	var stick_radius := 52.0 if compact else 74.0
+	var knob_radius := 23.0 if compact else 32.0
+	for control in [_stick_base, _stick_knob]:
+		control.anchor_left = 0.0
+		control.anchor_right = 0.0
+		control.anchor_top = 0.0
+		control.anchor_bottom = 0.0
+	_stick_base.size = Vector2.ONE * stick_radius * 2.0
+	_stick_base.offset_left = stick_center.x - stick_radius
+	_stick_base.offset_top = stick_center.y - stick_radius
+	_stick_base.offset_right = stick_center.x + stick_radius
+	_stick_base.offset_bottom = stick_center.y + stick_radius
+	_stick_knob.size = Vector2.ONE * knob_radius * 2.0
+	_stick_knob.offset_left = stick_center.x - knob_radius
+	_stick_knob.offset_top = stick_center.y - knob_radius
+	_stick_knob.offset_right = stick_center.x + knob_radius
+	_stick_knob.offset_bottom = stick_center.y + knob_radius
+	_stick_origin = stick_center
+	_stick_pos = stick_center
+
+	var button_size := 76.0 if compact else 96.0
+	var inset := 14.0 if compact else 22.0
+	var gap := 10.0 if compact else 14.0
+	var bottom_row := 14.0 if compact else 24.0
+	var upper_row := button_size + gap + bottom_row
+	var placements := {
+		"attack": Vector2(-inset, -bottom_row),
+		"interact": Vector2(-inset, -upper_row),
+		"jump": Vector2(-inset - button_size - gap, -bottom_row),
+		"run": Vector2(-inset - button_size - gap, -upper_row),
+	}
+	for action in _buttons:
+		var button: Button = _buttons[action]
+		var right_bottom: Vector2 = placements[action]
+		button.custom_minimum_size = Vector2.ONE * button_size
+		button.size = Vector2.ONE * button_size
+		button.offset_left = right_bottom.x - button_size
+		button.offset_top = right_bottom.y - button_size
+		button.offset_right = right_bottom.x
+		button.offset_bottom = right_bottom.y
+		button.add_theme_font_size_override("font_size", 14 if compact else 18)
 
 
 func _press(action: String, down: bool) -> void:
@@ -167,8 +231,7 @@ func _release_stick() -> void:
 	for a in ["move_left", "move_right", "move_forward", "move_back"]:
 		Input.action_release(a)
 	if _stick_knob:
-		_stick_knob.position = Vector2(160 - _stick_knob.size.x * 0.5,
-			_stick_knob.get_parent().size.y - 130 - _stick_knob.size.x * 0.5)
+		_stick_knob.position = _stick_origin - _stick_knob.size * 0.5
 
 
 ## Consumed by the camera each frame. Returns and clears the accumulated look delta.

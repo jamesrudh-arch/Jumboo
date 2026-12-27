@@ -149,27 +149,75 @@ func _apply_typography() -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
 	var compact := viewport_size.x < 900.0 or _ui_scale() < 0.85
 	if compact:
-		objective_panel.offset_left = 16.0
+		# Keep the four ordered tasks together in one full-width card. The previous fixed 320 px
+		# objective card collided with right-anchored evidence/health panels on a 390 px viewport.
+		var margin := 12.0
+		objective_panel.anchor_left = 0.0
+		objective_panel.anchor_right = 0.0
+		objective_panel.anchor_top = 0.0
+		objective_panel.anchor_bottom = 0.0
+		objective_panel.offset_left = margin
 		objective_panel.offset_top = 8.0
-		objective_panel.offset_right = maxf(320.0, minf(620.0, viewport_size.x - 200.0))
-		objective_panel.offset_bottom = minf(140.0, viewport_size.y - 24.0)
-	health_panel.anchor_left = 1.0
-	health_panel.anchor_right = 1.0
-	health_panel.anchor_top = 0.0
-	health_panel.anchor_bottom = 0.0
-	health_panel.offset_left = -220.0
-	health_panel.offset_right = -16.0
-	health_panel.offset_top = 78.0
-	health_panel.offset_bottom = 134.0
+		objective_panel.offset_right = maxf(margin + 300.0, viewport_size.x - margin)
+		objective_panel.offset_bottom = minf(142.0, maxf(118.0, viewport_size.y * 0.36))
+		# These become a single compact status row below the objectives instead of sitting on top of them.
+		var status_top := objective_panel.offset_bottom + 4.0
+		var status_mid := viewport_size.x * 0.5
+		evidence_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var evidence_panel: Control = $Root/EvidencePanel
+		evidence_panel.anchor_left = 0.0
+		evidence_panel.anchor_right = 0.0
+		evidence_panel.anchor_top = 0.0
+		evidence_panel.anchor_bottom = 0.0
+		evidence_panel.offset_left = margin
+		evidence_panel.offset_right = status_mid - 4.0
+		evidence_panel.offset_top = status_top
+		evidence_panel.offset_bottom = status_top + 42.0
+		health_panel.anchor_left = 0.0
+		health_panel.anchor_right = 0.0
+		health_panel.anchor_top = 0.0
+		health_panel.anchor_bottom = 0.0
+		health_panel.offset_left = status_mid + 4.0
+		health_panel.offset_right = viewport_size.x - margin
+		health_panel.offset_top = status_top
+		health_panel.offset_bottom = status_top + 42.0
+	else:
+		objective_panel.anchor_left = 0.0
+		objective_panel.anchor_right = 0.0
+		objective_panel.anchor_top = 0.0
+		objective_panel.anchor_bottom = 0.0
+		objective_panel.offset_left = 24.0
+		objective_panel.offset_top = 24.0
+		objective_panel.offset_right = 590.0
+		objective_panel.offset_bottom = 216.0
+		var evidence_panel: Control = $Root/EvidencePanel
+		evidence_panel.anchor_left = 1.0
+		evidence_panel.anchor_right = 1.0
+		evidence_panel.anchor_top = 0.0
+		evidence_panel.anchor_bottom = 0.0
+		evidence_panel.offset_left = -264.0
+		evidence_panel.offset_right = -24.0
+		evidence_panel.offset_top = 24.0
+		evidence_panel.offset_bottom = 70.0
+		health_panel.anchor_left = 1.0
+		health_panel.anchor_right = 1.0
+		health_panel.anchor_top = 0.0
+		health_panel.anchor_bottom = 0.0
+		health_panel.offset_left = -220.0
+		health_panel.offset_right = -16.0
+		health_panel.offset_top = 78.0
+		health_panel.offset_bottom = 134.0
 	title_label.add_theme_font_override("font", DISPLAY_FONT)
 	title_label.add_theme_font_size_override("font_size", _responsive_font_size(28 if compact else 36, 19))
 	objective_label.add_theme_font_size_override("normal_font_size", _responsive_font_size(16 if compact else 20, 16))
 	objective_label.custom_minimum_size = Vector2(
-		maxf(320.0, objective_panel.offset_right - objective_panel.offset_left - 24.0), 0.0
+		maxf(300.0, objective_panel.offset_right - objective_panel.offset_left - 24.0),
+		0.0 if compact else 150.0
 	)
 	prompt_label.add_theme_font_size_override("font_size", _responsive_font_size(18 if compact else 22, 18))
-	evidence_label.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
-	health_label.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
+	evidence_label.add_theme_font_size_override("font_size", _responsive_font_size(16 if compact else 18, 16))
+	health_label.add_theme_font_size_override("font_size", _responsive_font_size(16 if compact else 18, 16))
 
 
 func _on_blur() -> void:
@@ -185,11 +233,17 @@ func _on_press(target: Node3D) -> void:
 
 func _process(_delta: float) -> void:
 	_update_health()
+	var modal := _dialogue_is_active()
+	# Let the dialogue panel own the screen while it is modal; returning the task/status cards on
+	# dismissal keeps the portrait composition readable instead of stacking HUD through dialogue.
+	objective_panel.visible = not modal
+	$Root/EvidencePanel.visible = not modal
+	health_panel.visible = not modal
 	# Do not stack an unrelated world prompt under the modal dialogue choice box. Focus continues
 	# updating while the conversation is open (for example it may move from Mags to a nearby receipt),
 	# so derive the visible prompt from live focus and modal state every frame.
 	var next_prompt := ""
-	if player and not _dialogue_is_active():
+	if player and not modal:
 		var target: Node3D = player.current_focus()
 		if target:
 			var text := String(target.get("prompt_text"))

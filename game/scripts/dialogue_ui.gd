@@ -19,6 +19,7 @@ var _queue: Array = []
 var _active := false
 var _choices: Array = []
 var _choice_waiting := false
+var _last_tap_advance_usec := 0
 
 
 func _ui_scale() -> float:
@@ -42,11 +43,19 @@ func _responsive_font_size(base_size: int, minimum_screen_size: int) -> int:
 func _apply_typography() -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
 	var compact := viewport_size.x < 900.0 or _ui_scale() < 0.85
-	var panel_width := minf(960.0, maxf(320.0, viewport_size.x - 32.0))
+	var panel_width := minf(960.0, maxf(300.0, viewport_size.x - (24.0 if compact else 32.0)))
 	var panel_bottom := 12.0 if compact else minf(40.0, maxf(16.0, viewport_size.y * 0.08))
 	var panel_height := minf(300.0, maxf(200.0, viewport_size.y - panel_bottom - 16.0))
 	if compact:
-		panel_height = 222.0 if _choice_waiting else 140.0
+		# Portrait gameplay needs a real touchable dialogue area, but not the oversized desktop panel.
+		# Hide the mission HUD and touch layer while this modal is active so its text/buttons are unobscured.
+		panel_height = 254.0 if _choice_waiting else 156.0
+		panel_height = minf(panel_height, viewport_size.y - panel_bottom - 12.0)
+	if _active:
+		if _choice_waiting:
+			hint.text = "Tap a choice" if compact else "choose"
+		else:
+			hint.text = "[Tap] / [E] continue" if compact else "[E] continue"
 	panel.offset_left = -panel_width * 0.5
 	panel.offset_right = panel_width * 0.5
 	panel.offset_top = -panel_height - panel_bottom
@@ -63,6 +72,8 @@ func _apply_typography() -> void:
 func _ready() -> void:
 	add_to_group("dialogue_ui")
 	get_viewport().size_changed.connect(_apply_typography)
+	panel.gui_input.connect(_on_panel_gui_input)
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_apply_typography()
 	panel.visible = false
 	choice_box.visible = false
@@ -97,11 +108,13 @@ func _advance() -> void:
 	if ch.is_empty():
 		choice_box.visible = false
 		_choice_waiting = false
-		hint.text = "[E] continue"
+		var compact := get_viewport().get_visible_rect().size.x < 900.0 or _ui_scale() < 0.85
+		hint.text = "[Tap] / [E] continue" if compact else "[E] continue"
 	else:
 		choice_box.visible = true
 		_choice_waiting = true
-		hint.text = "choose"
+		var compact := get_viewport().get_visible_rect().size.x < 900.0 or _ui_scale() < 0.85
+		hint.text = "Tap a choice" if compact else "choose"
 		_choices = ch
 		for i in ch.size():
 			var b := Button.new()
@@ -126,6 +139,29 @@ func _pick(option: String) -> void:
 	for m in get_tree().get_nodes_in_group("mission_controller"):
 		if m.has_method("on_dialogue_choice"):
 			m.on_dialogue_choice(option)
+	_advance()
+
+
+func _on_panel_gui_input(event: InputEvent) -> void:
+	# The virtual action layer is hidden during modal dialogue so it cannot cover text or choices.
+	# Make the dialogue plate itself the touch target for ordinary lines; choices remain explicit buttons.
+	if not _active or _choice_waiting:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_advance_from_tap()
+		panel.accept_event()
+	elif event is InputEventScreenTouch and event.pressed:
+		_advance_from_tap()
+		panel.accept_event()
+
+
+func _advance_from_tap() -> void:
+	# Web/mobile can deliver a screen-touch and its emulated mouse press for the same finger action.
+	# Coalesce that pair so one tap cannot skip two queued dialogue lines.
+	var now := Time.get_ticks_usec()
+	if now - _last_tap_advance_usec < 80000:
+		return
+	_last_tap_advance_usec = now
 	_advance()
 
 
