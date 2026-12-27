@@ -6,8 +6,16 @@ on:
       - arena/ebb627c6-jumboo
   workflow_dispatch:
     inputs:
+      operation:
+        description: Select pinned browser qualification or retrieve its archived evidence
+        required: true
+        type: choice
+        default: qualify
+        options:
+          - qualify
+          - retrieve-existing-artifact
       source_sha:
-        description: Exact game-source revision to import and export
+        description: Game source SHA for qualify; enter run ID 51690936136 only for evidence retrieval
         required: true
         default: 8ba2ca71bb77cd7c38d389c26f29a4cd3dab747d
         type: string
@@ -16,7 +24,92 @@ permissions:
   contents: read
 
 jobs:
+  retrieve-prior-evidence:
+    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'retrieve-existing-artifact'
+    name: Retrieve and verify archived M01 browser screenshots
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Checkout current branch
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Download exact report artifact and verify archive plus screenshot hashes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONFIRM_RUN_ID: ${{ inputs.source_sha }}
+          EXPECTED_ARTIFACT_DIGEST: dca1d2faa1616dd0e11abe89268ec372321e32c026095b03621132a8fcd0e6b7
+          EXPECTED_DESKTOP_SHA256: daa217d58e8de22c4bd6ff44524c92ecaf1e069abd6ca68bd6393d90caa9867e
+          EXPECTED_MOBILE_SHA256: 6226ee88893bb8c4bb9e2a6822b91e8ce4a8683c276a4ca71f03fd234bdcd32a
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$CONFIRM_RUN_ID" == '51690936136' ]] || { echo 'For retrieval, set source_sha to the pinned run ID 51690936136.'; exit 2; }
+          repo="$GITHUB_REPOSITORY"
+          name='M01-qualification-report-51690936136-1'
+          artifact_id="$(gh api "repos/$repo/actions/runs/51690936136/artifacts" --jq '.artifacts[] | select(.name == "M01-qualification-report-51690936136-1") | .id')"
+          [[ -n "$artifact_id" ]] || { echo 'Pinned report artifact not found.'; exit 3; }
+          actual_digest="$(gh api "repos/$repo/actions/artifacts/$artifact_id" --jq '.digest' | sed 's/^sha256://')"
+          [[ "$actual_digest" == "$EXPECTED_ARTIFACT_DIGEST" ]] || { echo "GitHub artifact digest changed: $actual_digest"; exit 4; }
+          zip="$RUNNER_TEMP/m01-qualification-report.zip"
+          curl --fail --location --retry 3 -H 'Accept: application/vnd.github+json' -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$repo/actions/artifacts/$artifact_id/zip" --output "$zip"
+          actual_zip_sha="$(sha256sum "$zip" | awk '{print $1}')"
+          [[ "$actual_zip_sha" == "$EXPECTED_ARTIFACT_DIGEST" ]] || { echo "Downloaded archive digest mismatch: $actual_zip_sha"; exit 5; }
+          unzip -t "$zip"
+          listing="$RUNNER_TEMP/m01-report-list.txt"
+          unzip -Z1 "$zip" | tee "$listing"
+          if grep -E '(^/|(^|/)\.\.(/|$))' "$listing"; then echo 'Unsafe ZIP entry path.'; exit 6; fi
+          extract="$RUNNER_TEMP/m01-report"
+          mkdir -p "$extract"
+          unzip -q "$zip" -d "$extract"
+          desktop="$(find "$extract" -type f -name 'desktop-1280x720.png' -print -quit)"
+          mobile="$(find "$extract" -type f -name 'narrow-mobile-390x844-emulated.png' -print -quit)"
+          [[ -n "$desktop" && -n "$mobile" ]] || { echo 'Expected raw screenshot files are missing.'; exit 7; }
+          desktop_sha="$(sha256sum "$desktop" | awk '{print $1}')"
+          mobile_sha="$(sha256sum "$mobile" | awk '{print $1}')"
+          [[ "$desktop_sha" == "$EXPECTED_DESKTOP_SHA256" ]] || { echo "Desktop screenshot hash mismatch: $desktop_sha"; exit 8; }
+          [[ "$mobile_sha" == "$EXPECTED_MOBILE_SHA256" ]] || { echo "Mobile screenshot hash mismatch: $mobile_sha"; exit 9; }
+          dest='docs/evidence/project-recovery-2026-11-27/rendered/web-artifact-review-51690936136'
+          [[ ! -e "$dest" ]] || { echo "Refusing to overwrite existing evidence directory: $dest"; exit 10; }
+          mkdir -p "$dest"
+          cp -a "$extract/." "$dest/"
+          {
+            printf 'run_id=51690936136\nartifact_id=%s\nartifact_name=%s\n' "$artifact_id" "$name"
+            printf 'artifact_api_digest_sha256=%s\ndownloaded_zip_sha256=%s\n' "$actual_digest" "$actual_zip_sha"
+            printf 'source_commit=8ba2ca71bb77cd7c38d389c26f29a4cd3dab747d\nworkflow_commit=bc6403939b2a7f917929f11c64c6e3c414875c87\n'
+            printf 'desktop_1280x720_sha256=%s\nmobile_390x844_emulated_sha256=%s\n' "$desktop_sha" "$mobile_sha"
+          } > "$dest/artifact-provenance.txt"
+          sha256sum "$desktop" "$mobile" | tee "$RUNNER_TEMP/verified-screenshot-hashes.txt"
+
+      - name: Commit only the verified archived report to this branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- docs/evidence/project-recovery-2026-11-27/rendered/web-artifact-review-51690936136
+          git diff --cached --check
+          git commit -m 'Preserve verified M01 browser qualification evidence'
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+
+      - name: Upload retrieval verification record
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: M01-artifact-retrieval-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/m01-qualification-report.zip
+            ${{ runner.temp }}/verified-screenshot-hashes.txt
+            docs/evidence/project-recovery-2026-11-27/rendered/web-artifact-review-51690936136/artifact-provenance.txt
+          if-no-files-found: warn
+          retention-days: 30
+
   export-and-browser-smoke:
+    if: github.event_name == 'push' || inputs.operation == 'qualify'
     name: Official Web export and browser launch captures
     runs-on: ubuntu-24.04
     timeout-minutes: 90
