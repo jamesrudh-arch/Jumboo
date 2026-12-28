@@ -30,6 +30,7 @@ func title_label_node() -> Label:
 
 
 func _ready() -> void:
+	add_to_group("mission_hud")
 	for n in get_tree().get_nodes_in_group("mission_runtime"):
 		runtime = n
 		break
@@ -43,6 +44,8 @@ func _ready() -> void:
 	prompt_label.text = ""
 	_apply_typography()
 	get_viewport().size_changed.connect(_apply_typography)
+	if OS.has_feature("web"):
+		call_deferred("_log_hud_layout_deferred")
 	if player:
 		if player.has_signal("interact_available"):
 			player.interact_available.connect(_on_focus)
@@ -58,6 +61,17 @@ func _ready() -> void:
 		if mission.has_signal("phase_changed"):
 			mission.phase_changed.connect(func(_p): _refresh())
 	_refresh()
+
+
+func _log_hud_layout_deferred() -> void:
+	await get_tree().process_frame
+	var viewport_size := get_viewport().get_visible_rect().size
+	for control in [objective_panel, $Root/EvidencePanel, health_panel, $Root/PromptPanel]:
+		print("[M01_HUD_TARGET] name=%s visible=%s rect=%s viewport=%s" % [
+			control.name, str(control.visible), str(control.get_global_rect()), str(viewport_size)])
+	print("[M01_HUD_TEXT] objective_font=%d evidence_font=%d health_font=%d title=%s objectives=%s" % [
+		objective_label.get_theme_font_size("normal_font_size"), evidence_label.get_theme_font_size("font_size"),
+		health_label.get_theme_font_size("font_size"), title_label.text, objective_label.text.replace("\\n", " | ")])
 
 
 func _on_objective(index: int) -> void:
@@ -147,21 +161,23 @@ func _responsive_font_size(base_size: int, minimum_screen_size: int) -> int:
 
 func _apply_typography() -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
-	var compact := viewport_size.x < 900.0 or _ui_scale() < 0.85
+	var pixel_scale := _ui_scale()
+	var screen_unit := 1.0 / pixel_scale
+	var compact := viewport_size.x < 900.0 or pixel_scale < 0.85
 	if compact:
 		# Keep the four ordered tasks together in one full-width card. The previous fixed 320 px
 		# objective card collided with right-anchored evidence/health panels on a 390 px viewport.
-		var margin := 12.0
+		var margin := 12.0 * screen_unit
 		objective_panel.anchor_left = 0.0
 		objective_panel.anchor_right = 0.0
 		objective_panel.anchor_top = 0.0
 		objective_panel.anchor_bottom = 0.0
 		objective_panel.offset_left = margin
-		objective_panel.offset_top = 8.0
-		objective_panel.offset_right = maxf(margin + 300.0, viewport_size.x - margin)
-		objective_panel.offset_bottom = minf(142.0, maxf(118.0, viewport_size.y * 0.36))
+		objective_panel.offset_top = 8.0 * screen_unit
+		objective_panel.offset_right = maxf(margin + 300.0 * screen_unit, viewport_size.x - margin)
+		objective_panel.offset_bottom = minf(142.0 * screen_unit, maxf(118.0 * screen_unit, viewport_size.y * 0.36))
 		# These become a single compact status row below the objectives instead of sitting on top of them.
-		var status_top := objective_panel.offset_bottom + 4.0
+		var status_top := objective_panel.offset_bottom + 4.0 * screen_unit
 		var status_mid := viewport_size.x * 0.5
 		evidence_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -173,7 +189,7 @@ func _apply_typography() -> void:
 		evidence_panel.offset_left = margin
 		evidence_panel.offset_right = status_mid - 4.0
 		evidence_panel.offset_top = status_top
-		evidence_panel.offset_bottom = status_top + 42.0
+		evidence_panel.offset_bottom = status_top + 42.0 * screen_unit
 		health_panel.anchor_left = 0.0
 		health_panel.anchor_right = 0.0
 		health_panel.anchor_top = 0.0
@@ -181,7 +197,7 @@ func _apply_typography() -> void:
 		health_panel.offset_left = status_mid + 4.0
 		health_panel.offset_right = viewport_size.x - margin
 		health_panel.offset_top = status_top
-		health_panel.offset_bottom = status_top + 42.0
+		health_panel.offset_bottom = status_top + 42.0 * screen_unit
 	else:
 		objective_panel.anchor_left = 0.0
 		objective_panel.anchor_right = 0.0
@@ -212,12 +228,16 @@ func _apply_typography() -> void:
 	title_label.add_theme_font_size_override("font_size", _responsive_font_size(28 if compact else 36, 19))
 	objective_label.add_theme_font_size_override("normal_font_size", _responsive_font_size(16 if compact else 20, 16))
 	objective_label.custom_minimum_size = Vector2(
-		maxf(300.0, objective_panel.offset_right - objective_panel.offset_left - 24.0),
+		maxf(300.0 * screen_unit, objective_panel.offset_right - objective_panel.offset_left - 24.0 * screen_unit),
 		0.0 if compact else 150.0
 	)
 	prompt_label.add_theme_font_size_override("font_size", _responsive_font_size(18 if compact else 22, 18))
 	evidence_label.add_theme_font_size_override("font_size", _responsive_font_size(16 if compact else 18, 16))
 	health_label.add_theme_font_size_override("font_size", _responsive_font_size(16 if compact else 18, 16))
+	if OS.has_feature("web"):
+		print("[M01_HUD_REFLOW] monotonic_us=%d viewport=%s compact=%s" % [
+			Time.get_ticks_usec(), str(viewport_size), str(compact)])
+		call_deferred("_log_hud_layout_deferred")
 
 
 func _on_blur() -> void:

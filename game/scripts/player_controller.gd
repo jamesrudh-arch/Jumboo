@@ -44,6 +44,7 @@ func _setup_camera_arm() -> void:
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var _focused: Node3D = null
 var _anim: AnimationPlayer = null
+var _last_web_move_log_usec := 0
 
 signal interact_available(target: Node3D)
 signal interact_cleared()
@@ -99,6 +100,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if event.is_action_pressed("interact") and _focused:
+		if OS.has_feature("web"):
+			print("[M01_PLAYER_INTERACT] monotonic_us=%d target=%s input=%s" % [
+				Time.get_ticks_usec(), _focused.name, event.get_class()])
 		emit_signal("interact_pressed", _focused)
 	if event.is_action_pressed("attack") and _fight and _fight.can_attack():
 		_fight.start_attack()
@@ -136,6 +140,12 @@ func _physics_process(delta: float) -> void:
 		velocity.y = jump_velocity
 
 	move_and_slide()
+	if OS.has_feature("web") and Vector2(velocity.x, velocity.z).length() > 0.2:
+		var now := Time.get_ticks_usec()
+		if now - _last_web_move_log_usec >= 250000:
+			_last_web_move_log_usec = now
+			print("[M01_PLAYER_MOVE] monotonic_us=%d position=%s velocity=%s input=%s" % [
+				now, str(global_position), str(velocity), str(input)])
 
 	# Face the direction of travel, so the character reads correctly without an animation set.
 	if dir.length() > 0.1 and model:
@@ -181,6 +191,9 @@ func _update_focus() -> void:
 			best = n
 	if best != _focused:
 		_focused = best
+		if OS.has_feature("web"):
+			print("[M01_PLAYER_FOCUS] monotonic_us=%d target=%s position=%s" % [
+				Time.get_ticks_usec(), _focused.name if _focused else "none", str(global_position)])
 		if _focused:
 			emit_signal("interact_available", _focused)
 		else:

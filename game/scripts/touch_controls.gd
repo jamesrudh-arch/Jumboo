@@ -17,6 +17,7 @@ var _stick_id := -1
 var _look_id := -1
 var _look_last := Vector2.ZERO
 var _look_delta := Vector2.ZERO
+var _active_stick_radius := STICK_RADIUS
 
 var _stick_base: Control
 var _stick_knob: Control
@@ -27,12 +28,28 @@ var enabled := false
 
 
 func _ready() -> void:
+	add_to_group("touch_controls")
 	# Touch controls are shown when the platform reports a touchscreen, and can be forced for testing.
 	enabled = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile")
 	_build()
 	get_viewport().size_changed.connect(_layout_controls)
 	_layout_controls()
 	_apply_visibility()
+	if OS.has_feature("web"):
+		print("[M01_TOUCH_STATUS] monotonic_us=%d enabled=%s touchscreen=%s viewport=%s" % [
+			Time.get_ticks_usec(), str(enabled), str(DisplayServer.is_touchscreen_available()), str(get_viewport().get_visible_rect().size)])
+
+
+func _ui_scale() -> float:
+	var logical_size := get_viewport().get_visible_rect().size
+	var window_size := get_window().size
+	var scale := minf(window_size.x / logical_size.x, window_size.y / logical_size.y)
+	if OS.has_feature("web"):
+		var browser_width = JavaScriptBridge.eval("window.innerWidth")
+		var browser_height = JavaScriptBridge.eval("window.innerHeight")
+		if (typeof(browser_width) == TYPE_FLOAT or typeof(browser_width) == TYPE_INT) and (typeof(browser_height) == TYPE_FLOAT or typeof(browser_height) == TYPE_INT):
+			scale = minf(float(browser_width) / logical_size.x, float(browser_height) / logical_size.y)
+	return maxf(0.01, scale)
 
 
 func _process(_delta: float) -> void:
@@ -50,6 +67,7 @@ func _build() -> void:
 	_touch_root = Control.new()
 	_touch_root.name = "TouchRoot"
 	_touch_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_touch_root.process_mode = Node.PROCESS_MODE_ALWAYS
 	_touch_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_touch_root)
 
@@ -111,9 +129,11 @@ func _layout_controls() -> void:
 		return
 	var viewport_size := get_viewport().get_visible_rect().size
 	var compact := viewport_size.x < 900.0
-	var stick_center := Vector2(78.0, viewport_size.y - (112.0 if compact else 150.0))
-	var stick_radius := 52.0 if compact else 74.0
-	var knob_radius := 23.0 if compact else 32.0
+	var pixel_scale := _ui_scale()
+	var stick_radius := maxf(44.0, 52.0 if compact else 74.0) / pixel_scale
+	var knob_radius := maxf(20.0, 23.0 if compact else 32.0) / pixel_scale
+	_active_stick_radius = (76.0 if compact else 110.0) / pixel_scale
+	var stick_center := Vector2((stick_radius + 12.0 / pixel_scale), viewport_size.y - (stick_radius + 30.0 / pixel_scale))
 	for control in [_stick_base, _stick_knob]:
 		control.anchor_left = 0.0
 		control.anchor_right = 0.0
@@ -132,10 +152,11 @@ func _layout_controls() -> void:
 	_stick_origin = stick_center
 	_stick_pos = stick_center
 
-	var button_size := 76.0 if compact else 96.0
-	var inset := 14.0 if compact else 22.0
-	var gap := 10.0 if compact else 14.0
-	var bottom_row := 14.0 if compact else 24.0
+	# Keep touch hit targets usable after CSS/Retina scaling of the fixed logical game viewport.
+	var button_size := maxf(72.0, 76.0 if compact else 96.0) / pixel_scale
+	var inset := (14.0 if compact else 22.0) / pixel_scale
+	var gap := (10.0 if compact else 14.0) / pixel_scale
+	var bottom_row := (14.0 if compact else 24.0) / pixel_scale
 	var upper_row := button_size + gap + bottom_row
 	var placements := {
 		"attack": Vector2(-inset, -bottom_row),
@@ -152,13 +173,39 @@ func _layout_controls() -> void:
 		button.offset_top = right_bottom.y - button_size
 		button.offset_right = right_bottom.x
 		button.offset_bottom = right_bottom.y
-		button.add_theme_font_size_override("font_size", 14 if compact else 18)
+		button.add_theme_font_size_override("font_size", maxi(14, roundi((14.0 if compact else 18.0) / pixel_scale)))
+	if OS.has_feature("web"):
+		print("[M01_TOUCH_REFLOW] monotonic_us=%d viewport=%s" % [Time.get_ticks_usec(), str(viewport_size)])
+		call_deferred("_log_touch_layout_deferred")
+
+
+func _log_touch_layout_deferred() -> void:
+	await get_tree().process_frame
+	if not enabled:
+		return
+	var viewport_size := get_viewport().get_visible_rect().size
+	for control in [_stick_base, _stick_knob]:
+		print("[M01_TOUCH_TARGET] name=%s rect=%s viewport=%s" % [
+			control.name, str(control.get_global_rect()), str(viewport_size)])
+	for action in _buttons:
+		var button: Button = _buttons[action]
+		print("[M01_TOUCH_TARGET] name=%s rect=%s viewport=%s" % [
+			button.name, str(button.get_global_rect()), str(viewport_size)])
 
 
 func _press(action: String, down: bool) -> void:
 	# Emulate the InputMap action so the rest of the game reads one input source.
 	if down:
 		Input.action_press(action)
+		if OS.has_feature("web"):
+			print("[M01_TOUCH_PRESS] monotonic_us=%d action=%s" % [Time.get_ticks_usec(), action])
+		if action == "interact":
+			# Input.action_press updates polling state but does not dispatch an event to the player's
+			# _unhandled_input path. Emit the corresponding action event for the real touch-button press.
+			var event := InputEventAction.new()
+			event.action = action
+			event.pressed = true
+			Input.parse_input_event(event)
 	else:
 		Input.action_release(action)
 
@@ -194,12 +241,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventScreenDrag:
 		if event.index == _stick_id:
 			var d: Vector2 = event.position - _stick_origin
-			if d.length() > STICK_RADIUS:
-				d = d.normalized() * STICK_RADIUS
+			if d.length() > _active_stick_radius:
+				d = d.normalized() * _active_stick_radius
 			_move_knob(_stick_origin + d)
-			var n := d / STICK_RADIUS
-			_set_axis("move_right", "move_left", n.x)
-			_set_axis("move_back", "move_forward", n.y)
+			var n := d / _active_stick_radius
+			# Screen X/Y grow rightward/downward; map stick motion to matching movement actions.
+			_set_axis("move_left", "move_right", n.x)
+			# Dragging upward maps to move_forward.
+			_set_axis("move_forward", "move_back", n.y)
 		elif event.index == _look_id:
 			_look_delta += event.position - _look_last
 			_look_last = event.position
