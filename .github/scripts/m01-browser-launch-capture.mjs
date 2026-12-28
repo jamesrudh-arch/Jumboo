@@ -297,12 +297,12 @@ try {
         `${profile.name}: modal dialogue hides HUD and virtual controls: ${occupancy}`);
       captures.push(await capture(page, profileDir, '08-phone-decision-screen'));
 
-      const guardedBefore = logs.filter(line => line.includes('[M01_UI_GUARD] background_tap_ignored=1')).length;
+      const guardedBefore = logs.filter(line => line.includes('[M01_UI_GUARD]') && line.includes('background_tap_ignored=1')).length;
       const selectedBefore = logs.filter(line => line.includes('[M01_UI_CHOICE]')).length;
       const backgroundTapStart = logs.length;
       await tap(page, profile, bounds.x + 18, bounds.y + bounds.height - 22);
-      await waitLog(logs, '[M01_UI_GUARD] background_tap_ignored=1', backgroundTapStart, 5000);
-      const guardedAfter = logs.filter(line => line.includes('[M01_UI_GUARD] background_tap_ignored=1')).length;
+      await waitLogMatching(logs, '[M01_UI_GUARD]', line => line.includes('background_tap_ignored=1'), backgroundTapStart, 5000);
+      const guardedAfter = logs.filter(line => line.includes('[M01_UI_GUARD]') && line.includes('background_tap_ignored=1')).length;
       const selectedAfter = logs.filter(line => line.includes('[M01_UI_CHOICE]')).length;
       assert(guardedAfter > guardedBefore && selectedAfter === selectedBefore,
         `${profile.name}: modal background tap was ignored and left the choice unresolved`);
@@ -353,11 +353,11 @@ try {
       const presentation = stateLine(logs, '[M01_UI_PRESENT]', phonePressStart);
       assert(parseChoiceIds(presentation).length === 3, `desktop phone choice UI is visible: ${presentation}`);
       captures.push(await capture(page, profileDir, '06-phone-decision-screen'));
-      const guardedBefore = logs.filter(line => line.includes('[M01_UI_GUARD] background_tap_ignored=1')).length;
+      const guardedBefore = logs.filter(line => line.includes('[M01_UI_GUARD]') && line.includes('background_tap_ignored=1')).length;
       const backgroundTapStart = logs.length;
       await tap(page, profile, bounds.x + 18, bounds.y + bounds.height - 22);
-      await waitLog(logs, '[M01_UI_GUARD] background_tap_ignored=1', backgroundTapStart, 5000);
-      assert(logs.filter(line => line.includes('[M01_UI_GUARD] background_tap_ignored=1')).length === guardedBefore + 1,
+      await waitLogMatching(logs, '[M01_UI_GUARD]', line => line.includes('background_tap_ignored=1'), backgroundTapStart, 5000);
+      assert(logs.filter(line => line.includes('[M01_UI_GUARD]') && line.includes('background_tap_ignored=1')).length === guardedBefore + 1,
         'desktop pointer on modal background did not dismiss the choice');
       captures.push(await capture(page, profileDir, '07-choice-background-tap-still-open'));
       const targetLine = await waitLog(logs, '[M01_UI_CHOICE_TARGET] id=phone_ask_route', 0, 5000);
