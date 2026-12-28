@@ -1,0 +1,125 @@
+name: Retrieve verified M01 visual qualification evidence
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Exact successful six-profile Web qualification run
+        required: true
+        type: string
+        default: '52276843647'
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  retrieve-and-preserve:
+    if: inputs.run_id == '52276843647'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout current branch
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Download and verify exact Actions artifacts before extraction
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          FULL_NAME: M01-qualification-52276843647-1
+          FULL_DIGEST: e916e4c5f579a9070e5a3433c9592debe6d58b8f6908d813aa53a07871b0548c
+          REPORT_NAME: M01-qualification-report-52276843647-1
+          REPORT_DIGEST: 6e0276fc49ba931283ef50ecd3bfd9cdbca892a88e554af631f78c4a803247db
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" == 52276843647 ]] || { echo 'Only the explicitly requested successful run is permitted.'; exit 2; }
+          repo="$GITHUB_REPOSITORY"
+          root="$RUNNER_TEMP/m01-visual-evidence"
+          mkdir -p "$root/downloads" "$root/full" "$root/report"
+          api="repos/$repo/actions/runs/$RUN_ID/artifacts"
+          gh api "$api" > "$root/artifacts.json"
+          artifact_id() {
+            local name="$1"
+            jq -er --arg name "$name" '.artifacts[] | select(.name == $name and .expired == false) | .id' "$root/artifacts.json"
+          }
+          verify_artifact() {
+            local name="$1" expected="$2" target="$3" id api_digest actual
+            id="$(artifact_id "$name")"
+            api_digest="$(gh api "repos/$repo/actions/artifacts/$id" --jq '.digest' | sed 's/^sha256://')"
+            [[ "$api_digest" == "$expected" ]] || { echo "GitHub artifact digest mismatch for $name: $api_digest"; exit 3; }
+            curl --fail --location --retry 3 --retry-all-errors \
+              -H 'Accept: application/vnd.github+json' \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/$repo/actions/artifacts/$id/zip" --output "$target"
+            actual="$(sha256sum "$target" | awk '{print $1}')"
+            [[ "$actual" == "$expected" ]] || { echo "Downloaded ZIP SHA-256 mismatch for $name: $actual"; exit 4; }
+            printf '%s\t%s\t%s\t%s\n' "$name" "$id" "$api_digest" "$actual" >> "$root/verified-artifacts.tsv"
+          }
+          verify_artifact "$FULL_NAME" "$FULL_DIGEST" "$root/downloads/full.zip"
+          verify_artifact "$REPORT_NAME" "$REPORT_DIGEST" "$root/downloads/report.zip"
+          unzip -t "$root/downloads/full.zip" > "$root/full-zip-test.txt"
+          unzip -t "$root/downloads/report.zip" > "$root/report-zip-test.txt"
+          unzip -Z1 "$root/downloads/full.zip" > "$root/full-archive-files.txt"
+          unzip -Z1 "$root/downloads/report.zip" > "$root/report-archive-files.txt"
+          for list in "$root/full-archive-files.txt" "$root/report-archive-files.txt"; do
+            if grep -E '(^/|(^|/)\.\.(/|$))' "$list"; then echo 'Unsafe ZIP entry path.'; exit 5; fi
+          done
+          unzip -q "$root/downloads/report.zip" -d "$root/report"
+          unzip -q "$root/downloads/full.zip" -d "$root/full"
+          expected_profiles=(portrait-390x844 portrait-375x812 portrait-393x852 landscape-812x375 landscape-844x390 desktop-1280x720)
+          for profile in "${expected_profiles[@]}"; do
+            matches="$(find "$root/report" -type d -name "$profile" -print -quit)"
+            [[ -n "$matches" ]] || { echo "Missing browser report profile: $profile"; exit 6; }
+            images="$(find "$matches" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) | wc -l)"
+            (( images > 0 )) || { echo "No rendered screenshots found for $profile"; exit 7; }
+          done
+          dest='docs/evidence/project-recovery-2026-11-27/rendered/web-artifact-review-52276843647'
+          [[ ! -e "$dest" ]] || { echo "Refusing to overwrite existing evidence directory: $dest"; exit 8; }
+          mkdir -p "$dest"
+          cp -a "$root/report/." "$dest/"
+          workflow_sha="$(gh run view "$RUN_ID" --json headSha --jq '.headSha')"
+          source_sha="$(grep -m1 '^game_source_sha=' "$dest/identity.txt" | cut -d= -f2- || true)"
+          [[ "$source_sha" == "$workflow_sha" ]] || { echo "Source/workflow identity mismatch: source=$source_sha workflow=$workflow_sha"; exit 9; }
+          {
+            printf 'run_id=%s\nworkflow_sha=%s\ngame_source_sha=%s\nengine=official Godot 4.7.2\n' "$RUN_ID" "$workflow_sha" "$source_sha"
+            printf 'full_artifact_name=%s\nfull_artifact_id=%s\nfull_expected_and_downloaded_sha256=%s\n' "$FULL_NAME" "$(artifact_id "$FULL_NAME")" "$FULL_DIGEST"
+            printf 'report_artifact_name=%s\nreport_artifact_id=%s\nreport_expected_and_downloaded_sha256=%s\n' "$REPORT_NAME" "$(artifact_id "$REPORT_NAME")" "$REPORT_DIGEST"
+            printf '\nArchive tests passed before extraction. Both profile sets were asserted present in the report package.\n'
+            printf 'The full build artifact was SHA-256 verified and ZIP-tested; its Web export was not copied into Git.\n'
+          } > "$dest/visual-review-provenance.txt"
+          cp "$root/verified-artifacts.tsv" "$dest/verified-artifacts.tsv"
+          cp "$root/full-archive-files.txt" "$dest/full-archive-files.txt"
+          cp "$root/report-archive-files.txt" "$dest/report-archive-files.txt"
+          cp "$root/full-zip-test.txt" "$dest/full-zip-test.txt"
+          cp "$root/report-zip-test.txt" "$dest/report-zip-test.txt"
+          find "$dest" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) -printf '%P\t%s bytes\n' | sort > "$dest/rendered-image-inventory.tsv"
+          cat "$dest/visual-review-provenance.txt"
+          cat "$dest/rendered-image-inventory.tsv"
+
+      - name: Commit only verified visual report evidence to this branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- docs/evidence/project-recovery-2026-11-27/rendered/web-artifact-review-52276843647
+          git diff --cached --check
+          git commit -m 'Preserve digest-verified M01 visual qualification evidence'
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+
+      - name: Upload archive verification manifest
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: M01-visual-evidence-verification-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/m01-visual-evidence/verified-artifacts.tsv
+            ${{ runner.temp }}/m01-visual-evidence/full-archive-files.txt
+            ${{ runner.temp }}/m01-visual-evidence/report-archive-files.txt
+            ${{ runner.temp }}/m01-visual-evidence/full-zip-test.txt
+            ${{ runner.temp }}/m01-visual-evidence/report-zip-test.txt
+          if-no-files-found: warn
+          retention-days: 90

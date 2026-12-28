@@ -4,6 +4,11 @@ on:
   push:
     branches:
       - arena/ebb627c6-jumboo
+    paths:
+      - 'game/**'
+      - 'game/export_presets.cfg'
+      - '.github/scripts/m01-browser-launch-capture.mjs'
+      - '.tools/visual-qualification/**'
   workflow_dispatch:
     inputs:
       operation:
