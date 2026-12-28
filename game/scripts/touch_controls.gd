@@ -61,6 +61,18 @@ func _process(_delta: float) -> void:
 		if dialogue.has_method("is_active") and dialogue.is_active():
 			modal = true
 			break
+	if modal and _stick_id != -1:
+		var interrupted_id := _stick_id
+		_stick_id = -1
+		_release_stick()
+		if OS.has_feature("web"):
+			print("[M01_TOUCH_STICK] phase=modal-cancel monotonic_us=%d id=%d normalized=(0.0, 0.0) input_strength=0.0" % [Time.get_ticks_usec(), interrupted_id])
+	if modal and _look_id != -1:
+		var interrupted_look_id := _look_id
+		_look_id = -1
+		_look_delta = Vector2.ZERO
+		if OS.has_feature("web"):
+			print("[M01_TOUCH_LOOK] phase=modal-cancel monotonic_us=%d id=%d" % [Time.get_ticks_usec(), interrupted_look_id])
 	var should_show := enabled and not modal
 	if visible != should_show:
 		visible = should_show
@@ -197,6 +209,8 @@ func _log_touch_layout_deferred() -> void:
 		var button: Button = _buttons[action]
 		print("[M01_TOUCH_TARGET] name=%s rect=%s viewport=%s" % [
 			button.name, str(button.get_global_rect()), str(viewport_size)])
+	print("[M01_TOUCH_GEOMETRY] base_diameter=%.2f active_radius=%.2f viewport=%s" % [
+		_stick_base.size.x, _active_stick_radius, str(viewport_size)])
 
 
 func _press(action: String, down: bool) -> void:
@@ -233,19 +247,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.pressed:
 			if p.x < get_viewport().get_visible_rect().size.x * 0.45 and _stick_id == -1:
 				_stick_id = event.index
-				if OS.has_feature("web"):
-					print("[M01_TOUCH_STICK] phase=start id=%d position=%s" % [event.index, str(p)])
 				_stick_origin = p
 				_move_knob(p)
+				if OS.has_feature("web"):
+					print("[M01_TOUCH_STICK] phase=start monotonic_us=%d id=%d position=%s normalized=(0.0, 0.0) input_strength=0.0" % [Time.get_ticks_usec(), event.index, str(p)])
 			elif _look_id == -1:
 				_look_id = event.index
 				_look_last = p
+				if OS.has_feature("web"):
+					print("[M01_TOUCH_LOOK] phase=start monotonic_us=%d id=%d position=%s" % [Time.get_ticks_usec(), event.index, str(p)])
 		else:
 			if event.index == _stick_id:
+				var phase := "cancel" if event.canceled else "release"
 				_stick_id = -1
 				_release_stick()
+				if OS.has_feature("web"):
+					print("[M01_TOUCH_STICK] phase=%s monotonic_us=%d id=%d normalized=(0.0, 0.0) input_strength=0.0" % [phase, Time.get_ticks_usec(), event.index])
 			elif event.index == _look_id:
 				_look_id = -1
+				_look_delta = Vector2.ZERO
+				if OS.has_feature("web"):
+					print("[M01_TOUCH_LOOK] phase=%s monotonic_us=%d id=%d" % ["cancel" if event.canceled else "release", Time.get_ticks_usec(), event.index])
 	elif event is InputEventScreenDrag:
 		if event.index == _stick_id:
 			var d: Vector2 = event.position - _stick_origin
@@ -253,28 +275,34 @@ func _unhandled_input(event: InputEvent) -> void:
 				d = d.normalized() * _active_stick_radius
 			_move_knob(_stick_origin + d)
 			var n := d / _active_stick_radius
-			if OS.has_feature("web"):
-				print("[M01_TOUCH_STICK] phase=drag id=%d normalized=%s radius=%.2f" % [event.index, str(n), _active_stick_radius])
 			# Screen X/Y grow rightward/downward; map stick motion to matching movement actions.
 			_set_axis("move_left", "move_right", n.x)
 			# Dragging upward maps to move_forward.
 			_set_axis("move_forward", "move_back", n.y)
+			if OS.has_feature("web"):
+				var filtered := Input.get_vector("move_left", "move_right", "move_forward", "move_back", 0.18)
+				print("[M01_TOUCH_STICK] phase=drag monotonic_us=%d id=%d position=%s normalized=%s raw_strength=%.4f filtered_input=%s filtered_strength=%.4f radius=%.2f" % [
+					Time.get_ticks_usec(), event.index, str(event.position), str(n), n.length(), str(filtered), filtered.length(), _active_stick_radius])
 		elif event.index == _look_id:
-			_look_delta += event.position - _look_last
+			var look_step: Vector2 = event.position - _look_last
+			_look_delta += look_step
 			_look_last = event.position
+			if OS.has_feature("web"):
+				print("[M01_TOUCH_LOOK] phase=drag monotonic_us=%d id=%d position=%s delta=%s" % [
+					Time.get_ticks_usec(), event.index, str(event.position), str(look_step)])
 
 
 func _set_axis(neg_action: String, pos_action: String, v: float) -> void:
-	var dead := 0.18
-	if absf(v) < dead:
-		Input.action_release(neg_action)
-		Input.action_release(pos_action)
-		return
+	# Keep the analog axes intact here. The player applies one circular 0.18 deadzone to
+	# the combined vector; filtering each axis separately loses valid near-threshold diagonals.
 	if v > 0.0:
 		Input.action_press(pos_action, clampf(v, 0.0, 1.0))
 		Input.action_release(neg_action)
-	else:
+	elif v < 0.0:
 		Input.action_press(neg_action, clampf(-v, 0.0, 1.0))
+		Input.action_release(pos_action)
+	else:
+		Input.action_release(neg_action)
 		Input.action_release(pos_action)
 
 

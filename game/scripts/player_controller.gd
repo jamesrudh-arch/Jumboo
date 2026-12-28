@@ -45,6 +45,8 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 
 var _focused: Node3D = null
 var _anim: AnimationPlayer = null
 var _last_web_move_log_usec := 0
+var _last_web_motion_sample_active := false
+var _last_web_modal_log_usec := 0
 
 signal interact_available(target: Node3D)
 signal interact_cleared()
@@ -68,6 +70,12 @@ func _ready() -> void:
 	_fight.health = 100
 	_fight.damage = 22
 	add_child(_fight)
+	if OS.has_feature("web"):
+		var view_basis := camera_pivot.global_transform.basis if camera_pivot else global_transform.basis
+		var view_right := view_basis.x
+		var view_forward := -view_basis.z
+		print("[M01_PLAYER_MOVE] phase=neutral monotonic_us=%d position=%s velocity=%s input=(0.0, 0.0) strength=0.00000 can_move=%s modal=false view_right=(%.4f, %.4f) view_forward=(%.4f, %.4f)" % [
+			Time.get_ticks_usec(), str(global_position), str(velocity), str(can_move), view_right.x, view_right.z, view_forward.x, view_forward.z])
 
 
 func _find_anim(n: Node) -> AnimationPlayer:
@@ -108,6 +116,30 @@ func _unhandled_input(event: InputEvent) -> void:
 		_fight.start_attack()
 
 
+func _process(_delta: float) -> void:
+	for controls in get_tree().get_nodes_in_group("touch_controls"):
+		if not controls.has_method("take_look_delta"):
+			continue
+		var look_delta: Vector2 = controls.take_look_delta()
+		if look_delta == Vector2.ZERO:
+			continue
+		apply_look(look_delta)
+		if OS.has_feature("web"):
+			print("[M01_PLAYER_LOOK] monotonic_us=%d delta=%s yaw=%.5f pitch=%.5f" % [
+				Time.get_ticks_usec(), str(look_delta), camera_pivot.rotation.y if camera_pivot else 0.0,
+					camera_arm.rotation.x if camera_arm else 0.0])
+		if OS.has_feature("web") and _dialogue_is_active():
+			print("[M01_DIALOGUE] event=look_during_dialogue monotonic_us=%d" % Time.get_ticks_usec())
+		break
+
+
+func _dialogue_is_active() -> bool:
+	for dialogue in get_tree().get_nodes_in_group("dialogue_ui"):
+		if dialogue.has_method("is_active") and bool(dialogue.is_active()):
+			return true
+	return false
+
+
 func _physics_process(delta: float) -> void:
 	if _attack_anim_t > 0.0:
 		_attack_anim_t -= delta
@@ -115,9 +147,10 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= _gravity * delta
 
 	var input := Vector2.ZERO
-	if can_move:
-		# Touch sticks intentionally use a 0.18 deadzone; Input.get_vector's default 0.5
-		# silently drops valid small joystick deflections such as the browser's 30 px drag.
+	var dialogue_modal := _dialogue_is_active()
+	if can_move and not dialogue_modal:
+		# Apply the touch stick's single circular deadzone to the combined 2D vector.
+		# The default Input.get_vector deadzone is 0.5, which discarded a valid 0.395 drag.
 		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back", 0.18)
 
 	# Movement is camera-relative, which is what makes a third-person controller feel correct.
@@ -138,16 +171,29 @@ func _physics_process(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, target.x, acceleration * speed * delta)
 	velocity.z = move_toward(velocity.z, target.z, acceleration * speed * delta)
 
-	if can_move and Input.is_action_just_pressed("jump") and is_on_floor():
+	if can_move and not dialogue_modal and Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = jump_velocity
 
 	move_and_slide()
-	if OS.has_feature("web") and Vector2(velocity.x, velocity.z).length() > 0.2:
+	if OS.has_feature("web"):
 		var now := Time.get_ticks_usec()
-		if now - _last_web_move_log_usec >= 250000:
-			_last_web_move_log_usec = now
-			print("[M01_PLAYER_MOVE] monotonic_us=%d position=%s velocity=%s input=%s" % [
-				now, str(global_position), str(velocity), str(input)])
+		var planar_speed := Vector2(velocity.x, velocity.z).length()
+		var input_active := input.length() > 0.0001
+		var motion_active := input_active or planar_speed > 0.05
+		if motion_active or _last_web_motion_sample_active:
+			if now - _last_web_move_log_usec >= 100000:
+				_last_web_move_log_usec = now
+				print("[M01_PLAYER_MOVE] monotonic_us=%d position=%s velocity=%s input=%s strength=%.5f can_move=%s modal=%s view_right=(%.4f, %.4f) view_forward=(%.4f, %.4f)" % [
+					now, str(global_position), str(velocity), str(input), input.length(), str(can_move), str(dialogue_modal),
+					right.x, right.z, fwd.x, fwd.z])
+		if _last_web_motion_sample_active and not motion_active:
+			print("[M01_PLAYER_MOVE] phase=stopped monotonic_us=%d position=%s velocity=%s input=%s strength=%.5f" % [
+				now, str(global_position), str(velocity), str(input), input.length()])
+			if dialogue_modal and now - _last_web_modal_log_usec >= 250000:
+				_last_web_modal_log_usec = now
+				print("[M01_PLAYER_MODAL] monotonic_us=%d position=%s velocity=%s move_input=%s strength=%.5f dialog=true" % [
+					now, str(global_position), str(velocity), str(input), input.length()])
+			_last_web_motion_sample_active = motion_active
 
 	# Face the direction of travel, so the character reads correctly without an animation set.
 	if dir.length() > 0.1 and model:

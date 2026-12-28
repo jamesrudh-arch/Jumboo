@@ -80,6 +80,31 @@ async function dragTouch(page, from, to, holdMs = 350) {
     await session.detach();
   }
 }
+async function cancelTouch(page, from, to) {
+  const session = await page.context().newCDPSession(page);
+  try {
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from.x, y: from.y, id: 21, radiusX: 4, radiusY: 4, force: 1 }] });
+    await sleep(60);
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: to.x, y: to.y, id: 21, radiusX: 4, radiusY: 4, force: 1 }] });
+    await sleep(100);
+    await session.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+  } finally {
+    await session.detach();
+  }
+}
+async function simultaneousTouch(page, pointsStart, pointsMove, holdMs = 300) {
+  const session = await page.context().newCDPSession(page);
+  const makePoints = points => points.map(point => ({ ...point, radiusX: 4, radiusY: 4, force: 1 }));
+  try {
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: makePoints(pointsStart) });
+    await sleep(60);
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: makePoints(pointsMove) });
+    await sleep(holdMs);
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } finally {
+    await session.detach();
+  }
+}
 async function capture(page, dir, name) {
   const file = path.join(dir, `${name}.png`);
   await page.screenshot({ path: file, animations: 'disabled', waitForFonts: false, timeout: 60000 });
@@ -210,27 +235,106 @@ try {
       });
       captures.push(await capture(page, profileDir, '05-touch-controls-no-dialogue'));
 
-      let stickMovement = [];
-      if (profile.name === 'portrait-390x844') {
-        const base = parsed.find(target => target.name === 'StickBase').css;
-        const movementStart = logs.length;
-        await dragTouch(page,
-          { x: base.x + base.width / 2, y: base.y + base.height / 2 },
-          { x: base.x + base.width / 2 + 30, y: base.y + base.height / 2 }, 420);
-        await waitLog(logs, '[M01_PLAYER_MOVE]', movementStart, 5000);
-        await sleep(300);
-        stickMovement = logs.filter(line => line.includes('[M01_PLAYER_MOVE]')).slice(-2);
-        assert(stickMovement.length === 2, `portrait-390x844: physical-style drag on virtual stick emits real movement telemetry: ${JSON.stringify(stickMovement)}`);
-        const positions = stickMovement.map(line => line.match(/position=\(([-\d.]+), ([-\d.]+), ([-\d.]+)\)/));
-        assert(positions.every(Boolean), `touch movement logs contain world positions: ${JSON.stringify(stickMovement)}`);
-        const delta = Math.hypot(Number(positions[1][1]) - Number(positions[0][1]), Number(positions[1][3]) - Number(positions[0][3]));
-        assert(delta > 0.08, `virtual stick drag moved player in the exported game by ${delta} m`);
-        const actualInput = stickMovement.at(-1).match(/input=\(([-\d.]+), ([-\d.]+)\)/);
-        assert(actualInput && Number(actualInput[1]) > 0.1 && Math.abs(Number(actualInput[2])) < 0.1,
-          `rightward virtual-stick drag maps to move_right, not another axis: ${stickMovement.at(-1)}`);
-        captures.push(await capture(page, profileDir, '05-touch-stick-real-movement'));
+      const base = parsed.find(target => target.name === 'StickBase').css;
+      const geometryLine = await waitLog(logs, '[M01_TOUCH_GEOMETRY]', 0, 5000);
+      const activeRadius = Number(geometryLine.match(/active_radius=([\d.]+)/)?.[1]);
+      assert(Number.isFinite(activeRadius) && activeRadius > 20, `${profile.name}: reported active joystick radius is usable: ${geometryLine}`);
+      const cssScaleX = metadata.canvas.cssWidth / metadata.canvas.width;
+      const cssScaleY = metadata.canvas.cssHeight / metadata.canvas.height;
+      const stickCenter = { x: base.x + base.width / 2, y: base.y + base.height / 2 };
+      const joystickCases = [
+        { name: 'below-circular-deadzone', x: 0.179, y: 0 },
+        { name: 'at-circular-deadzone', x: 0.18, y: 0 },
+        { name: 'above-circular-deadzone', x: 0.20, y: 0 },
+        { name: 'subaxis-diagonal-over-deadzone', x: 0.14, y: -0.14 },
+        { name: 'reproduction-0.395', x: 0.395, y: 0 },
+        { name: 'diagonal-response', x: 0.395 / Math.sqrt(2), y: -0.395 / Math.sqrt(2) },
+        { name: 'left', x: -0.395, y: 0 }, { name: 'right', x: 0.395, y: 0 },
+        { name: 'forward', x: 0, y: -0.395 }, { name: 'back', x: 0, y: 0.395 },
+        { name: 'diagonal-forward-left', x: -1 / Math.sqrt(2), y: -1 / Math.sqrt(2) },
+        { name: 'maximum-clamped', x: 1.4, y: 0 },
+      ];
+      const joystickResults = [];
+      for (const sample of joystickCases) {
+        const sampleStart = logs.length;
+        const destination = {
+          x: stickCenter.x + sample.x * activeRadius * cssScaleX,
+          y: stickCenter.y + sample.y * activeRadius * cssScaleY,
+        };
+        await dragTouch(page, stickCenter, destination, sample.name === 'reproduction-0.395' || sample.name === 'diagonal-response' ? 520 : 180);
+        const drag = await waitLogMatching(logs, '[M01_TOUCH_STICK] phase=drag', line => {
+          const match = line.match(/normalized=\(([-\d.]+), ([-\d.]+)\)/);
+          return Boolean(match && Math.abs(Number(match[1]) - Math.max(-1, Math.min(1, sample.x))) < 0.015
+            && Math.abs(Number(match[2]) - Math.max(-1, Math.min(1, sample.y))) < 0.015);
+        }, sampleStart, 5000);
+        const vectorMatch = drag.match(/filtered_input=\(([-\d.]+), ([-\d.]+)\) filtered_strength=([\d.]+)/);
+        const rawMatch = drag.match(/raw_strength=([\d.]+)/);
+        assert(vectorMatch && rawMatch, `${profile.name}/${sample.name}: raw and circularly filtered vectors were observed: ${drag}`);
+        const expectedRaw = Math.min(1, Math.hypot(sample.x, sample.y));
+        const actualRaw = Number(rawMatch[1]);
+        const expectedFiltered = expectedRaw <= 0.18 ? 0 : (expectedRaw - 0.18) / 0.82;
+        const filtered = { x: Number(vectorMatch[1]), y: Number(vectorMatch[2]), magnitude: Number(vectorMatch[3]) };
+        assert(Math.abs(actualRaw - expectedRaw) < 0.02, `${profile.name}/${sample.name}: raw input magnitude ${actualRaw} matches geometry-relative ${expectedRaw}`);
+        assert(Math.abs(filtered.magnitude - expectedFiltered) < 0.025, `${profile.name}/${sample.name}: one circular 0.18 deadzone yields expected strength ${expectedFiltered}: ${drag}`);
+        if (sample.name === 'above-circular-deadzone') assert(filtered.magnitude > 0.01, `${profile.name}: displacement above 0.18 exits the deadzone: ${drag}`);
+        if (sample.name === 'at-circular-deadzone') assert(filtered.magnitude < 0.01, `${profile.name}: displacement at 0.18 remains neutral: ${drag}`);
+        if (sample.name === 'subaxis-diagonal-over-deadzone') {
+          assert(filtered.magnitude > 0 && Math.abs(filtered.x) > 0 && Math.abs(filtered.y) > 0,
+            `${profile.name}: valid diagonal is retained when both component magnitudes are below 0.18: ${drag}`);
+        }
+        if (sample.name === 'reproduction-0.395') {
+          assert(Math.abs(filtered.x - 0.2622) < 0.025 && Math.abs(filtered.y) < 0.02,
+            `${profile.name}: 0.395 reproduction yields proportional filtered input near 0.2622: ${drag}`);
+        }
+        if (sample.name === 'left' || sample.name === 'right') assert(Math.sign(filtered.x) === Math.sign(sample.x), `${profile.name}: horizontal ${sample.name} direction is preserved: ${drag}`);
+        if (sample.name === 'forward' || sample.name === 'back') assert(Math.sign(filtered.y) === Math.sign(-sample.y), `${profile.name}: vertical ${sample.name} direction is preserved: ${drag}`);
+        if (sample.name === 'maximum-clamped') assert(Math.abs(actualRaw - 1) < 0.02 && Math.abs(filtered.magnitude - 1) < 0.02, `${profile.name}: maximum stick displacement clamps to unit magnitude: ${drag}`);
+        if (sample.name === 'reproduction-0.395' || sample.name === 'diagonal-response') {
+          const matchingMove = await waitLogMatching(logs, '[M01_PLAYER_MOVE]', line => {
+            const input = line.match(/input=\(([-\d.]+), ([-\d.]+)\)/);
+            return input && Math.abs(Number(input[1]) - filtered.x) < 0.015 && Math.abs(Number(input[2]) - filtered.y) < 0.015;
+          }, sampleStart, 5000);
+          const speedMatch = matchingMove.match(/velocity=\(([-\d.]+), ([-\d.]+), ([-\d.]+)\)/);
+          assert(speedMatch, `${profile.name}/${sample.name}: player velocity is logged during applied input: ${matchingMove}`);
+          const actualSpeed = Math.hypot(Number(speedMatch[1]), Number(speedMatch[3]));
+          const expectedSpeed = filtered.magnitude * 2.6;
+          assert(Math.abs(actualSpeed - expectedSpeed) < 0.20, `${profile.name}/${sample.name}: walking speed is proportional to filtered vector (${actualSpeed} vs ${expectedSpeed} m/s): ${matchingMove}`);
+        }
+        await waitLogMatching(logs, '[M01_TOUCH_STICK] phase=release', line => line.includes('normalized=(0.0, 0.0)'), sampleStart, 5000);
+        joystickResults.push({ name: sample.name, expectedRaw, observedRaw: actualRaw, expectedFiltered, observedFiltered: filtered, log: drag });
       }
-
+      const interruptStart = logs.length;
+      await cancelTouch(page, stickCenter, {
+        x: stickCenter.x + activeRadius * 0.42 * cssScaleX,
+        y: stickCenter.y - activeRadius * 0.18 * cssScaleY,
+      });
+      const interrupted = await waitLogMatching(logs, '[M01_TOUCH_STICK] phase=cancel', line => line.includes('id=21'), interruptStart, 5000);
+      assert(interrupted && interrupted.includes('normalized=(0.0, 0.0)') && interrupted.includes('input_strength=0.0'),
+        `${profile.name}: interrupted touch is canceled and analog actions are released: ${interrupted}`);
+      const dualStart = logs.length;
+      const lookCenter = { x: bounds.x + bounds.width * 0.72, y: bounds.y + bounds.height * 0.46 };
+      const stickTarget = { x: stickCenter.x + activeRadius * 0.45 * cssScaleX, y: stickCenter.y };
+      const lookTarget = { x: lookCenter.x + 36, y: lookCenter.y + 14 };
+      await simultaneousTouch(page,
+        [{ x: stickCenter.x, y: stickCenter.y, id: 11 }, { x: lookCenter.x, y: lookCenter.y, id: 12 }],
+        [{ x: stickTarget.x, y: stickTarget.y, id: 11 }, { x: lookTarget.x, y: lookTarget.y, id: 12 }], 420);
+      const dualStick = await waitLogMatching(logs, '[M01_TOUCH_STICK] phase=drag', line => line.includes('id=11'), dualStart, 5000);
+      const dualLook = await waitLogMatching(logs, '[M01_TOUCH_LOOK] phase=drag', line => line.includes('id=12'), dualStart, 5000);
+      const dualPlayerLook = await waitLogMatching(logs, '[M01_PLAYER_LOOK]', line => line.includes('delta='), dualStart, 5000);
+      const dualPlayerMove = await waitLogMatching(logs, '[M01_PLAYER_MOVE]', line => line.includes('input=') && !line.includes('input=(0.0, 0.0)'), dualStart, 5000);
+      assert(dualStick && dualLook && dualPlayerLook && dualPlayerMove,
+        `${profile.name}: independently assigned simultaneous movement and look fingers reach real controller paths`);
+      await waitLogMatching(logs, '[M01_TOUCH_STICK] phase=release', line => line.includes('id=11'), dualStart, 5000);
+      await waitLogMatching(logs, '[M01_TOUCH_LOOK] phase=release', line => line.includes('id=12'), dualStart, 5000);
+      const stopped = await waitLogMatching(logs, '[M01_PLAYER_MOVE] phase=stopped', line => line.includes('strength=0.00000'), dualStart, 5000);
+      const stoppedVelocity = stopped.match(/velocity=\(([-\d.]+), ([-\d.]+), ([-\d.]+)\)/);
+      assert(stoppedVelocity && Math.hypot(Number(stoppedVelocity[1]), Number(stoppedVelocity[3])) < 0.06,
+        `${profile.name}: actual movement returns to a stable near-zero velocity after release: ${stopped}`);
+      const stoppedLogIndex = logs.indexOf(stopped);
+      await sleep(300);
+      assert(!logs.slice(stoppedLogIndex + 1).some(line => line.includes('[M01_PLAYER_MOVE]')),
+        `${profile.name}: player position telemetry remains stable after the stopped transition`);
+      captures.push(await capture(page, profileDir, '05-touch-stick-real-movement'));
       if (profile.name === 'portrait-390x844') {
         for (const rotated of [
           { width: 844, height: 390, name: 'landscape' },
@@ -256,6 +360,8 @@ try {
       const use = parsed.find(target => target.name === 'Btn_interact');
       const phoneInteractBefore = logs.filter(line => line.includes('[M01_PLAYER_INTERACT]') && line.includes('target=Interact_Phone')).length;
       const phonePressStart = logs.length;
+      const touchPrompt = await waitLogMatching(logs, '[M01_HUD_PROMPT]', line => line.includes('text=USE'), 0, 5000);
+      assert(touchPrompt.includes('text=USE'), `${profile.name}: real touch browser presents the matching USE interaction hint: ${touchPrompt}`);
       await tap(page, profile, use.css.x + use.css.width / 2, use.css.y + use.css.height / 2);
       const phoneInput = await waitLog(logs, '[M01_PLAYER_INTERACT]', phonePressStart, 8000);
       const phoneInteractAfter = logs.filter(line => line.includes('[M01_PLAYER_INTERACT]') && line.includes('target=Interact_Phone')).length;
@@ -298,6 +404,16 @@ try {
       assert(occupancy.includes('hud_visible=[]') && occupancy.includes('touch_visible=false'),
         `${profile.name}: modal dialogue hides HUD and virtual controls: ${occupancy}`);
       captures.push(await capture(page, profileDir, '08-phone-decision-screen'));
+      const modalStickStart = logs.length;
+      await dragTouch(page, stickCenter, {
+        x: stickCenter.x + activeRadius * 0.5 * cssScaleX,
+        y: stickCenter.y,
+      }, 260);
+      const modalCancel = await waitLogMatching(logs, '[M01_TOUCH_STICK] phase=modal-cancel', line => line.includes('id=1'), modalStickStart, 5000);
+      const modalMotion = await waitLogMatching(logs, '[M01_PLAYER_MODAL]', line => line.includes('strength=0.00000'), modalStickStart, 5000);
+      assert(modalCancel && modalMotion && modalMotion.includes('move_input=(0.0, 0.0)'),
+        `${profile.name}: a newly attempted joystick drag is canceled and produces zero modal movement: ${modalCancel} ${modalMotion}`);
+      captures.push(await capture(page, profileDir, '08-choice-modal-blocks-movement'));
 
       const guardedBefore = logs.filter(line => line.includes('[M01_UI_GUARD]') && line.includes('background_tap_ignored=1')).length;
       const selectedBefore = logs.filter(line => line.includes('[M01_UI_CHOICE]')).length;
@@ -324,7 +440,9 @@ try {
       captures.push(await capture(page, profileDir, '09-choice-selected-followup'));
       profileResults.push({ profile, metadata, hudPanels: hudGeometry, touchTargets: parsed, checks: [
         'HUD geometry, touch-target bounds/minimum size, rotation and restoration',
-        'real virtual-stick movement; real touch USE activated phone once',
+        `real Playwright touch joystick tests across 12 geometry-relative inputs: ${JSON.stringify(joystickResults.map(result => ({ name: result.name, raw: result.observedRaw, filtered: result.observedFiltered })))}`,
+        'simultaneous movement/look, modal joystick cancellation, actual movement stop and stabilization verified',
+        'real touch USE activated phone once',
         'distinct touch events advanced one dialogue line per tap with ordered timestamps',
         `compatibility-event duplicates coalesced during capture=${compatibilityEventsCoalesced}`,
         'modal background tap preserved choices; real option button selected once',
@@ -333,6 +451,8 @@ try {
       // Desktop pointer path: same authored phone flow with actual keyboard and pointer input.
       const phoneInteractBefore = logs.filter(line => line.includes('[M01_PLAYER_INTERACT]') && line.includes('target=Interact_Phone')).length;
       const phonePressStart = logs.length;
+      const desktopPrompt = await waitLogMatching(logs, '[M01_HUD_PROMPT]', line => line.includes('text=[E]'), 0, 5000);
+      assert(desktopPrompt.includes('text=[E]'), 'desktop browser presents the matching keyboard interaction hint');
       await page.keyboard.press('e');
       await waitLog(logs, '[M01_PLAYER_INTERACT]', phonePressStart, 8000);
       assert(logs.filter(line => line.includes('[M01_PLAYER_INTERACT]') && line.includes('target=Interact_Phone')).length === phoneInteractBefore + 1,

@@ -132,12 +132,26 @@ func _evidence_count() -> int:
 	return n
 
 
+func _interaction_prompt(text: String) -> String:
+	# Mirror the visible virtual-button label on touch-capable devices; desktop retains its keyboard hint.
+	var action_hint := "USE" if DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") else "[E]"
+	return action_hint + "  " + text
+
+
+func _set_prompt(text: String) -> void:
+	if prompt_label.text == text:
+		return
+	prompt_label.text = text
+	if OS.has_feature("web"):
+		print("[M01_HUD_PROMPT] monotonic_us=%d text=%s" % [Time.get_ticks_usec(), text])
+
+
 func _on_focus(target: Node3D) -> void:
 	var txt := "Inspect"
 	var p = target.get("prompt_text")
 	if p != null and String(p) != "":
 		txt = String(p)
-	prompt_label.text = "[E]  " + txt
+	_set_prompt(_interaction_prompt(txt))
 
 
 func _ui_scale() -> float:
@@ -295,7 +309,7 @@ func _apply_typography() -> void:
 
 func _on_blur() -> void:
 	_apply_typography()
-	prompt_label.text = ""
+	_set_prompt("")
 
 
 func _on_press(target: Node3D) -> void:
@@ -321,9 +335,8 @@ func _process(_delta: float) -> void:
 		var target: Node3D = player.current_focus()
 		if target:
 			var text := String(target.get("prompt_text"))
-			next_prompt = "[E]  " + (text if text != "" else "Inspect")
-	if prompt_label.text != next_prompt:
-		prompt_label.text = next_prompt
+			next_prompt = _interaction_prompt(text if text != "" else "Inspect")
+	_set_prompt(next_prompt)
 
 
 func _dialogue_is_active() -> bool:
