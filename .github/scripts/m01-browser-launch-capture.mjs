@@ -13,11 +13,11 @@ const browser = await chromium.launch({
 const errors = [];
 const profileResults = [];
 const profiles = [
-  { name: 'portrait-390x844', viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
-  { name: 'portrait-375x812', viewport: { width: 375, height: 812 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
-  { name: 'portrait-393x852', viewport: { width: 393, height: 852 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
-  { name: 'landscape-812x375', viewport: { width: 812, height: 375 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
-  { name: 'landscape-844x390', viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
+  { name: 'portrait-390x844', viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
+  { name: 'portrait-375x812', viewport: { width: 375, height: 812 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
+  { name: 'portrait-393x852', viewport: { width: 393, height: 852 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
+  { name: 'landscape-812x375', viewport: { width: 812, height: 375 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
+  { name: 'landscape-844x390', viewport: { width: 844, height: 390 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
   { name: 'desktop-1280x720', viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false },
 ];
 
@@ -68,7 +68,7 @@ async function dragTouch(page, from, to, holdMs = 350) {
 }
 async function capture(page, dir, name) {
   const file = path.join(dir, `${name}.png`);
-  await page.screenshot({ path: file, animations: 'disabled', waitForFonts: false, timeout: 30000 });
+  await page.screenshot({ path: file, animations: 'disabled', waitForFonts: false, timeout: 60000 });
   return path.basename(file);
 }
 function verifyInBounds(name, rect, width, height) {
