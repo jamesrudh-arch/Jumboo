@@ -357,7 +357,7 @@ try {
       captures.push(await capture(page, profileDir, '06-phone-decision-screen'));
       const guardedBefore = logs.filter(line => line.includes('[M01_UI_GUARD]') && line.includes('background_tap_ignored=1')).length;
       const backgroundTapStart = logs.length;
-      await tap(page, profile, bounds.x + 18, bounds.y + bounds.height - 22);
+      await tap(page, profile, bounds.x + bounds.width * 0.5, bounds.y + bounds.height * 0.55);
       await waitLogMatching(logs, '[M01_UI_GUARD]', line => line.includes('background_tap_ignored=1'), backgroundTapStart, 5000);
       assert(logs.filter(line => line.includes('[M01_UI_GUARD]') && line.includes('background_tap_ignored=1')).length === guardedBefore + 1,
         'desktop pointer on modal background did not dismiss the choice');
