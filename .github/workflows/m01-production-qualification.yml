@@ -183,7 +183,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          trap 'status=$?; echo "::error title=Official Godot toolchain step::failed near line $LINENO with exit $status"; exit "$status"' ERR
           base="https://github.com/godotengine/godot/releases/download/4.7.2-stable"
+          tag_commit="$(git ls-remote https://github.com/godotengine/godot.git refs/tags/4.7.2-stable | awk 'NR == 1 {print $1}')"
+          [[ "$tag_commit" == "$GODOT_COMMIT" ]] || { echo "Official Godot release tag resolved to $tag_commit, expected $GODOT_COMMIT"; exit 4; }
+          printf 'release_tag=4.7.2-stable\nrelease_tag_commit=%s\n' "$tag_commit" | tee "$RUNNER_TEMP/qualification/official-release-tag.txt"
           engine_zip="$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64.zip"
           templates_tpz="$RUNNER_TEMP/Godot_v4.7.2-stable_export_templates.tpz"
           curl --fail --location --retry 3 "$base/Godot_v4.7.2-stable_linux.x86_64.zip" -o "$engine_zip"
@@ -197,11 +201,11 @@ jobs:
           install -m 0755 "$RUNNER_TEMP/godot/bin/Godot_v4.7.2-stable_linux.x86_64" "$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
           cp -a "$RUNNER_TEMP/template-tpz/templates/." "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
           godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
-          "$godot" --version | tee "$RUNNER_TEMP/qualification/godot-version.txt"
-          grep -F "4.7.2.stable.official.$GODOT_COMMIT" "$RUNNER_TEMP/qualification/godot-version.txt"
-          printf 'official_source_commit=%s\n' "$GODOT_COMMIT" >> "$RUNNER_TEMP/qualification/identity.txt"
+          printf 'official_source_commit=%s\n' "$tag_commit" >> "$RUNNER_TEMP/qualification/identity.txt"
           sha256sum "$engine_zip" "$templates_tpz" | tee "$RUNNER_TEMP/qualification/official-release-archives-sha256.txt"
           sha256sum "$godot" "$HOME/.local/share/godot/export_templates/4.7.2.stable/web_release.zip" | tee "$RUNNER_TEMP/qualification/installed-engine-template-sha256.txt"
+          "$godot" --version | tee "$RUNNER_TEMP/qualification/godot-version.txt"
+          grep -E '^4[.]7[.]2[.]stable[.]official([.]|$)' "$RUNNER_TEMP/qualification/godot-version.txt"
           df -h "$RUNNER_TEMP" | tee "$RUNNER_TEMP/qualification/disk-after-install.txt"
 
       - name: Install browser runtime libraries
@@ -278,7 +282,16 @@ jobs:
             printf '{"status":"UNAVAILABLE","human_listening":"NOT PERFORMED"}\n' > "$RUNNER_TEMP/qualification/browser-loopback-analysis.json"
           fi
           cp .github/scripts/m01-browser-launch-capture.mjs "$browser_dir/capture.mjs"
-          node "$browser_dir/capture.mjs" http://127.0.0.1:8765/M01-production-qualification.html "$RUNNER_TEMP/qualification/captures" | tee "$RUNNER_TEMP/qualification/browser-capture.log"
+          set +e
+          node "$browser_dir/capture.mjs" http://127.0.0.1:8765/M01-production-qualification.html "$RUNNER_TEMP/qualification/captures" 2>&1 | tee "$RUNNER_TEMP/qualification/browser-capture.log"
+          browser_status=${PIPESTATUS[0]}
+          set -e
+          if (( browser_status != 0 )); then
+            tail -n 16 "$RUNNER_TEMP/qualification/browser-capture.log" > "$RUNNER_TEMP/qualification/browser-failure-tail.txt"
+            failure_tail="$(tr '\n' ' ' < "$RUNNER_TEMP/qualification/browser-failure-tail.txt" | cut -c1-1800)"
+            echo "::error title=M01 browser interaction failure::$failure_tail"
+            exit "$browser_status"
+          fi
           if [[ -n "$audio_pid" ]]; then
             kill -INT "$audio_pid" 2>/dev/null || true
             set +e
@@ -338,6 +351,7 @@ jobs:
           configs = archive_hashes("build-config-sha256.txt")
           installed = archive_hashes("installed-engine-template-sha256.txt")
           release_archives = archive_hashes("official-release-archives-sha256.txt")
+          release_tag = parse_kv(read_lines("official-release-tag.txt"))
           audio = {}
           try: audio = json.loads((root / "browser-loopback-analysis.json").read_text())
           except Exception: pass
@@ -361,6 +375,7 @@ jobs:
               "official_engine": {
                   "reported_version": "".join(read_lines("godot-version.txt")) or "UNVERIFIED",
                   "official_source_commit": sys.argv[5],
+                  "release_tag_commit": release_tag.get("release_tag_commit", "UNVERIFIED"),
                   "linux_release_archive_expected_sha256": sys.argv[6],
                   "linux_release_archive_actual_sha256": release_archives.get("Godot_v4.7.2-stable_linux.x86_64.zip", "UNVERIFIED"),
                   "installed_executable_sha256": installed.get("Godot_v4.7.2-stable_linux.x86_64", "UNVERIFIED"),
