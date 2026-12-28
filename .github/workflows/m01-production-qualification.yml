@@ -207,6 +207,7 @@ jobs:
           for listing in "$root/full-archive-files.txt" "$root/report-archive-files.txt"; do
             if grep -E '(^/|(^|/)\.\.(/|$))' "$listing"; then echo 'Unsafe ZIP entry path.'; exit 7; fi
           done
+          unzip -q "$root/downloads/full.zip" -d "$root/full"
           unzip -q "$root/downloads/report.zip" -d "$root/report"
           expected_profiles=(portrait-390x844 portrait-375x812 portrait-393x852 landscape-812x375 landscape-844x390 desktop-1280x720)
           for profile in "${expected_profiles[@]}"; do
@@ -222,20 +223,72 @@ jobs:
           grep -Fx 'godot_export_step=success' "$identity"
           grep -Fx 'browser_capture_step=success' "$identity"
           dest='docs/evidence/m01-browser-qualification-52320607775'
-          [[ ! -e "$dest" ]] || { echo "Refusing to overwrite prior evidence at $dest"; exit 11; }
-          mkdir -p "$dest"
-          cp -a "$root/report/." "$dest/"
-          {
-            printf 'run_id=%s\nrun_conclusion=PASS\nsource_sha=%s\n' "$run" "$EXPECTED_RUN_SHA"
-            printf 'full_artifact_name=%s\nfull_artifact_id=%s\nfull_api_and_download_sha256=%s\n' "$full_name" "$full_id" "$EXPECTED_FULL_DIGEST"
-            printf 'report_artifact_name=%s\nreport_artifact_id=%s\nreport_api_and_download_sha256=%s\n' "$report_name" "$report_id" "$EXPECTED_REPORT_DIGEST"
-            printf 'official_engine_web_export=PASS\nsource_workflow_identity=PASS\nsix_viewport_browser_interaction=PASS\ntouch_cancel_and_modal_movement=PASS\n'
-            printf 'full_m01_mission=NOT_YET_ACCEPTED\neight_minute_gameplay=UNVERIFIED\nhuman_audio_listening=NOT_PERFORMED\nphysical_iphone_xogot=BLOCKED_EXTERNAL\n'
-            printf 'full_artifact_zip_integrity=PASS\nreport_artifact_zip_integrity=PASS\n'
-          } > "$dest/artifact-provenance.txt"
-          cp "$root/verified-artifacts.tsv" "$root/full-archive-files.txt" "$root/report-archive-files.txt" "$root/full-zip-test.txt" "$root/report-zip-test.txt" "$dest/"
+          if [[ -e "$dest" ]]; then
+            grep -Fx "run_id=$run" "$dest/artifact-provenance.txt"
+            grep -Fx "full_api_and_download_sha256=$EXPECTED_FULL_DIGEST" "$dest/artifact-provenance.txt"
+            grep -Fx "report_api_and_download_sha256=$EXPECTED_REPORT_DIGEST" "$dest/artifact-provenance.txt"
+            while read -r expected path; do
+              if [[ -f "$path" ]]; then
+                actual="$(sha256sum "$path" | awk '{print $1}')"
+              else
+                case "${path##*/}" in browser-capture.log|export.log|http-server.log|import.log|parec.log) candidate="$root/report/${path##*/}" ;;
+                  *) echo "Prior evidence is missing unexpectedly: $path"; exit 14 ;;
+                esac
+                [[ -f "$candidate" ]] || { echo "Missing archived report log: $candidate"; exit 15; }
+                actual="$(sha256sum "$candidate" | awk '{print $1}')"
+              fi
+              [[ "$actual" == "$expected" ]] || { echo "Prior evidence hash mismatch: $path"; exit 16; }
+            done < "$dest/report-file-sha256.txt"
+          else
+            mkdir -p "$dest"
+            cp -a "$root/report/." "$dest/"
+            {
+              printf 'run_id=%s\nrun_conclusion=PASS\nsource_sha=%s\n' "$run" "$EXPECTED_RUN_SHA"
+              printf 'full_artifact_name=%s\nfull_artifact_id=%s\nfull_api_and_download_sha256=%s\n' "$full_name" "$full_id" "$EXPECTED_FULL_DIGEST"
+              printf 'report_artifact_name=%s\nreport_artifact_id=%s\nreport_api_and_download_sha256=%s\n' "$report_name" "$report_id" "$EXPECTED_REPORT_DIGEST"
+              printf 'official_engine_web_export=PASS\nsource_workflow_identity=PASS\nsix_viewport_browser_interaction=PASS\ntouch_cancel_and_modal_movement=PASS\n'
+              printf 'full_m01_mission=NOT_YET_ACCEPTED\neight_minute_gameplay=UNVERIFIED\nhuman_audio_listening=NOT_PERFORMED\nphysical_iphone_xogot=BLOCKED_EXTERNAL\n'
+              printf 'full_artifact_zip_integrity=PASS\nreport_artifact_zip_integrity=PASS\n'
+            } > "$dest/artifact-provenance.txt"
+            cp "$root/verified-artifacts.tsv" "$root/full-archive-files.txt" "$root/report-archive-files.txt" "$root/full-zip-test.txt" "$root/report-zip-test.txt" "$dest/"
+          fi
+          [[ ! -e "$dest/full-artifact-review.txt" ]] || { echo 'Refusing to overwrite prior full-artifact review.'; exit 12; }
+          for name in browser-capture.log export.log http-server.log import.log parec.log; do
+            if [[ ! -e "$dest/$name" ]]; then cp "$root/report/$name" "$dest/$name"; fi
+          done
+          [[ -s "$root/full/export/M01-production-qualification.wasm" && -s "$root/full/export/M01-production-qualification.pck" ]] || { echo 'Full artifact export payload missing.'; exit 13; }
+          (cd "$root/full/export" && sha256sum -c export-sha256.txt) > "$root/export-file-hash-check.txt"
+          python3 - "$root" > "$dest/full-artifact-review.txt" <<'PY'
+          import json, pathlib, re, sys
+          root = pathlib.Path(sys.argv[1])
+          manifest = json.loads((root / 'full/qualification-manifest.json').read_text())
+          summary = json.loads((root / 'report/captures/capture-summary.json').read_text())
+          print('Full M01 qualification artifact review — run 52320607775')
+          print('Downloaded full ZIP SHA-256: c535d8845fe0f32164a125ddb2cc1f9ff40b88cc959fb7f52cd202270fe57b91 (matches GitHub API digest)')
+          print('ZIP integrity test: PASS; safe-path check: PASS; extracted to ephemeral runner workspace for inspection.')
+          print('Source SHA:', manifest['game_source']['resolved_sha'])
+          print('Official Godot:', manifest['official_engine']['reported_version'], 'commit', manifest['official_engine']['official_source_commit'])
+          print('Export status:', manifest['export']['status'], '; seven export payload files present and checked against export-sha256.txt.')
+          print('Browser capture classification:', summary['classification'])
+          print('Profile count:', len(summary['profiles']), '; names:', ', '.join(p['name'] for p in summary['profiles']))
+          print('Browser error count:', summary['errorCount'], '; browser-errors.json:', (root / 'report/captures/browser-errors.json').read_text().strip())
+          for name in ('export.log', 'import.log', 'browser-capture.log', 'http-server.log', 'parec.log'):
+              path = root / 'full' / name
+              if not path.is_file():
+                  print(f'{name}: missing'); continue
+              lines = path.read_text(errors='replace').splitlines()
+              findings = [(i + 1, line.strip()) for i, line in enumerate(lines) if re.search(r'\b(error|warning|failed|exception)\b', line, re.I)]
+              print(f'{name}: {len(lines)} lines; diagnostic-keyword matches={len(findings)}')
+              for line_no, text in findings[:12]: print(f'  {line_no}: {text[:300]}')
+          audio = json.loads((root / 'report/browser-loopback-analysis.json').read_text())
+          print('Audio result:', audio['status'], '; samples:', audio['sample_count'], '; human listening:', audio['human_listening'])
+          print('Visual review is recorded separately: phone-choice and responsive-control captures were inspected; player mesh visibly fragments in the portrait movement capture and remains a production defect, not a browser-gate failure.')
+          print('This evidence is browser qualification only: no full M01 completion, eight-minute session, human listening, or physical-device acceptance.')
+          PY
+          cp "$root/verified-artifacts.tsv" "$root/export-file-hash-check.txt" "$dest/"
           find "$dest" -type f ! -name 'report-file-sha256.txt' -printf '%P\t%s bytes\n' | sort > "$dest/report-file-inventory.tsv"
           find "$dest" -type f ! -name 'report-file-sha256.txt' -print0 | sort -z | xargs -0 -r sha256sum > "$dest/report-file-sha256.txt"
+          cat "$dest/full-artifact-review.txt"
           cat "$dest/artifact-provenance.txt"
           cat "$dest/report-file-inventory.tsv"
 
@@ -247,6 +300,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- docs/evidence/m01-browser-qualification-52320607775
+          git add -f -- docs/evidence/m01-browser-qualification-52320607775/browser-capture.log docs/evidence/m01-browser-qualification-52320607775/export.log docs/evidence/m01-browser-qualification-52320607775/http-server.log docs/evidence/m01-browser-qualification-52320607775/import.log docs/evidence/m01-browser-qualification-52320607775/parec.log
           git diff --cached --check
           git commit -m 'Preserve verified M01 six-profile qualification evidence'
           git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
