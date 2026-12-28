@@ -36,8 +36,9 @@ func _ready() -> void:
 	_layout_controls()
 	_apply_visibility()
 	if OS.has_feature("web"):
-		print("[M01_TOUCH_STATUS] monotonic_us=%d enabled=%s touchscreen=%s viewport=%s" % [
-			Time.get_ticks_usec(), str(enabled), str(DisplayServer.is_touchscreen_available()), str(get_viewport().get_visible_rect().size)])
+		print("[M01_TOUCH_STATUS] monotonic_us=%d enabled=%s touchscreen=%s visible=%s viewport=%s" % [
+			Time.get_ticks_usec(), str(enabled), str(DisplayServer.is_touchscreen_available()), str(visible), str(get_viewport().get_visible_rect().size)])
+		print("[M01_TOUCH_VISIBILITY] monotonic_us=%d visible=%s modal=unknown-at-ready" % [Time.get_ticks_usec(), str(visible)])
 
 
 func _ui_scale() -> float:
@@ -60,7 +61,12 @@ func _process(_delta: float) -> void:
 		if dialogue.has_method("is_active") and dialogue.is_active():
 			modal = true
 			break
-	visible = enabled and not modal
+	var should_show := enabled and not modal
+	if visible != should_show:
+		visible = should_show
+		if OS.has_feature("web"):
+			print("[M01_TOUCH_VISIBILITY] monotonic_us=%d visible=%s modal=%s" % [
+				Time.get_ticks_usec(), str(visible), str(modal)])
 
 
 func _build() -> void:

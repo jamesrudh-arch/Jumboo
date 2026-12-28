@@ -135,7 +135,32 @@ try {
       `${profile.name}: Chromium applied the requested viewport: ${JSON.stringify(metadata.viewport)}`);
     if (profile.hasTouch) assert(metadata.viewport.maxTouchPoints > 0, `${profile.name}: browser context exposes touch points: ${JSON.stringify(metadata.viewport)}`);
     const bounds = { x: metadata.canvas.cssX, y: metadata.canvas.cssY, width: metadata.canvas.cssWidth, height: metadata.canvas.cssHeight };
-    captures.push(await capture(page, profileDir, '01-hud-and-controls-launch'));
+    const startupUi = stateLine(logs, '[M01_UI_PRESENT]');
+    if (startupUi.includes('active=true') && parseChoiceIds(startupUi).length === 0) {
+      captures.push(await capture(page, profileDir, '01-opening-dialogue'));
+      const openingStart = logs.length;
+      let current = startupUi;
+      for (let step = 0; step < 8 && current.includes('active=true'); step++) {
+        const beforePresentations = logs.filter(line => line.includes('[M01_UI_PRESENT]')).length;
+        const tapStart = logs.length;
+        await tap(page, profile, bounds.x + bounds.width * 0.5, bounds.y + bounds.height - 42);
+        const advanced = await waitLog(logs, '[M01_UI_TAP] status=advanced', tapStart, 5000);
+        assert(advanced.includes('before=') && advanced.includes('after='), `${profile.name}: separate startup tap advanced a single dialogue line: ${advanced}`);
+        current = advanced;
+        const afterPresentations = logs.filter(line => line.includes('[M01_UI_PRESENT]')).length;
+        if (current.includes('active=true')) {
+          assert(afterPresentations === beforePresentations + 1, `${profile.name}: startup tap presented exactly one next line`);
+          await sleep(step === 0 ? 125 : 320);
+          if (step === 0) captures.push(await capture(page, profileDir, '01-opening-dialogue-after-separate-tap'));
+        } else {
+          assert(afterPresentations === beforePresentations, `${profile.name}: closing tap did not create a duplicate dialogue line`);
+          await waitLog(logs, '[M01_UI_CLOSED]', openingStart, 5000);
+        }
+      }
+    }
+    const restoredTouchLayer = await waitLog(logs, '[M01_TOUCH_VISIBILITY]', 0, 5000);
+    assert(restoredTouchLayer.includes('visible=true'), `${profile.name}: virtual controls restore after startup dialogue: ${restoredTouchLayer}`);
+    captures.push(await capture(page, profileDir, '02-hud-and-controls-launch'));
     const hudTargets = [];
     for (const panel of ['ObjectivePanel', 'EvidencePanel', 'HealthPanel', 'PromptPanel']) {
       hudTargets.push(await waitLog(logs, `[M01_HUD_TARGET] name=${panel}`, 0, 5000));

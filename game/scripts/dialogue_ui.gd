@@ -146,8 +146,8 @@ func _advance() -> void:
 		var choice_ids: Array[String] = []
 		for choice in ch:
 			choice_ids.append(String(choice.get("id", "")))
-		print("[M01_UI_PRESENT] monotonic_us=%d speaker=%s line=%s choice_ids=%s active=%s" % [
-			Time.get_ticks_usec(), speaker_label.text, line_label.text, JSON.stringify(choice_ids), str(_choice_waiting)])
+		print("[M01_UI_PRESENT] monotonic_us=%d speaker=%s line=%s choice_ids=%s active=%s choice_waiting=%s" % [
+			Time.get_ticks_usec(), speaker_label.text, line_label.text, JSON.stringify(choice_ids), str(_active), str(_choice_waiting)])
 	if OS.has_feature("web") and _active:
 		call_deferred("_log_hud_occupancy_deferred")
 
