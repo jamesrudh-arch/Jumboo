@@ -1,0 +1,13 @@
+run_id=52276843647
+workflow_sha=7a75fee0d5fb3671ec561bc9bcce2e148948bd0d
+game_source_sha=7a75fee0d5fb3671ec561bc9bcce2e148948bd0d
+engine=official Godot 4.7.2
+full_artifact_name=M01-qualification-52276843647-1
+full_artifact_id=18042188420
+full_api_and_download_sha256=e916e4c5f579a9070e5a3433c9592debe6d58b8f6908d813aa53a07871b0548c
+report_artifact_name=M01-qualification-report-52276843647-1
+report_artifact_id=18044110407
+report_api_and_download_sha256=6e0276fc49ba931283ef50ecd3bfd9cdbca892a88e554af631f78c4a803247db
+full_archive_test=PASS
+report_archive_test=PASS
+The complete report was copied for image review; full export artifact verified and extracted only under runner temp.

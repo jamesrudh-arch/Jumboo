@@ -1,0 +1,1161 @@
+{
+  "classification": "official Godot Web export + real Playwright touch/pointer UI interaction; automated screenshots require human visual inspection; not physical iPhone acceptance, full M01 playthrough, or eight-minute gameplay",
+  "profiles": [
+    {
+      "name": "portrait-390x844",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 1
+      },
+      "canvas": {
+        "width": 390,
+        "height": 844,
+        "cssX": 0,
+        "cssY": 0,
+        "cssWidth": 390,
+        "cssHeight": 844
+      },
+      "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "checks": [
+        "HUD geometry, touch-target bounds/minimum size, rotation and restoration",
+        "real virtual-stick movement; real touch USE activated phone once",
+        "distinct touch events advanced one dialogue line per tap with ordered timestamps",
+        "compatibility-event duplicates coalesced during capture=5",
+        "modal background tap preserved choices; real option button selected once"
+      ],
+      "captures": [
+        "01-opening-dialogue.png",
+        "01-opening-dialogue-after-separate-tap.png",
+        "02-hud-and-controls-launch.png",
+        "05-touch-controls-no-dialogue.png",
+        "05-touch-stick-real-movement.png",
+        "05-touch-controls-after-rotation-restored.png",
+        "06-phone-first-dialogue-line.png",
+        "07-phone-dialogue-after-fast-separate-taps.png",
+        "08-phone-decision-screen.png",
+        "08-choice-background-tap-still-open.png",
+        "09-choice-selected-followup.png"
+      ],
+      "hudPanels": [
+        {
+          "name": "ObjectivePanel",
+          "logical": {
+            "x": 12,
+            "y": 8,
+            "width": 366,
+            "height": 134,
+            "viewportWidth": 390,
+            "viewportHeight": 844
+          },
+          "css": {
+            "x": 12,
+            "y": 8,
+            "width": 366,
+            "height": 134
+          }
+        },
+        {
+          "name": "EvidencePanel",
+          "logical": {
+            "x": 12,
+            "y": 146,
+            "width": 179,
+            "height": 42,
+            "viewportWidth": 390,
+            "viewportHeight": 844
+          },
+          "css": {
+            "x": 12,
+            "y": 146,
+            "width": 179,
+            "height": 42
+          }
+        },
+        {
+          "name": "HealthPanel",
+          "logical": {
+            "x": 199,
+            "y": 146,
+            "width": 179,
+            "height": 42,
+            "viewportWidth": 390,
+            "viewportHeight": 844
+          },
+          "css": {
+            "x": 199,
+            "y": 146,
+            "width": 179,
+            "height": 42
+          }
+        },
+        {
+          "name": "PromptPanel",
+          "logical": {
+            "x": 12,
+            "y": 253.2,
+            "width": 366,
+            "height": 50.00002,
+            "viewportWidth": 390,
+            "viewportHeight": 844
+          },
+          "css": {
+            "x": 12,
+            "y": 253.2,
+            "width": 366,
+            "height": 50.000020000000006
+          }
+        }
+      ],
+      "touchTargets": [
+        {
+          "name": "StickBase",
+          "logical": {
+            "x": 12,
+            "y": 710,
+            "width": 104,
+            "height": 104,
+            "viewportWidth": 390,
+            "viewportHeight": 844
+          },
+          "css": {
+            "x": 12,
+            "y": 710,
+            "width": 104,
+            "height": 104
+          }
+        },
+        {
+          "name": "StickKnob",
+          "logical": {
+            "x": 41,
+            "y": 739,
+            "width": 46,
+            "height": 46,
+            "viewportWidth": 390,
+            "viewportHeight": 844
+          },
+          "css": {
+            "x": 41,
+            "y": 739,
+            "width": 46,
+            "height": 46
+          }
+        },
+        {
+          "name": "Btn_attack",
+          "logical": {
+            "x": 300,
+            "y": 754,
+            "width": 76,
+            "height": 76,
+            "viewportWidth": 390,
+            "viewportHeight": 844
+          },
+          "css": {
+            "x": 300,
+            "y": 754,
+            "width": 76,
+            "height": 76
+          }
+        },
+        {
+          "name": "Btn_interact",
+          "logical": {
+            "x": 300,
+            "y": 668,
+            "width": 76,
+            "height": 76,
+            "viewportWidth": 390,
+            "viewportHeight": 844
+          },
+          "css": {
+            "x": 300,
+            "y": 668,
+            "width": 76,
+            "height": 76
+          }
+        },
+        {
+          "name": "Btn_jump",
+          "logical": {
+            "x": 214,
+            "y": 754,
+            "width": 76,
+            "height": 76,
+            "viewportWidth": 390,
+            "viewportHeight": 844
+          },
+          "css": {
+            "x": 214,
+            "y": 754,
+            "width": 76,
+            "height": 76
+          }
+        },
+        {
+          "name": "Btn_run",
+          "logical": {
+            "x": 214,
+            "y": 668,
+            "width": 76,
+            "height": 76,
+            "viewportWidth": 390,
+            "viewportHeight": 844
+          },
+          "css": {
+            "x": 214,
+            "y": 668,
+            "width": 76,
+            "height": 76
+          }
+        }
+      ]
+    },
+    {
+      "name": "portrait-375x812",
+      "viewport": {
+        "width": 375,
+        "height": 812,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 1
+      },
+      "canvas": {
+        "width": 375,
+        "height": 812,
+        "cssX": 0,
+        "cssY": 0,
+        "cssWidth": 375,
+        "cssHeight": 812
+      },
+      "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "checks": [
+        "HUD geometry, touch-target bounds/minimum size, rotation and restoration",
+        "real virtual-stick movement; real touch USE activated phone once",
+        "distinct touch events advanced one dialogue line per tap with ordered timestamps",
+        "compatibility-event duplicates coalesced during capture=5",
+        "modal background tap preserved choices; real option button selected once"
+      ],
+      "captures": [
+        "01-opening-dialogue.png",
+        "01-opening-dialogue-after-separate-tap.png",
+        "02-hud-and-controls-launch.png",
+        "05-touch-controls-no-dialogue.png",
+        "06-phone-first-dialogue-line.png",
+        "07-phone-dialogue-after-fast-separate-taps.png",
+        "08-phone-decision-screen.png",
+        "08-choice-background-tap-still-open.png",
+        "09-choice-selected-followup.png"
+      ],
+      "hudPanels": [
+        {
+          "name": "ObjectivePanel",
+          "logical": {
+            "x": 12,
+            "y": 8,
+            "width": 351,
+            "height": 134,
+            "viewportWidth": 375,
+            "viewportHeight": 812
+          },
+          "css": {
+            "x": 12,
+            "y": 8,
+            "width": 351,
+            "height": 134
+          }
+        },
+        {
+          "name": "EvidencePanel",
+          "logical": {
+            "x": 12,
+            "y": 146,
+            "width": 171.5,
+            "height": 42,
+            "viewportWidth": 375,
+            "viewportHeight": 812
+          },
+          "css": {
+            "x": 12,
+            "y": 146,
+            "width": 171.5,
+            "height": 42
+          }
+        },
+        {
+          "name": "HealthPanel",
+          "logical": {
+            "x": 191.5,
+            "y": 146,
+            "width": 171.5,
+            "height": 42,
+            "viewportWidth": 375,
+            "viewportHeight": 812
+          },
+          "css": {
+            "x": 191.5,
+            "y": 146,
+            "width": 171.5,
+            "height": 42
+          }
+        },
+        {
+          "name": "PromptPanel",
+          "logical": {
+            "x": 12,
+            "y": 243.6,
+            "width": 351,
+            "height": 50,
+            "viewportWidth": 375,
+            "viewportHeight": 812
+          },
+          "css": {
+            "x": 12,
+            "y": 243.6,
+            "width": 351,
+            "height": 50
+          }
+        }
+      ],
+      "touchTargets": [
+        {
+          "name": "StickBase",
+          "logical": {
+            "x": 12,
+            "y": 678,
+            "width": 104,
+            "height": 104,
+            "viewportWidth": 375,
+            "viewportHeight": 812
+          },
+          "css": {
+            "x": 12,
+            "y": 678,
+            "width": 104,
+            "height": 104
+          }
+        },
+        {
+          "name": "StickKnob",
+          "logical": {
+            "x": 41,
+            "y": 707,
+            "width": 46,
+            "height": 46,
+            "viewportWidth": 375,
+            "viewportHeight": 812
+          },
+          "css": {
+            "x": 41,
+            "y": 707,
+            "width": 46,
+            "height": 46
+          }
+        },
+        {
+          "name": "Btn_attack",
+          "logical": {
+            "x": 285,
+            "y": 722,
+            "width": 76,
+            "height": 76,
+            "viewportWidth": 375,
+            "viewportHeight": 812
+          },
+          "css": {
+            "x": 285,
+            "y": 722,
+            "width": 76,
+            "height": 76
+          }
+        },
+        {
+          "name": "Btn_interact",
+          "logical": {
+            "x": 285,
+            "y": 636,
+            "width": 76,
+            "height": 76,
+            "viewportWidth": 375,
+            "viewportHeight": 812
+          },
+          "css": {
+            "x": 285,
+            "y": 636,
+            "width": 76,
+            "height": 76
+          }
+        },
+        {
+          "name": "Btn_jump",
+          "logical": {
+            "x": 199,
+            "y": 722,
+            "width": 76,
+            "height": 76,
+            "viewportWidth": 375,
+            "viewportHeight": 812
+          },
+          "css": {
+            "x": 199,
+            "y": 722,
+            "width": 76,
+            "height": 76
+          }
+        },
+        {
+          "name": "Btn_run",
+          "logical": {
+            "x": 199,
+            "y": 636,
+            "width": 76,
+            "height": 76,
+            "viewportWidth": 375,
+            "viewportHeight": 812
+          },
+          "css": {
+            "x": 199,
+            "y": 636,
+            "width": 76,
+            "height": 76
+          }
+        }
+      ]
+    },
+    {
+      "name": "portrait-393x852",
+      "viewport": {
+        "width": 393,
+        "height": 852,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 1
+      },
+      "canvas": {
+        "width": 393,
+        "height": 852,
+        "cssX": 0,
+        "cssY": 0,
+        "cssWidth": 393,
+        "cssHeight": 852
+      },
+      "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "checks": [
+        "HUD geometry, touch-target bounds/minimum size, rotation and restoration",
+        "real virtual-stick movement; real touch USE activated phone once",
+        "distinct touch events advanced one dialogue line per tap with ordered timestamps",
+        "compatibility-event duplicates coalesced during capture=5",
+        "modal background tap preserved choices; real option button selected once"
+      ],
+      "captures": [
+        "01-opening-dialogue.png",
+        "01-opening-dialogue-after-separate-tap.png",
+        "02-hud-and-controls-launch.png",
+        "05-touch-controls-no-dialogue.png",
+        "06-phone-first-dialogue-line.png",
+        "07-phone-dialogue-after-fast-separate-taps.png",
+        "08-phone-decision-screen.png",
+        "08-choice-background-tap-still-open.png",
+        "09-choice-selected-followup.png"
+      ],
+      "hudPanels": [
+        {
+          "name": "ObjectivePanel",
+          "logical": {
+            "x": 12,
+            "y": 8,
+            "width": 369,
+            "height": 134,
+            "viewportWidth": 393,
+            "viewportHeight": 852
+          },
+          "css": {
+            "x": 12,
+            "y": 8,
+            "width": 369,
+            "height": 134
+          }
+        },
+        {
+          "name": "EvidencePanel",
+          "logical": {
+            "x": 12,
+            "y": 146,
+            "width": 180.5,
+            "height": 42,
+            "viewportWidth": 393,
+            "viewportHeight": 852
+          },
+          "css": {
+            "x": 12,
+            "y": 146,
+            "width": 180.5,
+            "height": 42
+          }
+        },
+        {
+          "name": "HealthPanel",
+          "logical": {
+            "x": 200.5,
+            "y": 146,
+            "width": 180.5,
+            "height": 42,
+            "viewportWidth": 393,
+            "viewportHeight": 852
+          },
+          "css": {
+            "x": 200.5,
+            "y": 146,
+            "width": 180.5,
+            "height": 42
+          }
+        },
+        {
+          "name": "PromptPanel",
+          "logical": {
+            "x": 12,
+            "y": 255.6,
+            "width": 369,
+            "height": 50,
+            "viewportWidth": 393,
+            "viewportHeight": 852
+          },
+          "css": {
+            "x": 12,
+            "y": 255.6,
+            "width": 369,
+            "height": 50
+          }
+        }
+      ],
+      "touchTargets": [
+        {
+          "name": "StickBase",
+          "logical": {
+            "x": 12,
+            "y": 718,
+            "width": 104,
+            "height": 104,
+            "viewportWidth": 393,
+            "viewportHeight": 852
+          },
+          "css": {
+            "x": 12,
+            "y": 718,
+            "width": 104,
+            "height": 104
+          }
+        },
+        {
+          "name": "StickKnob",
+          "logical": {
+            "x": 41,
+            "y": 747,
+            "width": 46,
+            "height": 46,
+            "viewportWidth": 393,
+            "viewportHeight": 852
+          },
+          "css": {
+            "x": 41,
+            "y": 747,
+            "width": 46,
+            "height": 46
+          }
+        },
+        {
+          "name": "Btn_attack",
+          "logical": {
+            "x": 303,
+            "y": 762,
+            "width": 76,
+            "height": 76,
+            "viewportWidth": 393,
+            "viewportHeight": 852
+          },
+          "css": {
+            "x": 303,
+            "y": 762,
+            "width": 76,
+            "height": 76
+          }
+        },
+        {
+          "name": "Btn_interact",
+          "logical": {
+            "x": 303,
+            "y": 676,
+            "width": 76,
+            "height": 76,
+            "viewportWidth": 393,
+            "viewportHeight": 852
+          },
+          "css": {
+            "x": 303,
+            "y": 676,
+            "width": 76,
+            "height": 76
+          }
+        },
+        {
+          "name": "Btn_jump",
+          "logical": {
+            "x": 217,
+            "y": 762,
+            "width": 76,
+            "height": 76,
+            "viewportWidth": 393,
+            "viewportHeight": 852
+          },
+          "css": {
+            "x": 217,
+            "y": 762,
+            "width": 76,
+            "height": 76
+          }
+        },
+        {
+          "name": "Btn_run",
+          "logical": {
+            "x": 217,
+            "y": 676,
+            "width": 76,
+            "height": 76,
+            "viewportWidth": 393,
+            "viewportHeight": 852
+          },
+          "css": {
+            "x": 217,
+            "y": 676,
+            "width": 76,
+            "height": 76
+          }
+        }
+      ]
+    },
+    {
+      "name": "landscape-812x375",
+      "viewport": {
+        "width": 812,
+        "height": 375,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 1
+      },
+      "canvas": {
+        "width": 812,
+        "height": 375,
+        "cssX": 0,
+        "cssY": 0,
+        "cssWidth": 812,
+        "cssHeight": 375
+      },
+      "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "checks": [
+        "HUD geometry, touch-target bounds/minimum size, rotation and restoration",
+        "real virtual-stick movement; real touch USE activated phone once",
+        "distinct touch events advanced one dialogue line per tap with ordered timestamps",
+        "compatibility-event duplicates coalesced during capture=4",
+        "modal background tap preserved choices; real option button selected once"
+      ],
+      "captures": [
+        "01-opening-dialogue.png",
+        "01-opening-dialogue-after-separate-tap.png",
+        "02-hud-and-controls-launch.png",
+        "05-touch-controls-no-dialogue.png",
+        "06-phone-first-dialogue-line.png",
+        "07-phone-dialogue-after-fast-separate-taps.png",
+        "08-phone-decision-screen.png",
+        "08-choice-background-tap-still-open.png",
+        "09-choice-selected-followup.png"
+      ],
+      "hudPanels": [
+        {
+          "name": "ObjectivePanel",
+          "logical": {
+            "x": 12,
+            "y": 8,
+            "width": 458.96,
+            "height": 134,
+            "viewportWidth": 812,
+            "viewportHeight": 375
+          },
+          "css": {
+            "x": 12,
+            "y": 8,
+            "width": 458.96,
+            "height": 134
+          }
+        },
+        {
+          "name": "EvidencePanel",
+          "logical": {
+            "x": 495.32,
+            "y": 8,
+            "width": 304.68,
+            "height": 42,
+            "viewportWidth": 812,
+            "viewportHeight": 375
+          },
+          "css": {
+            "x": 495.32,
+            "y": 8,
+            "width": 304.68,
+            "height": 42
+          }
+        },
+        {
+          "name": "HealthPanel",
+          "logical": {
+            "x": 495.32,
+            "y": 54,
+            "width": 304.68,
+            "height": 42,
+            "viewportWidth": 812,
+            "viewportHeight": 375
+          },
+          "css": {
+            "x": 495.32,
+            "y": 54,
+            "width": 304.68,
+            "height": 42
+          }
+        },
+        {
+          "name": "PromptPanel",
+          "logical": {
+            "x": 495.32,
+            "y": 102,
+            "width": 304.68,
+            "height": 52,
+            "viewportWidth": 812,
+            "viewportHeight": 375
+          },
+          "css": {
+            "x": 495.32,
+            "y": 102,
+            "width": 304.68,
+            "height": 52
+          }
+        }
+      ],
+      "touchTargets": [
+        {
+          "name": "StickBase",
+          "logical": {
+            "x": 12,
+            "y": 241,
+            "width": 104,
+            "height": 104,
+            "viewportWidth": 812,
+            "viewportHeight": 375
+          },
+          "css": {
+            "x": 12,
+            "y": 241,
+            "width": 104,
+            "height": 104
+          }
+        },
+        {
+          "name": "StickKnob",
+          "logical": {
+            "x": 41,
+            "y": 270,
+            "width": 46,
+            "height": 46,
+            "viewportWidth": 812,
+            "viewportHeight": 375
+          },
+          "css": {
+            "x": 41,
+            "y": 270,
+            "width": 46,
+            "height": 46
+          }
+        },
+        {
+          "name": "Btn_attack",
+          "logical": {
+            "x": 722,
+            "y": 285,
+            "width": 76,
+            "height": 76,
+            "viewportWidth": 812,
+            "viewportHeight": 375
+          },
+          "css": {
+            "x": 722,
+            "y": 285,
+            "width": 76,
+            "height": 76
+          }
+        },
+        {
+          "name": "Btn_interact",
+          "logical": {
+            "x": 722,
+            "y": 199,
+            "width": 76,
+            "height": 76,
+            "viewportWidth": 812,
+            "viewportHeight": 375
+          },
+          "css": {
+            "x": 722,
+            "y": 199,
+            "width": 76,
+            "height": 76
+          }
+        },
+        {
+          "name": "Btn_jump",
+          "logical": {
+            "x": 636,
+            "y": 285,
+            "width": 76,
+            "height": 76,
+            "viewportWidth": 812,
+            "viewportHeight": 375
+          },
+          "css": {
+            "x": 636,
+            "y": 285,
+            "width": 76,
+            "height": 76
+          }
+        },
+        {
+          "name": "Btn_run",
+          "logical": {
+            "x": 636,
+            "y": 199,
+            "width": 76,
+            "height": 76,
+            "viewportWidth": 812,
+            "viewportHeight": 375
+          },
+          "css": {
+            "x": 636,
+            "y": 199,
+            "width": 76,
+            "height": 76
+          }
+        }
+      ]
+    },
+    {
+      "name": "landscape-844x390",
+      "viewport": {
+        "width": 844,
+        "height": 390,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 1
+      },
+      "canvas": {
+        "width": 844,
+        "height": 390,
+        "cssX": 0,
+        "cssY": 0,
+        "cssWidth": 844,
+        "cssHeight": 390
+      },
+      "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "checks": [
+        "HUD geometry, touch-target bounds/minimum size, rotation and restoration",
+        "real virtual-stick movement; real touch USE activated phone once",
+        "distinct touch events advanced one dialogue line per tap with ordered timestamps",
+        "compatibility-event duplicates coalesced during capture=3",
+        "modal background tap preserved choices; real option button selected once"
+      ],
+      "captures": [
+        "01-opening-dialogue.png",
+        "01-opening-dialogue-after-separate-tap.png",
+        "02-hud-and-controls-launch.png",
+        "05-touch-controls-no-dialogue.png",
+        "06-phone-first-dialogue-line.png",
+        "07-phone-dialogue-after-fast-separate-taps.png",
+        "08-phone-decision-screen.png",
+        "08-choice-background-tap-still-open.png",
+        "09-choice-selected-followup.png"
+      ],
+      "hudPanels": [
+        {
+          "name": "ObjectivePanel",
+          "logical": {
+            "x": 12,
+            "y": 8,
+            "width": 477.52,
+            "height": 134,
+            "viewportWidth": 844,
+            "viewportHeight": 390
+          },
+          "css": {
+            "x": 12,
+            "y": 8,
+            "width": 477.52,
+            "height": 134
+          }
+        },
+        {
+          "name": "EvidencePanel",
+          "logical": {
+            "x": 514.84,
+            "y": 8,
+            "width": 317.16,
+            "height": 42,
+            "viewportWidth": 844,
+            "viewportHeight": 390
+          },
+          "css": {
+            "x": 514.84,
+            "y": 8,
+            "width": 317.16,
+            "height": 42
+          }
+        },
+        {
+          "name": "HealthPanel",
+          "logical": {
+            "x": 514.84,
+            "y": 54,
+            "width": 317.16,
+            "height": 42,
+            "viewportWidth": 844,
+            "viewportHeight": 390
+          },
+          "css": {
+            "x": 514.84,
+            "y": 54,
+            "width": 317.16,
+            "height": 42
+          }
+        },
+        {
+          "name": "PromptPanel",
+          "logical": {
+            "x": 514.84,
+            "y": 102,
+            "width": 317.16,
+            "height": 52,
+            "viewportWidth": 844,
+            "viewportHeight": 390
+          },
+          "css": {
+            "x": 514.84,
+            "y": 102,
+            "width": 317.16,
+            "height": 52
+          }
+        }
+      ],
+      "touchTargets": [
+        {
+          "name": "StickBase",
+          "logical": {
+            "x": 12,
+            "y": 256,
+            "width": 104,
+            "height": 104,
+            "viewportWidth": 844,
+            "viewportHeight": 390
+          },
+          "css": {
+            "x": 12,
+            "y": 256,
+            "width": 104,
+            "height": 104
+          }
+        },
+        {
+          "name": "StickKnob",
+          "logical": {
+            "x": 41,
+            "y": 285,
+            "width": 46,
+            "height": 46,
+            "viewportWidth": 844,
+            "viewportHeight": 390
+          },
+          "css": {
+            "x": 41,
+            "y": 285,
+            "width": 46,
+            "height": 46
+          }
+        },
+        {
+          "name": "Btn_attack",
+          "logical": {
+            "x": 754,
+            "y": 300,
+            "width": 76,
+            "height": 76,
+            "viewportWidth": 844,
+            "viewportHeight": 390
+          },
+          "css": {
+            "x": 754,
+            "y": 300,
+            "width": 76,
+            "height": 76
+          }
+        },
+        {
+          "name": "Btn_interact",
+          "logical": {
+            "x": 754,
+            "y": 214,
+            "width": 76,
+            "height": 76,
+            "viewportWidth": 844,
+            "viewportHeight": 390
+          },
+          "css": {
+            "x": 754,
+            "y": 214,
+            "width": 76,
+            "height": 76
+          }
+        },
+        {
+          "name": "Btn_jump",
+          "logical": {
+            "x": 668,
+            "y": 300,
+            "width": 76,
+            "height": 76,
+            "viewportWidth": 844,
+            "viewportHeight": 390
+          },
+          "css": {
+            "x": 668,
+            "y": 300,
+            "width": 76,
+            "height": 76
+          }
+        },
+        {
+          "name": "Btn_run",
+          "logical": {
+            "x": 668,
+            "y": 214,
+            "width": 76,
+            "height": 76,
+            "viewportWidth": 844,
+            "viewportHeight": 390
+          },
+          "css": {
+            "x": 668,
+            "y": 214,
+            "width": 76,
+            "height": 76
+          }
+        }
+      ]
+    },
+    {
+      "name": "desktop-1280x720",
+      "viewport": {
+        "width": 1280,
+        "height": 720,
+        "devicePixelRatio": 1,
+        "maxTouchPoints": 0
+      },
+      "canvas": {
+        "width": 1280,
+        "height": 720,
+        "cssX": 0,
+        "cssY": 0,
+        "cssWidth": 1280,
+        "cssHeight": 720
+      },
+      "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "checks": [
+        "HUD geometry and focused E interaction",
+        "distinct pointer taps advanced one dialogue line each",
+        "modal background pointer could not dismiss choice; button selected phone_ask_route"
+      ],
+      "captures": [
+        "01-opening-dialogue.png",
+        "01-opening-dialogue-after-separate-tap.png",
+        "02-hud-and-controls-launch.png",
+        "05-phone-first-dialogue-line.png",
+        "06-phone-decision-screen.png",
+        "07-choice-background-tap-still-open.png",
+        "08-choice-selected-followup.png"
+      ],
+      "hudPanels": [
+        {
+          "name": "ObjectivePanel",
+          "logical": {
+            "x": 24,
+            "y": 24,
+            "width": 566,
+            "height": 198,
+            "viewportWidth": 1280,
+            "viewportHeight": 720
+          },
+          "css": {
+            "x": 24,
+            "y": 24,
+            "width": 566,
+            "height": 198
+          }
+        },
+        {
+          "name": "EvidencePanel",
+          "logical": {
+            "x": 1016,
+            "y": 24,
+            "width": 240,
+            "height": 46,
+            "viewportWidth": 1280,
+            "viewportHeight": 720
+          },
+          "css": {
+            "x": 1016,
+            "y": 24,
+            "width": 240,
+            "height": 46
+          }
+        },
+        {
+          "name": "HealthPanel",
+          "logical": {
+            "x": 1060,
+            "y": 78,
+            "width": 204,
+            "height": 56,
+            "viewportWidth": 1280,
+            "viewportHeight": 720
+          },
+          "css": {
+            "x": 1060,
+            "y": 78,
+            "width": 204,
+            "height": 56
+          }
+        },
+        {
+          "name": "PromptPanel",
+          "logical": {
+            "x": 430,
+            "y": 490,
+            "width": 420,
+            "height": 50,
+            "viewportWidth": 1280,
+            "viewportHeight": 720
+          },
+          "css": {
+            "x": 430,
+            "y": 490,
+            "width": 420,
+            "height": 50
+          }
+        }
+      ],
+      "touchTargets": []
+    }
+  ],
+  "errorCount": 0
+}
