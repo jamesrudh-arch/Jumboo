@@ -36,6 +36,16 @@ async function waitLog(logs, marker, from = 0, timeoutMs = 12000) {
   }
   throw new Error(`Timed out waiting for browser log ${marker}; tail=${JSON.stringify(logs.slice(-20))}`);
 }
+async function waitLogMatching(logs, marker, predicate, from = 0, timeoutMs = 12000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    for (let i = logs.length - 1; i >= from; i--) {
+      if (logs[i].includes(marker) && predicate(logs[i])) return logs[i];
+    }
+    await sleep(40);
+  }
+  throw new Error(`Timed out waiting for matching browser log ${marker}; tail=${JSON.stringify(logs.slice(-20))}`);
+}
 function parseRect(line) {
   const match = line.match(/rect=\[P: \(([-\d.]+), ([-\d.]+)\), S: \(([-\d.]+), ([-\d.]+)\)\] viewport=\(([-\d.]+), ([-\d.]+)\)/);
   if (!match) throw new Error(`Could not parse game UI target rectangle: ${line}`);
@@ -158,8 +168,8 @@ try {
         }
       }
     }
-    const restoredTouchLayer = await waitLog(logs, '[M01_TOUCH_VISIBILITY]', 0, 5000);
-    assert(restoredTouchLayer.includes('visible=true'), `${profile.name}: virtual controls restore after startup dialogue: ${restoredTouchLayer}`);
+    const restoredTouchLayer = await waitLogMatching(logs, '[M01_TOUCH_VISIBILITY]', line => line.includes('visible=true'), 0, 5000);
+    assert(restoredTouchLayer.includes('modal=false'), `${profile.name}: virtual controls restore after startup dialogue: ${restoredTouchLayer}`);
     captures.push(await capture(page, profileDir, '02-hud-and-controls-launch'));
     const hudTargets = [];
     for (const panel of ['ObjectivePanel', 'EvidencePanel', 'HealthPanel', 'PromptPanel']) {
