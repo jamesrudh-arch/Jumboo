@@ -189,11 +189,11 @@ func _physics_process(delta: float) -> void:
 		if _last_web_motion_sample_active and not motion_active:
 			print("[M01_PLAYER_MOVE] phase=stopped monotonic_us=%d position=%s velocity=%s input=%s strength=%.5f" % [
 				now, str(global_position), str(velocity), str(input), input.length()])
-			if dialogue_modal and now - _last_web_modal_log_usec >= 250000:
-				_last_web_modal_log_usec = now
-				print("[M01_PLAYER_MODAL] monotonic_us=%d position=%s velocity=%s move_input=%s strength=%.5f dialog=true" % [
-					now, str(global_position), str(velocity), str(input), input.length()])
-			_last_web_motion_sample_active = motion_active
+		if dialogue_modal and now - _last_web_modal_log_usec >= 250000:
+			_last_web_modal_log_usec = now
+			print("[M01_PLAYER_MODAL] monotonic_us=%d position=%s velocity=%s move_input=%s strength=%.5f dialog=true" % [
+				now, str(global_position), str(velocity), str(input), input.length()])
+		_last_web_motion_sample_active = motion_active
 
 	# Face the direction of travel, so the character reads correctly without an animation set.
 	if dir.length() > 0.1 and model:
