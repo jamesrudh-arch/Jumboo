@@ -172,8 +172,10 @@ try {
         }
       }
     }
-    const restoredTouchLayer = await waitLogMatching(logs, '[M01_TOUCH_VISIBILITY]', line => line.includes('visible=true') && line.includes('modal=false'), 0, 5000);
-    assert(restoredTouchLayer.includes('modal=false'), `${profile.name}: virtual controls restore after startup dialogue: ${restoredTouchLayer}`);
+    if (profile.hasTouch) {
+      const restoredTouchLayer = await waitLogMatching(logs, '[M01_TOUCH_VISIBILITY]', line => line.includes('visible=true') && line.includes('modal=false'), 0, 5000);
+      assert(restoredTouchLayer.includes('modal=false'), `${profile.name}: virtual controls restore after startup dialogue: ${restoredTouchLayer}`);
+    }
     captures.push(await capture(page, profileDir, '02-hud-and-controls-launch'));
     const hudTargets = [];
     for (const panel of ['ObjectivePanel', 'EvidencePanel', 'HealthPanel', 'PromptPanel']) {
