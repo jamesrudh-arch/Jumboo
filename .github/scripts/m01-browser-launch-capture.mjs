@@ -55,6 +55,10 @@ function parseChoiceIds(line) {
   const match = line.match(/choice_ids=(\[[^\]]*\])/);
   return match ? JSON.parse(match[1]) : [];
 }
+function matchesViewport(line, width, height) {
+  const match = line.match(/viewport=\(([-\d.]+), ([-\d.]+)\)/);
+  return Boolean(match && Math.abs(Number(match[1]) - width) < 0.5 && Math.abs(Number(match[2]) - height) < 0.5);
+}
 function toCssPoint(rect, canvas, xFraction = 0.5, yFraction = 0.5) {
   const sx = canvas.cssWidth / rect.viewportWidth;
   const sy = canvas.cssHeight / rect.viewportHeight;
@@ -233,9 +237,9 @@ try {
           const resizeStart = logs.length;
           await page.setViewportSize({ width: rotated.width, height: rotated.height });
           const reflow = await waitLog(logs, '[M01_TOUCH_REFLOW]', resizeStart, 8000);
-          assert(reflow.includes(`viewport=(${rotated.width}, ${rotated.height})`), `${profile.name}: rotation reflows virtual controls: ${reflow}`);
+          assert(matchesViewport(reflow, rotated.width, rotated.height), `${profile.name}: rotation reflows virtual controls: ${reflow}`);
           const hudReflow = await waitLog(logs, '[M01_HUD_REFLOW]', resizeStart, 8000);
-          assert(hudReflow.includes(`viewport=(${rotated.width}, ${rotated.height})`), `${profile.name}: rotation reflows HUD: ${hudReflow}`);
+          assert(matchesViewport(hudReflow, rotated.width, rotated.height), `${profile.name}: rotation reflows HUD: ${hudReflow}`);
           for (const control of ['StickBase', 'StickKnob', 'Btn_interact', 'Btn_attack', 'Btn_jump', 'Btn_run']) {
             const targetLine = await waitLog(logs, `[M01_TOUCH_TARGET] name=${control}`, resizeStart, 5000);
             verifyInBounds(`${profile.name}: ${control} after ${rotated.name}`, parseRect(targetLine), rotated.width, rotated.height);
