@@ -14,7 +14,10 @@ def main():
  if a.asset.endswith('.blend'):bpy.ops.wm.open_mainfile(filepath=os.path.abspath(a.asset))
  else:bpy.ops.import_scene.gltf(filepath=os.path.abspath(a.asset))
  scene=bpy.context.scene;arm=next(o for o in scene.objects if o.type=='ARMATURE');obj=next(o for o in scene.objects if o.type=='MESH' and o.name=='Human.male_casualsuit04')
- act=next(x for x in bpy.data.actions if 'ual2_Idle_TalkingPhone_Loop' in x.name);arm.animation_data_create()
+ act=next((x for x in bpy.data.actions if 'ual2_Idle_TalkingPhone_Loop' in x.name),None)
+ if act is None:raise RuntimeError('ual2_Idle_TalkingPhone_Loop is absent; this asset cannot be used for the phone-loop seam probe')
+ arm.animation_data_create()
+ if not act.slots:raise RuntimeError('phone action has no glTF action slot')
  for tr in arm.animation_data.nla_tracks:tr.mute=True
  mesh=obj.data;edge_faces={};face_adj=[set() for _ in mesh.polygons]
  for p in mesh.polygons:
@@ -74,7 +77,7 @@ def main():
  for f in report['cases']:
   for fr in ['bind',0,16,23,29,71]:
    if fr=='bind':arm.animation_data.action=None;scene.frame_set(0)
-   else:arm.animation_data.action=act;scene.frame_set(fr)
+   else:arm.animation_data.action=act;arm.animation_data.action_slot=act.slots[0];scene.frame_set(fr)
    bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();ev=obj.evaluated_get(dg);em=ev.to_mesh();pts=[ev.matrix_world@v.co for v in em.vertices]
    for pair in f['matches']:
     pair.setdefault('pose_gaps_m',{})[str(fr)]=[round(float((pts[x[0]]-pts[x[1]]).length),7) for x in pair['endpoint_pairs']]

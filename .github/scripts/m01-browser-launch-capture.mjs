@@ -81,6 +81,20 @@ async function dragTouch(page, from, to, holdMs = 350) {
   }
 }
 async function cancelTouch(page, from, to) {
+  // Godot's Web input bridge can normalize a browser touchcancel to a ScreenTouch release with
+  // canceled=false. Observe the trusted DOM event as well as the game-side release; do not infer a
+  // cancel merely from calling CDP or weaken the assertion to an unobserved release.
+  await page.evaluate(() => {
+    window.__m01TouchCancelEvents = [];
+    window.addEventListener('touchcancel', event => {
+      window.__m01TouchCancelEvents.push({
+        type: event.type,
+        isTrusted: event.isTrusted,
+        changedTouches: event.changedTouches.length,
+        timeStamp: event.timeStamp,
+      });
+    }, { capture: true, once: true });
+  });
   const session = await page.context().newCDPSession(page);
   try {
     await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from.x, y: from.y, id: 21, radiusX: 4, radiusY: 4, force: 1 }] });
@@ -88,6 +102,7 @@ async function cancelTouch(page, from, to) {
     await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: to.x, y: to.y, id: 21, radiusX: 4, radiusY: 4, force: 1 }] });
     await sleep(100);
     await session.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+    return await page.evaluate(() => window.__m01TouchCancelEvents);
   } finally {
     await session.detach();
   }
@@ -322,13 +337,28 @@ try {
         joystickResults.push({ name: sample.name, expectedRaw, observedRaw: actualRaw, expectedFiltered, observedFiltered: filtered, log: drag });
       }
       const interruptStart = logs.length;
-      await cancelTouch(page, stickCenter, {
+      const browserCancelEvents = await cancelTouch(page, stickCenter, {
         x: stickCenter.x + activeRadius * 0.42 * cssScaleX,
         y: stickCenter.y - activeRadius * 0.18 * cssScaleY,
       });
-      const interrupted = await waitLogMatching(logs, '[M01_TOUCH_STICK] phase=cancel', line => line.includes('id=21'), interruptStart, 5000);
+      const interruptDrag = await waitLogMatching(logs, '[M01_TOUCH_STICK] phase=drag', line => line.includes('id=21'), interruptStart, 5000);
+      const browserCancel = browserCancelEvents.find(event => event.type === 'touchcancel');
+      assert(interruptDrag && interruptDrag.includes('id=21') && /raw_strength=0\.[2-9]/.test(interruptDrag),
+        `${profile.name}: the canceled finger first drives a real nonzero joystick drag: ${interruptDrag}`);
+      assert(browserCancel && browserCancel.isTrusted && browserCancel.changedTouches > 0,
+        `${profile.name}: Chromium delivered a trusted DOM touchcancel for the active finger: ${JSON.stringify(browserCancelEvents)}`);
+      const interrupted = await waitLogMatching(logs, '[M01_TOUCH_STICK] phase=', line =>
+        line.includes('id=21') && (line.includes('phase=cancel') || line.includes('phase=release')), interruptStart, 5000);
       assert(interrupted && interrupted.includes('normalized=(0.0, 0.0)') && interrupted.includes('input_strength=0.0'),
-        `${profile.name}: interrupted touch is canceled and analog actions are released: ${interrupted}`);
+        `${profile.name}: browser touchcancel reaches the game and clears analog actions (Web may normalize cancel to release): ${interrupted}`);
+      const cancelTimeMatch = interrupted.match(/monotonic_us=(\d+)/);
+      assert(cancelTimeMatch, `${profile.name}: canceled joystick event has monotonic timing: ${interrupted}`);
+      const cancelTimeUs = Number(cancelTimeMatch[1]);
+      const stoppedAfterCancel = await waitLogMatching(logs, '[M01_PLAYER_MOVE]', line => {
+        const moveTime = line.match(/monotonic_us=(\d+)/);
+        return line.includes('input=(0.0, 0.0)') && moveTime && Number(moveTime[1]) > cancelTimeUs;
+      }, interruptStart, 5000);
+      assert(stoppedAfterCancel, `${profile.name}: gameplay input returns to neutral after the canceled drag: ${stoppedAfterCancel}`);
       const dualStart = logs.length;
       const lookCenter = { x: bounds.x + bounds.width * 0.72, y: bounds.y + bounds.height * 0.46 };
       const stickTarget = { x: stickCenter.x + activeRadius * 0.45 * cssScaleX, y: stickCenter.y };

@@ -35,3 +35,5 @@ The body-component-3 patch was the previously observed 463-vertex arm-only test;
 - **Status:** there is no isolated shoulder test pass across all 72 frames, no accepted candidate, and no runtime verification of a corrected character. Keep PR #116 open/unmerged and production untouched.
 
 The experimental source files are `tools/pipeline/stage4_marcus_seam_deformation_72.py` and `tools/pipeline/stage4_marcus_shoulder_roi_72.py`. These analyses do not authorize a candidate build.
+
+The follow-up edge-pairing probe is recorded in [`seam-correspondence-followup.md`](seam-correspondence-followup.md) with its raw JSON at [`v8-seam-correspondence-r014.json`](v8-seam-correspondence-r014.json). Its proximity matches are too loose and too unstable to identify an intended sewn seam; do not use them for welding or weight transfer.
