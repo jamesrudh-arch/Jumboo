@@ -288,7 +288,9 @@ jobs:
           set -e
           if (( browser_status != 0 )); then
             tail -n 16 "$RUNNER_TEMP/qualification/browser-capture.log" > "$RUNNER_TEMP/qualification/browser-failure-tail.txt"
-            failure_tail="$(tr '\n' ' ' < "$RUNNER_TEMP/qualification/browser-failure-tail.txt" | cut -c1-1800)"
+            failure_summary="$(grep -E 'Error: Timed out waiting|AssertionError|TimeoutError|Error:' "$RUNNER_TEMP/qualification/browser-capture.log" | tail -n 1 | cut -c1-7000 || true)"
+            failure_tail="$(tr '\n' ' ' < "$RUNNER_TEMP/qualification/browser-failure-tail.txt" | cut -c1-7000)"
+            [[ -n "$failure_summary" ]] && failure_tail="$failure_summary $failure_tail"
             echo "::error title=M01 browser interaction failure::$failure_tail"
             exit "$browser_status"
           fi
