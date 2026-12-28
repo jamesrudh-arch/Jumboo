@@ -45,6 +45,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 
 var _focused: Node3D = null
 var _anim: AnimationPlayer = null
 var _last_web_move_log_usec := 0
+var _last_web_input_log_usec := 0
 
 signal interact_available(target: Node3D)
 signal interact_cleared()
@@ -133,6 +134,12 @@ func _physics_process(delta: float) -> void:
 
 	var speed := run_speed if Input.is_action_pressed("run") else walk_speed
 	var target := dir * speed
+	if OS.has_feature("web"):
+		var input_now := Time.get_ticks_usec()
+		if input_now - _last_web_input_log_usec >= 1000000:
+			_last_web_input_log_usec = input_now
+			print("[M01_PLAYER_INPUT] monotonic_us=%d move=%s right=%s can_move=%s" % [
+				input_now, str(input), str(Input.is_action_pressed("move_right")), str(can_move)])
 	velocity.x = move_toward(velocity.x, target.x, acceleration * speed * delta)
 	velocity.z = move_toward(velocity.z, target.z, acceleration * speed * delta)
 
