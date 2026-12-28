@@ -86,14 +86,17 @@ disk-after-cleanup.txt	89 bytes
 disk-after-install.txt	89 bytes
 disk-before.txt	89 bytes
 disk-final.txt	89 bytes
+export-file-hash-check.txt	295 bytes
 export-file-list-final.txt	384 bytes
 export-file-list.txt	356 bytes
 export-sha256.txt	729 bytes
 export.log	338944 bytes
 full-archive-files.txt	5391 bytes
+full-artifact-review.txt	2700 bytes
 full-zip-test.txt	7738 bytes
 godot-version.txt	32 bytes
 http-server.log	4173 bytes
+human-visual-review.md	2891 bytes
 identity.txt	742 bytes
 import.log	299830 bytes
 installed-engine-template-sha256.txt	273 bytes

@@ -1,0 +1,7 @@
+M01-production-qualification.audio.position.worklet.js: OK
+M01-production-qualification.audio.worklet.js: OK
+M01-production-qualification.html: OK
+M01-production-qualification.js: OK
+M01-production-qualification.pck: OK
+M01-production-qualification.png: OK
+M01-production-qualification.wasm: OK

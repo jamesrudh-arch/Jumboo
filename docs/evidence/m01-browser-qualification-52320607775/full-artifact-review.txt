@@ -1,0 +1,27 @@
+Full M01 qualification artifact review — run 52320607775
+Downloaded full ZIP SHA-256: c535d8845fe0f32164a125ddb2cc1f9ff40b88cc959fb7f52cd202270fe57b91 (matches GitHub API digest)
+ZIP integrity test: PASS; safe-path check: PASS; extracted to ephemeral runner workspace for inspection.
+Source SHA: b0c29e3e990d1431831f184c73cd1b6305e8f46e
+Official Godot: 4.7.2.stable.official.ed1daf0bf commit ed1daf0bf001b61586d9930840f2f1394092c079
+Export status: PASS ; seven export payload files present and checked against export-sha256.txt.
+Browser capture classification: official Godot Web export + real Playwright touch/pointer UI interaction; automated screenshots require human visual inspection; not physical iPhone acceptance, full M01 playthrough, or eight-minute gameplay
+Profile count: 6 ; names: portrait-390x844, portrait-375x812, portrait-393x852, landscape-812x375, landscape-844x390, desktop-1280x720
+Browser error count: 0 ; browser-errors.json: []
+export.log: 2429 lines; diagnostic-keyword matches=2
+  2279: WARNING: Volumetric fog is only available when using the Forward+ renderer.
+  2281: WARNING: Screen-space ambient occlusion (SSAO) is only available when using the Forward+ or Compatibility renderers.
+import.log: 3704 lines; diagnostic-keyword matches=7
+  3: ERROR: Cannot open file 'res://.godot/imported/Inter-Variable.ttf-e500b369badb17500bd3445af6919693.fontdata'.
+  5: ERROR: Failed loading resource: res://.godot/imported/Inter-Variable.ttf-e500b369badb17500bd3445af6919693.fontdata.
+  7: ERROR: Failed loading resource: res://assets/fonts/Inter-Variable.ttf.
+  9: ERROR: res://themes/leverage_theme.tres:6 - Parse Error: [ext_resource] referenced non-existent resource at: res://assets/fonts/Inter-Variable.ttf.
+  11: ERROR: res://themes/leverage_theme.tres:6 - Parse Error: [ext_resource] referenced non-existent resource at: res://assets/fonts/Inter-Variable.ttf.
+  13: ERROR: Failed loading resource: res://themes/leverage_theme.tres.
+  15: ERROR: Error loading custom project theme 'res://themes/leverage_theme.tres'
+browser-capture.log: 2170 lines; diagnostic-keyword matches=0
+http-server.log: 43 lines; diagnostic-keyword matches=0
+parec.log: 2 lines; diagnostic-keyword matches=1
+  2: pa_context_connect() failed: Connection refused
+Audio result: CAPTURE_EMPTY ; samples: 0 ; human listening: NOT PERFORMED
+Visual review is recorded separately: phone-choice and responsive-control captures were inspected; player mesh visibly fragments in the portrait movement capture and remains a production defect, not a browser-gate failure.
+This evidence is browser qualification only: no full M01 completion, eight-minute session, human listening, or physical-device acceptance.
