@@ -157,14 +157,16 @@ func _log_hud_occupancy_deferred() -> void:
 	if not _active:
 		return
 	var hud_visible: Array[String] = []
+	for candidate in [
+		$"../HUD/Root/ObjectivePanel", $"../HUD/Root/EvidencePanel",
+		$"../HUD/Root/HealthPanel", $"../HUD/Root/PromptPanel",
+	]:
+		if candidate and candidate.visible:
+			hud_visible.append(candidate.name)
 	var touch_visible := false
-	for group in ["mission_hud", "touch_controls"]:
-		for candidate in get_tree().get_nodes_in_group(group):
-			if candidate.visible:
-				if group == "touch_controls":
-					touch_visible = true
-				else:
-					hud_visible.append(candidate.name)
+	for candidate in get_tree().get_nodes_in_group("touch_controls"):
+		if candidate.visible:
+			touch_visible = true
 	print("[M01_UI_OCCUPANCY] monotonic_us=%d hud_visible=%s touch_visible=%s panel_rect=%s viewport=%s" % [
 		Time.get_ticks_usec(), JSON.stringify(hud_visible), str(touch_visible), str(panel.get_global_rect()), str(get_viewport().get_visible_rect().size)])
 
