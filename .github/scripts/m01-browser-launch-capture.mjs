@@ -51,6 +51,11 @@ function parseRect(line) {
   if (!match) throw new Error(`Could not parse game UI target rectangle: ${line}`);
   return { x: Number(match[1]), y: Number(match[2]), width: Number(match[3]), height: Number(match[4]), viewportWidth: Number(match[5]), viewportHeight: Number(match[6]) };
 }
+function parseTuple(line, name) {
+  const match = line.match(new RegExp(`${name}=\\(([-\\d.]+),\\s*([-\\d.]+)(?:,\\s*([-\\d.]+))?\\)`));
+  if (!match) throw new Error(`Could not parse ${name} from gameplay telemetry: ${line}`);
+  return match.slice(1).filter(value => value !== undefined).map(Number);
+}
 function parseChoiceIds(line) {
   const match = line.match(/choice_ids=(\[[^\]]*\])/);
   return match ? JSON.parse(match[1]) : [];
@@ -403,6 +408,45 @@ try {
         }
         captures.push(await capture(page, profileDir, '05-touch-controls-after-rotation-restored'));
       }
+
+      // The movement/stop qualification legitimately moves Marcus around the room. Walk him back
+      // toward the authored phone with the visible stick before testing USE; do not teleport or inject
+      // gameplay state. Coordinates are the Interact_Phone transform in game/scenes/ashfield.tscn.
+      const phoneWorld = { x: -13.6, z: 7.7 };
+      const phoneApproach = [];
+      for (let step = 0; step < 4; step++) {
+        const currentFocus = stateLine(logs, '[M01_PLAYER_FOCUS]');
+        if (currentFocus.includes('target=Interact_Phone')) break;
+        const movementLine = [...logs].reverse().find(line =>
+          line.includes('[M01_PLAYER_MOVE]') && line.includes('view_right='));
+        assert(movementLine, `${profile.name}: live player position and camera basis are available for physical recentering`);
+        const position = parseTuple(movementLine, 'position');
+        const right = parseTuple(movementLine, 'view_right');
+        const forward = parseTuple(movementLine, 'view_forward');
+        const dx = phoneWorld.x - position[0];
+        const dz = phoneWorld.z - position[2];
+        const distance = Math.hypot(dx, dz);
+        assert(distance > 0.01, `${profile.name}: phone approach has a measurable world-space direction`);
+        const rawMagnitude = 0.55;
+        const stickX = (dx * right[0] + dz * right[1]) / distance * rawMagnitude;
+        const stickY = -(dx * forward[0] + dz * forward[1]) / distance * rawMagnitude;
+        const moveMeters = Math.max(0.18, distance - 0.62);
+        const filteredMagnitude = (rawMagnitude - 0.18) / 0.82;
+        const holdMs = Math.max(180, Math.min(1200, Math.ceil(moveMeters / (filteredMagnitude * 2.6) * 1000)));
+        const approachStart = logs.length;
+        await dragTouch(page, stickCenter, {
+          x: stickCenter.x + stickX * activeRadius * cssScaleX,
+          y: stickCenter.y + stickY * activeRadius * cssScaleY,
+        }, holdMs);
+        await waitLogMatching(logs, '[M01_TOUCH_STICK] phase=release', line => line.includes('id=1'), approachStart, 5000);
+        await waitLogMatching(logs, '[M01_PLAYER_MOVE] phase=stopped', line => line.includes('strength=0.00000'), approachStart, 5000);
+        await sleep(120);
+        phoneApproach.push({ step, start: position, distance, input: { x: stickX, y: stickY }, holdMs,
+          focus: stateLine(logs, '[M01_PLAYER_FOCUS]') });
+      }
+      const phoneFocus = stateLine(logs, '[M01_PLAYER_FOCUS]');
+      assert(phoneFocus.includes('target=Interact_Phone'),
+        `${profile.name}: real joystick walk returns Marcus to the phone before touch USE: ${JSON.stringify(phoneApproach)}; ${phoneFocus}`);
 
       // This is real game input: touch the exported USE button, which dispatches interact through InputMap.
       const use = parsed.find(target => target.name === 'Btn_interact');
