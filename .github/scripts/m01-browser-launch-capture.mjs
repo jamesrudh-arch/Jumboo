@@ -68,7 +68,7 @@ async function dragTouch(page, from, to, holdMs = 350) {
 }
 async function capture(page, dir, name) {
   const file = path.join(dir, `${name}.png`);
-  await page.screenshot({ path: file, animations: 'disabled', timeout: 60000 });
+  await page.screenshot({ path: file, animations: 'disabled', waitForFonts: false, timeout: 30000 });
   return path.basename(file);
 }
 function verifyInBounds(name, rect, width, height) {
