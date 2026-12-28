@@ -287,7 +287,25 @@ try {
             `${profile.name}: 0.395 reproduction yields proportional filtered input near 0.2622: ${drag}`);
         }
         if (sample.name === 'left' || sample.name === 'right') assert(Math.sign(filtered.x) === Math.sign(sample.x), `${profile.name}: horizontal ${sample.name} direction is preserved: ${drag}`);
-        if (sample.name === 'forward' || sample.name === 'back') assert(Math.sign(filtered.y) === Math.sign(-sample.y), `${profile.name}: vertical ${sample.name} direction is preserved: ${drag}`);
+        if (sample.name === 'forward' || sample.name === 'back') assert(Math.sign(filtered.y) === Math.sign(sample.y), `${profile.name}: Input.get_vector y polarity is preserved for ${sample.name}: ${drag}`);
+        if (['left', 'right', 'forward', 'back'].includes(sample.name)) {
+          const actualMove = await waitLogMatching(logs, '[M01_PLAYER_MOVE]', line => {
+            const input = line.match(/input=\(([-\d.]+), ([-\d.]+)\)/);
+            return input && Math.abs(Number(input[1]) - filtered.x) < 0.015 && Math.abs(Number(input[2]) - filtered.y) < 0.015;
+          }, sampleStart, 5000);
+          const velocity = actualMove.match(/velocity=\(([-\d.]+), ([-\d.]+), ([-\d.]+)\)/);
+          const right = actualMove.match(/view_right=\(([-\d.]+), ([-\d.]+)\)/);
+          const forward = actualMove.match(/view_forward=\(([-\d.]+), ([-\d.]+)\)/);
+          assert(velocity && right && forward, `${profile.name}/${sample.name}: real velocity and camera basis are recorded: ${actualMove}`);
+          const vx = Number(velocity[1]), vz = Number(velocity[3]);
+          const directionalDot = sample.name === 'left' || sample.name === 'right'
+            ? vx * Number(right[1]) + vz * Number(right[2])
+            : vx * Number(forward[1]) + vz * Number(forward[2]);
+          const expectedSign = sample.name === 'left' ? -1 : sample.name === 'right' ? 1
+            : sample.name === 'forward' ? 1 : -1;
+          assert(Math.sign(directionalDot) === expectedSign,
+            `${profile.name}: ${sample.name} joystick drag moves along the expected camera-relative world axis (dot=${directionalDot}): ${actualMove}`);
+        }
         if (sample.name === 'maximum-clamped') assert(Math.abs(actualRaw - 1) < 0.02 && Math.abs(filtered.magnitude - 1) < 0.02, `${profile.name}: maximum stick displacement clamps to unit magnitude: ${drag}`);
         if (sample.name === 'reproduction-0.395' || sample.name === 'diagonal-response') {
           const matchingMove = await waitLogMatching(logs, '[M01_PLAYER_MOVE]', line => {
