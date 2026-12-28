@@ -18,6 +18,7 @@ import.log: 3704 lines; diagnostic-keyword matches=7
   11: ERROR: res://themes/leverage_theme.tres:6 - Parse Error: [ext_resource] referenced non-existent resource at: res://assets/fonts/Inter-Variable.ttf.
   13: ERROR: Failed loading resource: res://themes/leverage_theme.tres.
   15: ERROR: Error loading custom project theme 'res://themes/leverage_theme.tres'
+Import-log context: these seven ERROR records occur at process startup before the first filesystem scan and font reimport. The licensed source file `game/assets/fonts/Inter-Variable.ttf` is present at the pinned source; the same import log later reimports it, and export.log packs the resulting `.fontdata` plus `leverage_theme`. Treat these as cold-cache startup diagnostics, not evidence that the font is absent from the shipped export; retain the unfiltered log and re-check cold-import handling separately.
 browser-capture.log: 2170 lines; diagnostic-keyword matches=0
 http-server.log: 43 lines; diagnostic-keyword matches=0
 parec.log: 2 lines; diagnostic-keyword matches=1
