@@ -235,6 +235,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.pressed:
 			if p.x < get_viewport().get_visible_rect().size.x * 0.45 and _stick_id == -1:
 				_stick_id = event.index
+				if OS.has_feature("web"):
+					print("[M01_TOUCH_STICK] phase=start id=%d position=%s" % [event.index, str(p)])
 				_stick_origin = p
 				_move_knob(p)
 			elif _look_id == -1:
@@ -255,6 +257,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				d = d.normalized() * _active_stick_radius
 			_move_knob(_stick_origin + d)
 			var n := d / _active_stick_radius
+			if OS.has_feature("web"):
+				print("[M01_TOUCH_STICK] phase=drag id=%d normalized=%s radius=%.2f" % [event.index, str(n), _active_stick_radius])
 			# Screen X/Y grow rightward/downward; map stick motion to matching movement actions.
 			_set_axis("move_left", "move_right", n.x)
 			# Dragging upward maps to move_forward.
@@ -265,6 +269,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _set_axis(neg_action: String, pos_action: String, v: float) -> void:
+	if OS.has_feature("web"):
+		print("[M01_TOUCH_AXIS] negative=%s positive=%s value=%.3f" % [neg_action, pos_action, v])
 	var dead := 0.18
 	if absf(v) < dead:
 		Input.action_release(neg_action)
