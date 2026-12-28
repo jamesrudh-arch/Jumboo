@@ -230,8 +230,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		var p: Vector2 = event.position
-		if OS.has_feature("web") and p.x < get_viewport().get_visible_rect().size.x * 0.45:
-			print("[M01_TOUCH_EVENT] type=screen_touch pressed=%s index=%d position=%s" % [str(event.pressed), event.index, str(p)])
 		if event.pressed:
 			if p.x < get_viewport().get_visible_rect().size.x * 0.45 and _stick_id == -1:
 				_stick_id = event.index
@@ -250,8 +248,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				_look_id = -1
 	elif event is InputEventScreenDrag:
 		if event.index == _stick_id:
-			if OS.has_feature("web"):
-				print("[M01_TOUCH_EVENT] type=screen_drag index=%d position=%s origin=%s" % [event.index, str(event.position), str(_stick_origin)])
 			var d: Vector2 = event.position - _stick_origin
 			if d.length() > _active_stick_radius:
 				d = d.normalized() * _active_stick_radius
@@ -269,8 +265,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _set_axis(neg_action: String, pos_action: String, v: float) -> void:
-	if OS.has_feature("web"):
-		print("[M01_TOUCH_AXIS] negative=%s positive=%s value=%.3f" % [neg_action, pos_action, v])
 	var dead := 0.18
 	if absf(v) < dead:
 		Input.action_release(neg_action)
