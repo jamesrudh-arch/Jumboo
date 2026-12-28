@@ -112,6 +112,25 @@ async function cancelTouch(page, from, to) {
     await session.detach();
   }
 }
+async function interactWhileStickHeld(page, stickCenter, stickTarget, usePoint) {
+  const session = await page.context().newCDPSession(page);
+  const point = (x, y, id) => ({ x, y, id, radiusX: 4, radiusY: 4, force: 1 });
+  try {
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point(stickCenter.x, stickCenter.y, 41)] });
+    await sleep(60);
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [point(stickTarget.x, stickTarget.y, 41)] });
+    await sleep(80);
+    // Add a second real finger on USE while keeping the joystick finger down. The active stick
+    // should be canceled by the game's modal transition, not by a synthetic state reset.
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [
+      point(stickTarget.x, stickTarget.y, 41), point(usePoint.x, usePoint.y, 42),
+    ] });
+    await sleep(120);
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } finally {
+    await session.detach();
+  }
+}
 async function simultaneousTouch(page, pointsStart, pointsMove, holdMs = 300) {
   const session = await page.context().newCDPSession(page);
   const makePoints = points => points.map(point => ({ ...point, radiusX: 4, radiusY: 4, force: 1 }));
@@ -454,8 +473,17 @@ try {
       const phonePressStart = logs.length;
       const touchPrompt = await waitLogMatching(logs, '[M01_HUD_PROMPT]', line => line.includes('text=USE'), 0, 5000);
       assert(touchPrompt.includes('text=USE'), `${profile.name}: real touch browser presents the matching USE interaction hint: ${touchPrompt}`);
-      await tap(page, profile, use.css.x + use.css.width / 2, use.css.y + use.css.height / 2);
+      const usePoint = { x: use.css.x + use.css.width / 2, y: use.css.y + use.css.height / 2 };
+      const modalCancelStart = logs.length;
+      await interactWhileStickHeld(page, stickCenter, {
+        x: stickCenter.x + activeRadius * 0.55 * cssScaleX,
+        y: stickCenter.y,
+      }, usePoint);
       const phoneInput = await waitLog(logs, '[M01_PLAYER_INTERACT]', phonePressStart, 8000);
+      const canceledStickOnModal = await waitLogMatching(logs, '[M01_TOUCH_STICK] phase=modal-cancel',
+        line => line.includes('id=41') && line.includes('input_strength=0.0'), modalCancelStart, 5000);
+      assert(canceledStickOnModal,
+        `${profile.name}: opening the real phone dialogue cancels an already-active joystick and releases movement: ${canceledStickOnModal}`);
       const phoneInteractAfter = logs.filter(line => line.includes('[M01_PLAYER_INTERACT]') && line.includes('target=Interact_Phone')).length;
       assert(phoneInput.includes('target=Interact_Phone') && phoneInteractAfter === phoneInteractBefore + 1,
         `${profile.name}: touch USE activates focused phone exactly once; count=${phoneInteractAfter - phoneInteractBefore}; ${phoneInput}`);
@@ -501,10 +529,13 @@ try {
         x: stickCenter.x + activeRadius * 0.5 * cssScaleX,
         y: stickCenter.y,
       }, 260);
-      const modalCancel = await waitLogMatching(logs, '[M01_TOUCH_STICK] phase=modal-cancel', line => line.includes('id=1'), modalStickStart, 5000);
-      const modalMotion = await waitLogMatching(logs, '[M01_PLAYER_MODAL]', line => line.includes('strength=0.00000'), modalStickStart, 5000);
-      assert(modalCancel && modalMotion && modalMotion.includes('move_input=(0.0, 0.0)'),
-        `${profile.name}: a newly attempted joystick drag is canceled and produces zero modal movement: ${modalCancel} ${modalMotion}`);
+      const modalMotion = await waitLogMatching(logs, '[M01_PLAYER_MODAL]', line =>
+        line.includes('strength=0.00000') && line.includes('move_input=(0.0, 0.0)'), modalStickStart, 5000);
+      await sleep(300);
+      const modalMovement = logs.slice(modalStickStart).filter(line =>
+        line.includes('[M01_PLAYER_MOVE]') && /input=\((?!0\.0, 0\.0)[-\d., ]+\)/.test(line));
+      assert(modalMotion && modalMovement.length === 0,
+        `${profile.name}: a real attempted drag over the hidden controls produces no modal gameplay movement: ${modalMotion} nonzero=${JSON.stringify(modalMovement)}`);
       captures.push(await capture(page, profileDir, '08-choice-modal-blocks-movement'));
 
       const guardedBefore = logs.filter(line => line.includes('[M01_UI_GUARD]') && line.includes('background_tap_ignored=1')).length;
