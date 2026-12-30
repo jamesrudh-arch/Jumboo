@@ -1,0 +1,60 @@
+/home/user/Jumboo/tools/pipeline/gen_m02_collection_route.py:59: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+/home/user/Jumboo/tools/pipeline/gen_m02_collection_route.py:33: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+/home/user/Jumboo/tools/pipeline/gen_m02_collection_route.py:272: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes = True
+/home/user/Jumboo/tools/pipeline/gen_m02_collection_route.py:294: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  floor_mat.use_nodes = True
+00:34.454  render           | Saved: '/home/user/Jumboo/production/runs/run18/evidence/m02_collection_route_blender.png'
+Info: Saved as "m02_collection_route.blend"
+ERROR Draco is not available because library could not be found at /tmp/b525/site-packages/bpy/lib/libbf_intern_draco_bridge.so
+ERROR MeshOptimizer is not available because library could not be found at /tmp/b525/site-packages/bpy/lib/libbf_intern_meshopt_bridge.so
+17:35:41 | INFO: Starting glTF 2.0 export
+17:35:41 | INFO: Extracting primitive: Cube.044
+17:35:41 | INFO: Primitives created: 5
+17:35:41 | INFO: Extracting primitive: Market stall sign lettering
+17:35:41 | INFO: Primitives created: 1
+17:35:41 | INFO: Extracting primitive: Cube.082
+17:35:41 | INFO: Primitives created: 4
+17:35:41 | INFO: Extracting primitive: Garage route board lettering lettering
+17:35:41 | INFO: Primitives created: 1
+17:35:41 | INFO: Extracting primitive: Cube.037
+17:35:41 | INFO: Primitives created: 2
+17:35:41 | INFO: Extracting primitive: Cube
+17:35:42 | INFO: Primitives created: 5
+17:35:42 | INFO: Extracting primitive: Cylinder.001
+17:35:42 | INFO: Primitives created: 1
+17:35:42 | INFO: Extracting primitive: Cylinder.004
+17:35:42 | INFO: Primitives created: 1
+17:35:42 | INFO: Extracting primitive: Cylinder.007
+17:35:42 | INFO: Primitives created: 1
+17:35:42 | INFO: Extracting primitive: Cylinder.010
+17:35:42 | INFO: Primitives created: 1
+17:35:42 | INFO: Extracting primitive: Roof route number lettering
+17:35:42 | INFO: Primitives created: 1
+17:35:42 | INFO: Extracting primitive: Route mark on left side lettering
+17:35:42 | INFO: Primitives created: 1
+17:35:42 | INFO: Extracting primitive: Route number on left side lettering
+17:35:42 | INFO: Primitives created: 1
+17:35:42 | INFO: Extracting primitive: Cylinder
+17:35:42 | INFO: Primitives created: 1
+17:35:42 | INFO: Extracting primitive: Cylinder.003
+17:35:42 | INFO: Primitives created: 1
+17:35:42 | INFO: Extracting primitive: Cylinder.006
+17:35:42 | INFO: Primitives created: 1
+17:35:42 | INFO: Extracting primitive: Cylinder.009
+17:35:42 | INFO: Primitives created: 1
+17:35:42 | INFO: Extracting primitive: Cylinder.002
+17:35:42 | INFO: Primitives created: 1
+17:35:42 | INFO: Extracting primitive: Cylinder.005
+17:35:42 | INFO: Primitives created: 1
+17:35:42 | INFO: Extracting primitive: Cylinder.008
+17:35:42 | INFO: Primitives created: 1
+17:35:42 | INFO: Extracting primitive: Cylinder.011
+17:35:42 | INFO: Primitives created: 1
+17:35:42 | INFO: Finished glTF 2.0 export in 0.15201020240783691 s
+
+M02ASSET Blender=5.2.5 LTS van_parts=18 market_mesh=AshfieldMarketStallMesh garage_mesh=CollectionGarageFacadeMesh GLB=/home/user/Jumboo/game/assets/models/m02_collection_route.glb bytes=2337048
+M02ASSET editable_source=/home/user/Jumboo/game/assets/source_blend/m02_collection_route.blend bytes=446847 preview=/home/user/Jumboo/production/runs/run18/evidence/m02_collection_route_blender.png
+M02ASSET result=PASS authored vehicle and environment kit exported
