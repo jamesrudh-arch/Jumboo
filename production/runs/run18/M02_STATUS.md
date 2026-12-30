@@ -56,4 +56,4 @@ The shared `production/ASSET_MANIFEST.csv` was not regenerated: its tree-wide ge
 
 ## Commit / push
 
-**Not yet performed.** Repository contains unrelated pre-existing edits and untracked work; preserve it and stage only reviewed M02 paths. After review, record the resulting commit hash and push confirmation here. Do not treat this status report as visual or device acceptance.
+The reviewed M02 implementation and evidence were committed on the required branch as `d0771dd` (`Implement playable M02 collection route`) and pushed successfully to `origin/arena/ebb627c6-jumboo` (`20dfa64..d0771dd`). Only the listed M02 implementation/evidence files were staged for that commit; unrelated pre-existing work remains untouched. This status report does not claim visual or device acceptance.
