@@ -100,3 +100,20 @@ Imported from `MASTER_ROADMAP_STATUS.json`. `Snapshot status` is not independent
 ## Next bounded pass
 
 **One system:** implement and run a player-driven M01 verification using the game input and world interaction range rather than directly calling mission objective helpers. Keep Marcus visuals explicitly replaceable if they block systems. Establish what the existing opening/input routing do; avoid story edits. Record PASS/FAIL/PARTIAL and reproduce the command.
+
+## 2026-11-27 continuation overlay — M03 and campaign access
+
+This dated overlay supersedes neither the historical snapshot table above nor any governing canon. Current branch is `arena/ebb627c6-jumboo`, observed HEAD before this increment `ad47b6423fa7486f86ef288c57fbd0b14e3dface`.
+
+| Gate | Status | Fresh evidence | Boundary |
+|---|---|---|---|
+| M03 implementation | IMPLEMENTED | `production/runs/run19/M03_STATUS.md`; scene/controller and Blender-source model in repository | Not a production-accepted mission. |
+| M03 scripted campaign integration | FUNCTIONALLY VERIFIED (headless harness) | Godot 4.7.2 `m03_name_in_wall_check.gd`; both rent/photo branches, campaign lock, evidence, source-contract forgery rejection, dialogue, retry, roof exit, save/reload; `M03 RESULT PASS failures=0`. | Programmatic test fixture, not manual play or full player route. |
+| M01→M02→M03 continuation | FUNCTIONALLY VERIFIED (scripted harness) | `campaign_m01_m02_m03_flow_check.gd`; all four transition assertions pass. | No human input playthrough; M03→M04 remains unbuilt. |
+| M02 regression | FUNCTIONALLY VERIFIED (headless harness) | 22 quiet-path checks and separate public-path result pass; logs under `production/runs/run19/evidence/`. | Prior visual/device acceptance is not implied. |
+| Rendered gameplay / tenement quality | UNVERIFIED | Blender 5.2.5 asset render exists only. No X server or `xvfb-run` was available. | Do not promote to VISUALLY VERIFIED; resident routines, play-space reachability and doors need genuine rendered/manual inspection. |
+| Xogot / iPhone | UNVERIFIED | No actual Xogot, iPhone 16 or iPhone 13 mini run. | No device or compatibility claim. |
+| Rent economy cost | BLOCKED / NOT IMPLEMENTED | Repository search found no wallet/balance/currency subsystem; M03 persists semantic transaction and witness flags only. | Numeric amount/start balance unspecified; do not invent a deduction. |
+| Campaign scope | IN PRODUCTION | `production/roadmap/TRACEABILITY_66_RUNS_TO_48_MISSIONS.md` maps baseline runs to the six eight-mission district ranges, six interludes, and campaign/device gates. | 66-run baseline and 48 mission scope remain open; M03 evidence does not promote P11.2 or any broad campaign phase. |
+
+Fresh logs: `production/runs/run19/evidence/m03-import-godot-4.7.2.txt`, `m03-integration-godot-4.7.2.txt`, `m03-scene-smoke-godot-4.7.2.txt`, `m01-m02-m03-campaign-transition-godot-4.7.2.txt`, `m02-quiet-regression-godot-4.7.2.txt`, and `m02-public-regression-godot-4.7.2.txt`. The asset generator reran with Blender 5.2.5 LTS (exit 0, 408 meshes); preview is supporting Blender evidence only. No commit/push is represented by this overlay.

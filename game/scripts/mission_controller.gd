@@ -21,6 +21,8 @@ signal dialogue_requested(speaker: String, line: String)
 
 const MISSION := 1
 const SAVE_PATH := "user://m01_checkpoint.json"
+const CAMPAIGN_SAVE := "user://campaign_save.json"
+const NEXT_MISSION_SCENE := "res://scenes/m02_collection_route.tscn"
 
 ## Ordered objective keys, in the order V10 lists them.
 const OBJECTIVE_KEYS := ["search_home", "reconstruct_route", "question_witness", "follow_receipt"]
@@ -31,6 +33,7 @@ var _mission_started_msec := 0
 ## Distinct footprint objects already traced, so repeats do not inflate progress.
 var _footprint_sources := {}
 var phase: String = "start"
+var _continue_button: Button
 
 ## Progress bookkeeping that survives a checkpoint.
 var state := {
@@ -90,6 +93,7 @@ func _ready() -> void:
 	if not load_checkpoint():
 		begin()
 	_start_timer()
+	_create_continue_button()
 
 
 ## Starts the mission once the tree is live, so dialogue can find the UI.
@@ -542,6 +546,7 @@ func _finish_mission() -> void:
 		if not bool(res.get("ok", false)):
 			push_warning("M01: finish refused: " + str(res.get("why", "?")))
 		if bool(res.get("ok", false)):
+			runtime.save_to(CAMPAIGN_SAVE)
 			state["debt_token"] = int(runtime.tokens)
 			# V10: "Marcus gains the first debt token and learns Theo's disappearance is tied to an
 			# organised collection network, not a random abduction."
@@ -551,6 +556,39 @@ func _finish_mission() -> void:
 			emit_signal("consequence", "first_debt_token")
 			_say("Marcus", "This isn't a kidnapping. It's a collection. And Theo is an entry in a book.")
 			save_checkpoint()
+			if _continue_button:
+				_continue_button.visible = true
+
+
+func _create_continue_button() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "M01CampaignContinue"
+	layer.layer = 8
+	_continue_button = Button.new()
+	_continue_button.name = "ContinueToM02"
+	_continue_button.text = "CONTINUE  ·  THE COLLECTION ROUTE"
+	_continue_button.custom_minimum_size = Vector2(440, 58)
+	_continue_button.anchor_left = .5
+	_continue_button.anchor_right = .5
+	_continue_button.anchor_top = .88
+	_continue_button.anchor_bottom = .88
+	_continue_button.offset_left = -220
+	_continue_button.offset_right = 220
+	_continue_button.offset_top = -30
+	_continue_button.offset_bottom = 30
+	_continue_button.visible = phase == "complete"
+	_continue_button.pressed.connect(_continue_to_m02)
+	layer.add_child(_continue_button)
+	get_parent().add_child(layer)
+
+
+func _continue_to_m02() -> void:
+	if not runtime or not bool(runtime.completed.get(MISSION, false)):
+		return
+	if ResourceLoader.exists(NEXT_MISSION_SCENE):
+		get_tree().change_scene_to_file(NEXT_MISSION_SCENE)
+	else:
+		push_error("M01: next mission scene missing " + NEXT_MISSION_SCENE)
 
 
 func _say(speaker: String, line: String) -> void:

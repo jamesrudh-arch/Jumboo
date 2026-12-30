@@ -11,6 +11,7 @@ const MISSION := 2
 const TARGET_SCRIPT := preload("res://scripts/m02_target.gd")
 const VEHICLE_SCENE := "res://assets/models/m02_collection_route.glb"
 const SAVE_PATH := "user://campaign_save.json"
+const M03_SCENE := "res://scenes/m03_name_in_the_wall.tscn"
 const OBJECTIVES := [
 	"Photograph the collection route",
 	"Tail the marked van through market and residential lanes",
@@ -36,6 +37,7 @@ var _route_set: Node3D
 var _calloway: Node
 var _hanlon: Node
 var _tail_hud: Label
+var _continue_button: Button
 var _tail_active := false
 var _route_started := false
 var _route_stopped := false
@@ -66,6 +68,7 @@ func _ready() -> void:
 		runtime = n
 		break
 	if runtime:
+		_load_m01_campaign_state()
 		runtime.begin(MISSION)
 		var stored: Array = runtime.objectives.get(MISSION, [])
 		for i in mini(stored.size(), _done.size()):
@@ -86,6 +89,21 @@ func _finish_world_setup() -> void:
 		_hanlon.spoken_to.connect(_on_hanlon_spoken)
 	set_process(true)
 	print("M02 READY The Collection Route; 4 ordered objectives; two time-windowed stops")
+
+
+func _load_m01_campaign_state() -> void:
+	# M01 writes a completed runtime snapshot before its visible Continue button opens M02.
+	# Only restore that previous-mission snapshot here; an already completed M02 save is not replayed.
+	if not FileAccess.file_exists(SAVE_PATH):
+		return
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	if not parsed is Dictionary:
+		return
+	var completed: Dictionary = parsed.get("completed", {})
+	var m01_done := bool(completed.get("1", completed.get(1, false)))
+	var m02_done := bool(completed.get("2", completed.get(2, false)))
+	if m01_done and not m02_done:
+		runtime.load_from(SAVE_PATH)
 
 
 func _configure_m02_world() -> void:
@@ -269,6 +287,21 @@ func _create_m02_hud() -> void:
 	layer.add_child(panel)
 	_world.add_child(layer)
 	_tail_hud = label
+	_continue_button = Button.new()
+	_continue_button.name = "ContinueToM03"
+	_continue_button.text = "CONTINUE  ·  A NAME IN THE WALL"
+	_continue_button.custom_minimum_size = Vector2(440, 58)
+	_continue_button.anchor_left = .5
+	_continue_button.anchor_right = .5
+	_continue_button.anchor_top = .88
+	_continue_button.anchor_bottom = .88
+	_continue_button.offset_left = -220
+	_continue_button.offset_right = 220
+	_continue_button.offset_top = -30
+	_continue_button.offset_bottom = 30
+	_continue_button.visible = false
+	_continue_button.pressed.connect(_continue_to_m03)
+	layer.add_child(_continue_button)
 	_update_tail_hud(0.0)
 
 
@@ -527,6 +560,8 @@ func _complete_ledger_intercept() -> void:
 	emit_signal("consequence", "hanlon_identified")
 	_say("MARCUS", "Hanlon ran the field route for Dunne. The names, stops and collections are one moving register.")
 	_save_checkpoint("mission_complete")
+	if _continue_button:
+		_continue_button.visible = true
 
 
 func _complete_objective(index: int) -> void:
@@ -556,6 +591,15 @@ func _save_checkpoint(label: String) -> void:
 func on_dialogue_choice(_option: String) -> void:
 	# Dialogue UI forwards choices to every mission controller; the choice_made signal owns M02 routing.
 	pass
+
+
+func _continue_to_m03() -> void:
+	if not runtime or not bool(runtime.completed.get(MISSION, false)):
+		return
+	if not ResourceLoader.exists(M03_SCENE):
+		push_error("M02: next authored mission scene missing " + M03_SCENE)
+		return
+	get_tree().change_scene_to_file(M03_SCENE)
 
 
 func current_phase() -> String:
