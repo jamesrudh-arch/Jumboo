@@ -32,7 +32,7 @@ work to the current branch, maintaining PR #115; do not claim final acceptance w
 remain unverified or blocked. Keep generated temporary output out of the working tree unless it is
 intentional evidence.
 
-ALWAYS deliver every build, now and in the future, as one playable link or one complete download containing a single folder. NEVER split it into parts or require the owner to assemble or arrange files. If that isn't possible, stop and explain why.
+ALWAYS deliver every build as one complete Xogot project in a single folder. NEVER split it or require the owner to assemble or arrange files. If that isn't possible, stop and explain why.
 
 ## Asset reset continuity
 
