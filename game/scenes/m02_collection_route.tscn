@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ashfield.tscn" id="1_ashfield"]
+[ext_resource type="Script" path="res://scripts/m02_collection_route.gd" id="2_m02"]
+
+[node name="AshfieldM02" instance=ExtResource("1_ashfield")]
+
+[node name="Mission" parent="." index="4"]
+script = ExtResource("2_m02")

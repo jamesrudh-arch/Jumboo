@@ -1,0 +1,290 @@
+{
+  "source": "/tmp/marcus_corrective_v8.blend",
+  "output": "/tmp/shoulder_patch_tests/weld_exact_pairs.blend",
+  "operation": "weld exact-coordinate torso/sleeve boundary pairs only; no coordinate, weight, face, or bridge edits requested",
+  "before": {
+    "vertices": 1852,
+    "edges": 5146,
+    "faces": 3298,
+    "boundary_groups": [
+      {
+        "vertices": 162,
+        "edges": 162
+      },
+      {
+        "vertices": 140,
+        "edges": 140
+      },
+      {
+        "vertices": 48,
+        "edges": 48
+      },
+      {
+        "vertices": 48,
+        "edges": 48
+      }
+    ],
+    "pairs": 42
+  },
+  "after": {
+    "vertices": 1810,
+    "edges": 5110,
+    "faces": 3298,
+    "boundary_groups": [
+      {
+        "vertices": 162,
+        "edges": 162
+      },
+      {
+        "vertices": 56,
+        "edges": 56
+      },
+      {
+        "vertices": 54,
+        "edges": 56
+      },
+      {
+        "vertices": 52,
+        "edges": 52
+      }
+    ]
+  },
+  "sides": [
+    {
+      "sleeve_group": 2,
+      "pair_count": 21,
+      "pairs": [
+        {
+          "sleeve_vertex": 381,
+          "torso_vertex": 380,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 383,
+          "torso_vertex": 382,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 385,
+          "torso_vertex": 384,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 387,
+          "torso_vertex": 386,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 389,
+          "torso_vertex": 388,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 391,
+          "torso_vertex": 390,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 393,
+          "torso_vertex": 392,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 395,
+          "torso_vertex": 394,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 397,
+          "torso_vertex": 396,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 399,
+          "torso_vertex": 398,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 401,
+          "torso_vertex": 400,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 403,
+          "torso_vertex": 402,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 405,
+          "torso_vertex": 404,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 407,
+          "torso_vertex": 406,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 409,
+          "torso_vertex": 408,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 411,
+          "torso_vertex": 410,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 413,
+          "torso_vertex": 412,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 416,
+          "torso_vertex": 414,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 419,
+          "torso_vertex": 417,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 420,
+          "torso_vertex": 418,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 422,
+          "torso_vertex": 421,
+          "rest_distance_m": 0.0
+        }
+      ]
+    },
+    {
+      "sleeve_group": 3,
+      "pair_count": 21,
+      "pairs": [
+        {
+          "sleeve_vertex": 838,
+          "torso_vertex": 837,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 840,
+          "torso_vertex": 839,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 842,
+          "torso_vertex": 841,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 844,
+          "torso_vertex": 843,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 846,
+          "torso_vertex": 845,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 848,
+          "torso_vertex": 847,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 850,
+          "torso_vertex": 849,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 852,
+          "torso_vertex": 851,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 854,
+          "torso_vertex": 853,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 856,
+          "torso_vertex": 855,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 858,
+          "torso_vertex": 857,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 860,
+          "torso_vertex": 859,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 862,
+          "torso_vertex": 861,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 864,
+          "torso_vertex": 863,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 866,
+          "torso_vertex": 865,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 868,
+          "torso_vertex": 867,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 870,
+          "torso_vertex": 869,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 873,
+          "torso_vertex": 871,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 876,
+          "torso_vertex": 874,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 877,
+          "torso_vertex": 875,
+          "rest_distance_m": 0.0
+        },
+        {
+          "sleeve_vertex": 879,
+          "torso_vertex": 878,
+          "rest_distance_m": 0.0
+        }
+      ]
+    }
+  ],
+  "render_test": {
+    "clip": "ual2_Idle_TalkingPhone_Loop",
+    "frame": 23,
+    "blender": "5.2.5",
+    "resolution": [
+      640,
+      640
+    ],
+    "baseline": "/tmp/shoulder_patch_tests/v8_render_same/marcus_source_v8_close_day.png",
+    "welded": "/tmp/shoulder_patch_tests/weld_exact_pairs_render/marcus_weld_exact_pairs_close_day.png",
+    "ImageMagick_MAE_normalized": 0.000176413,
+    "pixels_changed_absolute_error": 10724,
+    "visual_result": "no visible shoulder-opening improvement; renders are visually near-identical"
+  }
+}

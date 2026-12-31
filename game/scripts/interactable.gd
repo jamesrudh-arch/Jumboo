@@ -34,6 +34,13 @@ func _ready() -> void:
 
 
 func can_interact() -> bool:
+	for mission in get_tree().get_nodes_in_group("mission_controller"):
+		if mission.has_method("can_interact_world_event") and world_event != "":
+			if not mission.can_interact_world_event(world_event, objective_index, String(get_path())):
+				return false
+		elif mission.has_method("can_interact_objective") \
+				and not mission.can_interact_objective(objective_index):
+			return false
 	if once_only:
 		return not _used
 	# A repeatable object (a footprint to trace) stays usable, but only counts once toward its objective
@@ -74,11 +81,12 @@ func _notify_mission() -> void:
 	# `world_event` is never mutated: the mission counts how many objects carry it at startup, and rewriting
 	# it here silently drove that count to zero (which made the footprint objective complete instantly).
 	var key: String = world_event
+	var source_id := String(get_path())
 	if not once_only:
-		key = "%s:%d" % [world_event, int(_interact_id)]
+		key = "%s:%s" % [world_event, source_id]
 	for n in get_tree().get_nodes_in_group("mission_controller"):
 		if n.has_method("on_world_event"):
-			n.on_world_event(key, {"evidence": evidence_id, "target": name, "source_id": _interact_id})
+			n.on_world_event(key, {"evidence": evidence_id, "target": name, "source_id": source_id})
 		return
 
 

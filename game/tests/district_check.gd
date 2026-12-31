@@ -24,6 +24,13 @@ func _c(cond: bool, name: String, detail: String = "") -> void:
 		print("DIST FAIL %s %s" % [name, detail])
 
 
+func _drain_dialogue_lines(dialogue: Node) -> void:
+	for _line in 48:
+		if not dialogue.is_active() or dialogue.has_choices():
+			return
+		dialogue._advance()
+
+
 func _initialize() -> void:
 	_run()
 	await process_frame
@@ -121,33 +128,60 @@ func _run() -> void:
 
 	if mission:
 		mission.clear_checkpoint()
-		# Search: four separate objects must each contribute; the objective must not complete on the first.
+		# The phone interaction plays the unknown call; five separate warehouse findings and the chained
+		# yard gate complete the authored search objective.
 		var searched := 0
-		for nm in ["Interact_Latch", "Interact_Drawers", "Interact_Phone", "Interact_Receipt"]:
+		for nm in ["Interact_Latch", "Interact_Drawers", "Interact_Phone", "Interact_Receipt", "Interact_Clothing"]:
 			var o = scene.get_node_or_null(nm)
 			if o:
 				o.interact(player)
 				searched += 1
-		_c(searched == 4, "four_search_objects", str(searched))
-		_c(int(mission.current_objective) >= 1, "search_objective_completed_after_all_four",
+		var dialogue = scene.get_node_or_null("Dialogue")
+		if dialogue: _drain_dialogue_lines(dialogue)
+		_c(dialogue != null and dialogue.has_choices(), "phone_followup_is_a_real_choice")
+		if dialogue and dialogue.has_choices():
+			dialogue._pick("phone_ask_route")
+		var gate = scene.get_node_or_null("Interact_YardGate")
+		if gate:
+			gate.interact(player)
+			searched += 1
+		_c(searched == 6, "five_warehouse_finds_plus_yard_gate", str(searched))
+		_c(bool(mission.state["unknown_call_heard"]), "phone_call_confirms_theo_alive")
+		_c(int(mission.current_objective) == 1, "search_objective_completed_after_warehouse_and_yard",
 			"obj=%d" % int(mission.current_objective))
+		if dialogue: _drain_dialogue_lines(dialogue)
 
-		# Trace prints: three distinct objects complete objective 2.
+		# Three distinct prints are evidence, but the route is not complete until the player makes the deduction.
 		for nm in ["Trace_Print_0", "Trace_Print_1", "Trace_Print_2"]:
 			var t = scene.get_node_or_null(nm)
 			if t:
 				t.interact(player)
-		_c(int(mission.current_objective) >= 2, "footprint_objective_completed",
-			"traced=%d/%d" % [int(mission.state["footprints_traced"]),
+		_c(int(mission.current_objective) == 1 and int(mission.state["footprints_traced"]) == 3,
+			"three_distinct_prints_require_route_deduction",
+			"obj=%d traced=%d/%d" % [int(mission.current_objective), int(mission.state["footprints_traced"]),
 				int(mission.state["footprints_total"])])
+		if dialogue: _drain_dialogue_lines(dialogue)
+		var route_board = scene.get_node_or_null("Route_Reconstruction")
+		if route_board:
+			route_board.interact(player)
+		_c(dialogue != null and dialogue.has_choices(), "physical_route_evidence_opens_choice_ui")
+		if dialogue and dialogue.has_choices():
+			dialogue._pick("route_origin_window")
+		if dialogue: _drain_dialogue_lines(dialogue)
+		if dialogue and dialogue.has_choices():
+			dialogue._pick("route_exit_gate")
+		_c(int(mission.current_objective) == 2 and bool(mission.state["route_reconstructed"]),
+			"route_deduction_completes_second_objective", str(mission.state))
+		if dialogue: _drain_dialogue_lines(dialogue)
 
-		# The decision: Mags must be spoken to, then a branch chosen.
+		# The decision: Mags must be spoken to, then a branch chosen through the actual dialogue component.
 		var mags = scene.get_node_or_null("NPC_Mags")
 		_c(mags != null, "mags_interactable")
 		if mags:
 			mags.interact(player)
 			_c(String(mission.phase) == "decision_mags", "mags_opens_decision", String(mission.phase))
-			mission.on_dialogue_choice("protect_mags")
+			if dialogue and dialogue.has_choices():
+				dialogue._pick("protect_mags")
 			_c(bool(mission.state["mags_protected"]), "protect_branch_recorded")
 			var rt = scene.get_node_or_null("MissionRuntime")
 			_c(rt != null and String(rt.decisions.get(1, "")) == "protect_mags",
@@ -160,14 +194,27 @@ func _run() -> void:
 		var cal = scene.get_node_or_null("NPC_Calloway")
 		if cal:
 			cal.interact(player)
-		_c(int(mission.current_objective) >= 3, "calloway_completes_witness_objective",
+		for topic in ["calloway_ask_route", "calloway_ask_address", "calloway_ask_ledger"]:
+			if dialogue: _drain_dialogue_lines(dialogue)
+			if dialogue and dialogue.has_choices(): dialogue._pick(topic)
+		_c(int(mission.current_objective) >= 3, "all three Calloway questions complete witness objective",
 			"obj=%d" % int(mission.current_objective))
 
-		# Enter the flat: mission completes and the consequence lands.
+		# Reach the address, inspect its distinct physical clues, deduce the service entry, and recover the slip.
 		var flat = scene.get_node_or_null("FlatDoor")
-		if flat:
-			flat.interact(player)
-		_c(String(mission.phase) == "complete", "mission_completes", String(mission.phase))
+		if flat: flat.interact(player)
+		for node_name in ["FlatNotice", "FlatLetterbox", "FlatServiceMarks"]:
+			var evidence = scene.get_node_or_null("District/" + node_name)
+			if evidence: evidence.interact(player)
+		if dialogue: _drain_dialogue_lines(dialogue)
+		var entry = scene.get_node_or_null("District/FlatEntryDeduction")
+		if entry: entry.interact(player)
+		if dialogue: _drain_dialogue_lines(dialogue)
+		if dialogue and dialogue.has_choices(): dialogue._pick("flat_use_service_stair")
+		if dialogue: _drain_dialogue_lines(dialogue)
+		var slip = scene.get_node_or_null("District/FlatCarbonSlip")
+		if slip: slip.interact(player)
+		_c(String(mission.phase) == "complete", "mission completes after flat evidence and deduction", String(mission.phase))
 		var rt2 = scene.get_node_or_null("MissionRuntime")
 		_c(rt2 != null and bool(rt2.flags.get("knows_collection_network", false)),
 			"consequence_flag_set")

@@ -1,0 +1,709 @@
+name: M01 production qualification
+
+on:
+  push:
+    branches:
+      - arena/ebb627c6-jumboo
+    paths:
+      - 'game/**'
+      - 'game/export_presets.cfg'
+      - '.github/scripts/m01-browser-launch-capture.mjs'
+      - '.tools/visual-qualification/**'
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Qualify an explicit game source or retrieve the immutable archived evidence for the pinned historical run
+        required: true
+        type: choice
+        default: qualify
+        options:
+          - qualify
+          - retrieve-existing-artifact
+      source_sha:
+        description: Full 40-character game source commit SHA required when operation is qualify; historical sources are allowed only when explicitly supplied
+        required: false
+        type: string
+      run_id:
+        description: Exact archived M01 workflow run ID to retrieve for a verified report review
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  retrieve-prior-evidence:
+    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'retrieve-existing-artifact'
+    name: Retrieve and verify archived M01 browser screenshots
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Checkout current branch
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Download and verify six-profile qualification artifacts for visual review
+        if: inputs.run_id == '52276843647'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONFIRM_RUN_ID: ${{ inputs.run_id }}
+          EXPECTED_FULL_DIGEST: e916e4c5f579a9070e5a3433c9592debe6d58b8f6908d813aa53a07871b0548c
+          EXPECTED_REPORT_DIGEST: 6e0276fc49ba931283ef50ecd3bfd9cdbca892a88e554af631f78c4a803247db
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$CONFIRM_RUN_ID" == '52276843647' ]] || { echo 'Run ID must be the exact successful six-profile qualification.'; exit 2; }
+          repo="$GITHUB_REPOSITORY"
+          run="$CONFIRM_RUN_ID"
+          root="$RUNNER_TEMP/m01-visual-evidence"
+          mkdir -p "$root/downloads" "$root/full" "$root/report"
+          gh api "repos/$repo/actions/runs/$run/artifacts" > "$root/artifacts.json"
+          full_name='M01-qualification-52276843647-1'
+          report_name='M01-qualification-report-52276843647-1'
+          full_id="$(jq -er --arg name "$full_name" '.artifacts[] | select(.name == $name and .expired == false) | .id' "$root/artifacts.json")"
+          report_id="$(jq -er --arg name "$report_name" '.artifacts[] | select(.name == $name and .expired == false) | .id' "$root/artifacts.json")"
+          verify_download() {
+            local name="$1" id="$2" expected="$3" destination="$4" api_digest zip_digest
+            api_digest="$(gh api "repos/$repo/actions/artifacts/$id" --jq '.digest' | sed 's/^sha256://')"
+            [[ "$api_digest" == "$expected" ]] || { echo "GitHub artifact digest mismatch for $name: $api_digest"; exit 3; }
+            curl --fail --location --retry 3 --retry-all-errors \
+              -H 'Accept: application/vnd.github+json' -H "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/$repo/actions/artifacts/$id/zip" --output "$destination"
+            zip_digest="$(sha256sum "$destination" | awk '{print $1}')"
+            [[ "$zip_digest" == "$expected" ]] || { echo "Downloaded ZIP digest mismatch for $name: $zip_digest"; exit 4; }
+            printf '%s\t%s\t%s\t%s\n' "$name" "$id" "$api_digest" "$zip_digest" >> "$root/verified-artifacts.tsv"
+          }
+          verify_download "$full_name" "$full_id" "$EXPECTED_FULL_DIGEST" "$root/downloads/full.zip"
+          verify_download "$report_name" "$report_id" "$EXPECTED_REPORT_DIGEST" "$root/downloads/report.zip"
+          unzip -t "$root/downloads/full.zip" > "$root/full-zip-test.txt"
+          unzip -t "$root/downloads/report.zip" > "$root/report-zip-test.txt"
+          unzip -Z1 "$root/downloads/full.zip" > "$root/full-archive-files.txt"
+          unzip -Z1 "$root/downloads/report.zip" > "$root/report-archive-files.txt"
+          for listing in "$root/full-archive-files.txt" "$root/report-archive-files.txt"; do
+            if grep -E '(^/|(^|/)\.\.(/|$))' "$listing"; then echo 'Unsafe ZIP entry path.'; exit 5; fi
+          done
+          unzip -q "$root/downloads/full.zip" -d "$root/full"
+          unzip -q "$root/downloads/report.zip" -d "$root/report"
+          expected_profiles=(portrait-390x844 portrait-375x812 portrait-393x852 landscape-812x375 landscape-844x390 desktop-1280x720)
+          for profile in "${expected_profiles[@]}"; do
+            profile_dir="$(find "$root/report" -type d -name "$profile" -print -quit)"
+            [[ -n "$profile_dir" ]] || { echo "Missing report profile: $profile"; exit 6; }
+            image_count="$(find "$profile_dir" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) | wc -l)"
+            (( image_count > 0 )) || { echo "No rendered screenshots found for $profile"; exit 7; }
+          done
+          dest='docs/evidence/project-recovery-2026-11-27/rendered/web-artifact-review-52276843647'
+          [[ ! -e "$dest" ]] || { echo "Refusing to overwrite existing evidence: $dest"; exit 8; }
+          mkdir -p "$dest"
+          cp -a "$root/report/." "$dest/"
+          workflow_sha="$(gh run view "$run" --json headSha --jq '.headSha')"
+          source_sha="$(grep -m1 '^game_source_sha=' "$dest/identity.txt" | cut -d= -f2-)"
+          [[ "$source_sha" == "$workflow_sha" ]] || { echo "Run source/workflow identity differs: $source_sha != $workflow_sha"; exit 9; }
+          {
+            printf 'run_id=%s\nworkflow_sha=%s\ngame_source_sha=%s\nengine=official Godot 4.7.2\n' "$run" "$workflow_sha" "$source_sha"
+            printf 'full_artifact_name=%s\nfull_artifact_id=%s\nfull_api_and_download_sha256=%s\n' "$full_name" "$full_id" "$EXPECTED_FULL_DIGEST"
+            printf 'report_artifact_name=%s\nreport_artifact_id=%s\nreport_api_and_download_sha256=%s\n' "$report_name" "$report_id" "$EXPECTED_REPORT_DIGEST"
+            printf 'full_archive_test=PASS\nreport_archive_test=PASS\n'
+            printf 'The complete report was copied for image review; full export artifact verified and extracted only under runner temp.\n'
+          } > "$dest/visual-review-provenance.txt"
+          cp "$root/verified-artifacts.tsv" "$root/full-archive-files.txt" "$root/report-archive-files.txt" "$root/full-zip-test.txt" "$root/report-zip-test.txt" "$dest/"
+          find "$dest" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) -printf '%P\t%s bytes\n' | sort > "$dest/rendered-image-inventory.tsv"
+          cat "$dest/visual-review-provenance.txt"
+          cat "$dest/rendered-image-inventory.tsv"
+
+      - name: Download exact report artifact and verify archive plus screenshot hashes
+        if: inputs.run_id == '51690936136'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONFIRM_RUN_ID: ${{ inputs.run_id }}
+          EXPECTED_ARTIFACT_DIGEST: dca1d2faa1616dd0e11abe89268ec372321e32c026095b03621132a8fcd0e6b7
+          EXPECTED_DESKTOP_SHA256: daa217d58e8de22c4bd6ff44524c92ecaf1e069abd6ca68bd6393d90caa9867e
+          EXPECTED_MOBILE_SHA256: 6226ee88893bb8c4bb9e2a6822b91e8ce4a8683c276a4ca71f03fd234bdcd32a
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$CONFIRM_RUN_ID" == '51690936136' ]] || { echo 'For retrieval, set run_id to the pinned historical run ID 51690936136; never change that run or its artifacts.'; exit 2; }
+          repo="$GITHUB_REPOSITORY"
+          name='M01-qualification-report-51690936136-1'
+          artifact_id="$(gh api "repos/$repo/actions/runs/51690936136/artifacts" --jq '.artifacts[] | select(.name == "M01-qualification-report-51690936136-1") | .id')"
+          [[ -n "$artifact_id" ]] || { echo 'Pinned report artifact not found.'; exit 3; }
+          actual_digest="$(gh api "repos/$repo/actions/artifacts/$artifact_id" --jq '.digest' | sed 's/^sha256://')"
+          [[ "$actual_digest" == "$EXPECTED_ARTIFACT_DIGEST" ]] || { echo "GitHub artifact digest changed: $actual_digest"; exit 4; }
+          zip="$RUNNER_TEMP/m01-qualification-report.zip"
+          curl --fail --location --retry 3 -H 'Accept: application/vnd.github+json' -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$repo/actions/artifacts/$artifact_id/zip" --output "$zip"
+          actual_zip_sha="$(sha256sum "$zip" | awk '{print $1}')"
+          [[ "$actual_zip_sha" == "$EXPECTED_ARTIFACT_DIGEST" ]] || { echo "Downloaded archive digest mismatch: $actual_zip_sha"; exit 5; }
+          unzip -t "$zip"
+          listing="$RUNNER_TEMP/m01-report-list.txt"
+          unzip -Z1 "$zip" | tee "$listing"
+          if grep -E '(^/|(^|/)\.\.(/|$))' "$listing"; then echo 'Unsafe ZIP entry path.'; exit 6; fi
+          extract="$RUNNER_TEMP/m01-report"
+          mkdir -p "$extract"
+          unzip -q "$zip" -d "$extract"
+          desktop="$(find "$extract" -type f -name 'desktop-1280x720.png' -print -quit)"
+          mobile="$(find "$extract" -type f -name 'narrow-mobile-390x844-emulated.png' -print -quit)"
+          [[ -n "$desktop" && -n "$mobile" ]] || { echo 'Expected raw screenshot files are missing.'; exit 7; }
+          desktop_sha="$(sha256sum "$desktop" | awk '{print $1}')"
+          mobile_sha="$(sha256sum "$mobile" | awk '{print $1}')"
+          [[ "$desktop_sha" == "$EXPECTED_DESKTOP_SHA256" ]] || { echo "Desktop screenshot hash mismatch: $desktop_sha"; exit 8; }
+          [[ "$mobile_sha" == "$EXPECTED_MOBILE_SHA256" ]] || { echo "Mobile screenshot hash mismatch: $mobile_sha"; exit 9; }
+          dest='docs/evidence/project-recovery-2026-11-27/rendered/web-artifact-review-51690936136'
+          [[ ! -e "$dest" ]] || { echo "Refusing to overwrite existing evidence directory: $dest"; exit 10; }
+          mkdir -p "$dest"
+          cp -a "$extract/." "$dest/"
+          {
+            printf 'run_id=51690936136\nartifact_id=%s\nartifact_name=%s\n' "$artifact_id" "$name"
+            printf 'artifact_api_digest_sha256=%s\ndownloaded_zip_sha256=%s\n' "$actual_digest" "$actual_zip_sha"
+            printf 'source_commit=8ba2ca71bb77cd7c38d389c26f29a4cd3dab747d\nworkflow_commit=bc6403939b2a7f917929f11c64c6e3c414875c87\n'
+            printf 'desktop_1280x720_sha256=%s\nmobile_390x844_emulated_sha256=%s\n' "$desktop_sha" "$mobile_sha"
+          } > "$dest/artifact-provenance.txt"
+          sha256sum "$desktop" "$mobile" | tee "$RUNNER_TEMP/verified-screenshot-hashes.txt"
+
+      - name: Retrieve and verify the successful six-profile run 52320607775
+        if: inputs.run_id == '52320607775'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CONFIRM_RUN_ID: ${{ inputs.run_id }}
+          EXPECTED_RUN_SHA: b0c29e3e990d1431831f184c73cd1b6305e8f46e
+          EXPECTED_FULL_DIGEST: c535d8845fe0f32164a125ddb2cc1f9ff40b88cc959fb7f52cd202270fe57b91
+          EXPECTED_REPORT_DIGEST: e2b1f08f81e99994e9f67eff67bef81dff2b0a780519299d6eb38e48373f8772
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$CONFIRM_RUN_ID" == '52320607775' ]] || { echo 'Use the exact verified M01 run ID 52320607775.'; exit 2; }
+          repo="$GITHUB_REPOSITORY"
+          run="$CONFIRM_RUN_ID"
+          run_meta="$RUNNER_TEMP/run-metadata.json"
+          gh api "repos/$repo/actions/runs/$run" > "$run_meta"
+          [[ "$(jq -r '.conclusion' "$run_meta")" == success ]] || { echo 'Qualification run is not successful.'; exit 3; }
+          [[ "$(jq -r '.head_sha' "$run_meta")" == "$EXPECTED_RUN_SHA" ]] || { echo 'Qualification source SHA differs from the pinned run.'; exit 4; }
+          root="$RUNNER_TEMP/m01-qualification-52320607775"
+          mkdir -p "$root/downloads" "$root/report"
+          gh api "repos/$repo/actions/runs/$run/artifacts" > "$root/artifacts.json"
+          full_name='M01-qualification-52320607775-1'
+          report_name='M01-qualification-report-52320607775-1'
+          full_id="$(jq -er --arg name "$full_name" '.artifacts[] | select(.name == $name and .expired == false) | .id' "$root/artifacts.json")"
+          report_id="$(jq -er --arg name "$report_name" '.artifacts[] | select(.name == $name and .expired == false) | .id' "$root/artifacts.json")"
+          verify_download() {
+            local name="$1" id="$2" expected="$3" destination="$4" api_digest zip_digest
+            api_digest="$(gh api "repos/$repo/actions/artifacts/$id" --jq '.digest' | sed 's/^sha256://')"
+            [[ "$api_digest" == "$expected" ]] || { echo "GitHub digest mismatch for $name: $api_digest"; exit 5; }
+            curl --fail --location --retry 3 --retry-all-errors \
+              -H 'Accept: application/vnd.github+json' -H "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/$repo/actions/artifacts/$id/zip" --output "$destination"
+            zip_digest="$(sha256sum "$destination" | awk '{print $1}')"
+            [[ "$zip_digest" == "$expected" ]] || { echo "Downloaded ZIP digest mismatch for $name: $zip_digest"; exit 6; }
+            printf '%s\t%s\t%s\t%s\n' "$name" "$id" "$api_digest" "$zip_digest" >> "$root/verified-artifacts.tsv"
+          }
+          verify_download "$full_name" "$full_id" "$EXPECTED_FULL_DIGEST" "$root/downloads/full.zip"
+          verify_download "$report_name" "$report_id" "$EXPECTED_REPORT_DIGEST" "$root/downloads/report.zip"
+          unzip -t "$root/downloads/full.zip" > "$root/full-zip-test.txt"
+          unzip -t "$root/downloads/report.zip" > "$root/report-zip-test.txt"
+          unzip -Z1 "$root/downloads/full.zip" > "$root/full-archive-files.txt"
+          unzip -Z1 "$root/downloads/report.zip" > "$root/report-archive-files.txt"
+          for listing in "$root/full-archive-files.txt" "$root/report-archive-files.txt"; do
+            if grep -E '(^/|(^|/)\.\.(/|$))' "$listing"; then echo 'Unsafe ZIP entry path.'; exit 7; fi
+          done
+          unzip -q "$root/downloads/full.zip" -d "$root/full"
+          unzip -q "$root/downloads/report.zip" -d "$root/report"
+          expected_profiles=(portrait-390x844 portrait-375x812 portrait-393x852 landscape-812x375 landscape-844x390 desktop-1280x720)
+          for profile in "${expected_profiles[@]}"; do
+            profile_dir="$(find "$root/report" -type d -name "$profile" -print -quit)"
+            [[ -n "$profile_dir" ]] || { echo "Missing browser profile: $profile"; exit 8; }
+            image_count="$(find "$profile_dir" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) | wc -l)"
+            (( image_count > 0 )) || { echo "Missing browser screenshots for $profile"; exit 9; }
+          done
+          identity="$(find "$root/report" -type f -name identity.txt -print -quit)"
+          [[ -n "$identity" ]] || { echo 'Report identity.txt is missing.'; exit 10; }
+          grep -Fx "workflow_run=$run" "$identity"
+          grep -Fx "workflow_sha=$EXPECTED_RUN_SHA" "$identity"
+          grep -Fx 'godot_export_step=success' "$identity"
+          grep -Fx 'browser_capture_step=success' "$identity"
+          dest='docs/evidence/m01-browser-qualification-52320607775'
+          if [[ -e "$dest" ]]; then
+            grep -Fx "run_id=$run" "$dest/artifact-provenance.txt"
+            grep -Fx "full_api_and_download_sha256=$EXPECTED_FULL_DIGEST" "$dest/artifact-provenance.txt"
+            grep -Fx "report_api_and_download_sha256=$EXPECTED_REPORT_DIGEST" "$dest/artifact-provenance.txt"
+            while read -r expected path; do
+              if [[ -f "$path" ]]; then
+                actual="$(sha256sum "$path" | awk '{print $1}')"
+              else
+                case "${path##*/}" in browser-capture.log|export.log|http-server.log|import.log|parec.log) candidate="$root/report/${path##*/}" ;;
+                  *) echo "Prior evidence is missing unexpectedly: $path"; exit 14 ;;
+                esac
+                [[ -f "$candidate" ]] || { echo "Missing archived report log: $candidate"; exit 15; }
+                actual="$(sha256sum "$candidate" | awk '{print $1}')"
+              fi
+              [[ "$actual" == "$expected" ]] || { echo "Prior evidence hash mismatch: $path"; exit 16; }
+            done < "$dest/report-file-sha256.txt"
+          else
+            mkdir -p "$dest"
+            cp -a "$root/report/." "$dest/"
+            {
+              printf 'run_id=%s\nrun_conclusion=PASS\nsource_sha=%s\n' "$run" "$EXPECTED_RUN_SHA"
+              printf 'full_artifact_name=%s\nfull_artifact_id=%s\nfull_api_and_download_sha256=%s\n' "$full_name" "$full_id" "$EXPECTED_FULL_DIGEST"
+              printf 'report_artifact_name=%s\nreport_artifact_id=%s\nreport_api_and_download_sha256=%s\n' "$report_name" "$report_id" "$EXPECTED_REPORT_DIGEST"
+              printf 'official_engine_web_export=PASS\nsource_workflow_identity=PASS\nsix_viewport_browser_interaction=PASS\ntouch_cancel_and_modal_movement=PASS\n'
+              printf 'full_m01_mission=NOT_YET_ACCEPTED\neight_minute_gameplay=UNVERIFIED\nhuman_audio_listening=NOT_PERFORMED\nphysical_iphone_xogot=BLOCKED_EXTERNAL\n'
+              printf 'full_artifact_zip_integrity=PASS\nreport_artifact_zip_integrity=PASS\n'
+            } > "$dest/artifact-provenance.txt"
+            cp "$root/verified-artifacts.tsv" "$root/full-archive-files.txt" "$root/report-archive-files.txt" "$root/full-zip-test.txt" "$root/report-zip-test.txt" "$dest/"
+          fi
+          [[ ! -e "$dest/full-artifact-review.txt" ]] || { echo 'Refusing to overwrite prior full-artifact review.'; exit 12; }
+          for name in browser-capture.log export.log http-server.log import.log parec.log; do
+            if [[ ! -e "$dest/$name" ]]; then cp "$root/report/$name" "$dest/$name"; fi
+          done
+          [[ -s "$root/full/export/M01-production-qualification.wasm" && -s "$root/full/export/M01-production-qualification.pck" ]] || { echo 'Full artifact export payload missing.'; exit 13; }
+          (cd "$root/full/export" && sha256sum -c export-sha256.txt) > "$root/export-file-hash-check.txt"
+          python3 - "$root" > "$dest/full-artifact-review.txt" <<'PY'
+          import json, pathlib, re, sys
+          root = pathlib.Path(sys.argv[1])
+          manifest = json.loads((root / 'full/qualification-manifest.json').read_text())
+          summary = json.loads((root / 'report/captures/capture-summary.json').read_text())
+          print('Full M01 qualification artifact review — run 52320607775')
+          print('Downloaded full ZIP SHA-256: c535d8845fe0f32164a125ddb2cc1f9ff40b88cc959fb7f52cd202270fe57b91 (matches GitHub API digest)')
+          print('ZIP integrity test: PASS; safe-path check: PASS; extracted to ephemeral runner workspace for inspection.')
+          print('Source SHA:', manifest['game_source']['resolved_sha'])
+          print('Official Godot:', manifest['official_engine']['reported_version'], 'commit', manifest['official_engine']['official_source_commit'])
+          print('Export status:', manifest['export']['status'], '; seven export payload files present and checked against export-sha256.txt.')
+          print('Browser capture classification:', summary['classification'])
+          print('Profile count:', len(summary['profiles']), '; names:', ', '.join(p['name'] for p in summary['profiles']))
+          print('Browser error count:', summary['errorCount'], '; browser-errors.json:', (root / 'report/captures/browser-errors.json').read_text().strip())
+          for name in ('export.log', 'import.log', 'browser-capture.log', 'http-server.log', 'parec.log'):
+              path = root / 'full' / name
+              if not path.is_file():
+                  print(f'{name}: missing'); continue
+              lines = path.read_text(errors='replace').splitlines()
+              findings = [(i + 1, line.strip()) for i, line in enumerate(lines) if re.search(r'\b(error|warning|failed|exception)\b', line, re.I)]
+              print(f'{name}: {len(lines)} lines; diagnostic-keyword matches={len(findings)}')
+              for line_no, text in findings[:12]: print(f'  {line_no}: {text[:300]}')
+          audio = json.loads((root / 'report/browser-loopback-analysis.json').read_text())
+          print('Audio result:', audio['status'], '; samples:', audio['sample_count'], '; human listening:', audio['human_listening'])
+          print('Visual review is recorded separately: phone-choice and responsive-control captures were inspected; player mesh visibly fragments in the portrait movement capture and remains a production defect, not a browser-gate failure.')
+          print('This evidence is browser qualification only: no full M01 completion, eight-minute session, human listening, or physical-device acceptance.')
+          PY
+          cp "$root/verified-artifacts.tsv" "$root/export-file-hash-check.txt" "$dest/"
+          find "$dest" -type f ! -name 'report-file-sha256.txt' -printf '%P\t%s bytes\n' | sort > "$dest/report-file-inventory.tsv"
+          find "$dest" -type f ! -name 'report-file-sha256.txt' -print0 | sort -z | xargs -0 -r sha256sum > "$dest/report-file-sha256.txt"
+          cat "$dest/full-artifact-review.txt"
+          cat "$dest/artifact-provenance.txt"
+          cat "$dest/report-file-inventory.tsv"
+
+      - name: Commit digest-verified report and screenshots for run 52320607775
+        if: inputs.run_id == '52320607775'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- docs/evidence/m01-browser-qualification-52320607775
+          git add -f -- docs/evidence/m01-browser-qualification-52320607775/browser-capture.log docs/evidence/m01-browser-qualification-52320607775/export.log docs/evidence/m01-browser-qualification-52320607775/http-server.log docs/evidence/m01-browser-qualification-52320607775/import.log docs/evidence/m01-browser-qualification-52320607775/parec.log
+          git diff --cached --check
+          git commit -m 'Preserve verified M01 six-profile qualification evidence'
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+
+      - name: Commit digest-verified visual report for run 52276843647
+        if: inputs.run_id == '52276843647'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- docs/evidence/project-recovery-2026-11-27/rendered/web-artifact-review-52276843647
+          git diff --cached --check
+          git commit -m 'Preserve verified six-profile M01 visual evidence'
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+
+      - name: Commit only the verified archived report to this branch
+        if: inputs.run_id == '51690936136'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- docs/evidence/project-recovery-2026-11-27/rendered/web-artifact-review-51690936136
+          git diff --cached --check
+          git commit -m 'Preserve verified M01 browser qualification evidence'
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+
+      - name: Upload verification and visual image inventory for run 52276843647
+        if: always() && inputs.run_id == '52276843647'
+        uses: actions/upload-artifact@v7
+        with:
+          name: M01-visual-review-verification-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/m01-visual-evidence/verified-artifacts.tsv
+            ${{ runner.temp }}/m01-visual-evidence/full-archive-files.txt
+            ${{ runner.temp }}/m01-visual-evidence/report-archive-files.txt
+            docs/evidence/project-recovery-2026-11-27/rendered/web-artifact-review-52276843647/visual-review-provenance.txt
+            docs/evidence/project-recovery-2026-11-27/rendered/web-artifact-review-52276843647/rendered-image-inventory.tsv
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Upload retrieval verification record
+        if: always() && inputs.run_id == '51690936136'
+        uses: actions/upload-artifact@v7
+        with:
+          name: M01-artifact-retrieval-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/m01-qualification-report.zip
+            ${{ runner.temp }}/verified-screenshot-hashes.txt
+            docs/evidence/project-recovery-2026-11-27/rendered/web-artifact-review-51690936136/artifact-provenance.txt
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload run 52320607775 artifact verification record
+        if: always() && inputs.run_id == '52320607775'
+        uses: actions/upload-artifact@v7
+        with:
+          name: M01-artifact-verification-52320607775-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/m01-qualification-52320607775/verified-artifacts.tsv
+            ${{ runner.temp }}/m01-qualification-52320607775/full-archive-files.txt
+            ${{ runner.temp }}/m01-qualification-52320607775/report-archive-files.txt
+            docs/evidence/m01-browser-qualification-52320607775/artifact-provenance.txt
+            docs/evidence/m01-browser-qualification-52320607775/report-file-inventory.tsv
+            docs/evidence/m01-browser-qualification-52320607775/report-file-sha256.txt
+          if-no-files-found: warn
+          retention-days: 90
+
+  export-and-browser-smoke:
+    if: github.event_name == 'push' || inputs.operation == 'qualify'
+    name: Official Web export and six-viewport M01 browser interactions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      GODOT_COMMIT: ed1daf0bf001b61586d9930840f2f1394092c079
+      GODOT_LINUX_SHA256: cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
+      GODOT_TEMPLATES_SHA256: f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011
+      REQUESTED_SOURCE_SHA: ${{ github.event_name == 'push' && github.sha || inputs.source_sha }}
+      GITHUB_EVENT_INPUTS_SOURCE_SHA: ${{ inputs.source_sha }}
+
+    steps:
+      - name: Checkout workflow and build configuration
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Validate exact source revision and prepare isolated build tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          requested="$REQUESTED_SOURCE_SHA"
+          [[ "$requested" =~ ^[0-9a-fA-F]{40}$ ]] || { echo "A full 40-character commit SHA is required; got: $requested"; exit 2; }
+          requested="${requested,,}"
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            [[ "$GITHUB_REF" == 'refs/heads/arena/ebb627c6-jumboo' ]] || { echo "Unexpected push ref: $GITHUB_REF"; exit 2; }
+            [[ "$requested" == "$GITHUB_SHA" ]] || { echo "Push source must equal event commit $GITHUB_SHA, got $requested"; exit 2; }
+            [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]] || { echo 'Workflow checkout is not the exact triggering commit.'; exit 2; }
+            source_selection='push-event-commit'
+          elif [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$GITHUB_REF" == 'refs/heads/arena/ebb627c6-jumboo' ]] || { echo "Manual qualification must use the current Arena branch, got $GITHUB_REF"; exit 2; }
+            [[ -n "${GITHUB_EVENT_INPUTS_SOURCE_SHA:-}" ]] || { echo 'Manual qualification requires an explicitly supplied source_sha.'; exit 2; }
+            [[ "${GITHUB_EVENT_INPUTS_SOURCE_SHA,,}" == "$requested" ]] || { echo 'Resolved request differs from explicit manual source_sha.'; exit 2; }
+            source_selection='manual-explicit-sha'
+          else
+            echo "Unsupported qualification event: $GITHUB_EVENT_NAME"; exit 2
+          fi
+          git fetch --no-tags origin "$requested"
+          resolved="$(git rev-parse "$requested^{commit}")"
+          [[ "$resolved" == "$requested" ]] || { echo "Resolved commit differs from requested SHA: $resolved"; exit 2; }
+          mkdir -p "$RUNNER_TEMP/source/game" "$RUNNER_TEMP/qualification"
+          git archive "$resolved" game | tar -x -C "$RUNNER_TEMP/source"
+          # The export preset and HTML shell are explicit build configuration from this workflow revision;
+          # game source itself is archived only from the pinned SHA above.
+          install -m 0644 game/export_presets.cfg "$RUNNER_TEMP/source/game/export_presets.cfg"
+          mkdir -p "$RUNNER_TEMP/source/.tools/visual-qualification"
+          install -m 0644 .tools/visual-qualification/godot-web-shell.html "$RUNNER_TEMP/source/.tools/visual-qualification/godot-web-shell.html"
+          test -s "$RUNNER_TEMP/source/game/project.godot"
+          test -s "$RUNNER_TEMP/source/game/export_presets.cfg"
+          printf 'game_source_sha=%s\nsource_selection=%s\nworkflow_sha=%s\nworkflow_ref=%s\nexport_preset_source_sha=%s\nhtml_shell_source_sha=%s\n' "$resolved" "$source_selection" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_SHA" "$GITHUB_SHA" | tee "$RUNNER_TEMP/qualification/identity.txt"
+          sha256sum game/export_presets.cfg .tools/visual-qualification/godot-web-shell.html | tee "$RUNNER_TEMP/qualification/build-config-sha256.txt"
+          # The preserved preset uses this existing absolute shell path; provide it only on the ephemeral runner.
+          sudo mkdir -p /home/user
+          sudo ln -s "$GITHUB_WORKSPACE" /home/user/Jumboo
+          df -h "$RUNNER_TEMP" | tee "$RUNNER_TEMP/qualification/disk-before.txt"
+
+      - name: Safely reclaim runner-only package cache and verify disk headroom
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get clean
+          sudo rm -rf /var/lib/apt/lists/*
+          available_kib="$(df -Pk "$RUNNER_TEMP" | awk 'NR==2 {print $4}')"
+          echo "Available after runner-only cache cleanup: ${available_kib} KiB"
+          (( available_kib >= 8388608 )) || { echo 'Need at least 8 GiB free before installing official engine/templates.'; exit 3; }
+          df -h "$RUNNER_TEMP" | tee "$RUNNER_TEMP/qualification/disk-after-cleanup.txt"
+
+      - name: Install and verify official Godot 4.7.2 and matching export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'status=$?; echo "::error title=Official Godot toolchain step::failed near line $LINENO with exit $status"; exit "$status"' ERR
+          base="https://github.com/godotengine/godot/releases/download/4.7.2-stable"
+          tag_commit="$(git ls-remote https://github.com/godotengine/godot.git refs/tags/4.7.2-stable | awk 'NR == 1 {print $1}')"
+          [[ "$tag_commit" == "$GODOT_COMMIT" ]] || { echo "Official Godot release tag resolved to $tag_commit, expected $GODOT_COMMIT"; exit 4; }
+          printf 'release_tag=4.7.2-stable\nrelease_tag_commit=%s\n' "$tag_commit" | tee "$RUNNER_TEMP/qualification/official-release-tag.txt"
+          engine_zip="$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64.zip"
+          templates_tpz="$RUNNER_TEMP/Godot_v4.7.2-stable_export_templates.tpz"
+          curl --fail --location --retry 3 "$base/Godot_v4.7.2-stable_linux.x86_64.zip" -o "$engine_zip"
+          curl --fail --location --retry 3 "$base/Godot_v4.7.2-stable_export_templates.tpz" -o "$templates_tpz"
+          echo "$GODOT_LINUX_SHA256  $engine_zip" | sha256sum --check
+          echo "$GODOT_TEMPLATES_SHA256  $templates_tpz" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/godot/bin" "$RUNNER_TEMP/template-tpz" "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          unzip -q "$engine_zip" -d "$RUNNER_TEMP/godot/bin"
+          unzip -q "$templates_tpz" -d "$RUNNER_TEMP/template-tpz"
+          test -f "$RUNNER_TEMP/template-tpz/templates/web_release.zip"
+          install -m 0755 "$RUNNER_TEMP/godot/bin/Godot_v4.7.2-stable_linux.x86_64" "$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          cp -a "$RUNNER_TEMP/template-tpz/templates/." "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
+          godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          printf 'official_source_commit=%s\n' "$tag_commit" >> "$RUNNER_TEMP/qualification/identity.txt"
+          sha256sum "$engine_zip" "$templates_tpz" | tee "$RUNNER_TEMP/qualification/official-release-archives-sha256.txt"
+          sha256sum "$godot" "$HOME/.local/share/godot/export_templates/4.7.2.stable/web_release.zip" | tee "$RUNNER_TEMP/qualification/installed-engine-template-sha256.txt"
+          "$godot" --version | tee "$RUNNER_TEMP/qualification/godot-version.txt"
+          grep -E '^4[.]7[.]2[.]stable[.]official([.]|$)' "$RUNNER_TEMP/qualification/godot-version.txt"
+          df -h "$RUNNER_TEMP" | tee "$RUNNER_TEMP/qualification/disk-after-install.txt"
+
+      - name: Install browser runtime libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y libnspr4 libnss3 pulseaudio pulseaudio-utils
+          ldconfig -p | grep -F 'libnspr4.so' | tee "$RUNNER_TEMP/qualification/browser-libraries.txt"
+
+      - name: Prepare isolated PulseAudio loopback sink
+        id: audio_setup
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          runtime="$RUNNER_TEMP/pulse-runtime"
+          mkdir -p "$runtime"
+          chmod 700 "$runtime"
+          echo "XDG_RUNTIME_DIR=$runtime" >> "$GITHUB_ENV"
+          pulseaudio --start --exit-idle-time=-1
+          pactl info | tee "$RUNNER_TEMP/qualification/pulse-info.txt"
+          pactl load-module module-null-sink sink_name=m01_loopback rate=48000 channels=2 | tee "$RUNNER_TEMP/qualification/pulse-module-id.txt"
+          pactl list short sinks | tee "$RUNNER_TEMP/qualification/pulse-sinks.txt"
+          pactl list short sources | tee "$RUNNER_TEMP/qualification/pulse-sources.txt"
+          echo 'PULSE_SINK=m01_loopback' >> "$GITHUB_ENV"
+          echo 'M01_AUDIO_LOOPBACK_READY=1' >> "$GITHUB_ENV"
+
+      - name: Import project and export Web preset
+        id: godot_export
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          project="$RUNNER_TEMP/source/game"
+          export_dir="$RUNNER_TEMP/qualification/export"
+          godot="$RUNNER_TEMP/godot/Godot_v4.7.2-stable_linux.x86_64"
+          mkdir -p "$export_dir"
+          "$godot" --headless --editor --path "$project" --import 2>&1 | tee "$RUNNER_TEMP/qualification/import.log"
+          "$godot" --headless --path "$project" --export-release 'Web Recovery' "$export_dir/M01-production-qualification.html" 2>&1 | tee "$RUNNER_TEMP/qualification/export.log"
+          test -s "$export_dir/M01-production-qualification.html"
+          find "$export_dir" -maxdepth 1 -type f -printf '%f %s bytes\n' | sort | tee "$RUNNER_TEMP/qualification/export-file-list.txt"
+          (cd "$export_dir" && sha256sum * > "$RUNNER_TEMP/qualification/export-sha256.txt")
+          cp "$RUNNER_TEMP/qualification/export-sha256.txt" "$export_dir/"
+          cat "$RUNNER_TEMP/qualification/export-sha256.txt"
+          printf 'export_status=PASS\n' >> "$RUNNER_TEMP/qualification/identity.txt"
+
+      - name: Exercise exported M01 with six browser viewport and touch profiles
+        id: browser_capture
+        if: steps.godot_export.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          browser_dir="$RUNNER_TEMP/browser"
+          mkdir -p "$browser_dir" "$RUNNER_TEMP/qualification/captures"
+          npm install --prefix "$browser_dir" --no-save playwright@1.58.2
+          "$browser_dir/node_modules/.bin/playwright" install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/qualification/export" > "$RUNNER_TEMP/qualification/http-server.log" 2>&1 &
+          server_pid=$!
+          audio_pid=''
+          cleanup() {
+            if [[ -n "$audio_pid" ]]; then kill -INT "$audio_pid" 2>/dev/null || true; wait "$audio_pid" 2>/dev/null || true; fi
+            kill "$server_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:8765/M01-production-qualification.html >/dev/null && break; sleep 1; done
+          if [[ "${M01_AUDIO_LOOPBACK_READY:-0}" == 1 ]]; then
+            parec --record --device=m01_loopback.monitor --raw --format=s16le --rate=48000 --channels=2 > "$RUNNER_TEMP/qualification/browser-loopback.pcm" 2> "$RUNNER_TEMP/qualification/parec.log" &
+            audio_pid=$!
+            for i in $(seq 1 20); do [[ -s "$RUNNER_TEMP/qualification/browser-loopback.pcm" ]] && break; kill -0 "$audio_pid" 2>/dev/null || break; sleep 0.25; done
+            pactl list short sources > "$RUNNER_TEMP/qualification/pulse-sources-during-capture.txt" 2>&1 || true
+          else
+            printf '{"status":"UNAVAILABLE","human_listening":"NOT PERFORMED"}\n' > "$RUNNER_TEMP/qualification/browser-loopback-analysis.json"
+          fi
+          cp .github/scripts/m01-browser-launch-capture.mjs "$browser_dir/capture.mjs"
+          set +e
+          node "$browser_dir/capture.mjs" http://127.0.0.1:8765/M01-production-qualification.html "$RUNNER_TEMP/qualification/captures" 2>&1 | tee "$RUNNER_TEMP/qualification/browser-capture.log"
+          browser_status=${PIPESTATUS[0]}
+          set -e
+          if (( browser_status != 0 )); then
+            tail -n 16 "$RUNNER_TEMP/qualification/browser-capture.log" > "$RUNNER_TEMP/qualification/browser-failure-tail.txt"
+            failure_summary="$(grep -E 'Error: Timed out waiting|AssertionError|TimeoutError|Error:' "$RUNNER_TEMP/qualification/browser-capture.log" | tail -n 1 | cut -c1-7000 || true)"
+            failure_tail="$(tr '\n' ' ' < "$RUNNER_TEMP/qualification/browser-failure-tail.txt" | cut -c1-7000)"
+            [[ -n "$failure_summary" ]] && failure_tail="$failure_summary $failure_tail"
+            echo "::error title=M01 browser interaction failure::$failure_tail"
+            exit "$browser_status"
+          fi
+          if [[ -n "$audio_pid" ]]; then
+            kill -INT "$audio_pid" 2>/dev/null || true
+            set +e
+            wait "$audio_pid"
+            recorder_status=$?
+            set -e
+            audio_pid=''
+            python3 - "$RUNNER_TEMP/qualification/browser-loopback.pcm" "$recorder_status" <<'PY'
+          import array, json, math, pathlib, sys
+          path = pathlib.Path(sys.argv[1])
+          recorder_status = int(sys.argv[2])
+          result = {"capture_file": path.name, "source": "Chromium routed to PulseAudio null-sink monitor (digital loopback; not speakers)", "human_listening": "NOT PERFORMED"}
+          try:
+              raw = path.read_bytes()
+              if len(raw) % 2: raise ValueError("odd byte count for signed 16-bit PCM")
+              samples = array.array("h")
+              samples.frombytes(raw)
+              if sys.byteorder != "little": samples.byteswap()
+              peak = max((abs(value) for value in samples), default=0)
+              rms = math.sqrt(sum(value * value for value in samples) / len(samples)) if samples else 0.0
+              status = "CAPTURE_EMPTY" if not samples else ("SIGNAL_CAPTURED" if peak else "SILENCE_CAPTURED_OR_AUTOPLAY_BLOCKED")
+              result.update({"status": status, "sample_format": "s16le", "sample_rate_hz": 48000, "channels": 2, "sample_count": len(samples), "duration_seconds": len(samples) / 96000, "peak_pcm16": peak, "rms_pcm16": round(rms, 3), "rms_dbfs": round(20 * math.log10(rms / 32768), 2) if rms else None, "recorder_exit_status": recorder_status})
+          except Exception as exc:
+              result.update({"status": "CAPTURE_INVALID", "error": str(exc), "recorder_exit_status": recorder_status})
+          path.with_name("browser-loopback-analysis.json").write_text(json.dumps(result, indent=2) + "\n")
+          print(json.dumps(result))
+          PY
+            printf 'browser_loopback_analysis=RECORDED; human_listening=NOT_PERFORMED\n' >> "$RUNNER_TEMP/qualification/identity.txt"
+          fi
+          printf 'browser_launch_capture=PASS\n' >> "$RUNNER_TEMP/qualification/identity.txt"
+
+      - name: Finalize result identity and hashes
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          result_dir="$RUNNER_TEMP/qualification"
+          mkdir -p "$result_dir"
+          printf 'workflow_run=%s\nworkflow_run_attempt=%s\nworkflow_sha=%s\nrequested_source_sha=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" "$REQUESTED_SOURCE_SHA" >> "$result_dir/identity.txt"
+          printf 'godot_export_step=%s\nbrowser_capture_step=%s\naudio_setup_step=%s\n' '${{ steps.godot_export.outcome }}' '${{ steps.browser_capture.outcome }}' '${{ steps.audio_setup.outcome }}' >> "$result_dir/identity.txt"
+          if [[ -d "$result_dir/export" ]]; then find "$result_dir/export" -maxdepth 1 -type f -printf '%f %s bytes\n' | sort > "$result_dir/export-file-list-final.txt"; fi
+          python3 - "$result_dir" "$GITHUB_SHA" "$GITHUB_REF" "$REQUESTED_SOURCE_SHA" "$GODOT_COMMIT" "$GODOT_LINUX_SHA256" "$GODOT_TEMPLATES_SHA256" <<'PY'
+          import hashlib, json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          def read_lines(name):
+              p = root / name
+              return p.read_text().splitlines() if p.exists() else []
+          def parse_kv(lines):
+              return dict(line.split("=", 1) for line in lines if "=" in line)
+          def archive_hashes(name):
+              records = {}
+              for line in read_lines(name):
+                  fields = line.split(maxsplit=1)
+                  if len(fields) == 2: records[pathlib.Path(fields[1]).name] = fields[0]
+              return records
+          ids = parse_kv(read_lines("identity.txt"))
+          configs = archive_hashes("build-config-sha256.txt")
+          installed = archive_hashes("installed-engine-template-sha256.txt")
+          release_archives = archive_hashes("official-release-archives-sha256.txt")
+          release_tag = parse_kv(read_lines("official-release-tag.txt"))
+          audio = {}
+          try: audio = json.loads((root / "browser-loopback-analysis.json").read_text())
+          except Exception: pass
+          browser = {}
+          try: browser = json.loads((root / "captures" / "capture-summary.json").read_text())
+          except Exception: pass
+          export_files = {}
+          for line in read_lines("export-sha256.txt"):
+              fields = line.split(maxsplit=1)
+              if len(fields) == 2: export_files[pathlib.Path(fields[1]).name] = fields[0]
+          manifest = {
+              "schema_version": 2,
+              "game_source": {"requested_sha": sys.argv[4], "resolved_sha": ids.get("game_source_sha", "UNVERIFIED"), "selection": ids.get("source_selection", "UNVERIFIED")},
+              "workflow": {"sha": sys.argv[2], "ref": sys.argv[3]},
+              "export_configuration": {
+                  "preset_source_sha": ids.get("export_preset_source_sha", "UNVERIFIED"),
+                  "preset_sha256": configs.get("export_presets.cfg", "UNVERIFIED"),
+                  "html_shell_source_sha": ids.get("html_shell_source_sha", "UNVERIFIED"),
+                  "html_shell_sha256": configs.get("godot-web-shell.html", "UNVERIFIED"),
+              },
+              "official_engine": {
+                  "reported_version": "".join(read_lines("godot-version.txt")) or "UNVERIFIED",
+                  "official_source_commit": sys.argv[5],
+                  "release_tag_commit": release_tag.get("release_tag_commit", "UNVERIFIED"),
+                  "linux_release_archive_expected_sha256": sys.argv[6],
+                  "linux_release_archive_actual_sha256": release_archives.get("Godot_v4.7.2-stable_linux.x86_64.zip", "UNVERIFIED"),
+                  "installed_executable_sha256": installed.get("Godot_v4.7.2-stable_linux.x86_64", "UNVERIFIED"),
+              },
+              "official_export_templates": {
+                  "release_archive_expected_sha256": sys.argv[7],
+                  "release_archive_actual_sha256": release_archives.get("Godot_v4.7.2-stable_export_templates.tpz", "UNVERIFIED"),
+                  "installed_web_release_template_sha256": installed.get("web_release.zip", "UNVERIFIED"),
+              },
+              "export": {"status": ids.get("export_status", "UNVERIFIED"), "files_sha256": export_files},
+              "browser": {"step_status": ids.get("browser_capture_step", "UNVERIFIED"), "summary": browser},
+              "audio_loopback": {"analysis": audio, "human_listening": "NOT_PERFORMED"},
+              "acceptance_boundary": "Browser emulation and screenshots are not physical iPhone/Xogot acceptance, full player-driven M01 completion, eight-minute gameplay, human visual inspection, or human audio listening.",
+          }
+          (root / "qualification-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+          print("::notice title=M01 source identity::game_source=" + manifest["game_source"]["resolved_sha"] + ";workflow=" + sys.argv[2] + ";preset_sha256=" + configs.get("export_presets.cfg", "UNVERIFIED") + ";html_shell_sha256=" + configs.get("godot-web-shell.html", "UNVERIFIED") + ";Godot_commit=" + sys.argv[5] + ";Godot_executable_sha256=" + installed.get("Godot_v4.7.2-stable_linux.x86_64", "UNVERIFIED") + ";template_archive_sha256=" + release_archives.get("Godot_v4.7.2-stable_export_templates.tpz", "UNVERIFIED") + ";installed_template_sha256=" + installed.get("web_release.zip", "UNVERIFIED"))
+          PY
+          find "$result_dir" -type f ! -name 'bundle-sha256.txt' -print0 | sort -z | xargs -0 -r sha256sum > "$result_dir/bundle-sha256.txt"
+          cat "$result_dir/bundle-sha256.txt"
+          if [[ -f "$result_dir/export-sha256.txt" ]]; then
+            while read -r digest filename; do printf '::notice title=M01 exported asset SHA-256::%s %s\n' "$digest" "${filename##*/}"; done < "$result_dir/export-sha256.txt"
+          fi
+          for file in captures/desktop-1280x720.png captures/narrow-mobile-390x844-emulated.png; do
+            if [[ -f "$result_dir/$file" ]]; then digest="$(sha256sum "$result_dir/$file" | awk '{print $1}')"; printf '::notice title=M01 capture SHA-256::%s %s\n' "$digest" "${file##*/}"; fi
+          done
+          df -h "$RUNNER_TEMP" > "$result_dir/disk-final.txt"
+          {
+            echo '# M01 official Web export and six-viewport browser interaction run'
+            echo
+            echo 'This records automated browser behavior and evidence only. It does not qualify full M01 completion, uninterrupted eight-minute gameplay, human visual/audio review, physical iPhone/Xogot, or native iOS.'
+            echo
+            echo '## Identity and step outcomes'
+            echo '```text'
+            cat "$result_dir/identity.txt"
+            echo '```'
+            echo
+            echo '## SHA-256 manifest'
+            echo '```text'
+            cat "$result_dir/bundle-sha256.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Web export, captures, logs, and manifests
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: M01-qualification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/qualification/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload lightweight report and browser captures
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: M01-qualification-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/qualification/*.txt
+            ${{ runner.temp }}/qualification/*.json
+            ${{ runner.temp }}/qualification/*.log
+            ${{ runner.temp }}/qualification/*.pcm
+            ${{ runner.temp }}/qualification/captures/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Fail run if export or browser capture failed
+        if: always()
+        shell: bash
+        run: |
+          [[ '${{ steps.godot_export.outcome }}' == 'success' && '${{ steps.browser_capture.outcome }}' == 'success' ]]

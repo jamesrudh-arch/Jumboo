@@ -1,0 +1,48 @@
+# M01 vertical-slice verification rerun (2026-11-27 UTC)
+
+## Repository snapshot
+
+- Branch: `arena/ebb627c6-jumboo`
+- Base/HEAD at start of this execution: `7386957272c4d2aa91c46560fd380373d4a33390`
+- PR #116 remained open.
+- Pre-existing unrelated untracked work, including Marcus diagnostic assets and scripts, was preserved and not staged.
+
+## Engine checks
+
+Godot 4.7.2 custom build, headless:
+
+- `district_check.gd`: `DIST RESULT PASS fails=0 checks=59`
+- `player_control_path_check.gd`: `PLAYERPATH RESULT PASS checks=33 failures=0`
+- `m01_playthrough_check.gd`: `M01 RESULT PASS checks=19 failures=0`
+- `mission_runtime_check.gd`: `MRT RESULT PASS fails=0`
+- Main-scene `--verbose --headless --path game --quit-after 120`: exit 0; final scan showed no `ObjectDB`, `leak`, `ERROR`, or `WARNING` lines.
+
+The player-path test parses actual mapped key events into the engine; this is headless input/interaction/HUD evidence, not rendered acceptance.
+
+## ObjectDB investigation
+
+A controlled smoke run with the headless-only audio guard temporarily removed reproduced:
+
+`WARNING: 1 ObjectDB instance was leaked at exit`
+
+`Leaked instance: AudioStreamGeneratorPlayback ... Reference count: 1`
+
+The leak is associated with starting the generated ambience playback on the dummy headless AudioServer, which has no output device. Stopping players, clearing their streams, and dropping the retained playback reference in `_exit_tree` did not eliminate it in that forced headless shutdown. The current headless-only guard therefore avoids starting an unused stream; normal desktop/browser audio startup remains unchanged. This is not represented as a fix to AudioServer teardown or as a clean audio acceptance result. With the guard active, the final headless smoke emitted no leak warning.
+
+## Browser captures
+
+Web export launched in Chromium using WebGL/SwiftShader. Capture scripts use actual browser keyboard events and screenshot the exported application:
+
+- Protect branch: `rendered/current-production-v3/04-protect-decision-ui.png`, `05-protect-narrative-consequence.png`, `06-protect-save-reload.png`.
+- Expose branch: `rendered/current-production-v4/04-protect-decision-ui.png` (same shared two-option choice panel), `05-expose-narrative-consequence.png`, `06-expose-save-reload.png`.
+- Reload screenshots show the third objective, “Question Mags and Calloway,” restored as complete. The post-choice narrative is visible before reload for both branches.
+
+Limitations: both routes reached Mags before completing the required prior search/route objectives; reloading restores the objective check but does not visibly prove the saved branch value or no-replay behavior. A separate post-reload re-approach attempt routed to the open drawers and is not accepted as Mags non-replay evidence (`rendered/current-production-v5/07-protect-reloaded-mags-focus.png`). Do not use it as proof of Mags availability state.
+
+Export/browser warnings observed: invalid UID fallback for `interactable.gd` and `touch_controls.gd`, and an ambience stream that cannot be sampled. Export success and WebGL/SwiftShader output do not qualify the native editor, Mobile renderer, export templates, iOS export, Xogot, or physical-device gates.
+
+## Environment limits verified
+
+- No Blender executable found on PATH or in the workspace install locations searched.
+- The custom Godot binary reports valid rendering drivers only `''` and `dummy`; Vulkan startup failed with `Unknown rendering driver 'vulkan'`.
+- `/dev/dri` is absent. No desktop GPU/native Mobile renderer result is claimed.

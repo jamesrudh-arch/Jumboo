@@ -1,0 +1,50 @@
+10:38:03 | INFO: Data are loaded, start creating Blender stuff
+10:38:03 | INFO: Blender create Mesh node afro01
+10:38:03 | INFO: Blender create Mesh node eyebrow001
+10:38:03 | INFO: Blender create Mesh node eyelashes01
+10:38:03 | INFO: Blender create Mesh node high-poly
+10:38:03 | INFO: Blender create Mesh node male_casualsuit04
+10:38:03 | INFO: Blender create Mesh node shoes03
+10:38:03 | INFO: Blender create Mesh node teeth_base
+10:38:03 | INFO: Blender create Mesh node tongue01
+10:38:03 | INFO: Blender create Mesh node base.001
+10:38:05 | INFO: glTF import finished in 1.27s
+ASSEMBLE base_bones=52 extra_bones=16 total=68 extras=mixamorig:Root,mixamorig:LeftHandIndex4,mixamorig:LeftHandMiddle4,mixamorig:LeftHandPinky4,mixamorig:LeftHandRing4,mixamorig:LeftHandThumb4,mixamorig:LeftToeTip,mixamorig:RightHandIndex4,mixamorig:RightHandMiddle4,mixamorig:RightHandPinky4,mixamorig:RightHandRing4,mixamorig:RightHandThumb4,mixamorig:RightToeTip,mixamorig:Jaw,mixamorig:Eye_Left,mixamorig:Eye_Right
+ASSEMBLE face_weighted_vertices={"mixamorig:Eye_Left": 669, "mixamorig:Eye_Right": 657, "mixamorig:Jaw": 830}
+ASSEMBLE head_weight_repairs={"facial_limb_influences_removed": 1053, "hair_vertices_pinned": 2200, "scalp_vertices_pinned": 24}
+ASSEMBLE arm_weight_repairs={"Human.male_casualsuit04": 23, "Human_export": 70, "influences_transferred": 93}
+ASSEMBLE cross_side_shoulder_repairs={"Human.male_casualsuit04": 0, "Human_export": 20, "influences_transferred": 20}
+10:38:05 | INFO: Data are loaded, start creating Blender stuff
+10:38:05 | INFO: Blender create Mesh node Mannequin
+10:38:07 | INFO: glTF import finished in 1.83s
+Info: Saved as "marcus_corrective_v16.blend"
+ERROR Draco is not available because library could not be found at /tmp/b525/site-packages/bpy/lib/libbf_intern_draco_bridge.so
+ERROR MeshOptimizer is not available because library could not be found at /tmp/b525/site-packages/bpy/lib/libbf_intern_meshopt_bridge.so
+10:38:12 | INFO: Starting glTF 2.0 export
+10:38:12 | INFO: Extracting primitive: afro01
+10:38:12 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+10:38:12 | INFO: Primitives created: 1
+10:38:12 | INFO: Extracting primitive: eyebrow001
+10:38:12 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+10:38:12 | INFO: Primitives created: 1
+10:38:12 | INFO: Extracting primitive: eyelashes01
+10:38:12 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+10:38:12 | INFO: Primitives created: 1
+10:38:12 | INFO: Extracting primitive: high-poly
+10:38:12 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+10:38:12 | INFO: Primitives created: 1
+10:38:12 | INFO: Extracting primitive: male_casualsuit04
+10:38:12 | INFO: Primitives created: 1
+10:38:12 | INFO: Extracting primitive: shoes03
+10:38:13 | INFO: Primitives created: 1
+10:38:13 | INFO: Extracting primitive: teeth_base
+10:38:13 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+10:38:13 | INFO: Primitives created: 1
+10:38:13 | INFO: Extracting primitive: tongue01
+10:38:13 | INFO: Primitives created: 1
+10:38:13 | INFO: Extracting primitive: base.001
+10:38:13 | INFO: Primitives created: 1
+10:38:13 | WARNING: There are more than 4 joint vertex influences.The 4 with highest weight will be used (and normalized).
+10:38:47 | INFO: Finished glTF 2.0 export in 34.420398473739624 s
+
+ASSEMBLE RESULT CANDIDATE bones=68 selected_ual2=39 dynamic_target=77 output=/tmp/marcus_corrective_v16.glb

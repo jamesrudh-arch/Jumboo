@@ -30,6 +30,7 @@ func title_label_node() -> Label:
 
 
 func _ready() -> void:
+	add_to_group("mission_hud")
 	for n in get_tree().get_nodes_in_group("mission_runtime"):
 		runtime = n
 		break
@@ -43,6 +44,8 @@ func _ready() -> void:
 	prompt_label.text = ""
 	_apply_typography()
 	get_viewport().size_changed.connect(_apply_typography)
+	if OS.has_feature("web"):
+		call_deferred("_log_hud_layout_deferred")
 	if player:
 		if player.has_signal("interact_available"):
 			player.interact_available.connect(_on_focus)
@@ -58,6 +61,17 @@ func _ready() -> void:
 		if mission.has_signal("phase_changed"):
 			mission.phase_changed.connect(func(_p): _refresh())
 	_refresh()
+
+
+func _log_hud_layout_deferred() -> void:
+	await get_tree().process_frame
+	var viewport_size := get_viewport().get_visible_rect().size
+	for control in [objective_panel, $Root/EvidencePanel, health_panel, $Root/PromptPanel]:
+		print("[M01_HUD_TARGET] name=%s visible=%s rect=%s viewport=%s" % [
+			control.name, str(control.visible), str(control.get_global_rect()), str(viewport_size)])
+	print("[M01_HUD_TEXT] objective_font=%d evidence_font=%d health_font=%d title=%s objectives=%s" % [
+		objective_label.get_theme_font_size("normal_font_size"), evidence_label.get_theme_font_size("font_size"),
+		health_label.get_theme_font_size("font_size"), title_label.text, objective_label.text.replace("\\n", " | ")])
 
 
 func _on_objective(index: int) -> void:
@@ -118,12 +132,26 @@ func _evidence_count() -> int:
 	return n
 
 
+func _interaction_prompt(text: String) -> String:
+	# Mirror the visible virtual-button label on touch-capable devices; desktop retains its keyboard hint.
+	var action_hint := "USE" if DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") else "[E]"
+	return action_hint + "  " + text
+
+
+func _set_prompt(text: String) -> void:
+	if prompt_label.text == text:
+		return
+	prompt_label.text = text
+	if OS.has_feature("web"):
+		print("[M01_HUD_PROMPT] monotonic_us=%d text=%s" % [Time.get_ticks_usec(), text])
+
+
 func _on_focus(target: Node3D) -> void:
 	var txt := "Inspect"
 	var p = target.get("prompt_text")
 	if p != null and String(p) != "":
 		txt = String(p)
-	prompt_label.text = "[E]  " + txt
+	_set_prompt(_interaction_prompt(txt))
 
 
 func _ui_scale() -> float:
@@ -147,34 +175,141 @@ func _responsive_font_size(base_size: int, minimum_screen_size: int) -> int:
 
 func _apply_typography() -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
-	var compact := viewport_size.x < 900.0 or _ui_scale() < 0.85
+	var pixel_scale := _ui_scale()
+	var screen_unit := 1.0 / pixel_scale
+	var compact := viewport_size.x < 900.0 or pixel_scale < 0.85
+	var prompt_panel: Control = $Root/PromptPanel
 	if compact:
-		objective_panel.offset_left = 16.0
-		objective_panel.offset_top = 8.0
-		objective_panel.offset_right = maxf(320.0, minf(620.0, viewport_size.x - 200.0))
-		objective_panel.offset_bottom = minf(140.0, viewport_size.y - 24.0)
-	health_panel.anchor_left = 1.0
-	health_panel.anchor_right = 1.0
-	health_panel.anchor_top = 0.0
-	health_panel.anchor_bottom = 0.0
-	health_panel.offset_left = -220.0
-	health_panel.offset_right = -16.0
-	health_panel.offset_top = 78.0
-	health_panel.offset_bottom = 134.0
+		# CSS-pixel panel sizes are mapped to logical units so fixed-canvas Web exports retain readable margins.
+		var margin := 12.0 * screen_unit
+		var landscape_compact := viewport_size.x >= 600.0 and viewport_size.y < 600.0
+		objective_panel.anchor_left = 0.0
+		objective_panel.anchor_right = 0.0
+		objective_panel.anchor_top = 0.0
+		objective_panel.anchor_bottom = 0.0
+		objective_panel.offset_top = 8.0 * screen_unit
+		objective_panel.offset_bottom = minf(142.0 * screen_unit, maxf(118.0 * screen_unit, viewport_size.y * (0.40 if landscape_compact else 0.36)))
+		evidence_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		health_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		if landscape_compact:
+			# Keep mission tasks in the left column and status/prompt in a clear right column above action controls.
+			objective_panel.offset_left = margin
+			objective_panel.offset_right = viewport_size.x * 0.58
+			var column_left := viewport_size.x * 0.61
+			var column_right := viewport_size.x - margin
+			var evidence_panel: Control = $Root/EvidencePanel
+			evidence_panel.anchor_left = 0.0
+			evidence_panel.anchor_right = 0.0
+			evidence_panel.anchor_top = 0.0
+			evidence_panel.anchor_bottom = 0.0
+			evidence_panel.offset_left = column_left
+			evidence_panel.offset_right = column_right
+			evidence_panel.offset_top = 8.0 * screen_unit
+			evidence_panel.offset_bottom = 50.0 * screen_unit
+			health_panel.anchor_left = 0.0
+			health_panel.anchor_right = 0.0
+			health_panel.anchor_top = 0.0
+			health_panel.anchor_bottom = 0.0
+			health_panel.offset_left = column_left
+			health_panel.offset_right = column_right
+			health_panel.offset_top = 54.0 * screen_unit
+			health_panel.offset_bottom = 96.0 * screen_unit
+			prompt_panel.anchor_left = 0.0
+			prompt_panel.anchor_right = 0.0
+			prompt_panel.anchor_top = 0.0
+			prompt_panel.anchor_bottom = 0.0
+			prompt_panel.offset_left = column_left
+			prompt_panel.offset_right = column_right
+			prompt_panel.offset_top = 102.0 * screen_unit
+			prompt_panel.offset_bottom = 154.0 * screen_unit
+			prompt_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		else:
+			# Portrait keeps the ordered objectives/status row full-width; contextual focus sits below it and above controls.
+			objective_panel.offset_left = margin
+			objective_panel.offset_right = maxf(margin + 300.0 * screen_unit, viewport_size.x - margin)
+			var status_top := objective_panel.offset_bottom + 4.0 * screen_unit
+			var status_mid := viewport_size.x * 0.5
+			var evidence_panel: Control = $Root/EvidencePanel
+			evidence_panel.anchor_left = 0.0
+			evidence_panel.anchor_right = 0.0
+			evidence_panel.anchor_top = 0.0
+			evidence_panel.anchor_bottom = 0.0
+			evidence_panel.offset_left = margin
+			evidence_panel.offset_right = status_mid - 4.0 * screen_unit
+			evidence_panel.offset_top = status_top
+			evidence_panel.offset_bottom = status_top + 42.0 * screen_unit
+			health_panel.anchor_left = 0.0
+			health_panel.anchor_right = 0.0
+			health_panel.anchor_top = 0.0
+			health_panel.anchor_bottom = 0.0
+			health_panel.offset_left = status_mid + 4.0 * screen_unit
+			health_panel.offset_right = viewport_size.x - margin
+			health_panel.offset_top = status_top
+			health_panel.offset_bottom = status_top + 42.0 * screen_unit
+			var prompt_top := maxf(status_top + 50.0 * screen_unit, viewport_size.y * 0.30)
+			prompt_panel.anchor_left = 0.0
+			prompt_panel.anchor_right = 0.0
+			prompt_panel.anchor_top = 0.0
+			prompt_panel.anchor_bottom = 0.0
+			prompt_panel.offset_left = margin
+			prompt_panel.offset_right = viewport_size.x - margin
+			prompt_panel.offset_top = prompt_top
+			prompt_panel.offset_bottom = prompt_top + 50.0 * screen_unit
+			prompt_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	else:
+		objective_panel.anchor_left = 0.0
+		objective_panel.anchor_right = 0.0
+		objective_panel.anchor_top = 0.0
+		objective_panel.anchor_bottom = 0.0
+		objective_panel.offset_left = 24.0
+		objective_panel.offset_top = 24.0
+		objective_panel.offset_right = 590.0
+		objective_panel.offset_bottom = 216.0
+		var evidence_panel: Control = $Root/EvidencePanel
+		evidence_panel.anchor_left = 1.0
+		evidence_panel.anchor_right = 1.0
+		evidence_panel.anchor_top = 0.0
+		evidence_panel.anchor_bottom = 0.0
+		evidence_panel.offset_left = -264.0
+		evidence_panel.offset_right = -24.0
+		evidence_panel.offset_top = 24.0
+		evidence_panel.offset_bottom = 70.0
+		health_panel.anchor_left = 1.0
+		health_panel.anchor_right = 1.0
+		health_panel.anchor_top = 0.0
+		health_panel.anchor_bottom = 0.0
+		health_panel.offset_left = -220.0
+		health_panel.offset_right = -16.0
+		health_panel.offset_top = 78.0
+		health_panel.offset_bottom = 134.0
+		prompt_panel.anchor_left = 0.5
+		prompt_panel.anchor_right = 0.5
+		prompt_panel.anchor_top = 0.5
+		prompt_panel.anchor_bottom = 0.5
+		prompt_panel.offset_left = -210.0
+		prompt_panel.offset_top = 130.0
+		prompt_panel.offset_right = 210.0
+		prompt_panel.offset_bottom = 180.0
+		prompt_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	title_label.add_theme_font_override("font", DISPLAY_FONT)
 	title_label.add_theme_font_size_override("font_size", _responsive_font_size(28 if compact else 36, 19))
 	objective_label.add_theme_font_size_override("normal_font_size", _responsive_font_size(16 if compact else 20, 16))
 	objective_label.custom_minimum_size = Vector2(
-		maxf(320.0, objective_panel.offset_right - objective_panel.offset_left - 24.0), 0.0
+		maxf(300.0 * screen_unit, objective_panel.offset_right - objective_panel.offset_left - 24.0 * screen_unit),
+		0.0 if compact else 150.0
 	)
 	prompt_label.add_theme_font_size_override("font_size", _responsive_font_size(18 if compact else 22, 18))
-	evidence_label.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
-	health_label.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
+	evidence_label.add_theme_font_size_override("font_size", _responsive_font_size(16 if compact else 18, 16))
+	health_label.add_theme_font_size_override("font_size", _responsive_font_size(16 if compact else 18, 16))
+	if OS.has_feature("web"):
+		print("[M01_HUD_REFLOW] monotonic_us=%d viewport=%s compact=%s" % [
+			Time.get_ticks_usec(), str(viewport_size), str(compact)])
+		call_deferred("_log_hud_layout_deferred")
 
 
 func _on_blur() -> void:
 	_apply_typography()
-	prompt_label.text = ""
+	_set_prompt("")
 
 
 func _on_press(target: Node3D) -> void:
@@ -185,6 +320,30 @@ func _on_press(target: Node3D) -> void:
 
 func _process(_delta: float) -> void:
 	_update_health()
+	var modal := _dialogue_is_active()
+	# Let the dialogue panel own the screen while it is modal; returning the task/status cards on
+	# dismissal keeps the portrait composition readable instead of stacking HUD through dialogue.
+	objective_panel.visible = not modal
+	$Root/EvidencePanel.visible = not modal
+	health_panel.visible = not modal
+	$Root/PromptPanel.visible = not modal
+	# Do not stack an unrelated world prompt under the modal dialogue choice box. Focus continues
+	# updating while the conversation is open (for example it may move from Mags to a nearby receipt),
+	# so derive the visible prompt from live focus and modal state every frame.
+	var next_prompt := ""
+	if player and not modal:
+		var target: Node3D = player.current_focus()
+		if target:
+			var text := String(target.get("prompt_text"))
+			next_prompt = _interaction_prompt(text if text != "" else "Inspect")
+	_set_prompt(next_prompt)
+
+
+func _dialogue_is_active() -> bool:
+	for ui in get_tree().get_nodes_in_group("dialogue_ui"):
+		if ui.has_method("is_active") and bool(ui.is_active()):
+			return true
+	return false
 
 
 func _escape(s: String) -> String:
@@ -197,6 +356,10 @@ func _escape(s: String) -> String:
 ## mission functions directly.
 func _route_interaction(result: Dictionary) -> void:
 	if not bool(result.get("ok", false)):
+		return
+	# Story NPCs emit a typed `spoken_to` signal that the mission controller consumes. Do not also
+	# dispatch their response key here or a single interact input will queue the same dialogue twice.
+	if result.has("npc"):
 		return
 	var key := String(result.get("key", ""))
 	if key.is_empty():

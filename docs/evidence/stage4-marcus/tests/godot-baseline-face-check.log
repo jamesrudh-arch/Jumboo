@@ -1,0 +1,71 @@
+Godot Engine v4.7.2.stable.custom_build - https://godotengine.org
+
+FACE PASS body_has_blend_shapes count=34
+FACE PASS blend_shape_count 34 shapes
+FACE PASS feature_eye-left-closure index=0
+FACE PASS feature_eye-right-closure index=3
+FACE PASS feature_eyebrows-left-up index=9
+FACE PASS feature_eyebrows-right-up index=13
+FACE PASS feature_mouth-open index=20
+FACE PASS feature_mouth-part-later index=22
+FACE PASS feature_mouth-pursing index=24
+FACE PASS feature_mouth-corner-puller index=15
+FACE PASS range_eye-left-closure 0.0102 m (want 0.008..0.030)
+FACE PASS verts_eye-left-closure 115 verts moved
+FACE PASS range_eye-right-closure 0.0102 m (want 0.008..0.030)
+FACE PASS verts_eye-right-closure 115 verts moved
+FACE PASS range_eyebrows-left-up 0.0050 m (want 0.003..0.015)
+FACE PASS verts_eyebrows-left-up 52 verts moved
+FACE PASS range_eyebrows-right-up 0.0050 m (want 0.003..0.015)
+FACE PASS verts_eyebrows-right-up 54 verts moved
+FACE PASS range_mouth-open 0.0389 m (want 0.020..0.060)
+FACE PASS verts_mouth-open 1221 verts moved
+FACE PASS range_mouth-part-later 0.0140 m (want 0.008..0.030)
+FACE PASS verts_mouth-part-later 945 verts moved
+FACE PASS range_mouth-pursing 0.0163 m (want 0.008..0.035)
+FACE PASS verts_mouth-pursing 813 verts moved
+FACE PASS range_mouth-corner-puller 0.0124 m (want 0.006..0.025)
+FACE PASS verts_mouth-corner-puller 709 verts moved
+FACE PASS symmetric_eye-left-closure_eye-right-closure 0.0102 vs 0.0102 m (0.0% apart)
+FACE PASS symmetric_eyebrows-left-up_eyebrows-right-up 0.0050 vs 0.0050 m (0.0% apart)
+FACE PASS symmetric_eyebrows-left-inner-up_eyebrows-right-inner-up 0.0052 vs 0.0052 m (0.0% apart)
+FACE PASS symmetric_mouth-depression_mouth-depression 0.0085 vs 0.0085 m (0.0% apart)
+FACE PASS region_eye-left-closure y 1.652..1.672 m (band 1.63..1.69), 0 stray verts
+FACE PASS region_eye-right-closure y 1.652..1.672 m (band 1.63..1.69), 0 stray verts
+FACE PASS region_eye-left-slit y 1.650..1.672 m (band 1.63..1.69), 0 stray verts
+FACE PASS region_eye-right-slit y 1.650..1.672 m (band 1.63..1.69), 0 stray verts
+FACE PASS region_eye-left-opened-up y 1.652..1.672 m (band 1.63..1.69), 0 stray verts
+FACE PASS region_eye-right-opened-up y 1.652..1.672 m (band 1.63..1.69), 0 stray verts
+FACE PASS region_eyebrows-left-up y 1.664..1.702 m (band 1.64..1.73), 0 stray verts
+FACE PASS region_eyebrows-right-up y 1.664..1.702 m (band 1.64..1.73), 0 stray verts
+FACE PASS region_eyebrows-left-down y 1.654..1.695 m (band 1.63..1.72), 0 stray verts
+FACE PASS region_eyebrows-right-down y 1.654..1.695 m (band 1.63..1.72), 0 stray verts
+FACE PASS region_eyebrows-left-inner-up y 1.657..1.712 m (band 1.64..1.73), 0 stray verts
+FACE PASS region_eyebrows-right-inner-up y 1.657..1.712 m (band 1.64..1.73), 0 stray verts
+FACE PASS region_eyebrows-left-extern-up y 1.662..1.711 m (band 1.64..1.73), 0 stray verts
+FACE PASS region_eyebrows-right-extern-up y 1.662..1.711 m (band 1.64..1.73), 0 stray verts
+FACE PASS region_mouth-open y 1.487..1.645 m (band 1.46..1.67), 0 stray verts
+FACE PASS region_mouth-part-later y 1.547..1.643 m (band 1.52..1.67), 0 stray verts
+FACE PASS region_mouth-parling y 1.565..1.608 m (band 1.54..1.64), 0 stray verts
+FACE PASS region_mouth-pursing y 1.560..1.625 m (band 1.54..1.65), 0 stray verts
+FACE PASS region_mouth-protusion y 1.552..1.630 m (band 1.53..1.65), 0 stray verts
+FACE PASS region_mouth-retraction y 1.552..1.628 m (band 1.53..1.65), 0 stray verts
+FACE PASS region_mouth-upward-retraction y 1.546..1.639 m (band 1.52..1.66), 0 stray verts
+FACE PASS region_mouth-corner-puller y 1.567..1.643 m (band 1.54..1.67), 0 stray verts
+FACE PASS region_mouth-elevation y 1.574..1.638 m (band 1.55..1.66), 0 stray verts
+FACE PASS region_mouth-depression y 1.552..1.637 m (band 1.53..1.66), 0 stray verts
+FACE PASS region_mouth-depression-retraction y 1.560..1.637 m (band 1.54..1.66), 0 stray verts
+FACE PASS region_mouth-compression y 1.563..1.631 m (band 1.54..1.65), 0 stray verts
+FACE PASS region_mouth-eversion y 1.561..1.613 m (band 1.54..1.64), 0 stray verts
+FACE PASS region_nose-compression y 1.635..1.665 m (band 1.61..1.69), 0 stray verts
+FACE PASS region_nose-depression y 1.594..1.635 m (band 1.57..1.66), 0 stray verts
+FACE PASS region_nose-left-dilatation y 1.596..1.635 m (band 1.57..1.66), 0 stray verts
+FACE PASS region_nose-right-dilatation y 1.596..1.635 m (band 1.57..1.66), 0 stray verts
+FACE PASS region_nose-left-elevation y 1.592..1.648 m (band 1.57..1.67), 0 stray verts
+FACE PASS region_nose-right-elevation y 1.592..1.648 m (band 1.57..1.67), 0 stray verts
+FACE PASS region_neck-platysma y 1.466..1.616 m (band 1.44..1.64), 0 stray verts
+FACE PASS jaw_keeps_chin_above_collar lowest moved y=1.487 m
+FACE PASS no_nan_under_animation
+FACE RESULT PASS checks=66 fails=0
+
+GODOT_EXIT=0

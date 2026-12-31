@@ -1,0 +1,15 @@
+{
+  "capture_file": "browser-loopback.pcm",
+  "source": "Chromium routed to PulseAudio null-sink monitor (digital loopback; not speakers)",
+  "human_listening": "NOT PERFORMED",
+  "status": "CAPTURE_EMPTY",
+  "sample_format": "s16le",
+  "sample_rate_hz": 48000,
+  "channels": 2,
+  "sample_count": 0,
+  "duration_seconds": 0.0,
+  "peak_pcm16": 0,
+  "rms_pcm16": 0.0,
+  "rms_dbfs": null,
+  "recorder_exit_status": 1
+}

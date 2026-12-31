@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.custom_build - https://godotengine.org
+
+M03 READY A Name in the Wall; five authored objectives; Ashfield tenement cells loaded
+DISTCOL bodies=6 triangles=41035 build_ms=123 meshes_seen=9
+DISTCOL RESULT OK

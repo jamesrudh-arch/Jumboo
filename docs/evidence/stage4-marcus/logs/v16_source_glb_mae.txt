@@ -1,0 +1,18 @@
+Blender 5.2.5 source/GLB sampled image parity for v16 phone loop
+
+Source: /tmp/marcus_corrective_v16.blend
+Export: /tmp/marcus_corrective_v16.glb
+Both sequences: ual2_Idle_TalkingPhone_Loop, frames 0-71, 24 fps, gameplay camera, 480x480, 2 samples. Both rendered 72/72 frames with render_pose_sequence.py.
+
+Reproduction, after rendering both sequences:
+  for f in 000 023 027 071; do
+    compare -metric MAE /tmp/v16_blend_sequence/frame_$f.png /tmp/v16_phone_sequence/frame_$f.png null:
+  done
+
+ImageMagick MAE (normalized value in parentheses):
+  frame 000: 0.97193 (1.48307e-05)
+  frame 023: 1.14706 (1.75030e-05)
+  frame 027: 0.876745 (1.33783e-05)
+  frame 071: 1.02882 (1.56988e-05)
+
+This confirms close rendering parity between the Blender source and exported GLB at sampled frames. It does not imply either version is visually acceptable; both retain the shoulder/sleeve defect.

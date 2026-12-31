@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.custom_build - https://godotengine.org
+
+EARLYMAGS FIXTURE fresh_checkpoint_absent=true
+DISTCOL bodies=5 triangles=35704 build_ms=73 meshes_seen=5
+DISTCOL RESULT OK
+[M01] Marcus: They didn't take his things. They took the time he had left.
+EARLYMAGS PASS fresh production scene remains at first search objective
+EARLYMAGS PASS player physically reached Mags before prerequisites | distance=2.520
+EARLYMAGS PASS production focus/HUD hides Mags until preceding objectives are done | focus=<null> prompt=
+EARLYMAGS PASS real E input cannot advance the mission through early Mags interaction | objective=0 phase=search_home
+EARLYMAGS PASS early E input does not open Mags dialogue or decision UI
+EARLYMAGS PASS mission event router independently rejects out-of-order talk_mags
+EARLYMAGS RESULT PASS checks=6 failures=0

@@ -1,0 +1,33 @@
+Godot Engine v4.7.2.stable.custom_build - https://godotengine.org
+
+M02 PASS scene_resource_loads
+M02 READY The Collection Route; 4 ordered objectives; two time-windowed stops
+DISTCOL bodies=6 triangles=41035 build_ms=137 meshes_seen=9
+DISTCOL RESULT OK
+M02 PASS M02_mission_controller_replaces_M01
+M02 PASS campaign_runtime_begins_mission_two
+M02 PASS player_starts_at_route_observation_point
+M02 PASS imported_van_and_working_door_hierarchy
+M02 PASS market_stall_and_collection_garage_instanced
+M02 PASS Godot_imported_detailed_van_market_and_garage_geometry
+M02 PASS shared_M01_HUD_binds_to_M02_controller
+M02 PASS Calloway_is_available_for_route_briefing
+M02 PASS Calloway_briefing_is_interactive_and_saved
+M02 PASS route_photograph_target_available
+M02 OBJECTIVE index=0 text=Photograph the collection route
+M02 PASS photograph_starts_marked_van_route
+M02 OBJECTIVE index=1 text=Tail the marked van through market and residential lanes
+M02 OBJECTIVE index=2 text=Identify both collection stops
+M02 PASS van_completes_authored_route
+M02 PASS proximity_tail_meter_requires_sustained_following
+M02 PASS both_stop_windows_are_interactable_and_recorded
+M02 PASS garage_intercept_unlocked_after_evidence
+M02 PASS ledger_approach_presents_real_choice_ui
+M02 PASS quiet_seizure_choice_persisted
+M02 PASS cargo_door_choice_exposes_interactable_paper_ledger
+M02 OBJECTIVE index=3 text=Intercept the paper ledger and decide how to use it
+M02 CONSEQUENCE Hanlon identified; decision=quiet_seizure; campaign saved
+M02 PASS ledger_intercept_completes_mission_two
+M02 PASS Hanlon_and_moving_debt_register_consequence_recorded
+M02 PASS campaign_save_written
+M02 RESULT PASS checks=22 failures=0

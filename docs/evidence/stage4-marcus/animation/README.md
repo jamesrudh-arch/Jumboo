@@ -1,0 +1,3 @@
+# Animation evidence — pending
+
+The current game GLB contains 46 uniquely named entries: 42 clips with time-varying channel data and four static poses. Godot's baseline clip sweep passes finite-motion checks, but that does not prove all required animation categories, playable quality, contacts, transitions, facial acting, or a 77-clip task-level gate. No corrected animation export or individually reviewed coverage set is present yet. Add source-to-clip mappings, per-clip playback/deformation evidence, failures, and reports here.

@@ -1,0 +1,175 @@
+{
+  "profile": {
+    "name": "desktop-1280x720",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "deviceScaleFactor": 1,
+    "isMobile": false,
+    "hasTouch": false
+  },
+  "metadata": {
+    "title": "LEVERAGE: CINDER CITY",
+    "viewport": {
+      "width": 1280,
+      "height": 720,
+      "devicePixelRatio": 1,
+      "maxTouchPoints": 0
+    },
+    "canvas": {
+      "width": 1280,
+      "height": 720,
+      "cssX": 0,
+      "cssY": 0,
+      "cssWidth": 1280,
+      "cssHeight": 720
+    },
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.7632.6 Safari/537.36"
+  },
+  "captures": [
+    "01-opening-dialogue.png",
+    "01-opening-dialogue-after-separate-tap.png",
+    "02-hud-and-controls-launch.png",
+    "05-phone-first-dialogue-line.png",
+    "06-phone-decision-screen.png",
+    "07-choice-background-tap-still-open.png",
+    "08-choice-selected-followup.png"
+  ],
+  "checks": [
+    "HUD geometry and focused E interaction",
+    "distinct pointer taps advanced one dialogue line each",
+    "modal background pointer could not dismiss choice; button selected phone_ask_route"
+  ],
+  "hudPanels": [
+    {
+      "name": "ObjectivePanel",
+      "logical": {
+        "x": 24,
+        "y": 24,
+        "width": 566,
+        "height": 198,
+        "viewportWidth": 1280,
+        "viewportHeight": 720
+      },
+      "css": {
+        "x": 24,
+        "y": 24,
+        "width": 566,
+        "height": 198
+      }
+    },
+    {
+      "name": "EvidencePanel",
+      "logical": {
+        "x": 1016,
+        "y": 24,
+        "width": 240,
+        "height": 46,
+        "viewportWidth": 1280,
+        "viewportHeight": 720
+      },
+      "css": {
+        "x": 1016,
+        "y": 24,
+        "width": 240,
+        "height": 46
+      }
+    },
+    {
+      "name": "HealthPanel",
+      "logical": {
+        "x": 1060,
+        "y": 78,
+        "width": 204,
+        "height": 56,
+        "viewportWidth": 1280,
+        "viewportHeight": 720
+      },
+      "css": {
+        "x": 1060,
+        "y": 78,
+        "width": 204,
+        "height": 56
+      }
+    },
+    {
+      "name": "PromptPanel",
+      "logical": {
+        "x": 430,
+        "y": 490,
+        "width": 420,
+        "height": 50,
+        "viewportWidth": 1280,
+        "viewportHeight": 720
+      },
+      "css": {
+        "x": 430,
+        "y": 490,
+        "width": 420,
+        "height": 50
+      }
+    }
+  ],
+  "touchTargets": [],
+  "relevantGameLogs": [
+    "[M01_HUD_REFLOW] monotonic_us=1379200 viewport=(1280.0, 720.0) compact=false",
+    "[M01_TOUCH_REFLOW] monotonic_us=1390800 viewport=(1280.0, 720.0)",
+    "[M01_TOUCH_STATUS] monotonic_us=1391500 enabled=false touchscreen=false visible=false viewport=(1280.0, 720.0)",
+    "[M01_TOUCH_VISIBILITY] monotonic_us=1391900 visible=false modal=unknown-at-ready",
+    "[M01_PLAYER_FOCUS] monotonic_us=1398800 target=Interact_Phone position=(-12.7, 0.947278, 6.0)",
+    "[M01_UI_PRESENT] monotonic_us=1587300 speaker=Marcus line=I came back to the room Theo and I shared. The drawers are open, the window's forced, and his phone is still charging. choice_ids=[] active=true choice_waiting=false",
+    "[M01_HUD_TARGET] name=ObjectivePanel visible=true rect=[P: (24.0, 24.0), S: (566.0, 198.0)] viewport=(1280.0, 720.0)",
+    "[M01_HUD_TARGET] name=EvidencePanel visible=true rect=[P: (1016.0, 24.0), S: (240.0, 46.0)] viewport=(1280.0, 720.0)",
+    "[M01_HUD_TARGET] name=HealthPanel visible=true rect=[P: (1060.0, 78.0), S: (204.0, 56.0)] viewport=(1280.0, 720.0)",
+    "[M01_HUD_TARGET] name=PromptPanel visible=true rect=[P: (430.0, 490.0), S: (420.0, 50.0)] viewport=(1280.0, 720.0)",
+    "[M01_HUD_TEXT] objective_font=20 evidence_font=18 health_font=18 title=MISSION 01  ·  THE EMPTY ROOM objectives=[color=#d8d2c4][ ] Search the warehouse and yard[/color]",
+    "[M01_HUD_TARGET] name=ObjectivePanel visible=true rect=[P: (24.0, 24.0), S: (566.0, 198.0)] viewport=(1280.0, 720.0)",
+    "[M01_HUD_TARGET] name=EvidencePanel visible=true rect=[P: (1016.0, 24.0), S: (240.0, 46.0)] viewport=(1280.0, 720.0)",
+    "[M01_HUD_TARGET] name=HealthPanel visible=true rect=[P: (1060.0, 78.0), S: (204.0, 56.0)] viewport=(1280.0, 720.0)",
+    "[M01_HUD_TARGET] name=PromptPanel visible=true rect=[P: (430.0, 490.0), S: (420.0, 50.0)] viewport=(1280.0, 720.0)",
+    "[M01_HUD_TEXT] objective_font=20 evidence_font=18 health_font=18 title=MISSION 01  ·  THE EMPTY ROOM objectives=[color=#d8d2c4][ ] Search the warehouse and yard[/color]",
+    "[M01_UI_OCCUPANCY] monotonic_us=2411200 hud_visible=[] touch_visible=false panel_rect=[P: (160.0, 380.0), S: (960.0, 300.0)] viewport=(1280.0, 720.0)",
+    "[M01_UI_PRESENT] monotonic_us=17805300 speaker=Marcus line=They didn't take his things. They took the time he had left. choice_ids=[] active=true choice_waiting=false",
+    "[M01_UI_TAP] status=advanced sequence=1 monotonic_us=17804400 source=mouse_pointer before=I came back to the room Theo and I shared. The drawers are open, the window's forced, and his phone is still charging. after=They didn't take his things. They took the time he had left. active=true choice=false",
+    "[M01_UI_OCCUPANCY] monotonic_us=17813600 hud_visible=[] touch_visible=false panel_rect=[P: (160.0, 380.0), S: (960.0, 300.0)] viewport=(1280.0, 720.0)",
+    "[M01_UI_CLOSED] monotonic_us=40102800",
+    "[M01_UI_TAP] status=advanced sequence=2 monotonic_us=40102500 source=mouse_pointer before=They didn't take his things. They took the time he had left. after=They didn't take his things. They took the time he had left. active=false choice=false",
+    "[M01_PLAYER_INTERACT] monotonic_us=61501500 target=Interact_Phone input=InputEventKey",
+    "[M01_UI_PRESENT] monotonic_us=61504200 speaker=Marcus line=Still charging. There's an unknown number in the recent call log. choice_ids=[] active=true choice_waiting=false",
+    "[M01_PLAYER_FOCUS] monotonic_us=61515400 target=none position=(-12.7, 0.900353, 6.0)",
+    "[M01_HUD_REFLOW] monotonic_us=61516200 viewport=(1280.0, 720.0) compact=false",
+    "[M01_UI_OCCUPANCY] monotonic_us=61521200 hud_visible=[\"ObjectivePanel\",\"EvidencePanel\",\"HealthPanel\",\"PromptPanel\"] touch_visible=false panel_rect=[P: (160.0, 380.0), S: (960.0, 300.0)] viewport=(1280.0, 720.0)",
+    "[M01_HUD_TARGET] name=ObjectivePanel visible=true rect=[P: (24.0, 24.0), S: (566.0, 198.0)] viewport=(1280.0, 720.0)",
+    "[M01_HUD_TARGET] name=EvidencePanel visible=true rect=[P: (1016.0, 24.0), S: (240.0, 46.0)] viewport=(1280.0, 720.0)",
+    "[M01_HUD_TARGET] name=HealthPanel visible=true rect=[P: (1060.0, 78.0), S: (204.0, 56.0)] viewport=(1280.0, 720.0)",
+    "[M01_HUD_TARGET] name=PromptPanel visible=true rect=[P: (430.0, 490.0), S: (420.0, 50.0)] viewport=(1280.0, 720.0)",
+    "[M01_HUD_TEXT] objective_font=20 evidence_font=18 health_font=18 title=MISSION 01  ·  THE EMPTY ROOM objectives=[color=#d8d2c4][ ] Search the warehouse and yard[/color]",
+    "[M01_UI_PRESENT] monotonic_us=84931400 speaker=UNKNOWN CALLER line=You're at the warehouse window. Theo used to tap the frame twice before he came in. choice_ids=[] active=true choice_waiting=false",
+    "[M01_UI_TAP] status=advanced sequence=3 monotonic_us=84930500 source=mouse_pointer before=Still charging. There's an unknown number in the recent call log. after=You're at the warehouse window. Theo used to tap the frame twice before he came in. active=true choice=false",
+    "[M01_UI_OCCUPANCY] monotonic_us=84938700 hud_visible=[] touch_visible=false panel_rect=[P: (160.0, 380.0), S: (960.0, 300.0)] viewport=(1280.0, 720.0)",
+    "[M01_UI_PRESENT] monotonic_us=86143800 speaker=MARCUS line=Who is this? choice_ids=[] active=true choice_waiting=false",
+    "[M01_UI_TAP] status=advanced sequence=4 monotonic_us=86143000 source=mouse_pointer before=You're at the warehouse window. Theo used to tap the frame twice before he came in. after=Who is this? active=true choice=false",
+    "[M01_UI_OCCUPANCY] monotonic_us=86151500 hud_visible=[] touch_visible=false panel_rect=[P: (160.0, 380.0), S: (960.0, 300.0)] viewport=(1280.0, 720.0)",
+    "[M01_UI_PRESENT] monotonic_us=87387700 speaker=UNKNOWN CALLER line=Someone who knows he's alive. You weren't meant to hear that from me. choice_ids=[] active=true choice_waiting=false",
+    "[M01_UI_TAP] status=advanced sequence=5 monotonic_us=87386800 source=mouse_pointer before=Who is this? after=Someone who knows he's alive. You weren't meant to hear that from me. active=true choice=false",
+    "[M01_UI_OCCUPANCY] monotonic_us=87393200 hud_visible=[] touch_visible=false panel_rect=[P: (160.0, 380.0), S: (960.0, 300.0)] viewport=(1280.0, 720.0)",
+    "[M01_UI_PRESENT] monotonic_us=88616700 speaker=MARCUS line=Where is he? choice_ids=[] active=true choice_waiting=false",
+    "[M01_UI_TAP] status=advanced sequence=6 monotonic_us=88616100 source=mouse_pointer before=Someone who knows he's alive. You weren't meant to hear that from me. after=Where is he? active=true choice=false",
+    "[M01_UI_OCCUPANCY] monotonic_us=88622100 hud_visible=[] touch_visible=false panel_rect=[P: (160.0, 380.0), S: (960.0, 300.0)] viewport=(1280.0, 720.0)",
+    "[M01_UI_PRESENT] monotonic_us=89826000 speaker=UNKNOWN CALLER line=The answer is in what he left behind. Ask one thing before I hang up. choice_ids=[] active=true choice_waiting=false",
+    "[M01_UI_TAP] status=advanced sequence=7 monotonic_us=89825200 source=mouse_pointer before=Where is he? after=The answer is in what he left behind. Ask one thing before I hang up. active=true choice=false",
+    "[M01_UI_OCCUPANCY] monotonic_us=89834800 hud_visible=[] touch_visible=false panel_rect=[P: (160.0, 380.0), S: (960.0, 300.0)] viewport=(1280.0, 720.0)",
+    "[M01_UI_PRESENT] monotonic_us=91038800 speaker=MARCUS line=What do you ask the caller? choice_ids=[\"phone_ask_route\",\"phone_ask_tap\",\"phone_ask_reason\"] active=true choice_waiting=true",
+    "[M01_UI_TAP] status=advanced sequence=8 monotonic_us=91035800 source=mouse_pointer before=The answer is in what he left behind. Ask one thing before I hang up. after=What do you ask the caller? active=true choice=true",
+    "[M01_UI_CHOICE_TARGET] id=phone_ask_route rect=[P: (160.0, 446.0), S: (960.0, 56.0)] viewport=(1280.0, 720.0)",
+    "[M01_UI_CHOICE_TARGET] id=phone_ask_tap rect=[P: (160.0, 506.0), S: (960.0, 56.0)] viewport=(1280.0, 720.0)",
+    "[M01_UI_CHOICE_TARGET] id=phone_ask_reason rect=[P: (160.0, 566.0), S: (960.0, 56.0)] viewport=(1280.0, 720.0)",
+    "[M01_UI_OCCUPANCY] monotonic_us=91053100 hud_visible=[] touch_visible=false panel_rect=[P: (160.0, 380.0), S: (960.0, 300.0)] viewport=(1280.0, 720.0)",
+    "[M01_UI_GUARD] monotonic_us=112887500 background_tap_ignored=1 pending=[{\"id\":\"phone_ask_route\",\"text\":\"Where did Theo go after the room?\"},{\"id\":\"phone_ask_tap\",\"text\":\"How do you know his old signal?\"},{\"id\":\"phone_ask_reason\",\"text\":\"Why risk calling me?\"}]",
+    "[M01_UI_CHOICE] monotonic_us=132480000 selected=phone_ask_route",
+    "[M01_UI_PRESENT] monotonic_us=132483600 speaker=UNKNOWN CALLER line=Kesler Row, unit 3B. The receipt will get you to the building; follow the rear-lane marks to the service entry. choice_ids=[] active=true choice_waiting=false",
+    "[M01_UI_OCCUPANCY] monotonic_us=132491900 hud_visible=[] touch_visible=false panel_rect=[P: (160.0, 380.0), S: (960.0, 300.0)] viewport=(1280.0, 720.0)"
+  ]
+}

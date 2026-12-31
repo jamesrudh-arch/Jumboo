@@ -1,0 +1,17 @@
+Godot Engine v4.7.2.stable.custom_build - https://godotengine.org
+
+M02 READY The Collection Route; 4 ordered objectives; two time-windowed stops
+DISTCOL bodies=6 triangles=41035 build_ms=126 meshes_seen=9
+DISTCOL RESULT OK
+M02 OBJECTIVE index=0 text=Photograph the collection route
+M02 OBJECTIVE index=1 text=Tail the marked van through market and residential lanes
+M02 OBJECTIVE index=2 text=Identify both collection stops
+M02PUBLIC PASS follow_and_both_stops_complete
+M02PUBLIC PASS public_branch_choice_presented
+M02PUBLIC PASS public_choice_is_distinct_and_recorded
+M02PUBLIC PASS public_intercept_uses_Hanlon_actor_not_the_quiet_door
+M02PUBLIC PASS public_choice_creates_calloway_leverage_flag
+M02 OBJECTIVE index=3 text=Intercept the paper ledger and decide how to use it
+M02 CONSEQUENCE Hanlon identified; decision=public_confrontation; campaign saved
+M02PUBLIC PASS public_route_can_complete_mission
+M02PUBLIC RESULT PASS failures=0

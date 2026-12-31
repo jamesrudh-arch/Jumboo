@@ -58,10 +58,20 @@ func _physics_process(delta: float) -> void:
 
 
 func can_interact() -> bool:
+	if _talked:
+		return false
+	# M01 owns the authored gate: before the two investigation objectives Mags is neither focusable nor
+	# interactable, and Calloway is not available until after the Mags decision. The mission event router
+	# repeats these checks so dispatching an event directly cannot bypass player-facing focus rules.
+	for mission in get_tree().get_nodes_in_group("mission_controller"):
+		if mission.has_method("can_interact_npc") and not mission.can_interact_npc(dialogue_key):
+			return false
 	return true
 
 
 func interact(by: Node) -> Dictionary:
+	if not can_interact():
+		return {"ok": false, "why": "already_talked"}
 	_talked = true
 	emit_signal("spoken_to", self, dialogue_key)
 	return {"ok": true, "npc": npc_name, "key": dialogue_key}

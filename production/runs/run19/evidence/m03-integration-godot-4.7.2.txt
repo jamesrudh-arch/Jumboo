@@ -1,0 +1,80 @@
+Godot Engine v4.7.2.stable.custom_build - https://godotengine.org
+
+M03 LOCKED requires completed mission 2 in campaign save
+DISTCOL bodies=16 triangles=41155 build_ms=134 meshes_seen=19
+DISTCOL RESULT OK
+M03 PASS M03_is_gated_until_real_M02_campaign_completion
+M03 PASS seeded_campaign_has_completed_M02
+M03 READY A Name in the Wall; five authored objectives; Ashfield tenement cells loaded
+DISTCOL bodies=6 triangles=41035 build_ms=118 meshes_seen=9
+DISTCOL RESULT OK
+M03 PASS M03_is_campaign_unlocked_m03_pay_rent
+M03 PASS bespoke_M03_scene_and_title
+M03 PASS Blender_tenement_integrated_into_Ashfield
+M03 PASS Mags_and_tenant_present
+M03 PASS five_dossier_objectives_registered
+M03 PASS event_contract_rejects_forged_source_without_advancing
+M03 OBJECTIVE index=0 id=M03_OBJ_01 text=Inspect the mark
+M03 PASS mark_evidence_is_provenance_checked_and_idempotent
+M03 PASS mark_unlocks_Theo_message_comparison
+M03 PASS Mags_offers_M03_contextual_dialogue
+M03 PASS Mags_dialogue_is_connected_to_M03
+M03 OBJECTIVE index=1 id=M03_OBJ_02 text=Compare it with Theo's old messages
+M03 PASS Theo_message_match_persisted
+M03 PASS real_service_door_opens
+M03 PASS service_stair_is_not_completed_by_door_press
+M03 OBJECTIVE index=2 id=M03_OBJ_03 text=Enter the tenement through a service stair
+M03 PASS service_stair_requires_player_position_inside
+M03 OBJECTIVE index=3 id=M03_OBJ_04 text=Locate the cavity
+M03 PASS cavity_reveals_stub_and_cut_photograph
+M03 PASS Dunne_account_and_first_Blue_Ledger_reference_persist
+M03 PASS watcher_return_window_starts_after_cavity
+M03 RETRY watcher_window_reset count=1; preserved_evidence=10 decision=
+M03 PASS watcher_failure_restores_checkpoint_and_keeps_evidence
+M03 PASS tenant_choice_is_reachable_after_cavity
+M03 PASS tenant_presents_authored_social_choice
+M03 PASS branch_choice_is_saved_in_campaign_runtime_m03_pay_rent
+M03 PASS rent_payment_and_safe_witness_flags_recorded_amount_deduction_not_implemented
+M03 PASS rent_branch_excludes_distrust_flags
+M03 OBJECTIVE index=4 id=M03_OBJ_05 text=Escape before the landlord's watchers return
+M03 CONSEQUENCE decision=m03_pay_rent safe_witness=true distrust=false; campaign saved
+M03 PASS physical_roof_exit_finishes_campaign_mission_3
+M03 PASS campaign_snapshot_written_after_M03
+M03 PASS M03_completion_survives_runtime_reload
+M03 READY A Name in the Wall; five authored objectives; Ashfield tenement cells loaded
+DISTCOL bodies=6 triangles=41035 build_ms=121 meshes_seen=9
+DISTCOL RESULT OK
+M03 PASS M03_is_campaign_unlocked_m03_take_photo
+M03 PASS bespoke_M03_scene_and_title
+M03 PASS Blender_tenement_integrated_into_Ashfield
+M03 PASS Mags_and_tenant_present
+M03 PASS five_dossier_objectives_registered
+M03 PASS event_contract_rejects_forged_source_without_advancing
+M03 OBJECTIVE index=0 id=M03_OBJ_01 text=Inspect the mark
+M03 PASS mark_evidence_is_provenance_checked_and_idempotent
+M03 PASS mark_unlocks_Theo_message_comparison
+M03 PASS Mags_offers_M03_contextual_dialogue
+M03 PASS Mags_dialogue_is_connected_to_M03
+M03 OBJECTIVE index=1 id=M03_OBJ_02 text=Compare it with Theo's old messages
+M03 PASS Theo_message_match_persisted
+M03 PASS real_service_door_opens
+M03 PASS service_stair_is_not_completed_by_door_press
+M03 OBJECTIVE index=2 id=M03_OBJ_03 text=Enter the tenement through a service stair
+M03 PASS service_stair_requires_player_position_inside
+M03 OBJECTIVE index=3 id=M03_OBJ_04 text=Locate the cavity
+M03 PASS cavity_reveals_stub_and_cut_photograph
+M03 PASS Dunne_account_and_first_Blue_Ledger_reference_persist
+M03 PASS watcher_return_window_starts_after_cavity
+M03 RETRY watcher_window_reset count=1; preserved_evidence=10 decision=
+M03 PASS watcher_failure_restores_checkpoint_and_keeps_evidence
+M03 PASS tenant_choice_is_reachable_after_cavity
+M03 PASS tenant_presents_authored_social_choice
+M03 PASS branch_choice_is_saved_in_campaign_runtime_m03_take_photo
+M03 PASS unconsented_photo_sets_future_distrust
+M03 PASS photo_branch_excludes_paid_witness_flags
+M03 OBJECTIVE index=4 id=M03_OBJ_05 text=Escape before the landlord's watchers return
+M03 CONSEQUENCE decision=m03_take_photo safe_witness=false distrust=true; campaign saved
+M03 PASS physical_roof_exit_finishes_campaign_mission_3
+M03 PASS campaign_snapshot_written_after_M03
+M03 PASS M03_completion_survives_runtime_reload
+M03 RESULT PASS failures=0

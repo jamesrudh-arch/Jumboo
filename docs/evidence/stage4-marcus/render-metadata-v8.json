@@ -1,0 +1,61 @@
+{
+  "candidate": "game/assets/models/marcus_stage4_candidate_v8_unaccepted.glb",
+  "acceptance": "REJECTED_VISUALLY",
+  "renderer": "Blender 5.2.5 Cycles via tools/pipeline/render_pose.py",
+  "resolution_px": [900, 900],
+  "samples": 8,
+  "sample_policy": "35% of source action timeline; render harness mutes NLA, resets pose channels and frames evaluated character mesh union",
+  "frames": {
+    "ual_Walk_Loop": {
+      "frame": 11,
+      "range": [0, 32],
+      "gameplay_day": {
+        "path": "renders/candidate_v8_ual_walk_gameplay_day.png",
+        "camera_position": [2.163, -2.613, 1.414],
+        "camera_target": [0.09, -0.005, 0.981],
+        "review": "IMPROVED_BUT_NOT_FULLY_VERIFIED; no prominent face strip at this sample, but not per-clip or full-cycle acceptance"
+      },
+      "gameplay_night": {
+        "path": "renders/candidate_v8_ual_walk_gameplay_night.png",
+        "camera_position": [2.163, -2.613, 1.414],
+        "camera_target": [0.09, -0.005, 0.981]
+      },
+      "close_day": {
+        "path": "renders/candidate_v8_ual_walk_close_day.png",
+        "camera_position": [1.076, -1.246, 1.685],
+        "camera_target": [0.09, -0.005, 1.595]
+      }
+    },
+    "ual2_Idle_TalkingPhone_Loop": {
+      "frame": 24,
+      "range": [0, 71],
+      "gameplay_day": {
+        "path": "renders/candidate_v8_ual2_phone_gameplay_day.png",
+        "camera_position": [2.108, -2.692, 1.341],
+        "camera_target": [0.023, -0.068, 0.905],
+        "review": "FAIL; deformed right arm/shoulder/sleeve with triangular collapsed region"
+      },
+      "gameplay_night": {
+        "path": "renders/candidate_v8_ual2_phone_gameplay_night.png",
+        "camera_position": [2.108, -2.692, 1.341],
+        "camera_target": [0.023, -0.068, 0.905]
+      },
+      "close_day": {
+        "path": "renders/candidate_v8_ual2_phone_close_day.png",
+        "camera_position": [1.015, -1.316, 1.614],
+        "camera_target": [0.023, -0.068, 1.523]
+      }
+    },
+    "production_baseline_ual_Walk_Loop": {
+      "frame": 11,
+      "range": [0, 32],
+      "gameplay_day": {
+        "path": "renders/before_ual_walk_gameplay_day.png",
+        "camera_position": [2.163, -2.728, 1.414],
+        "camera_target": [0.09, -0.121, 0.981],
+        "review": "FAIL; visible face/hair stretch, production file is preserved unchanged"
+      }
+    }
+  },
+  "visual_review": "Representative stills reviewed manually in-session. They are not a substitute for pose-matrix, full animation, category, or runtime visual verification."
+}

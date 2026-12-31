@@ -1,0 +1,88 @@
+00:00.453  blend            | Read blend: "/tmp/marcus_corrective_v16.blend"
+00:06.131  render           | Saved: '/tmp/v16_blend_sequence/frame_000.png'
+00:08.531  render           | Saved: '/tmp/v16_blend_sequence/frame_001.png'
+00:10.908  render           | Saved: '/tmp/v16_blend_sequence/frame_002.png'
+00:13.261  render           | Saved: '/tmp/v16_blend_sequence/frame_003.png'
+00:15.602  render           | Saved: '/tmp/v16_blend_sequence/frame_004.png'
+00:17.953  render           | Saved: '/tmp/v16_blend_sequence/frame_005.png'
+00:20.306  render           | Saved: '/tmp/v16_blend_sequence/frame_006.png'
+00:22.698  render           | Saved: '/tmp/v16_blend_sequence/frame_007.png'
+00:25.095  render           | Saved: '/tmp/v16_blend_sequence/frame_008.png'
+00:27.614  render           | Saved: '/tmp/v16_blend_sequence/frame_009.png'
+00:30.121  render           | Saved: '/tmp/v16_blend_sequence/frame_010.png'
+00:32.582  render           | Saved: '/tmp/v16_blend_sequence/frame_011.png'
+00:34.954  render           | Saved: '/tmp/v16_blend_sequence/frame_012.png'
+00:37.341  render           | Saved: '/tmp/v16_blend_sequence/frame_013.png'
+00:39.726  render           | Saved: '/tmp/v16_blend_sequence/frame_014.png'
+00:42.280  render           | Saved: '/tmp/v16_blend_sequence/frame_015.png'
+00:44.640  render           | Saved: '/tmp/v16_blend_sequence/frame_016.png'
+00:47.007  render           | Saved: '/tmp/v16_blend_sequence/frame_017.png'
+00:49.410  render           | Saved: '/tmp/v16_blend_sequence/frame_018.png'
+00:51.831  render           | Saved: '/tmp/v16_blend_sequence/frame_019.png'
+00:54.173  render           | Saved: '/tmp/v16_blend_sequence/frame_020.png'
+00:56.575  render           | Saved: '/tmp/v16_blend_sequence/frame_021.png'
+00:58.929  render           | Saved: '/tmp/v16_blend_sequence/frame_022.png'
+01:01.316  render           | Saved: '/tmp/v16_blend_sequence/frame_023.png'
+01:03.748  render           | Saved: '/tmp/v16_blend_sequence/frame_024.png'
+01:06.193  render           | Saved: '/tmp/v16_blend_sequence/frame_025.png'
+01:08.644  render           | Saved: '/tmp/v16_blend_sequence/frame_026.png'
+01:11.060  render           | Saved: '/tmp/v16_blend_sequence/frame_027.png'
+01:13.412  render           | Saved: '/tmp/v16_blend_sequence/frame_028.png'
+01:15.802  render           | Saved: '/tmp/v16_blend_sequence/frame_029.png'
+01:18.160  render           | Saved: '/tmp/v16_blend_sequence/frame_030.png'
+01:20.528  render           | Saved: '/tmp/v16_blend_sequence/frame_031.png'
+01:22.893  render           | Saved: '/tmp/v16_blend_sequence/frame_032.png'
+01:25.301  render           | Saved: '/tmp/v16_blend_sequence/frame_033.png'
+01:27.667  render           | Saved: '/tmp/v16_blend_sequence/frame_034.png'
+01:30.020  render           | Saved: '/tmp/v16_blend_sequence/frame_035.png'
+01:32.374  render           | Saved: '/tmp/v16_blend_sequence/frame_036.png'
+01:34.770  render           | Saved: '/tmp/v16_blend_sequence/frame_037.png'
+01:37.153  render           | Saved: '/tmp/v16_blend_sequence/frame_038.png'
+01:39.565  render           | Saved: '/tmp/v16_blend_sequence/frame_039.png'
+01:41.949  render           | Saved: '/tmp/v16_blend_sequence/frame_040.png'
+01:44.362  render           | Saved: '/tmp/v16_blend_sequence/frame_041.png'
+01:46.780  render           | Saved: '/tmp/v16_blend_sequence/frame_042.png'
+01:49.211  render           | Saved: '/tmp/v16_blend_sequence/frame_043.png'
+01:51.584  render           | Saved: '/tmp/v16_blend_sequence/frame_044.png'
+01:53.957  render           | Saved: '/tmp/v16_blend_sequence/frame_045.png'
+01:56.318  render           | Saved: '/tmp/v16_blend_sequence/frame_046.png'
+01:58.733  render           | Saved: '/tmp/v16_blend_sequence/frame_047.png'
+02:01.130  render           | Saved: '/tmp/v16_blend_sequence/frame_048.png'
+02:03.535  render           | Saved: '/tmp/v16_blend_sequence/frame_049.png'
+02:05.972  render           | Saved: '/tmp/v16_blend_sequence/frame_050.png'
+02:08.394  render           | Saved: '/tmp/v16_blend_sequence/frame_051.png'
+02:10.797  render           | Saved: '/tmp/v16_blend_sequence/frame_052.png'
+02:13.208  render           | Saved: '/tmp/v16_blend_sequence/frame_053.png'
+02:15.621  render           | Saved: '/tmp/v16_blend_sequence/frame_054.png'
+02:18.088  render           | Saved: '/tmp/v16_blend_sequence/frame_055.png'
+02:20.537  render           | Saved: '/tmp/v16_blend_sequence/frame_056.png'
+02:22.998  render           | Saved: '/tmp/v16_blend_sequence/frame_057.png'
+02:25.397  render           | Saved: '/tmp/v16_blend_sequence/frame_058.png'
+02:27.827  render           | Saved: '/tmp/v16_blend_sequence/frame_059.png'
+02:30.244  render           | Saved: '/tmp/v16_blend_sequence/frame_060.png'
+02:32.655  render           | Saved: '/tmp/v16_blend_sequence/frame_061.png'
+02:35.070  render           | Saved: '/tmp/v16_blend_sequence/frame_062.png'
+02:37.474  render           | Saved: '/tmp/v16_blend_sequence/frame_063.png'
+02:39.853  render           | Saved: '/tmp/v16_blend_sequence/frame_064.png'
+02:42.276  render           | Saved: '/tmp/v16_blend_sequence/frame_065.png'
+02:44.774  render           | Saved: '/tmp/v16_blend_sequence/frame_066.png'
+02:47.333  render           | Saved: '/tmp/v16_blend_sequence/frame_067.png'
+02:49.734  render           | Saved: '/tmp/v16_blend_sequence/frame_068.png'
+02:52.222  render           | Saved: '/tmp/v16_blend_sequence/frame_069.png'
+02:54.610  render           | Saved: '/tmp/v16_blend_sequence/frame_070.png'
+02:57.064  render           | Saved: '/tmp/v16_blend_sequence/frame_071.png'
+SEQUENCE asset=/tmp/marcus_corrective_v16.blend clip=ual2_Idle_TalkingPhone_Loop frames=0-71 fps=24 duration=2.9583s camera=gameplay resolution=480 samples=2
+SEQUENCE_FRAME 0 of 71
+SEQUENCE_FRAME 6 of 71
+SEQUENCE_FRAME 12 of 71
+SEQUENCE_FRAME 18 of 71
+SEQUENCE_FRAME 24 of 71
+SEQUENCE_FRAME 30 of 71
+SEQUENCE_FRAME 36 of 71
+SEQUENCE_FRAME 42 of 71
+SEQUENCE_FRAME 48 of 71
+SEQUENCE_FRAME 54 of 71
+SEQUENCE_FRAME 60 of 71
+SEQUENCE_FRAME 66 of 71
+SEQUENCE_FRAME 71 of 71
+SEQUENCE_RESULT PASS frames= 72

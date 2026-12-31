@@ -1,0 +1,10 @@
+Current-source Web export attempt — 2026-11-27 UTC
+
+Source: 8ba2ca71bb77cd7c38d389c26f29a4cd3dab747d (local branch arena/ebb627c6-jumboo)
+Command:
+.tools/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 --headless --path game --export-release 'Web Recovery' ../.tools/visual-qualification/public/M01-production-qualification-v2.html
+Exit code: 1
+
+Godot started the Web Recovery export and wrote a partial PCK, then failed with `ERR_FILE_CANT_WRITE`; it reported `Could not write file: ../.tools/visual-qualification/public/M01-production-qualification-v2.pck` and `Project export ... failed`. At the time, the filesystem had 20 KB free of 21 GB (100% used). The partial PCK was approximately 220 MB and is truncated. Do not use it. No complete v2 export or v2 hashes were produced. The older v1 output is not the current source build. The partial PCK created by this failed attempt was removed after recording the failure; no pre-existing workspace files were removed.
+
+The user's 234 pre-existing untracked files remain preserved. Retry only in a workspace with adequate free disk, after verifying the exact source commit; retain the failure log and do not claim a Web export/runtime pass from this attempt.

@@ -19,6 +19,10 @@ var _queue: Array = []
 var _active := false
 var _choices: Array = []
 var _choice_waiting := false
+var _last_tap_advance_usec := -80000
+var _last_tap_source := ""
+var _last_tap_position := Vector2.ZERO
+var _tap_sequence := 0
 
 
 func _ui_scale() -> float:
@@ -41,12 +45,22 @@ func _responsive_font_size(base_size: int, minimum_screen_size: int) -> int:
 
 func _apply_typography() -> void:
 	var viewport_size := get_viewport().get_visible_rect().size
-	var compact := viewport_size.x < 900.0 or _ui_scale() < 0.85
-	var panel_width := minf(960.0, maxf(320.0, viewport_size.x - 32.0))
-	var panel_bottom := 12.0 if compact else minf(40.0, maxf(16.0, viewport_size.y * 0.08))
-	var panel_height := minf(300.0, maxf(200.0, viewport_size.y - panel_bottom - 16.0))
+	var pixel_scale := _ui_scale()
+	var screen_unit := 1.0 / pixel_scale
+	var compact := viewport_size.x < 900.0 or pixel_scale < 0.85
+	var panel_width := minf(960.0 * screen_unit, maxf(300.0 * screen_unit, viewport_size.x - (24.0 if compact else 32.0) * screen_unit))
+	var panel_bottom := 12.0 * screen_unit if compact else minf(40.0 * screen_unit, maxf(16.0 * screen_unit, viewport_size.y * 0.08))
+	var panel_height := minf(300.0 * screen_unit, maxf(200.0 * screen_unit, viewport_size.y - panel_bottom - 16.0 * screen_unit))
 	if compact:
-		panel_height = 222.0 if _choice_waiting else 140.0
+		# Sizes are CSS-pixel targets, converted back to Godot logical units for fixed-resolution Web canvases.
+		# Hide the mission HUD and touch layer while this modal is active so its text/buttons are unobscured.
+		panel_height = (300.0 if _choice_waiting else 156.0) * screen_unit
+		panel_height = minf(panel_height, viewport_size.y - panel_bottom - 12.0 * screen_unit)
+	if _active:
+		if _choice_waiting:
+			hint.text = "Tap a choice" if compact else "choose"
+		else:
+			hint.text = "[Tap] / [E] continue" if compact else "[E] continue"
 	panel.offset_left = -panel_width * 0.5
 	panel.offset_right = panel_width * 0.5
 	panel.offset_top = -panel_height - panel_bottom
@@ -63,6 +77,13 @@ func _apply_typography() -> void:
 func _ready() -> void:
 	add_to_group("dialogue_ui")
 	get_viewport().size_changed.connect(_apply_typography)
+	panel.gui_input.connect(_on_panel_gui_input)
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	$Root/DialoguePanel/VBox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	speaker_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	choice_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_apply_typography()
 	panel.visible = false
 	choice_box.visible = false
@@ -85,6 +106,8 @@ func _advance() -> void:
 	if _queue.is_empty():
 		_active = false
 		panel.visible = false
+		if OS.has_feature("web"):
+			print("[M01_UI_CLOSED] monotonic_us=%d" % Time.get_ticks_usec())
 		return
 	_active = true
 	panel.visible = true
@@ -97,28 +120,73 @@ func _advance() -> void:
 	if ch.is_empty():
 		choice_box.visible = false
 		_choice_waiting = false
-		hint.text = "[E] continue"
+		var compact := get_viewport().get_visible_rect().size.x < 900.0 or _ui_scale() < 0.85
+		hint.text = "[Tap] / [E] continue" if compact else "[E] continue"
 	else:
 		choice_box.visible = true
 		_choice_waiting = true
-		hint.text = "choose"
+		var compact := get_viewport().get_visible_rect().size.x < 900.0 or _ui_scale() < 0.85
+		hint.text = "Tap a choice" if compact else "choose"
 		_choices = ch
 		for i in ch.size():
 			var b := Button.new()
 			b.text = "%d. %s" % [i + 1, String(ch[i].get("text", ""))]
 			b.focus_mode = Control.FOCUS_NONE
-			b.custom_minimum_size = Vector2(0, 56)
+			b.custom_minimum_size = Vector2(0, 56.0 / _ui_scale())
 			b.add_theme_font_size_override("font_size", _responsive_font_size(18, 16))
 			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			var opt := String(ch[i].get("id", ""))
+			b.name = "Choice_" + opt
 			b.pressed.connect(func(): _pick(opt))
 			choice_box.add_child(b)
 	_apply_typography()
+	if OS.has_feature("web") and _choice_waiting:
+		call_deferred("_log_choice_targets_deferred")
+	if OS.has_feature("web"):
+		var choice_ids: Array[String] = []
+		for choice in ch:
+			choice_ids.append(String(choice.get("id", "")))
+		print("[M01_UI_PRESENT] monotonic_us=%d speaker=%s line=%s choice_ids=%s active=%s choice_waiting=%s" % [
+			Time.get_ticks_usec(), speaker_label.text, line_label.text, JSON.stringify(choice_ids), str(_active), str(_choice_waiting)])
+	if OS.has_feature("web") and _active:
+		call_deferred("_log_hud_occupancy_deferred")
+
+
+func _log_hud_occupancy_deferred() -> void:
+	await get_tree().process_frame
+	if not _active:
+		return
+	var hud_visible: Array[String] = []
+	for candidate in [
+		$"../HUD/Root/ObjectivePanel", $"../HUD/Root/EvidencePanel",
+		$"../HUD/Root/HealthPanel", $"../HUD/Root/PromptPanel",
+	]:
+		if candidate and candidate.visible:
+			hud_visible.append(candidate.name)
+	var touch_visible := false
+	for candidate in get_tree().get_nodes_in_group("touch_controls"):
+		if candidate.visible:
+			touch_visible = true
+	print("[M01_UI_OCCUPANCY] monotonic_us=%d hud_visible=%s touch_visible=%s panel_rect=%s viewport=%s" % [
+		Time.get_ticks_usec(), JSON.stringify(hud_visible), str(touch_visible), str(panel.get_global_rect()), str(get_viewport().get_visible_rect().size)])
+
+
+func _log_choice_targets_deferred() -> void:
+	await get_tree().process_frame
+	if not _choice_waiting:
+		return
+	var viewport_size := get_viewport().get_visible_rect().size
+	for button in choice_box.get_children():
+		if button is Button:
+			print("[M01_UI_CHOICE_TARGET] id=%s rect=%s viewport=%s" % [
+				button.name.trim_prefix("Choice_"), str(button.get_global_rect()), str(viewport_size)])
 
 
 func _pick(option: String) -> void:
 	if not _choice_waiting:
 		return
+	if OS.has_feature("web"):
+		print("[M01_UI_CHOICE] monotonic_us=%d selected=%s" % [Time.get_ticks_usec(), option])
 	_choice_waiting = false
 	choice_box.visible = false
 	_choices = []
@@ -127,6 +195,47 @@ func _pick(option: String) -> void:
 		if m.has_method("on_dialogue_choice"):
 			m.on_dialogue_choice(option)
 	_advance()
+
+
+func _on_panel_gui_input(event: InputEvent) -> void:
+	# The virtual action layer is hidden during modal dialogue so it cannot cover text or choices.
+	# Make the dialogue plate itself the touch target for ordinary lines; choices remain explicit buttons.
+	var is_tap: bool = (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) \
+		or (event is InputEventScreenTouch and event.pressed)
+	if not is_tap or not _active:
+		return
+	if _choice_waiting:
+		if OS.has_feature("web"):
+			print("[M01_UI_GUARD] monotonic_us=%d background_tap_ignored=1 pending=%s" % [
+				Time.get_ticks_usec(), JSON.stringify(current_choices())])
+		panel.accept_event()
+		return
+	_advance_from_tap("screen_touch" if event is InputEventScreenTouch else "mouse_pointer", event.position)
+	panel.accept_event()
+
+
+func _advance_from_tap(source: String, position: Vector2) -> void:
+	# Web/mobile can deliver screen-touch and its emulated mouse press for one finger action.
+	# Coalesce only a cross-type, same-location compatibility pair; two fast legitimate taps
+	# from the same input source remain independently actionable.
+	var now := Time.get_ticks_usec()
+	var elapsed := now - _last_tap_advance_usec
+	var is_compatibility_pair := source != _last_tap_source and elapsed <= 250000 \
+		and _last_tap_position.distance_to(position) <= 24.0
+	if is_compatibility_pair:
+		if OS.has_feature("web"):
+			print("[M01_UI_TAP] status=compatibility-event-coalesced monotonic_us=%d source=%s previous_source=%s interval_us=%d distance=%0.2f" % [
+				now, source, _last_tap_source, elapsed, _last_tap_position.distance_to(position)])
+		return
+	_last_tap_advance_usec = now
+	_last_tap_source = source
+	_last_tap_position = position
+	_tap_sequence += 1
+	var before_line := line_label.text
+	_advance()
+	if OS.has_feature("web"):
+		print("[M01_UI_TAP] status=advanced sequence=%d monotonic_us=%d source=%s before=%s after=%s active=%s choice=%s" % [
+			_tap_sequence, now, source, before_line, line_label.text, str(_active), str(_choice_waiting)])
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -142,7 +251,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					get_viewport().set_input_as_handled()
 					return
 		for i in _choices.size():
-			if event.is_action_pressed("choice_%d" % (i + 1)):
+			var action := "choice_%d" % (i + 1)
+			if InputMap.has_action(action) and event.is_action_pressed(action):
 				_pick(String(_choices[i].get("id", "")))
 				get_viewport().set_input_as_handled()
 				return

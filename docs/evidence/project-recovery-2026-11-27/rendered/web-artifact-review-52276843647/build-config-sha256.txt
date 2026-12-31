@@ -1,0 +1,2 @@
+e05dd87c066e70e17c4232c026516c661e8584f0c6310ddc750daf13da22e1eb  game/export_presets.cfg
+3a5f265e788646513c32494fc0faead64c6b7f92ef005bf475da0c622bd481f4  .tools/visual-qualification/godot-web-shell.html

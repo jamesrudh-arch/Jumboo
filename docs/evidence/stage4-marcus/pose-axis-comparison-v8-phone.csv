@@ -1,0 +1,12 @@
+target_bone,source_bone,axis_angle_deg,target_segment_length_m,source_segment_length_m,interpretation
+mixamorig:Spine,spine_01,32.1,0.103,0.124,FAIL axis mismatch at frame 24
+mixamorig:Spine1,spine_02,27.1,0.138,0.141,FAIL axis mismatch at frame 24
+mixamorig:Spine2,spine_03,25.7,0.222,0.163,FAIL axis mismatch at frame 24
+mixamorig:LeftShoulder,clavicle_l,0.0,0.180,0.221,axis direction aligned; segment lengths differ
+mixamorig:LeftArm,upperarm_l,0.0,0.267,0.274,axis direction aligned; segment lengths close
+mixamorig:LeftForeArm,lowerarm_l,0.0,0.311,0.273,axis direction aligned; segment lengths differ
+mixamorig:LeftHand,hand_l,0.0,0.059,0.049,axis direction aligned; short hand bone
+mixamorig:RightShoulder,clavicle_r,0.0,0.157,0.221,axis direction aligned; segment lengths differ
+mixamorig:RightArm,upperarm_r,0.0,0.267,0.274,axis direction aligned; segment lengths close
+mixamorig:RightForeArm,lowerarm_r,0.0,0.311,0.273,axis direction aligned; segment lengths differ
+mixamorig:RightHand,hand_r,0.0,0.059,0.049,axis direction aligned; short hand bone

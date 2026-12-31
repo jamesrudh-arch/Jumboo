@@ -1,0 +1,20 @@
+Godot Engine v4.7.2.stable.custom_build - https://godotengine.org
+
+DISTCOL bodies=16 triangles=41155 build_ms=125 meshes_seen=19
+DISTCOL RESULT OK
+[M01] Marcus: I came back to the room Theo and I shared. The drawers are open, the window's forced, and his phone is still charging.
+[M01] Marcus: They didn't take his things. They took the time he had left.
+[M01] Marcus: This isn't a kidnapping. It's a collection. And Theo is an entry in a book.
+[M01_CHECKPOINT] action=save path=user://m01_checkpoint.json data={"current_objective":0,"footprint_sources":[],"mission_state":{"completed":{"1":true},"decisions":{"1":"protect_mags"},"ending":"","flags":{"knows_collection_network":true},"interludes":[],"objectives":{"1":[true,true,true,true]},"tokens":1,"version":1},"phase":"complete","state":{"calloway_address_asked":false,"calloway_ledger_asked":false,"calloway_route_asked":false,"calloway_witness":false,"debt_token":1,"flat_carbon_slip_recovered":false,"flat_entry_reconstructed":false,"flat_letterbox_checked":false,"flat_notice_checked":false,"flat_service_marks_checked":false,"footprints_total":3,"footprints_traced":0,"found_clothing":false,"found_drawers":false,"found_latch":false,"found_phone":false,"found_receipt":false,"found_yard_gate":false,"mags_exposed":false,"mags_protected":false,"phone_followup_answered":false,"reached_flat":false,"route_origin_identified":false,"route_reconstructed":false,"unknown_call_heard":false},"version":1}
+FLOW PASS M01 completion shows continue-to-M02
+M02 READY The Collection Route; 4 ordered objectives; two time-windowed stops
+DISTCOL bodies=6 triangles=41035 build_ms=118 meshes_seen=9
+DISTCOL RESULT OK
+FLOW PASS M01 -> M02 preserves completed campaign prerequisite
+M02 CONSEQUENCE Hanlon identified; decision=quiet_seizure; campaign saved
+FLOW PASS M02 completion shows continue-to-M03
+M03 READY A Name in the Wall; five authored objectives; Ashfield tenement cells loaded
+DISTCOL bodies=6 triangles=41035 build_ms=126 meshes_seen=9
+DISTCOL RESULT OK
+FLOW PASS M02 -> M03 enters the campaign-accessible M03 production scene
+CAMPAIGN FLOW RESULT PASS failures=0

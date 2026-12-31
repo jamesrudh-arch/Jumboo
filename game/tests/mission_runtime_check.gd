@@ -37,6 +37,9 @@ func _initialize() -> void:
 	# --- a mission cannot complete without completing its objectives ------------------------------
 	rt.begin(1)
 	rt.record_decision(1, "protect_mags")
+	_check(not rt.record_decision(1, "expose_mags")
+		and String(rt.decisions.get(1, "")) == "protect_mags",
+		"first_recorded_decision_cannot_be_overwritten", str(rt.decisions))
 	var r0: Dictionary = rt.finish(1)
 	_check(not bool(r0.get("ok", false)) and String(r0.get("why", "")) == "objectives_incomplete",
 		"blocks_incomplete_objectives", str(r0))

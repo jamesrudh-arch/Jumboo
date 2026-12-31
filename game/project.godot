@@ -40,6 +40,11 @@ textures/vram_compression/import_etc2_astc=true
 
 common/physics_ticks_per_second=60
 
+[audio]
+
+; AudioStreamGenerator is stream-only; Web's default sample playback cannot handle it.
+general/default_playback_type.web=0
+
 [input]
 
 move_forward={

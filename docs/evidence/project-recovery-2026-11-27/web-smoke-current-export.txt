@@ -1,0 +1,38 @@
+M01 CURRENT EXPORT — LIMITED WEB SMOKE (NOT ACCEPTANCE EVIDENCE)
+Date basis: 2026-11-27
+Source commit: 54ce5d244cc9c5d70aa47ed1ec9976b3eb18535c (branch arena/ebb627c6-jumboo)
+Export command: .tools/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 --headless --path game --export-release 'Web Recovery' ../.tools/visual-qualification/public/M01-production-current.html
+Export result: exit 0. Godot printed two non-fatal editor theme '<null>_color' warnings.
+Temporary export artifacts are ignored and not part of Git:
+  .tools/visual-qualification/public/M01-production-current.html
+  .tools/visual-qualification/public/M01-production-current.js
+  .tools/visual-qualification/public/M01-production-current.pck
+  .tools/visual-qualification/public/M01-production-current.wasm
+  .tools/visual-qualification/public/M01-production-current.audio.worklet.js
+  .tools/visual-qualification/public/M01-production-current.audio.position.worklet.js
+SHA-256:
+  html 09e06fb9364cdd2a45f1c54b291b76ea8f9ebbee284bced12d15096c50016e2d
+  js   33c94cb3175f3333b82e2a3be5e8e86f77986f0aa2042b1631f6367a4e5bb6ba
+  pck  1075d0b50a3e3d5b06fcb182e91d99502c328ff5d6792ee7bdff13aef86b1c61
+  wasm fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0
+  audio worklet 5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3
+  audio-position worklet be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8
+
+Browser: @sparticuz/chromium / HeadlessChrome 158.0.8127.0, Playwright Core; fresh isolated browser context, no reused browser profile/save. WebGL 2 initialized (Godot log: OpenGL ES 3.0 / WebGL 2.0 Chromium; Compatibility; WebKit WebGL). M01 startup console:
+  Godot Engine v4.7.2.stable.official.ed1daf0bf
+  Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+  DISTCOL bodies=5 triangles=35434 build_ms=280 meshes_seen=6
+  DISTCOL RESULT OK
+  [M01] Marcus: I came back to the room Theo and I shared. The drawers are open, the window's forced, and his phone is still charging.
+  [M01] Marcus: They didn't take his things. They took the time he had left.
+One production E input advanced the opening dialogue. The page reported canvas 1280x720. No pageerror, HTTP error, or failed request was printed by the smoke harness. It did NOT complete a mission objective, choose a branch, reload, reach the ending, or produce a continuous recording/timing log.
+
+Screenshot: rendered/web-smoke-current/01-launch.png
+SHA-256 cbcd56fe50961a057dec33db7ce60b62532ead13216e2f3cc34ecdb456a77da0
+Visual note: this raw initial frame shows a dim, nearly featureless room and Marcus partly low/occluded in frame. Treat as a production issue to review, not as acceptance or a polished visual pass.
+
+Audio boundary: the Chromium launch arguments include --mute-audio. The container has no /dev/snd and no pactl, arecord, pw-record, or ffmpeg executable. A Web Audio AudioContext reporting state='running' is API state only; it does not prove a real output device, audible ambience, level, transitions, stop/restart, or shutdown. No audio was captured. G04a remains blocked here / unverified for acceptance.
+
+Other environment checks: DISPLAY and WAYLAND_DISPLAY are unset; no Xcode/xcodebuild/xcrun, Xogot, iOS device, iPhone 16, or iPhone 13 mini is available. The only Godot executable in the workspace is the bundled Linux 4.7.2 build; the completed regressions were headless. Native renderer/editor and target-platform proof remain blocked here.
+
+Disposition: this is a limited fresh-context WebGL startup smoke only. G01 remains unresolved: no full clean-save playthrough, no 8-minute recording, no objective timing log, and no mission-ending evidence. Do not represent this smoke as a playthrough, audio pass, native pass, or M01 acceptance.

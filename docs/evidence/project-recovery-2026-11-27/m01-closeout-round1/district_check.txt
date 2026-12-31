@@ -1,0 +1,115 @@
+Godot Engine v4.7.2.stable.custom_build - https://godotengine.org
+
+DIST PASS scene_loads
+DISTCOL bodies=5 triangles=35434 build_ms=102 meshes_seen=6
+DISTCOL RESULT OK
+[M01] Marcus: I came back to the room Theo and I shared. The drawers are open, the window's forced, and his phone is still charging.
+[M01] Marcus: They didn't take his things. They took the time he had left.
+DIST PASS district_node_exists
+DIST PASS district_places_four_plus_blocks
+DIST PASS district_has_real_geometry
+DIST PASS street_placed
+DIST PASS terrace_placed
+DIST PASS terrace_has_meshes
+DIST PASS props_placed
+DIST PASS mission_home_room_placed
+DIST PASS player_exists
+DIST PASS mags_present
+DIST PASS calloway_present
+DIST PASS enemies_present
+DIST PASS player_has_animation_player
+DIST PASS six_plus_clips
+DIST PASS clip_idle
+DIST PASS clip_walk
+DIST PASS clip_run
+DIST PASS clip_attack
+DIST PASS player_has_skeleton
+DIST PASS walk_animation_moves_bones
+DIST PASS mission_controller_exists
+DIST PASS mission_autostarts
+DIST PASS ten_plus_interactables
+[M01] Marcus: Window was forced from outside. Whoever came in knew the latch was weak.
+[M01_CHECKPOINT] action=save path=user://m01_checkpoint.json data={"current_objective":0,"footprint_sources":[],"mission_state":{"completed":{},"decisions":{},"ending":"","flags":{"found_latch":true},"interludes":[],"objectives":{"1":[false,false,false,false]},"tokens":0,"version":1},"phase":"search_home","state":{"calloway_witness":false,"debt_token":0,"footprints_total":3,"footprints_traced":0,"found_clothing":false,"found_drawers":false,"found_latch":true,"found_phone":false,"found_receipt":false,"found_yard_gate":false,"mags_exposed":false,"mags_protected":false,"reached_flat":false,"route_reconstructed":false,"unknown_call_heard":false},"version":1}
+[M01] Marcus: Every drawer opened the same careful way. This wasn't a burglary.
+[M01_CHECKPOINT] action=save path=user://m01_checkpoint.json data={"current_objective":0,"footprint_sources":[],"mission_state":{"completed":{},"decisions":{},"ending":"","flags":{"found_drawers":true,"found_latch":true},"interludes":[],"objectives":{"1":[false,false,false,false]},"tokens":0,"version":1},"phase":"search_home","state":{"calloway_witness":false,"debt_token":0,"footprints_total":3,"footprints_traced":0,"found_clothing":false,"found_drawers":true,"found_latch":true,"found_phone":false,"found_receipt":false,"found_yard_gate":false,"mags_exposed":false,"mags_protected":false,"reached_flat":false,"route_reconstructed":false,"unknown_call_heard":false},"version":1}
+[M01] Marcus: Still charging. There's an unknown number in the recent call log.
+[M01] UNKNOWN CALLER: You're at the warehouse window. Theo used to tap the frame twice before he came in.
+[M01] MARCUS: Who is this?
+[M01] UNKNOWN CALLER: Someone who knows he's alive. You weren't meant to hear that from me.
+[M01] MARCUS: Where is he?
+[M01] UNKNOWN CALLER: Look at the yard. The prints tell you how they came and went.
+[M01_CHECKPOINT] action=save path=user://m01_checkpoint.json data={"current_objective":0,"footprint_sources":[],"mission_state":{"completed":{},"decisions":{},"ending":"","flags":{"found_drawers":true,"found_latch":true,"found_phone":true,"m01_unknown_call_heard":true},"interludes":[],"objectives":{"1":[false,false,false,false]},"tokens":0,"version":1},"phase":"search_home","state":{"calloway_witness":false,"debt_token":0,"footprints_total":3,"footprints_traced":0,"found_clothing":false,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":false,"found_yard_gate":false,"mags_exposed":false,"mags_protected":false,"reached_flat":false,"route_reconstructed":false,"unknown_call_heard":true},"version":1}
+[M01] Marcus: A delivery receipt. Collection flat, three streets over.
+[M01_CHECKPOINT] action=save path=user://m01_checkpoint.json data={"current_objective":0,"footprint_sources":[],"mission_state":{"completed":{},"decisions":{},"ending":"","flags":{"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"m01_unknown_call_heard":true},"interludes":[],"objectives":{"1":[false,false,false,false]},"tokens":0,"version":1},"phase":"search_home","state":{"calloway_witness":false,"debt_token":0,"footprints_total":3,"footprints_traced":0,"found_clothing":false,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":false,"mags_exposed":false,"mags_protected":false,"reached_flat":false,"route_reconstructed":false,"unknown_call_heard":true},"version":1}
+[M01] Marcus: The clothes are still here. Whoever searched this room was looking for Theo, not valuables.
+[M01_CHECKPOINT] action=save path=user://m01_checkpoint.json data={"current_objective":0,"footprint_sources":[],"mission_state":{"completed":{},"decisions":{},"ending":"","flags":{"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"m01_unknown_call_heard":true},"interludes":[],"objectives":{"1":[false,false,false,false]},"tokens":0,"version":1},"phase":"search_home","state":{"calloway_witness":false,"debt_token":0,"footprints_total":3,"footprints_traced":0,"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":false,"mags_exposed":false,"mags_protected":false,"reached_flat":false,"route_reconstructed":false,"unknown_call_heard":true},"version":1}
+[M01] Marcus: The chain is hanging on the yard side. The gate never opened from here; whoever came in crossed the fence line.
+[M01] Marcus: The room was searched, but some things were left. I need to follow the prints from the window to the yard gate.
+[M01_OBJECTIVE] monotonic_ms=225 index=0 key=search_home next_objective=1 phase=reconstruct_route
+[M01_CHECKPOINT] action=save path=user://m01_checkpoint.json data={"current_objective":1,"footprint_sources":[],"mission_state":{"completed":{},"decisions":{},"ending":"","flags":{"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":true,"m01_unknown_call_heard":true},"interludes":[],"objectives":{"1":[true,false,false,false]},"tokens":0,"version":1},"phase":"reconstruct_route","state":{"calloway_witness":false,"debt_token":0,"footprints_total":3,"footprints_traced":0,"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":true,"mags_exposed":false,"mags_protected":false,"reached_flat":false,"route_reconstructed":false,"unknown_call_heard":true},"version":1}
+DIST PASS five_warehouse_finds_plus_yard_gate
+DIST PASS phone_call_confirms_theo_alive
+DIST PASS search_objective_completed_after_warehouse_and_yard
+[M01] Marcus: The first clear print is under the window. Its toe points out toward the yard.
+[M01] Marcus: The trail continues. I need the next clear impression.
+[M01_CHECKPOINT] action=save path=user://m01_checkpoint.json data={"current_objective":1,"footprint_sources":["/root/Ashfield/Trace_Print_0"],"mission_state":{"completed":{},"decisions":{},"ending":"","flags":{"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":true,"m01_unknown_call_heard":true},"interludes":[],"objectives":{"1":[true,false,false,false]},"tokens":0,"version":1},"phase":"reconstruct_route","state":{"calloway_witness":false,"debt_token":0,"footprints_total":3,"footprints_traced":1,"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":true,"mags_exposed":false,"mags_protected":false,"reached_flat":false,"route_reconstructed":false,"unknown_call_heard":true},"version":1}
+[M01] Marcus: Same tread, same direction. The trail crosses the yard without a second set.
+[M01] Marcus: The trail continues. I need the next clear impression.
+[M01_CHECKPOINT] action=save path=user://m01_checkpoint.json data={"current_objective":1,"footprint_sources":["/root/Ashfield/Trace_Print_0","/root/Ashfield/Trace_Print_1"],"mission_state":{"completed":{},"decisions":{},"ending":"","flags":{"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":true,"m01_unknown_call_heard":true},"interludes":[],"objectives":{"1":[true,false,false,false]},"tokens":0,"version":1},"phase":"reconstruct_route","state":{"calloway_witness":false,"debt_token":0,"footprints_total":3,"footprints_traced":2,"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":true,"mags_exposed":false,"mags_protected":false,"reached_flat":false,"route_reconstructed":false,"unknown_call_heard":true},"version":1}
+[M01] Marcus: One set reaches the gate. There is no return print on the inside.
+[M01] Marcus: The caller was right about the count. I still need to place the route.
+[M01_CHECKPOINT] action=save path=user://m01_checkpoint.json data={"current_objective":1,"footprint_sources":["/root/Ashfield/Trace_Print_0","/root/Ashfield/Trace_Print_1","/root/Ashfield/Trace_Print_2"],"mission_state":{"completed":{},"decisions":{},"ending":"","flags":{"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":true,"m01_unknown_call_heard":true},"interludes":[],"objectives":{"1":[true,false,false,false]},"tokens":0,"version":1},"phase":"reconstruct_route","state":{"calloway_witness":false,"debt_token":0,"footprints_total":3,"footprints_traced":3,"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":true,"mags_exposed":false,"mags_protected":false,"reached_flat":false,"route_reconstructed":false,"unknown_call_heard":true},"version":1}
+DIST PASS three_distinct_prints_require_route_deduction
+[M01] MARCUS: The latch was forced from outside. The prints run from the window across the yard to the gate, and the chain is hanging on the yard side. Which route fits the evidence?  (3 choices)
+DIST PASS physical_route_evidence_opens_choice_ui
+[M01] MARCUS: In through the forced window, across the yard, out through the gate. That's the route.
+[M01] Marcus: The route is clear. Mags and Calloway know who has been using the back streets.
+[M01_OBJECTIVE] monotonic_ms=231 index=1 key=reconstruct_route next_objective=2 phase=question_witness
+[M01_CHECKPOINT] action=save path=user://m01_checkpoint.json data={"current_objective":2,"footprint_sources":["/root/Ashfield/Trace_Print_0","/root/Ashfield/Trace_Print_1","/root/Ashfield/Trace_Print_2"],"mission_state":{"completed":{},"decisions":{},"ending":"","flags":{"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":true,"m01_route_reconstructed":true,"m01_unknown_call_heard":true},"interludes":[],"objectives":{"1":[true,true,false,false]},"tokens":0,"version":1},"phase":"question_witness","state":{"calloway_witness":false,"debt_token":0,"footprints_total":3,"footprints_traced":3,"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":true,"mags_exposed":false,"mags_protected":false,"reached_flat":false,"route_reconstructed":true,"unknown_call_heard":true},"version":1}
+DIST PASS route_deduction_completes_second_objective
+DIST PASS mags_interactable
+[M01] Mags: I already told the other one everything. I'm not losing my flat over your brother.  (2 choices)
+DIST PASS mags_opens_decision
+[M01] Marcus: Your name stays out of it. But you tell me what he asked.
+[M01] Mags: He wanted the route times. The van comes Tuesdays.
+[M01_CHECKPOINT] action=save path=user://m01_checkpoint.json data={"current_objective":2,"footprint_sources":["/root/Ashfield/Trace_Print_0","/root/Ashfield/Trace_Print_1","/root/Ashfield/Trace_Print_2"],"mission_state":{"completed":{},"decisions":{"1":"protect_mags"},"ending":"","flags":{"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":true,"m01_mags_protected":true,"m01_route_reconstructed":true,"m01_unknown_call_heard":true},"interludes":[],"objectives":{"1":[true,true,false,false]},"tokens":0,"version":1},"phase":"question_calloway","state":{"calloway_witness":false,"debt_token":0,"footprints_total":3,"footprints_traced":3,"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":true,"mags_exposed":false,"mags_protected":true,"reached_flat":false,"route_reconstructed":true,"unknown_call_heard":true},"version":1}
+DIST PASS protect_branch_recorded
+DIST PASS decision_persisted_to_runtime
+DIST PASS decision_is_irreversible
+[M01] Calloway: Collection flat on Kesler Row. The ledger's not there, but the man who keeps it visits.
+[M01] Marcus: Kesler Row. Go now, before the shift changes.
+[M01_OBJECTIVE] monotonic_ms=234 index=2 key=question_witness next_objective=3 phase=follow_receipt
+[M01_CHECKPOINT] action=save path=user://m01_checkpoint.json data={"current_objective":3,"footprint_sources":["/root/Ashfield/Trace_Print_0","/root/Ashfield/Trace_Print_1","/root/Ashfield/Trace_Print_2"],"mission_state":{"completed":{},"decisions":{"1":"protect_mags"},"ending":"","flags":{"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":true,"m01_mags_protected":true,"m01_route_reconstructed":true,"m01_unknown_call_heard":true},"interludes":[],"objectives":{"1":[true,true,true,false]},"tokens":0,"version":1},"phase":"follow_receipt","state":{"calloway_witness":true,"debt_token":0,"footprints_total":3,"footprints_traced":3,"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":true,"mags_exposed":false,"mags_protected":true,"reached_flat":false,"route_reconstructed":true,"unknown_call_heard":true},"version":1}
+DIST PASS calloway_completes_witness_objective
+[M01_OBJECTIVE] monotonic_ms=234 index=3 key=follow_receipt next_objective=4 phase=flat_reached
+[M01_CHECKPOINT] action=save path=user://m01_checkpoint.json data={"current_objective":4,"footprint_sources":["/root/Ashfield/Trace_Print_0","/root/Ashfield/Trace_Print_1","/root/Ashfield/Trace_Print_2"],"mission_state":{"completed":{},"decisions":{"1":"protect_mags"},"ending":"","flags":{"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":true,"m01_mags_protected":true,"m01_route_reconstructed":true,"m01_unknown_call_heard":true},"interludes":[],"objectives":{"1":[true,true,true,true]},"tokens":0,"version":1},"phase":"flat_reached","state":{"calloway_witness":true,"debt_token":0,"footprints_total":3,"footprints_traced":3,"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":true,"mags_exposed":false,"mags_protected":true,"reached_flat":true,"route_reconstructed":true,"unknown_call_heard":true},"version":1}
+[M01] Marcus: This isn't a kidnapping. It's a collection. And Theo is an entry in a book.
+[M01_CHECKPOINT] action=save path=user://m01_checkpoint.json data={"current_objective":4,"footprint_sources":["/root/Ashfield/Trace_Print_0","/root/Ashfield/Trace_Print_1","/root/Ashfield/Trace_Print_2"],"mission_state":{"completed":{"1":true},"decisions":{"1":"protect_mags"},"ending":"","flags":{"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":true,"knows_collection_network":true,"m01_mags_protected":true,"m01_route_reconstructed":true,"m01_unknown_call_heard":true},"interludes":[],"objectives":{"1":[true,true,true,true]},"tokens":1,"version":1},"phase":"complete","state":{"calloway_witness":true,"debt_token":1,"footprints_total":3,"footprints_traced":3,"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":true,"mags_exposed":false,"mags_protected":true,"reached_flat":true,"route_reconstructed":true,"unknown_call_heard":true},"version":1}
+DIST PASS mission_completes
+DIST PASS consequence_flag_set
+DIST PASS first_debt_token_awarded
+DIST PASS checkpoint_written
+[M01_CHECKPOINT] action=load path=user://m01_checkpoint.json data={"current_objective":4,"footprint_sources":["/root/Ashfield/Trace_Print_0","/root/Ashfield/Trace_Print_1","/root/Ashfield/Trace_Print_2"],"mission_state":{"completed":{"1":true},"decisions":{"1":"protect_mags"},"ending":"","flags":{"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":true,"knows_collection_network":true,"m01_mags_protected":true,"m01_route_reconstructed":true,"m01_unknown_call_heard":true},"interludes":[],"objectives":{"1":[true,true,true,true]},"tokens":1,"version":1},"phase":"complete","state":{"calloway_witness":true,"debt_token":1,"footprints_total":3,"footprints_traced":3,"found_clothing":true,"found_drawers":true,"found_latch":true,"found_phone":true,"found_receipt":true,"found_yard_gate":true,"mags_exposed":false,"mags_protected":true,"reached_flat":true,"route_reconstructed":true,"unknown_call_heard":true},"version":1}
+DIST PASS checkpoint_loads
+DIST PASS checkpoint_restores_phase
+DIST PASS checkpoint_restores_state
+DIST PASS enemy_has_fighter
+DIST PASS enemy_takes_damage
+DIST PASS enemy_has_iframes
+DIST PASS enemy_dies
+DIST PASS enemy_dead_state
+DIST PASS player_has_fighter
+DIST PASS player_takes_damage
+DIST PASS player_iframes_block_second_hit
+DIST PASS arc_check_callable
+DIST PASS audio_director_present
+DIST PASS audio_step_generated
+DIST PASS audio_impact_generated
+DIST PASS audio_pickup_generated
+DIST PASS audio_reveal_generated
+DIST PASS audio_enabled
+DIST PASS touch_layer_present
+DIST PASS touch_can_toggle
+DIST PASS touch_attack_button
+DIST PASS touch_interact_button
+DIST RESULT PASS fails=0 checks=62

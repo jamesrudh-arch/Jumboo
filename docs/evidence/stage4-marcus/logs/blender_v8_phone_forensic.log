@@ -1,0 +1,30 @@
+10:54:30 | INFO: Data are loaded, start creating Blender stuff
+10:54:30 | INFO: Blender create Mesh node afro01
+10:54:30 | INFO: Blender create Mesh node eyebrow001
+10:54:30 | INFO: Blender create Mesh node eyelashes01
+10:54:30 | INFO: Blender create Mesh node high-poly
+10:54:30 | INFO: Blender create Mesh node male_casualsuit04
+10:54:30 | INFO: Blender create Mesh node shoes03
+10:54:30 | INFO: Blender create Mesh node teeth_base
+10:54:30 | INFO: Blender create Mesh node tongue01
+10:54:30 | INFO: Blender create Mesh node base.001
+10:54:32 | INFO: glTF import finished in 2.66s
+FORENSIC RESULT /tmp/v8_forensic_final/forensic.json frames= 72 meshes= 9
+MESH Human.afro01 verts 2200 faces 2192 >4weights 0 max 1 mods [{'name': 'Armature', 'type': 'ARMATURE', 'show_viewport': True, 'show_render': True, 'object': 'Armature'}]
+MESH Human.eyebrow001 verts 124 faces 192 >4weights 0 max 1 mods [{'name': 'Armature', 'type': 'ARMATURE', 'show_viewport': True, 'show_render': True, 'object': 'Armature'}]
+MESH Human.eyelashes01 verts 250 faces 368 >4weights 0 max 1 mods [{'name': 'Armature', 'type': 'ARMATURE', 'show_viewport': True, 'show_render': True, 'object': 'Armature'}]
+MESH Human.high-poly verts 1076 faces 2040 >4weights 0 max 1 mods [{'name': 'Armature', 'type': 'ARMATURE', 'show_viewport': True, 'show_render': True, 'object': 'Armature'}]
+MESH Human.male_casualsuit04 verts 1852 faces 3298 >4weights 0 max 4 mods [{'name': 'Armature', 'type': 'ARMATURE', 'show_viewport': True, 'show_render': True, 'object': 'Armature'}]
+MESH Human.shoes03 verts 2510 faces 4160 >4weights 0 max 3 mods [{'name': 'Armature', 'type': 'ARMATURE', 'show_viewport': True, 'show_render': True, 'object': 'Armature'}]
+MESH Human.teeth_base verts 4494 faces 7120 >4weights 0 max 1 mods [{'name': 'Armature', 'type': 'ARMATURE', 'show_viewport': True, 'show_render': True, 'object': 'Armature'}]
+MESH Human.tongue01 verts 253 faces 448 >4weights 0 max 1 mods [{'name': 'Armature', 'type': 'ARMATURE', 'show_viewport': True, 'show_render': True, 'object': 'Armature'}]
+MESH Human_export verts 9302 faces 17092 >4weights 0 max 4 mods [{'name': 'Armature', 'type': 'ARMATURE', 'show_viewport': True, 'show_render': True, 'object': 'Armature'}]
+DEFORM Human.afro01 max_disp 0.15266 max_face_flip 0 max_collapsed 0
+DEFORM Human.eyebrow001 max_disp 0.133528 max_face_flip 0 max_collapsed 0
+DEFORM Human.eyelashes01 max_disp 0.131265 max_face_flip 0 max_collapsed 0
+DEFORM Human.high-poly max_disp 0.132303 max_face_flip 0 max_collapsed 0
+DEFORM Human.male_casualsuit04 max_disp 0.361117 max_face_flip 40 max_collapsed 0
+DEFORM Human.shoes03 max_disp 0.395943 max_face_flip 1 max_collapsed 0
+DEFORM Human.teeth_base max_disp 0.118773 max_face_flip 0 max_collapsed 0
+DEFORM Human.tongue01 max_disp 0.115075 max_face_flip 0 max_collapsed 0
+DEFORM Human_export max_disp 1.047057 max_face_flip 4961 max_collapsed 5

@@ -36,6 +36,12 @@ PY313="${BLENDER525_PY313:-$WORK/py313/bin/python3}"
 SITE="${BLENDER525_SITE:-$WORK/site-packages}"
 LIBDIR="${BLENDER525_LIBDIR:-$WORK/x11-stubs}"
 BOOT_PIP="${BOOT_PIP:-/tmp/gdvenv/bin/pip}"   # any pip that can reach PyPI; it only downloads
+if [ ! -x "$BOOT_PIP" ]; then
+  BOOT_PIP="$(command -v pip3 || true)"
+fi
+if [ -z "$BOOT_PIP" ]; then
+  echo "BLENDER525 FAIL: install pip3 or set BOOT_PIP to a pip executable"; exit 1
+fi
 
 MODE="${1:---provision}"
 
@@ -88,6 +94,10 @@ if [ ! -x "$PY313" ]; then
     > configure.log 2>&1
   make -j"$(nproc)" > build.log 2>&1
   make install > install.log 2>&1
+  # CPython installs the versioned executable; normalize the name expected by this provisioner.
+  if [ ! -x "$PY313" ] && [ -x "$WORK/py313/bin/python3.13" ]; then
+    ln -s python3.13 "$PY313"
+  fi
   # The extension modules built in step 3 land in the build tree only if they are copied across; do it
   # again here so a fresh provision is self-consistent.
   PLAT=$("$PY313" -c 'import sysconfig;print(sysconfig.get_path("platlib"))' 2>/dev/null || true)
@@ -180,6 +190,14 @@ const char *zlibVersion(void);
 #endif
 Z
 fi
+# Use the matching upstream zlib 1.2.13 headers rather than an incomplete hand-written ABI shim.
+# The container has libz.so.1 but no development package; codeload is reachable here.
+if [ ! -f "$WORK/zlib-src/zlib.h" ]; then
+  mkdir -p "$WORK/zlib-src"
+  curl -sSL -o "$WORK/zlib-1.2.13.tar.gz" "https://codeload.github.com/madler/zlib/tar.gz/refs/tags/v1.2.13"
+  tar xzf "$WORK/zlib-1.2.13.tar.gz" -C "$WORK/zlib-src" --strip-components=1
+fi
+cp "$WORK/zlib-src/zlib.h" "$WORK/zlib-src/zconf.h" "$WORK/inc/"
 SRC="$WORK/cpython-src"
 LIBDEST=$("$PY313" -c 'import sysconfig;print(sysconfig.get_path("platlib"))')
 "$PY313" - <<PY
@@ -205,15 +223,15 @@ if ! "$PY313" -c "import ctypes" 2>/dev/null; then
   curl -sSL -o libffi.tar.gz "https://codeload.github.com/libffi/libffi/tar.gz/refs/tags/v3.4.2"
   rm -rf libffi && mkdir libffi && tar xzf libffi.tar.gz -C libffi --strip-components=1
   sed -e 's/@TARGET@/X86_64/' -e 's/@FFI_EXEC_TRAMPOLINE_TABLE@/0/' -e 's/@VERSION@/3.4.2/' \
-      libffi/include/ffi.h.in > libffi/include/ffi.h
+      -e 's/@HAVE_LONG_DOUBLE@/1/g' libffi/include/ffi.h.in > libffi/include/ffi.h
   cp libffi/src/x86/ffitarget.h libffi/include/ 2>/dev/null || true
   "$PY313" - <<PY
 import subprocess, sysconfig
 inc = sysconfig.get_path("include"); plat = sysconfig.get_path("platlib"); src = "$SRC"
 srcs = [f"{src}/Modules/_ctypes/{f}.c" for f in
         ["_ctypes","callbacks","callproc","stgdict","cfield","malloc_closure"]]
-cmd = ["gcc","-shared","-fPIC","-I$WORK/libffi/include",f"-I{src}/Include",
-       f"-I{src}/Include/internal",src,"-o",f"{plat}/_ctypes.cpython-313-x86_64-linux-gnu.so"] + srcs + \
+cmd = ["gcc","-shared","-fPIC","-I$WORK/libffi/include",f"-I{inc}",f"-I{src}/Include",
+       f"-I{src}/Include/internal",f"-I{src}","-o",f"{plat}/_ctypes.cpython-313-x86_64-linux-gnu.so"] + srcs + \
       ["-L/usr/lib/x86_64-linux-gnu","-l:libffi.so.8","-ldl"]
 r = subprocess.run(cmd, capture_output=True, text=True)
 if r.returncode: print(r.stderr[:1200]); raise SystemExit("_ctypes build failed")
@@ -252,7 +270,7 @@ objs = glob.glob(os.path.join(root, "lib", "*.so")) + [os.path.join(root, "__ini
 plain, versioned = set(), {}
 # `gl` (core OpenGL, e.g. glFinish), `glX`, `glu`, `egl`/`EGL`, X11/XKB. Missing the plain `gl`
 # prefix is what produced `undefined symbol: glFinish` once the X11 symbols were satisfied.
-pat = re.compile(r"^(X|Xkb|Xf86|XF86|gl[A-Z]|glX|glu|[eE]gl|[eE]GL|xkb_)")
+pat = re.compile(r"^(_Xi|X|Xkb|Xf86|XF86|gl[A-Z]|glX|glu|[eE]gl|[eE]GL|xkb_)")
 for obj in objs:
     out = subprocess.run(["nm", "-D", "--undefined-only", obj],
                          capture_output=True, text=True).stdout
@@ -302,4 +320,4 @@ done
 echo "   stubbed:$STUB_NAMES"
 
 echo
-bash "$0" --check
+bash "$ROOT/tools/pipeline/blender525.sh" --check
