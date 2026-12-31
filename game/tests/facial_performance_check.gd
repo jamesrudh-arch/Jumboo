@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Proves the face MOVES: drives real dialogue through facial_performance.gd and measures the morph weights.
 ##
 ## WHY THIS IS NOT "does the driver exist"
@@ -38,6 +40,11 @@ func _check(ok: bool, name: String, detail: String = "") -> void:
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	var packed: PackedScene = load(MODEL)
 	_root = packed.instantiate()
 	root.add_child(_root)

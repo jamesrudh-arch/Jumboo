@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Runtime guard on the mission register itself.
 ##
 ## Complements the Python generator: the generator proves the file matches V10 at build time, this proves
@@ -23,6 +25,11 @@ func _check(cond: bool, name: String, detail: String = "") -> void:
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	if not FileAccess.file_exists(DATA):
 		_check(false, "data_file_exists", DATA)
 		_finish()

@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Renders a tight head shot of Marcus with the facial driver live, paused at the widest mouth opening of a line.
 ##
 ## The story shots frame a whole body: at that distance the mouth is a few pixels, so a screenshot from them
@@ -14,6 +16,11 @@ var _seq: Node
 var _done := false
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	_vp = SubViewport.new()
 	_vp.size = Vector2i(720, 720)
 	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS

@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Verifies that every district GLB actually carries usable base-colour textures INTO Godot.
 ##
 ## This exists because a milestone was marked PASS while district GLBs exported zero textures. Reading the
@@ -32,6 +34,11 @@ func _ok(name: String, cond: bool, detail: String = "") -> void:
 
 
 func _process(_d: float) -> bool:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return false
 	_f += 1
 	if _f < 2:
 		return false

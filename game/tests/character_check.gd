@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Character acceptance: the rig, the clips, and the pose the player actually sees.
 ##
 ## Why this is not a file-existence test
@@ -56,6 +58,11 @@ var _started := false
 
 
 func _process(_d: float) -> bool:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return false
 	# The seam check has to render and read back a frame, which means awaiting the renderer, so
 	# the audit runs as a coroutine started from here rather than inline in _process.
 	_f += 1

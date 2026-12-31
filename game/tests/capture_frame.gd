@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Renders the real M01 scene to a PNG so visual evidence exists rather than a claim about how it looks.
 ##
 ## Runs headless with a dummy rasteriser, so it proves composition, camera placement, material assignment
@@ -9,6 +11,11 @@ const OUT_DIR := "res://evidence/frames"
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
 	var packed = load("res://scenes/main.tscn")
 	if packed == null:

@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## M01 acceptance suite: drives the mission the way a PLAYER does and asserts the outcomes.
 ##
 ## Written after finding that every existing suite passed while M01 was impossible to finish: NPC results
@@ -10,10 +12,10 @@ extends SceneTree
 ## a COMPLETED checkpoint behind, which made a later run start at objective 4 and "pass" without doing
 ## anything. Every scenario here deletes that file first, and asserts the boot state is the authored start.
 ##
-## Run: godot --headless --rendering-driver vulkan --path game --script tests/m01_playthrough_check.gd
+## Run through: python3 tools/testing/run_isolated_godot_test.py --godot <Godot> --project game --script res://tests/m01_playthrough_check.gd
 
 const SCENE := "res://scenes/ashfield.tscn"
-const CKPT := "user://m01_checkpoint.json"
+var CKPT := ""
 
 var _fails := 0
 var _checks := 0
@@ -29,12 +31,18 @@ func _check(cond: bool, what: String, detail: String = "") -> void:
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("M01 BLOCKED: isolated test root missing")
+		quit(86)
+		return
+	CKPT=SavePaths.path("m01_checkpoint.json")
 	_run()
 
 
 func _clear_state() -> void:
-	if FileAccess.file_exists(CKPT):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(CKPT))
+	if SavePaths != null:
+		SavePaths.delete_file(CKPT)
 
 
 func _send_key(key: Key, pressed: bool) -> void:

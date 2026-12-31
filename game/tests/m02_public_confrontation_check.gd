@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Verifies the alternate M02 public-confrontation consequence in an isolated campaign runtime.
 
 var fails := 0
@@ -13,6 +15,11 @@ func _c(ok: bool, label: String) -> void:
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	var packed := load("res://scenes/m02_collection_route.tscn") as PackedScene
 	scene = packed.instantiate() as Node3D
 	root.add_child(scene)

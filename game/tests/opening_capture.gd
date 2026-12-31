@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Captures one frame of the opening cinematic per process.
 ## AT = simulated seconds, SHOT_OUT = destination. One frame per process because the SubViewport freezes
 ## after its first render.
@@ -6,6 +8,11 @@ var _f := 0
 var _vp: SubViewport
 var _seq: Node
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	_vp = SubViewport.new()
 	_vp.size = Vector2i(1280, 720)
 	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS

@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Vehicle physics prototype test. Uses GLTFDocument at runtime so it does not depend on editor import.
 var _f := 0
 var _car: VehicleBody3D
@@ -29,6 +31,11 @@ func _wheel(parent: Node3D, at: Vector3, front: bool) -> void:
 	parent.add_child(w)
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	var world := Node3D.new()
 	root.add_child(world)
 	var ground := StaticBody3D.new()

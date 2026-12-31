@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Plays the authored M02 interaction path against the real Ashfield scene tree and imported GLB.
 
 var failures := 0
@@ -19,6 +21,11 @@ func _check(condition: bool, label: String, detail := "") -> void:
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("M02 BLOCKED: isolated test root missing")
+		quit(86)
+		return
 	_run()
 
 
@@ -118,7 +125,7 @@ func _run() -> void:
 		"ledger_intercept_completes_mission_two")
 	_check(bool(runtime.flags.get("m02_hanlon_identified", false)) and bool(runtime.flags.get("m02_collection_route_verified", false)),
 		"Hanlon_and_moving_debt_register_consequence_recorded")
-	_check(FileAccess.file_exists("user://campaign_save.json"), "campaign_save_written")
+	_check(FileAccess.file_exists(SavePaths.path("campaign_save.json")), "campaign_save_written")
 	print("M02 RESULT %s checks=%d failures=%d" % ["PASS" if failures == 0 else "FAIL", checks, failures])
 	_finish()
 

@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Proves the opening is audible, not merely that an audio class exists.
 ##
 ## The trap this avoids: a check that looks for files or for a node named "Audio" passes on a silent film.
@@ -17,6 +19,11 @@ var _shot_seen := {}
 var _end := 0.0
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	_seq = load("res://scenes/cinematics/opening.tscn").instantiate()
 	# Walk to the film's OWN end, not a constant. This harness stopped at 46.7 s while the film ran to 52.6 s, so
 	# it sampled the mix mid-line and reported the bed as stuck ducked - a defect in the test, not the audio.

@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Measures the prototype vehicle controller: suspension, acceleration, steering, braking and entry/exit.
 ##
 ## This tests PHYSICS AND INTERACTION, not art. The mesh is a CC0 low-poly toy car and this run must never be
@@ -55,6 +57,11 @@ func _wheel(parent: Node3D, at: Vector3, front: bool) -> void:
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	var world := Node3D.new()
 	root.add_child(world)
 	var ground := StaticBody3D.new()

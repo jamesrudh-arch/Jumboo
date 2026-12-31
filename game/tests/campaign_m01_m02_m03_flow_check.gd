@@ -1,8 +1,10 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Focused transition check for the new playable M01 -> M02 -> M03 continuation path.
 ## User campaign/checkpoint files are backed up in memory and restored verbatim.
 
-const SAVES := ["user://campaign_save.json","user://m01_checkpoint.json","user://m03_checkpoint.json"]
+var SAVES: Array[String] = []
 var originals := {}
 var failures := 0
 
@@ -13,6 +15,12 @@ func _check(ok: bool, label: String) -> void:
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("FLOW BLOCKED: isolated test root missing")
+		quit(86)
+		return
+	SAVES=[SavePaths.path("campaign_save.json"),SavePaths.path("m01_checkpoint.json"),SavePaths.path("m03_checkpoint.json")]
 	for path in SAVES:
 		var exists := FileAccess.file_exists(path)
 		originals[path]={"exists":exists,"contents":FileAccess.get_file_as_string(path) if exists else ""}
@@ -41,6 +49,9 @@ func _initialize() -> void:
 	m02.set("_done", [true, true, true, true])
 	m02.set("_decision","quiet_seizure")
 	m02.call("_complete_ledger_intercept")
+	if OS.get_environment("LEVERAGE_TEST_HANG_AFTER_M02_SAVE")=="1":
+		print("CAMPAIGN_TIMEOUT_FAILPOINT: M02 save committed in isolated test root; awaiting parent kill")
+		while true: OS.delay_msec(250)
 	var continue_m02:Button=m02.get("_continue_button")
 	_check(is_instance_valid(continue_m02) and continue_m02.visible,"M02 completion shows continue-to-M03")
 	m02.call("_continue_to_m03")

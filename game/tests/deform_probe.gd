@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Objective deformation probe.
 ##
 ## Renders nothing and asserts nothing about beauty. It measures, per clip and per sampled time,
@@ -34,6 +36,11 @@ var _report := {"model": "", "clips": {}}
 var _bone_len_cache := {}
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	var src := OS.get_environment("MODEL")
 	if src.is_empty(): src = "res://assets/models/marcus_hero.glb"
 	_report["model"] = src

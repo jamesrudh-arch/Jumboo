@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Frame-accurate capture of the real game scene.
 ##
 ## Two problems make naive capture lie, and both were hit on 2026-11-27:
@@ -29,6 +31,11 @@ var _fails := 0
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	var args := OS.get_cmdline_user_args()
 	_out_dir = args[0] if args.size() > 0 else "user://shots"
 	_scene_path = OS.get_environment("SHOT_SCENE")

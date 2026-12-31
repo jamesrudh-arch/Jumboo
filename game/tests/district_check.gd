@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## End-to-end test of the Ashfield district and M01 as a real playable mission.
 ##
 ## This asserts behaviour, not structure. It loads the actual scene, plays the mission to completion the way
@@ -32,6 +34,11 @@ func _drain_dialogue_lines(dialogue: Node) -> void:
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("DISTRICT BLOCKED: isolated test root missing")
+		quit(86)
+		return
 	_run()
 	await process_frame
 

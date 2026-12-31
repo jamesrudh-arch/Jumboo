@@ -1,8 +1,10 @@
 extends SceneTree
+
+var SavePaths: Node
 ## End-to-end engine-input path through M01's investigation, Mags choice UI, production checkpoint,
 ## scene reload, repeat-interaction rejection, Calloway, and the collection flat.
 
-const CKPT := "user://m01_checkpoint.json"
+var CKPT := ""
 var checks := 0
 var failures := 0
 
@@ -339,6 +341,12 @@ func _run_branch(packed: PackedScene, choice_key: Key, expected: String) -> void
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("PLAYERPATH BLOCKED: isolated test root missing")
+		quit(86)
+		return
+	CKPT=SavePaths.path("m01_checkpoint.json")
 	call_deferred("_run")
 
 

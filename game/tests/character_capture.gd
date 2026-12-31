@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Close-range character capture: the shoulder seam and the rest pose, inspected rather than asserted.
 ## VIEW = shoulder | full | hip   CLIP = clip name
 var _f := 0
@@ -6,6 +8,11 @@ var _vp: SubViewport
 var _sk: Skeleton3D
 var _ap: AnimationPlayer
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	var view := OS.get_environment("VIEW")
 	if view.is_empty(): view = "full"
 	var clip := OS.get_environment("CLIP")

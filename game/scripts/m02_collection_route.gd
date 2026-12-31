@@ -10,7 +10,7 @@ signal consequence(key: String)
 const MISSION := 2
 const TARGET_SCRIPT := preload("res://scripts/m02_target.gd")
 const VEHICLE_SCENE := "res://assets/models/m02_collection_route.glb"
-const SAVE_PATH := "user://campaign_save.json"
+var campaign_path := ""
 const M03_SCENE := "res://scenes/m03_name_in_the_wall.tscn"
 const OBJECTIVES := [
 	"Photograph the collection route",
@@ -26,6 +26,7 @@ const ROUTE := [
 	Vector3(-2.5, 0.0, -29.0),
 ]
 
+var save_paths: Node
 var runtime: Node
 var _dialogue: Node
 var _world: Node3D
@@ -59,6 +60,10 @@ var phase := "briefing"
 
 
 func _ready() -> void:
+	save_paths = get_node_or_null("/root/SavePaths")
+	if not save_paths.require_valid():
+		return
+	campaign_path = save_paths.path("campaign_save.json")
 	add_to_group("mission_controller")
 	add_to_group("m02_mission")
 	_world = get_parent() as Node3D
@@ -94,16 +99,14 @@ func _finish_world_setup() -> void:
 func _load_m01_campaign_state() -> void:
 	# M01 writes a completed runtime snapshot before its visible Continue button opens M02.
 	# Only restore that previous-mission snapshot here; an already completed M02 save is not replayed.
-	if not FileAccess.file_exists(SAVE_PATH):
-		return
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	var parsed = save_paths.load_json(campaign_path)
 	if not parsed is Dictionary:
 		return
 	var completed: Dictionary = parsed.get("completed", {})
 	var m01_done := bool(completed.get("1", completed.get(1, false)))
 	var m02_done := bool(completed.get("2", completed.get(2, false)))
 	if m01_done and not m02_done:
-		runtime.load_from(SAVE_PATH)
+		runtime.load_from(campaign_path)
 
 
 func _configure_m02_world() -> void:
@@ -552,7 +555,7 @@ func _complete_ledger_intercept() -> void:
 		runtime.flags["m02_stops_found"] = _stops_found.duplicate()
 		var result: Dictionary = runtime.finish(MISSION)
 		if bool(result.get("ok", false)):
-			runtime.save_to(SAVE_PATH)
+			runtime.save_to(campaign_path)
 			print("M02 CONSEQUENCE Hanlon identified; decision=%s; campaign saved" % _decision)
 		else:
 			push_error("M02: campaign finish rejected " + str(result))
@@ -583,7 +586,7 @@ func _say(speaker: String, line: String) -> void:
 
 func _save_checkpoint(label: String) -> void:
 	if runtime:
-		runtime.save_to(SAVE_PATH)
+		runtime.save_to(campaign_path)
 	_saved_progress = true
 	emit_signal("checkpoint_saved", label)
 

@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Canon-data guard. Runs headless under `--headless --script`.
 ##
 ## Asserts that the data the game will actually load matches the register generated from class-1 canon,
@@ -12,6 +14,11 @@ const EXPECTED := ["Ashfield", "Harbor Row", "Neon Mile", "Hollows", "Foundry", 
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	var fails := 0
 	var path := "res://data/city.json"
 	if not FileAccess.file_exists(path):

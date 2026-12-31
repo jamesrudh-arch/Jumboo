@@ -111,7 +111,13 @@ func _deformed_positions(mi: MeshInstance3D) -> PackedVector3Array:
 	return arrays[Mesh.ARRAY_VERTEX]
 
 
-func _init() -> void:
+func _initialize() -> void:
+	var scene_tree := Engine.get_main_loop() as SceneTree
+	var save_paths = scene_tree.root.get_node_or_null("SavePaths") if scene_tree != null else null
+	if save_paths == null or not save_paths.assert_isolated_context():
+		printerr("BLOCKED: face acceptance test requires an isolated test launcher")
+		quit(86)
+		return
 	var packed: PackedScene = load(MODEL)
 	if packed == null:
 		_c(false, "model_loads", MODEL)

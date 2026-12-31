@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Per-clip pelvis height and ground contact, measured on the posed skeleton of every clip.
 ##
 ## WHY THIS EXISTS
@@ -98,6 +100,11 @@ var _anim_names: PackedStringArray
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	_asset = OS.get_environment("CLIP_ASSET")
 	if _asset.is_empty():
 		_asset = "res://assets/models/marcus_hero.glb"

@@ -1,5 +1,7 @@
 extends SceneTree
 
+var SavePaths: Node
+
 var failures := 0
 
 func check(ok: bool, message: String) -> void:
@@ -10,6 +12,11 @@ func check(ok: bool, message: String) -> void:
 		push_error("FAIL: " + message)
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	call_deferred("run_test")
 
 func control_inside_viewport(control: Control) -> bool:

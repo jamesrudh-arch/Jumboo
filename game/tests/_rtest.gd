@@ -1,5 +1,12 @@
 extends SceneTree
+
+var SavePaths: Node
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	print("RT display=", DisplayServer.get_name())
 	print("RT video_adapter=", RenderingServer.get_video_adapter_name())
 	print("RT driver=", RenderingServer.get_video_adapter_vendor())

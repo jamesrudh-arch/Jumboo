@@ -1,7 +1,9 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Regression: early access to Mags must fail through production movement, focus, E input, HUD and mission routing.
 
-const CKPT := "user://m01_checkpoint.json"
+var CKPT := ""
 var checks := 0
 var failures := 0
 
@@ -69,6 +71,12 @@ func _walk_to(player: CharacterBody3D, destination: Vector3) -> void:
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("EARLYMAGS BLOCKED: isolated test root missing")
+		quit(86)
+		return
+	CKPT=SavePaths.path("m01_checkpoint.json")
 	call_deferred("_run")
 
 

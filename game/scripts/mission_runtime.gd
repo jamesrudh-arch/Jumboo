@@ -21,6 +21,7 @@ const SAVE_VERSION := 1
 const BOSS_MISSIONS := [8, 16, 24, 32, 40, 48]
 const ENDING_NAMES := ["Clean Hands", "Iron Hand", "Burn It Down", "Debt Paid \u00b7 Hidden"]
 
+var save_paths: Node
 var data: Dictionary = {}
 var missions: Array = []
 
@@ -37,6 +38,7 @@ var ending: String = ""
 func _ready() -> void:
 	# Data is loaded lazily by `ensure_loaded()` as well, because a caller may construct this node and
 	# query it before the tree has processed _ready (a headless SceneTree test does exactly that).
+	save_paths = get_node_or_null("/root/SavePaths")
 	ensure_loaded()
 
 
@@ -212,18 +214,26 @@ func save_state() -> Dictionary:
 	}
 
 
+func _resolve_save_paths() -> bool:
+	if not is_instance_valid(save_paths):
+		var scene_tree := Engine.get_main_loop() as SceneTree
+		if scene_tree != null:
+			save_paths = scene_tree.root.get_node_or_null("SavePaths")
+	return is_instance_valid(save_paths)
+
+
 func save_to(path: String) -> bool:
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f == null:
+	if not _resolve_save_paths():
+		push_error("MissionRuntime: SavePaths autoload is missing")
 		return false
-	f.store_string(JSON.stringify(save_state()))
-	return true
+	return save_paths.write_json_atomic(path, save_state())
 
 
 func load_from(path: String) -> bool:
-	if not FileAccess.file_exists(path):
+	if not _resolve_save_paths() or not save_paths.is_safe_path(path):
+		push_error("MissionRuntime: SavePaths rejected load path")
 		return false
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var parsed = save_paths.load_json(path)
 	if parsed == null or typeof(parsed) != TYPE_DICTIONARY:
 		return false
 	if int(parsed.get("version", 0)) != SAVE_VERSION:

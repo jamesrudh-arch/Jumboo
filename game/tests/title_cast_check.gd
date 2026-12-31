@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Measures the title's cast placement in SCREEN SPACE and asserts it, instead of trusting a screenshot.
 ##
 ## WHY THIS EXISTS
@@ -47,6 +49,11 @@ var _fails := 0
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	_seq = load("res://scenes/title/title.tscn").instantiate()
 	_seq.manual_clock = true
 	root.add_child(_seq)

@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## NEGATIVE CONTROL for the acceptance gates.
 ##
 ## A gate that has only ever printed PASS has not been shown to work - it may be passing because it
@@ -26,6 +28,11 @@ var _fails := 0
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	var R = load("res://scripts/anim_resolver.gd")
 
 	# ---------------------------------------------------------------- 1. resolver, both spellings

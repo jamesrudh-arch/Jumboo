@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Acceptance suite for the opening cinematic (Run 10).
 ##
 ## This tests BEHAVIOUR, not pixels: that the story beats are wired to the clock, that subtitles carry the
@@ -26,6 +28,11 @@ func _ok(name: String, cond: bool, detail: String = "") -> void:
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	_vp = SubViewport.new()
 	_vp.size = Vector2i(640, 360)
 	root.add_child(_vp)

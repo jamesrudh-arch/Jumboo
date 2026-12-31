@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Proves the mission runtime against the data actually parsed from V10.
 ##
 ## This is a behavioural test, not a data-shape test: it walks a full campaign through the real state
@@ -20,6 +22,11 @@ func _check(cond: bool, name: String, detail: String = "") -> void:
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	var rt = MissionRuntime.new()
 	root.add_child(rt)
 	rt.ensure_loaded()
@@ -102,7 +109,7 @@ func _initialize() -> void:
 	_check(rt8.evaluate_ending() == "Clean Hands", "clean_hands_default", rt8.evaluate_ending())
 
 	# --- save round-trips exactly ---------------------------------------------------------------
-	var path := "user://mrt_roundtrip.json"
+	var path: String = SavePaths.path("mrt_roundtrip.json")
 	_check(rt6.save_to(path), "save_writes")
 	var rt9 = MissionRuntime.new()
 	root.add_child(rt9)

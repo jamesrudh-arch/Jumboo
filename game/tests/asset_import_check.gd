@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Verifies that every Blender-generated asset survives the round trip into Godot as usable geometry.
 ##
 ## An asset that exported but imported empty would pass a file-existence check and fail the player. So this
@@ -22,6 +24,11 @@ func _check(cond: bool, name: String, detail: String = "") -> void:
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	for path in EXPECTED:
 		var spec: Dictionary = EXPECTED[path]
 		var res = load(path)

@@ -1,10 +1,17 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Captures one imported district view per process (SubViewport freezes after one frame).
 ## VIEW = district name. Renders the real mission scene so the capture reflects what the player sees.
 var _f := 0
 var _vp: SubViewport
 var _dist := ""
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	_dist = OS.get_environment("DISTRICT")
 	_vp = SubViewport.new()
 	_vp.size = Vector2i(1280, 720)

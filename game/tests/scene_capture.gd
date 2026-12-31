@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Captures the REAL playable district scene, from the player's own camera.
 ##
 ## Why this replaces the old rig: the previous version built its own SubViewport, added a bright procedural sky
@@ -19,6 +21,11 @@ var _cam: Camera3D
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	_host = Node3D.new()
 	root.add_child(_host)
 	var path := OS.get_environment("SCENE")

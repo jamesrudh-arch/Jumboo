@@ -20,13 +20,14 @@ signal consequence(key: String)
 signal dialogue_requested(speaker: String, line: String)
 
 const MISSION := 1
-const SAVE_PATH := "user://m01_checkpoint.json"
-const CAMPAIGN_SAVE := "user://campaign_save.json"
+var checkpoint_path := ""
+var campaign_path := ""
 const NEXT_MISSION_SCENE := "res://scenes/m02_collection_route.tscn"
 
 ## Ordered objective keys, in the order V10 lists them.
 const OBJECTIVE_KEYS := ["search_home", "reconstruct_route", "question_witness", "follow_receipt"]
 
+var save_paths: Node
 var runtime = null
 var current_objective: int = 0
 var _mission_started_msec := 0
@@ -69,6 +70,11 @@ var witnesses := {}
 
 
 func _ready() -> void:
+	save_paths = get_node_or_null("/root/SavePaths")
+	if not save_paths.require_valid():
+		return
+	checkpoint_path = save_paths.path("m01_checkpoint.json")
+	campaign_path = save_paths.path("campaign_save.json")
 	_mission_started_msec = Time.get_ticks_msec()
 	add_to_group("mission_controller")
 	for n in get_tree().get_nodes_in_group("mission_runtime"):
@@ -546,7 +552,7 @@ func _finish_mission() -> void:
 		if not bool(res.get("ok", false)):
 			push_warning("M01: finish refused: " + str(res.get("why", "?")))
 		if bool(res.get("ok", false)):
-			runtime.save_to(CAMPAIGN_SAVE)
+			runtime.save_to(campaign_path)
 			state["debt_token"] = int(runtime.tokens)
 			# V10: "Marcus gains the first debt token and learns Theo's disappearance is tied to an
 			# organised collection network, not a random abduction."
@@ -621,22 +627,19 @@ func save_checkpoint() -> void:
 		"footprint_sources": _footprint_sources.keys(),
 		"mission_state": runtime.save_state() if runtime else {},
 	}
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if f == null:
-		push_warning("M01: could not write checkpoint")
-		return
 	var serialized := JSON.stringify(payload)
-	f.store_string(serialized)
-	f.close()
-	print("[M01_CHECKPOINT] action=save path=%s data=%s" % [SAVE_PATH, serialized])
+	if not save_paths.write_json_atomic(checkpoint_path, payload):
+		push_warning("M01: could not atomically write checkpoint")
+		return
+	print("[M01_CHECKPOINT] action=save path=%s data=%s" % [checkpoint_path, serialized])
 	emit_signal("checkpoint_saved", phase)
 
 
 func load_checkpoint() -> bool:
-	if not FileAccess.file_exists(SAVE_PATH):
+	var parsed = save_paths.load_json(checkpoint_path)
+	if not parsed is Dictionary:
 		return false
-	var serialized := FileAccess.get_file_as_string(SAVE_PATH)
-	var parsed = JSON.parse_string(serialized)
+	var serialized := JSON.stringify(parsed)
 	if parsed == null or typeof(parsed) != TYPE_DICTIONARY:
 		return false
 	if int(parsed.get("version", 0)) != 1:
@@ -680,14 +683,13 @@ func load_checkpoint() -> bool:
 			if saved_objectives.size() > 2:
 				saved_objectives[2] = false
 				runtime.objectives[MISSION] = saved_objectives
-	print("[M01_CHECKPOINT] action=load path=%s data=%s" % [SAVE_PATH, serialized])
+	print("[M01_CHECKPOINT] action=load path=%s data=%s" % [checkpoint_path, serialized])
 	emit_signal("phase_changed", phase)
 	return true
 
 
 func clear_checkpoint() -> void:
-	if FileAccess.file_exists(SAVE_PATH):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+	save_paths.delete_file(checkpoint_path)
 
 
 func objective_label(index: int) -> String:

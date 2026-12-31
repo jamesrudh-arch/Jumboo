@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Validates EVERY animation clip in an asset by playing it and measuring what actually moves.
 ##
 ## "The clip exists" is not acceptance. This harness plays each clip across its full duration and
@@ -41,6 +43,11 @@ var _bbox_last := 0.0
 var _root_idx := 0
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	var path := OS.get_environment("CLIP_ASSET")
 	if path.is_empty(): path = "res://assets/models/marcus_hero.glb"
 	_asset = path

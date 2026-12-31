@@ -10,8 +10,8 @@ signal consequence(key: String)
 const MISSION := 3
 const TARGET_SCRIPT := preload("res://scripts/m03_target.gd")
 const TENEMENT_SCENE := "res://assets/models/m03_ashfield_tenement.glb"
-const CAMPAIGN_SAVE := "user://campaign_save.json"
-const MISSION_SAVE := "user://m03_checkpoint.json"
+var campaign_path := ""
+var mission_path := ""
 const OBJECTIVES := [
 	"Inspect the mark",
 	"Compare it with Theo's old messages",
@@ -29,6 +29,7 @@ const EVENT_CONTRACT := {
 const WATCHER_RETURN_SECONDS := 110.0
 const RETRY_SECONDS := 110.0
 
+var save_paths: Node
 var runtime: Node
 var world: Node3D
 var player: CharacterBody3D
@@ -59,6 +60,11 @@ var _watcher_light_phase := 0.0
 
 
 func _ready() -> void:
+	save_paths = get_node_or_null("/root/SavePaths")
+	if not save_paths.require_valid():
+		return
+	campaign_path = save_paths.path("campaign_save.json")
+	mission_path = save_paths.path("m03_checkpoint.json")
 	add_to_group("mission_controller")
 	add_to_group("m03_mission")
 	world = get_parent() as Node3D
@@ -94,15 +100,12 @@ func _finish_m03_setup() -> void:
 
 
 func _load_campaign() -> void:
-	if not FileAccess.file_exists(CAMPAIGN_SAVE):
-		return
-	var raw := FileAccess.get_file_as_string(CAMPAIGN_SAVE)
-	var parsed = JSON.parse_string(raw)
+	var parsed = save_paths.load_json(campaign_path)
 	if parsed is Dictionary:
 		if parsed.has("mission_state") and parsed["mission_state"] is Dictionary:
 			runtime.load_from_state(parsed["mission_state"])
 		else:
-			runtime.load_from(CAMPAIGN_SAVE)
+			runtime.load_from(campaign_path)
 
 
 func _show_locked_state() -> void:
@@ -591,7 +594,7 @@ func _finish_mission() -> void:
 		_completed=false
 		push_error("M03: mission runtime refused completion: "+str(result))
 		return
-	runtime.save_to(CAMPAIGN_SAVE)
+	runtime.save_to(campaign_path)
 	_save_checkpoint("mission_complete")
 	if hud_status: hud_status.text="ROUTE CLEAR · EVIDENCE PRESERVED"
 	var panel=get_meta("complete_panel",null)
@@ -645,16 +648,14 @@ func _save_checkpoint(label: String) -> void:
 		"alert_remaining":_alert_remaining,"alert_elapsed":_alert_elapsed,"retry_count":_retry_count,
 		"mission_state":runtime.save_state(),
 	}
-	var f:=FileAccess.open(MISSION_SAVE,FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify(payload));f.close()
-	runtime.save_to(CAMPAIGN_SAVE)
+	if not save_paths.write_json_atomic(mission_path, payload):
+		push_warning("M03: atomic checkpoint write failed")
+	runtime.save_to(campaign_path)
 	checkpoint_saved.emit(label)
 
 
 func _load_checkpoint() -> bool:
-	if not FileAccess.file_exists(MISSION_SAVE):return false
-	var parsed=JSON.parse_string(FileAccess.get_file_as_string(MISSION_SAVE))
+	var parsed=save_paths.load_json(mission_path)
 	if not parsed is Dictionary or int(parsed.get("version",0))!=1:return false
 	if not runtime.load_from_state(parsed.get("mission_state",{})):return false
 	var saved_done=parsed.get("done",[])

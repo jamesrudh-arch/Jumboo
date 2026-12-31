@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Regression guard: every CollisionShape3D in every shipped scene must carry a real shape.
 ##
 ## This exists because all three scenes shipped a StaticBody3D named "Ground" whose CollisionShape3D had
@@ -36,6 +38,11 @@ func _walk(n: Node) -> Array:
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	for path in SCENES:
 		var ps: PackedScene = load(path)
 		_check(ps != null, "scene_loads:" + path.get_file(), path)

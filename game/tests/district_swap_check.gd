@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 var fails := 0
 func _c(c: bool, n: String, d: String = "") -> void:
 	if c: print("SWAP PASS ", n)
@@ -6,6 +8,11 @@ func _c(c: bool, n: String, d: String = "") -> void:
 		fails += 1
 		print("SWAP FAIL ", n, " ", d)
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	var scene = load("res://scenes/mission.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame

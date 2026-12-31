@@ -1,8 +1,10 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Drives the real M03 Ashfield scene/controller through both authored branches and preserves user save files.
 
-const CAMPAIGN_PATH := "user://campaign_save.json"
-const CHECKPOINT_PATH := "user://m03_checkpoint.json"
+var CAMPAIGN_PATH := ""
+var CHECKPOINT_PATH := ""
 var failures := 0
 var campaign_original := ""
 var campaign_existed := false
@@ -19,6 +21,13 @@ func _check(ok: bool, label: String, detail := "") -> void:
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("M03 BLOCKED: isolated test root missing")
+		quit(86)
+		return
+	CAMPAIGN_PATH=SavePaths.path("campaign_save.json")
+	CHECKPOINT_PATH=SavePaths.path("m03_checkpoint.json")
 	campaign_existed = FileAccess.file_exists(CAMPAIGN_PATH)
 	if campaign_existed: campaign_original = FileAccess.get_file_as_string(CAMPAIGN_PATH)
 	checkpoint_existed = FileAccess.file_exists(CHECKPOINT_PATH)
@@ -46,11 +55,9 @@ func _initialize() -> void:
 	seed_file.store_string(JSON.stringify(seed.save_state()))
 	seed_file.close()
 	seed.free()
-	if FileAccess.file_exists(CHECKPOINT_PATH):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(CHECKPOINT_PATH))
+	SavePaths.delete_file(CHECKPOINT_PATH)
 	await _exercise_branch("m03_pay_rent")
-	if FileAccess.file_exists(CHECKPOINT_PATH):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(CHECKPOINT_PATH))
+	SavePaths.delete_file(CHECKPOINT_PATH)
 	# Re-seed M02 so the second full-scene run starts with independent branch state.
 	var branch_seed = runtime_script.new()
 	branch_seed.ensure_loaded(); branch_seed.begin(2)

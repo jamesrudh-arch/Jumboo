@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Regression guard for a real defect found on 2026-11-27.
 ##
 ## Every scene in this project shipped a StaticBody3D named "Ground" whose CollisionShape3D had no shape
@@ -24,6 +26,11 @@ var _min_y := INF
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	_load_next()
 
 

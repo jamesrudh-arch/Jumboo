@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## District surface acceptance: samples every surface's albedo AT THE UVs THE PLAYER'S GEOMETRY USES.
 ##
 ## Why the previous gate was worthless: `district_texture_check.gd` asserted `albedo_texture != null`, a
@@ -57,6 +59,11 @@ func _ok(name: String, cond: bool, detail: String = "") -> void:
 
 
 func _process(_d: float) -> bool:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return false
 	_f += 1
 	if _f < 2:
 		return false

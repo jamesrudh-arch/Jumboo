@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Captures a named district THROUGH THE REAL GAME SCENE and the player's own camera.
 ##
 ## The existing `district_capture.gd` loads block GLBs directly and lights them with a bright
@@ -20,6 +22,11 @@ var _want := ""
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	_want = OS.get_environment("DISTRICT")
 	if _want.is_empty():
 		_want = "ashfield"

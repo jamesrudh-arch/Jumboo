@@ -1,4 +1,6 @@
 extends SceneTree
+
+var SavePaths: Node
 ## Arms must not pass through the torso.
 ##
 ## Every locomotion clip in this rig folded the arms across the chest: Jog brought a hand 0.025 m from the
@@ -22,6 +24,11 @@ var _fails := 0
 
 
 func _initialize() -> void:
+	SavePaths = root.get_node_or_null("SavePaths")
+	if not SavePaths.assert_test_context():
+		printerr("TEST BLOCKED: isolated save root missing; use run_isolated_godot_test.py")
+		quit(86)
+		return
 	var path := OS.get_environment("CLIP_ASSET")
 	if path == "":
 		path = "res://assets/models/marcus_hero.glb"
